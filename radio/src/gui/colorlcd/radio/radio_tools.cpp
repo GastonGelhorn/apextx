@@ -116,19 +116,10 @@ static void scanLuaTools(std::list<ToolEntry>& scripts)
 
       bool inFolder = (fno.fattrib & AM_DIR);
 
-      char path[FF_MAX_LFN + 1] = SCRIPTS_TOOLS_PATH "/";
-      strcat(path, fno.fname);
-      if (inFolder) {
-        // check if .lua with same name exists - skip folder to avoid duplicate entries
-        auto plen = strlen(path);
-        strcat(path, ".lua");
-        if (f_stat(path, nullptr) == FR_OK)
-          continue;
-        path[plen] = 0;
-        strcat(path, "/main.lua");
-        if (f_stat(path, nullptr) != FR_OK)
-          continue;
-      }
+      char path[FF_MAX_LFN + 1];
+      int length = snprintf(path, sizeof(path), SCRIPTS_TOOLS_PATH "/%s", fno.fname);
+      if (length < 0 || size_t(length) >= sizeof(path) || !resolveRadioScriptTool(path, inFolder))
+        continue;
 
       if (isRadioScriptTool(path)) {
         char toolName[RADIO_TOOL_NAME_MAXLEN + 1] = {0};
