@@ -52,13 +52,21 @@ static uint32_t r_color(const YamlNode* node, const char* val, uint8_t val_len)
     char text[32];
     if (val_len >= sizeof(text)) return 0;
     memcpy(text, val, val_len);
-    text[val_len] = 0;
-    int r, g, b;
-    int numTokens = sscanf(text, "RGB(%i,%i,%i)", &r, &g, &b);
+    text[val_len] = '\0';
 
-    if (numTokens == 3 && r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255)
-      return RGB(r, g, b);
-
+    const char* p = text + strlen(RGBSTRING);
+    const char commas[] = {',', ',', ')'};
+    uint8_t rgb[3];
+    for (unsigned i = 0; i < 3; ++i) {
+      char* end;
+      const long value = strtol(p, &end, 0);
+      if (end == p || value < 0 || value > 255) return 0;
+      while (*end == ' ') ++end;
+      if (*end != commas[i]) return 0;
+      rgb[i] = value;
+      p = end + 1;
+    }
+    if (*p == '\0') return RGB(rgb[0], rgb[1], rgb[2]);
   } else if (val_len > 2 && val[0] == '0' && (val[1] == 'x' || val[1] == 'X')) {
     val += 2;
     val_len -= 2;
