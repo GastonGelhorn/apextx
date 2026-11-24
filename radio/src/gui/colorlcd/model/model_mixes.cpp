@@ -115,6 +115,7 @@ class MixLineButton : public InputMixButtonBase
       s = strAppend(s, sw_pos);
     }
 
+    warning(!isCurveValid(line.curve));
     if (line.curve.value != 0) {
       if (tmp_str[0]) s = strAppend(s, " ");
       getCurveRefString(s, sizeof(tmp_str) - (s - tmp_str), line.curve);

@@ -205,6 +205,7 @@ class Window
   virtual void enable(bool enabled = true);
   void disable() { enable(false); }
 
+  void warning(bool state);
   void disableForcedScroll() { noForcedScroll = true; }
 
   void pushLayer(bool hideParent = false);

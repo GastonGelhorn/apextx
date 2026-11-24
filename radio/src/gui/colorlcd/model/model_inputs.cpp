@@ -140,6 +140,7 @@ class InputLineButton : public InputMixButtonBase
       }
     }
 
+    warning(!isCurveValid(line.curve));
     if (line.curve.value != 0) {
       getCurveRefString(s, maxlen, line.curve);
       int cnt = strnlen(s, maxlen);

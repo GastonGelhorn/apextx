@@ -458,8 +458,10 @@ bool isCurveValid(const CurveRef& curve)
   SourceNumVal v;
   v.rawValue = curve.value;
 
-  if (v.value != 0 && curve.type == CURVE_REF_CUSTOM)
-    return isCurveUsed(curve.value - 1);
+  if (v.value != 0 && curve.type == CURVE_REF_CUSTOM) {
+    const int index = abs(v.value) - 1;
+    return index < MAX_CURVES && isCurveUsed(index);
+  }
 
   return true;
 }
