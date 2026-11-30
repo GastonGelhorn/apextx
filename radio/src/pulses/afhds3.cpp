@@ -22,6 +22,7 @@
 #include "afhds3.h"
 #if defined(RADIO_NB4)
 #include "nb4_rf_update.h"
+#include <atomic>
 #endif
 #if defined(RADIO_NB4_FAMILY)
 #include "nb4_latency.h"
@@ -61,6 +62,10 @@
 #if defined(RADIO_NB4)
 // Backoff before a failed NB4 handshake is retried, in 10 ms ticks.
 #define NB4_FAIL_RETRY_DELAY        200
+// Mixer cycles with the RF slot unpowered when the module changes.
+#define NB4_ROUTE_RESTART_TICKS     50
+// Consecutive unanswered state polls that mean the grip module was removed.
+#define NB4_MINIZ_LOST_POLLS        5
 #endif
 
 extern uint16_t  sns_RFCurrentPower;
@@ -86,6 +91,9 @@ static uint8_t _phyMode_channels[] = {
   18, // ROUTINE_FLCR1_18CH
   8,  // ROUTINE_FLCR6_8CH
   12, // ROUTINE_LORA_12CH
+#if defined(RADIO_NB4)
+  NB4_MINIZ_CHANNELS, // NB4_PHY_MINIZ_FHSS
+#endif
 };
 
 // enum COMMAND_DIRECTION
@@ -303,6 +311,7 @@ class ProtoState
 
    bool fifoFull() { return trsp.fifoFull(); }
 #if defined(RADIO_NB4) && defined(SIMU)
+   Transport* testTransport() { return &trsp; }
    void getDiagnostics(Nb4TransportDiagnostics& result) const {
      result = trsp.getDiagnostics();
      result.receiverStored = nb4Config.bound;
@@ -374,6 +383,9 @@ class ProtoState
     bool nb4Binding = false;
     bool nb4BindMode = false;
     bool nb4ReceivedConfig = false;
+    bool nb4MiniZ = false; // Latched with the transport at init.
+    uint8_t nb4MissedPolls = 0;
+    bool nb4MiniZAnswered = false;
     tmr10ms_t nb4LastPoll = 0;
     tmr10ms_t nb4BindStarted = 0;
     tmr10ms_t nb4FailedAt = 0;
@@ -402,6 +414,7 @@ class ProtoState
     void resetReceiverVersion();
     bool setupVersionRead(tmr10ms_t now);
     void setupNb4Frame();
+    void sendMiniZChannels(bool neutral);
     bool parseNb4Data(const AfhdsFrame* frame, uint8_t length);
     void parseNb4Telemetry(const uint8_t* data, unsigned size);
     void nb4Request(COMMAND command, uint8_t* payload = nullptr, uint8_t size = 0,
@@ -496,6 +509,80 @@ bool isConnected(uint8_t module)
 }
 
 #if defined(RADIO_NB4)
+bool nb4MiniZSelected()
+{
+  return nb4::nb4RfMiniZAvailable() && isModuleAFHDS3(INTERNAL_MODULE) &&
+         g_model.moduleData[INTERNAL_MODULE].afhds3.phyMode == NB4_PHY_MINIZ_FHSS;
+}
+
+bool nb4MiniZActive()
+{
+  return nb4::Nb4RfController::getRoute() == nb4::Nb4RfRoute::MiniZ;
+}
+
+uint8_t nb4MiniZLevel(Nb4MiniZLevel which)
+{
+  const uint8_t saved = g_model.nb4MiniZ[which];
+  return saved && saved <= NB4_MINIZ_LEVEL_MAX + 1 ? saved - 1
+                                                   : NB4_MINIZ_LEVEL_DEFAULT;
+}
+
+void nb4SetMiniZLevel(Nb4MiniZLevel which, uint8_t value)
+{
+  g_model.nb4MiniZ[which] = min<uint8_t>(value, NB4_MINIZ_LEVEL_MAX) + 1;
+  SET_DIRTY();
+}
+
+static std::atomic<bool> miniZLost{false};
+
+bool nb4MiniZLost() { return miniZLost.load(); }
+
+Nb4RfMode nb4RfMode()
+{
+  if (!isModuleAFHDS3(INTERNAL_MODULE)) return NB4_RF_OFF;
+  return nb4MiniZSelected() ? NB4_RF_MINIZ : NB4_RF_AFHDS3;
+}
+
+void nb4SelectRfMode(Nb4RfMode mode)
+{
+  if (mode == nb4RfMode()) return;
+  auto& module = g_model.moduleData[INTERNAL_MODULE];
+  if (mode == NB4_RF_OFF) {
+    setModuleType(INTERNAL_MODULE, MODULE_TYPE_NONE);
+  } else {
+    if (!isModuleAFHDS3(INTERNAL_MODULE))
+      setModuleType(INTERNAL_MODULE, MODULE_TYPE_FLYSKY_AFHDS3);
+    if (mode == NB4_RF_MINIZ)
+      module.afhds3.phyMode = NB4_PHY_MINIZ_FHSS;
+    else if (module.afhds3.phyMode == NB4_PHY_MINIZ_FHSS)
+      // The family of the saved receiver, see Nb4RfConfig::enhanced().
+      module.afhds3.phyMode = Nb4RfConfig::enhanced() ? ROUTINE_FLCR1_18CH
+                                                      : CLASSIC_FLCR1_18CH;
+  }
+  SET_DIRTY();
+}
+
+// A receiver or module recovery always talks to the internal module, no matter
+// what the model selects.
+static nb4::Nb4RfRoute nb4WantedRoute()
+{
+  return nb4MiniZSelected() && !nb4RfUpdateDrivingLocked()
+           ? nb4::Nb4RfRoute::MiniZ
+           : nb4::Nb4RfRoute::Internal;
+}
+
+bool nb4CommandAllowed(COMMAND command)
+{
+  if (!nb4MiniZActive()) return true;
+  switch (command) {
+    case MODULE_READY: case MODULE_STATE: case MODULE_MODE:
+    case MODULE_APPLY_CONFIG: case CHANNELS_FAILSAFE_DATA: case MODULE_VERSION:
+      return true;
+    default:
+      return false;
+  }
+}
+
 BindPhase getBindPhase(uint8_t module)
 {
   return module < MAX_MODULES ? protoState[module].getBindPhase() : BindPhase::Failed;
@@ -509,6 +596,9 @@ BindPhase ProtoState::getBindPhase()
     return BindPhase::Preparing;
   if (nb4Error || hardFaulted || nb4::Nb4RfController::getFault() != nb4::Nb4RfFault::None)
     return BindPhase::Failed;
+  // The module cannot report the car: the user confirms the steady LED.
+  if (nb4MiniZ)
+    return nb4Stage == Nb4Stage::Active ? BindPhase::ManualFinish : BindPhase::Preparing;
   if (isConnected()) return BindPhase::Connected;
   if (nb4ReceivedConfig)
     return moduleData->afhds3.telemetry ? BindPhase::Confirming : BindPhase::ManualFinish;
@@ -516,6 +606,11 @@ BindPhase ProtoState::getBindPhase()
 }
 
 #if defined(SIMU)
+Transport* getTestTransport(uint8_t module)
+{
+  return module < MAX_MODULES ? protoState[module].testTransport() : nullptr;
+}
+
 void getDiagnostics(uint8_t module, Nb4TransportDiagnostics& result)
 {
   result = {};
@@ -567,6 +662,19 @@ Nb4ModuleVersion getModuleVersionInfo(uint8_t module)
 void requestVersionInfo(uint8_t module)
 {
   if (module == INTERNAL_MODULE) protoState[module].armVersionRead();
+}
+
+
+std::string nb4ModuleVersionText()
+{
+  const auto v = getModuleVersionInfo(INTERNAL_MODULE);
+  if (!v.valid || !v.firmwareKnown)
+    return v.unavailable || miniZLost.load() || !modulePortPowered(INTERNAL_MODULE)
+             ? STR_NB4_RF_VERSION_UNAVAILABLE : STR_NB4_LOADING;
+  char text[24];
+  snprintf(text, sizeof(text), nb4MiniZActive() ? "RM005 0x%lX" : "0x%lX",
+           (unsigned long)v.firmwareVersion);
+  return text;
 }
 
 uint32_t getVersionEpoch(uint8_t module)
@@ -623,6 +731,12 @@ void ProtoState::getStatusString(char* buffer) const
     default: break;
   }
   if (nb4Error) { strcpy(buffer, nb4Error()); return; }
+  if (nb4MiniZ && nb4Stage == Nb4Stage::Active) {
+    strcpy(buffer, miniZLost.load() ? STR_NB4_RF_MODULE_NOT_RESPONDING
+                   : nb4Binding ? STR_NB4_RF_STATE_BINDING
+                                : STR_NB4_MINIZ_ACTIVE);
+    return;
+  }
   if (nb4Stage == Nb4Stage::Pages) {
     snprintf(buffer, 64, STR_NB4_RF_CONFIGURING, nb4Page + 1);
     return;
@@ -669,7 +783,7 @@ void ProtoState::processTelemetryData(uint8_t byte, uint8_t* buffer, uint8_t* le
 bool ProtoState::isConnected()
 {
 #if defined(RADIO_NB4)
-  if (nb4Error || !nb4Config.bound || nb4Stage != Nb4Stage::Active ||
+  if (nb4MiniZ || nb4Error || !nb4Config.bound || nb4Stage != Nb4Stage::Active ||
       (nb4Binding && (!nb4ReceivedConfig || !moduleData->afhds3.telemetry))) return false;
 #endif
   return this->state == ModuleState::STATE_SYNC_DONE;
@@ -964,6 +1078,13 @@ void ProtoState::nb4Fail(Nb4Str message)
 
 void ProtoState::setupNb4Frame()
 {
+  // Checked before anything is sent: a frame for one module must never reach
+  // the other one. The restart powers the slot off before the route changes.
+  if (nb4::Nb4RfController::getRoute() != nb4WantedRoute()) {
+    restartModuleAsync(module_index, NB4_ROUTE_RESTART_TICKS);
+    trsp.skipFrame();
+    return;
+  }
   if (nb4RfUpdateFrame(trsp)) {
     if (!nb4MaintenanceOwned) {
       nb4MaintenanceOwned = true;
@@ -979,7 +1100,8 @@ void ProtoState::setupNb4Frame()
     // A receiver update leaves the already-running module in update mode.
     // Explicit standby ends that mode before applying the saved car settings;
     // waiting for MODULE_READY first can wait on that very transition.
-    nb4Stage = Nb4Stage::Standby;
+    // The grip module is never updated here: it only waited for storage.
+    nb4Stage = nb4MiniZ ? Nb4Stage::Ready : Nb4Stage::Standby;
     nb4Pending = nb4Page = nb4ReadyTries = 0;
     nb4ReceivedConfig = false;
     nb4Error = nullptr;
@@ -987,7 +1109,7 @@ void ProtoState::setupNb4Frame()
   }
   const auto now = get_tmr10ms();
   const bool bind = getModuleMode(module_index) == MODULE_MODE_BIND;
-  if (cfg.version != (Nb4RfConfig::enhanced() ? 1 : 0)) {
+  if (!nb4MiniZ && cfg.version != (Nb4RfConfig::enhanced() ? 1 : 0)) {
     nb4Config.load(cfg);
     applyConfigFromModel();
     clearFrameData();
@@ -999,6 +1121,16 @@ void ProtoState::setupNb4Frame()
   if (bind != nb4BindMode) {
     // Also handles cancellation during a page/retry. Old replies can no longer
     // advance the new operation because Transport checks command and sequence.
+    const bool nb4WasRunning = nb4Stage == Nb4Stage::Standby ||
+                               nb4Stage == Nb4Stage::Bind ||
+                               nb4Stage == Nb4Stage::Run ||
+                               nb4Stage == Nb4Stage::Active;
+    if (nb4MiniZ && nb4Stage == Nb4Stage::Failed) {
+      // Unknown module state, possibly still binding: only power-up is safe.
+      restartModuleAsync(module_index, NB4_ROUTE_RESTART_TICKS);
+      trsp.skipFrame();
+      return;
+    }
     nb4BindMode = nb4Binding = bind;
     nb4ReceivedConfig = false;
     nb4Error = nullptr;
@@ -1008,13 +1140,19 @@ void ProtoState::setupNb4Frame()
     clearFrameData();
     nb4Config.load(cfg);
     applyConfigFromModel();
-    nb4Stage = Nb4Stage::Ready;
+    if (nb4MiniZ && nb4WasRunning) {
+      // READY would put the module back to state 3 without ending its bind
+      // mode, and the following RUN would then be ignored.
+      nb4Stage = Nb4Stage::Standby;
+    } else {
+      nb4Stage = Nb4Stage::Ready;
+    }
     state = STATE_NOT_READY;
   }
 
   // Two-way binding needs a confirmed connection, not just a saved identity.
   // One-way has no connection feedback and deliberately waits for manual exit.
-  if (nb4Binding && !isConnected() &&
+  if (nb4Binding && !nb4MiniZ && !isConnected() &&
       (!nb4ReceivedConfig || moduleData->afhds3.telemetry) &&
       nb4Stage != Nb4Stage::Failed && (tmr10ms_t)(now - nb4BindStarted) > 3000) {
     if (nb4ReceivedConfig) nb4Fail(NB4_STR(RF_RECEIVER_NOT_CONFIRMED));
@@ -1036,6 +1174,13 @@ void ProtoState::setupNb4Frame()
     // so it is never silently restarted behind the user.
     if (!nb4Binding &&
         (tmr10ms_t)(now - nb4FailedAt) > NB4_FAIL_RETRY_DELAY) {
+      // A module that never answered keeps its power and is asked again, like
+      // the stock firmware does; one in an unknown state is power cycled.
+      if (nb4MiniZ && nb4MiniZAnswered) {
+        restartModuleAsync(module_index, NB4_ROUTE_RESTART_TICKS);
+        trsp.skipFrame();
+        return;
+      }
       nb4Stage = Nb4Stage::Ready;
       nb4Pending = nb4Page = nb4ReadyTries = 0;
       nb4ReceivedConfig = false;
@@ -1053,8 +1198,13 @@ void ProtoState::setupNb4Frame()
   bool error = false;
   if (trsp.waiting() && trsp.handleRetransmissions(error)) return;
   if (error) {
-    if (nb4Stage == Nb4Stage::Ready && ++nb4ReadyTries < 100) {
-      // Give the internal module time to boot before declaring a UART timeout.
+    if ((nb4Stage == Nb4Stage::Ready ||
+         // The grip module is busy with its own requests and its radio right
+         // after power-up; the stock firmware repeats every step as well.
+         (nb4MiniZ && (nb4Stage == Nb4Stage::Standby || nb4Stage == Nb4Stage::Bind ||
+                       nb4Stage == Nb4Stage::Run))) &&
+        ++nb4ReadyTries < 100) {
+      // Give the module time to boot before declaring a UART timeout.
       trsp.clear();
       nb4Pending = 0;
     }
@@ -1063,6 +1213,12 @@ void ProtoState::setupNb4Frame()
     else if (nb4Stage == Nb4Stage::Active &&
              (nb4Pending == MODULE_STATE || nb4Pending == SEND_COMMAND)) {
       trsp.clear();
+      // Channels keep flowing, so a module that is plugged in again resumes.
+      if (nb4MiniZ && nb4Pending == MODULE_STATE &&
+          ++nb4MissedPolls >= NB4_MINIZ_LOST_POLLS) {
+        nb4MissedPolls = NB4_MINIZ_LOST_POLLS;
+        miniZLost = true;
+      }
       nb4Pending = 0;
       state = STATE_SYNC_RUNNING;
       cfg.others.isConnected = false;
@@ -1100,7 +1256,7 @@ void ProtoState::setupNb4Frame()
   }
 
   constexpr uint32_t outputOptions = (1u << DC_RX_CMD_GET_VERSION) - 1;
-  if (!nb4Binding && ((cfg.others.dirtyFlag & outputOptions) ||
+  if (!nb4MiniZ && !nb4Binding && ((cfg.others.dirtyFlag & outputOptions) ||
                      nb4AppliedModelKey != Nb4RfConfig::modelKey())) {
     resetVersions();
     // Persist actual output options and apply the official update pages.
@@ -1125,6 +1281,12 @@ void ProtoState::setupNb4Frame()
   if ((tmr10ms_t)(now - nb4LastPoll) >= 20) {
     nb4LastPoll = now;
     nb4Request(MODULE_STATE);
+  } else if (nb4MiniZ) {
+    // No receiver record, telemetry or failsafe data in this protocol. Channel
+    // frames are withheld while binding, as the module discards them anyway.
+    if (setupVersionRead(now)) return;
+    if (nb4Binding) trsp.skipFrame();
+    else sendMiniZChannels(nb4RfUpdateDrivingLocked());
   } else if (nb4Config.bound && !nb4Binding) {
     if (setupVersionRead(now)) return;
     if (++cmdCount >= 500) {
@@ -1146,6 +1308,14 @@ void ProtoState::setupNb4Frame()
 
 bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
 {
+  // Nothing the Mini-Z module sends may touch the saved AFHDS3 receiver.
+  if (nb4MiniZ && (frame->command == MODULE_SET_CONFIG ||
+                   frame->command == SEND_COMMAND ||
+                   frame->command == COMMAND_RESULT ||
+                   frame->command == TELEMETRY_DATA ||
+                   (frame->command == MODULE_APPLY_CONFIG &&
+                    frame->frameType != RESPONSE_DATA)))
+    return true;
   if (frame->frameType == REQUEST_GET_DATA && frame->command == MODULE_SET_CONFIG) {
     // The peer requests a page with one byte. Reply with page index +
     // contents, omitting the SET operation byte.
@@ -1210,6 +1380,10 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
       return true;
     }
     if (data[0] <= STATE_READY) state = (ModuleState)data[0];
+    if (nb4MiniZ) {
+      nb4MissedPolls = 0;
+      miniZLost = false;
+    }
     if (reply) nb4Pending = 0;
     cfg.others.isConnected = isConnected();
     if (!cfg.others.isConnected) resetReceiverVersion();
@@ -1251,6 +1425,10 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
             nb4Fail(NB4_STR(RF_MODULE_NOT_READY));
         } else {
           state = STATE_READY;
+          if (nb4MiniZ) {
+            miniZLost = false;
+            nb4MiniZAnswered = true;
+          }
           nb4Stage = Nb4Stage::Standby;
           // The module (re)booted: read its version again on the next run.
           resetVersions();
@@ -1264,7 +1442,8 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
           state = STATE_STANDBY;
           nb4Page = 0;
           nb4AppliedModelKey = Nb4RfConfig::modelKey();
-          nb4Stage = nb4Binding || nb4Config.bound ? Nb4Stage::Pages : Nb4Stage::Active;
+          if (nb4MiniZ) nb4Stage = nb4Binding ? Nb4Stage::Bind : Nb4Stage::Run;
+          else nb4Stage = nb4Binding || nb4Config.bound ? Nb4Stage::Pages : Nb4Stage::Active;
         } else if (nb4Stage == Nb4Stage::Run) {
           state = STATE_SYNC_RUNNING;
           nb4Stage = Nb4Stage::Active;
@@ -1391,6 +1570,9 @@ void ProtoState::init(uint8_t moduleIndex, void* buffer,
   module_index = moduleIndex;
   trsp.init(buffer, mod_st, fAddr);
 #if defined(RADIO_NB4)
+  nb4MiniZ = nb4::Nb4RfController::getRoute() == nb4::Nb4RfRoute::MiniZ;
+  nb4MissedPolls = 0;
+  nb4MiniZAnswered = false;
   hardFaulted = false;
   nb4MaintenanceOwned = false;
   receiverTelemetry = {};
@@ -1892,6 +2074,26 @@ void ProtoState::sendChannelsData(bool neutral)
            (uint8_t*)buffer, (channels + 1) * 2);
 }
 
+#if defined(RADIO_NB4)
+void ProtoState::sendMiniZChannels(bool neutral)
+{
+  // The module keeps repeating the last frame on air, so this stream must run
+  // whenever the slot is powered; stopping RF always powers the module off.
+  if (!neutral) nb4LatencyCarriesChannels();
+  int16_t buffer[1 + NB4_MINIZ_CHANNELS + 2] = {0};
+  auto header = (uint8_t*)buffer;
+  header[0] = CHANNELS_DATA_MODE::CHANNELS;
+  header[1] = NB4_MINIZ_CHANNELS + 2;
+  for (uint8_t i = 0; i < NB4_MINIZ_CHANNELS; ++i)
+    buffer[1 + i] = neutral ? 0 : convert(::getChannelValue(i));
+  // Tagged words, passed on to the car unscaled.
+  buffer[5] = int16_t(0xa000 | (1000 + 8 * nb4MiniZLevel(NB4_MINIZ_STEERING_FORCE)));
+  buffer[6] = int16_t(0xb000 | (1000 + 7 * nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN)));
+  trsp.putFrame(COMMAND::CHANNELS_FAILSAFE_DATA, FRAME_TYPE::REQUEST_SET_NO_RESP,
+                (uint8_t*)buffer, sizeof(buffer));
+}
+#endif
+
 void ProtoState::stop()
 {
   auto mode = (uint8_t)MODULE_MODE_E::STANDBY;
@@ -1922,9 +2124,13 @@ void ProtoState::applyConfigFromModel()
   // TODO: work out why this is not initialised in some cases
   if (moduleData == nullptr) return;
 #endif
+#if defined(RADIO_NB4)
+  if (Nb4RfConfig::enhanced()) version = 1;
+#else
   if (moduleData->afhds3.phyMode >= ROUTINE_FLCR1_18CH) {
     version = 1;
   }
+#endif
 
   if (version != cfg.version) {
     resetConfig(version);
@@ -2093,7 +2299,7 @@ static void* initModule(uint8_t module)
   const auto& framing = nb4::nb4RfSelectedFraming();
   uint16_t period = framing.cadenceUs;
   uint8_t fAddr = framing.frameAddress;
-  mod_st = nb4::Nb4RfController::startTransport(module, params);
+  mod_st = nb4::Nb4RfController::startTransport(module, params, nb4WantedRoute());
   if (!mod_st) return nullptr;
 #else
   uint16_t period = AFHDS3_UART_COMMAND_TIMEOUT * 1000;

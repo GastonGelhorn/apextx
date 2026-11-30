@@ -617,6 +617,13 @@ inline bool isModuleFailsafeAvailable(uint8_t moduleIdx)
   }
 #endif
 
+#if defined(RADIO_NB4) && defined(AFHDS3)
+  // The Mini-Z FHSS module ignores failsafe data.
+  if (moduleIdx == INTERNAL_MODULE && isModuleAFHDS3(moduleIdx) &&
+      g_model.moduleData[moduleIdx].afhds3.phyMode == 5)
+    return false;
+#endif
+
 #if defined(AFHDS3) || defined(AFHDS2)
   if (isModuleFlySky(moduleIdx))
     return true;

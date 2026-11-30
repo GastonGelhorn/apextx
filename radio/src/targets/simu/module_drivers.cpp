@@ -150,6 +150,15 @@ const etx_module_port_t _internal_ports[] = {
     .drv = { .serial = &_fakeSerialDriver },
     .hw_def = nullptr,
   },
+#if defined(NB4_MINIZ_USART)
+  {
+    .port = ETX_MOD_PORT_UART2,
+    .type = ETX_MOD_TYPE_SERIAL,
+    .dir_flags = ETX_MOD_DIR_TX_RX | ETX_MOD_FULL_DUPLEX,
+    .drv = { .serial = &_fakeSerialDriver },
+    .hw_def = nullptr,
+  },
+#endif
 #else // INTMODULE_USART
   {
     .port = ETX_MOD_PORT_SOFT_INV,

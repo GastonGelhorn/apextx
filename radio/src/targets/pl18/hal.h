@@ -892,8 +892,8 @@
   #define INTMODULE_TIMER_IRQHandler      TIM3_IRQHandler
   #define INTMODULE_TIMER_FREQ            (PERI1_FREQUENCY * TIMER_MULT_APB1)
 #elif defined(RADIO_NB4)
-  // Original NB4 RF: AFHDS3 runs on USART6. USART3 remains compilable only as
-  // the excluded Mini-Z route and as a CI hardcode guard.
+  // Original NB4 RF: AFHDS3 runs on USART6. USART3 as the AFHDS3
+  // route remains compilable only as a CI hardcode guard.
   #if defined(NB4_RF_TRANSPORT_USART3)
   #define INTMODULE_TX_GPIO               GPIO_PIN(GPIOB, 10) // PB.10
   #define INTMODULE_RX_GPIO               GPIO_PIN(GPIOB, 11) // PB.11
@@ -924,6 +924,18 @@
   #define INTMODULE_RX_DMA                DMA2
   #define INTMODULE_RX_DMA_STREAM         LL_DMA_STREAM_2
   #define INTMODULE_RX_DMA_CHANNEL        LL_DMA_CHANNEL_5
+  // FS-RM005 Mini-Z FHSS module in the grip slot. It shares the RF slot with
+  // the internal module: only one of them is powered at any time.
+  #define NB4_MINIZ_TX_GPIO               GPIO_PIN(GPIOB, 10) // PB.10
+  #define NB4_MINIZ_RX_GPIO               GPIO_PIN(GPIOB, 11) // PB.11
+  #define NB4_MINIZ_USART                 USART3
+  #define NB4_MINIZ_USART_IRQn            USART3_IRQn
+  #define NB4_MINIZ_DMA                   DMA1
+  #define NB4_MINIZ_DMA_STREAM            LL_DMA_STREAM_3
+  #define NB4_MINIZ_DMA_CHANNEL           LL_DMA_CHANNEL_4
+  #define NB4_MINIZ_RX_DMA                DMA1
+  #define NB4_MINIZ_RX_DMA_STREAM         LL_DMA_STREAM_1
+  #define NB4_MINIZ_RX_DMA_CHANNEL        LL_DMA_CHANNEL_4
   #endif
 #elif defined(RADIO_NB4P)
   #define INTMODULE_PWR_GPIO              GPIO_PIN(GPIOI, 8)  // PI.08

@@ -132,7 +132,12 @@ size_t nb4MaintenanceInventory(char* output, size_t capacity)
   if (appValid) { appSize=manifest.size; appCrc=manifest.crc; }
 #endif
   const auto epoch = afhds3::getVersionEpoch(0);
-  const auto module = afhds3::getModuleVersionInfo(0);
+  auto module = afhds3::getModuleVersionInfo(0);
+  // The Flasher catalog has no grip module; do not present it as the RF module.
+  if (afhds3::nb4MiniZActive()) {
+    module = {};
+    module.unavailable = true;
+  }
   const auto receiver = afhds3::getReceiverVersionInfo(0);
   uint32_t car = 2166136261u;
   for (auto byte : g_model.nb4RfSettings) car = (car ^ byte) * 16777619u;

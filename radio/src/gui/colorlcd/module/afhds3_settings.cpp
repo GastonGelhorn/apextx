@@ -120,6 +120,20 @@ AFHDS3Settings::AFHDS3Settings(Window* parent, const FlexGridLayout& g,
     return 0;
   });
 
+#if defined(RADIO_NB4)
+  const char* const miniZNames[] = {STR_NB4_MINIZ_STEERING_FORCE, STR_NB4_MINIZ_GYRO_GAIN};
+  for (int i = 0; i < 2; ++i) {
+    const auto level = afhds3::Nb4MiniZLevel(i);
+    miniZLines[i] = line = newLine(grid);
+    new StaticText(line, rect_t{}, miniZNames[i]);
+    auto edit = new NumberEdit(line, rect_t{}, 0, afhds3::NB4_MINIZ_LEVEL_MAX,
+        [=]() { return afhds3::nb4MiniZLevel(level); },
+        [=](int32_t value) { afhds3::nb4SetMiniZLevel(level, value); });
+    // The gyro gain can also be changed by a control, see Assignments.
+    if (level == afhds3::NB4_MINIZ_GYRO_GAIN) gyroEdit = edit;
+  }
+#endif
+
   bool hasPowerOption = false;
   int maxPower;
   if (moduleIdx == INTERNAL_MODULE) {
@@ -159,6 +173,8 @@ void AFHDS3Settings::hideAFHDS3Options()
   afhds3StatusText->hide();
   afhds3TypeLabel->hide();
   afhds3TypeForm->hide();
+  for (auto miniZLine : miniZLines)
+    if (miniZLine) miniZLine->hide();
 }
 
 void AFHDS3Settings::showAFHDS3Options()
@@ -168,6 +184,13 @@ void AFHDS3Settings::showAFHDS3Options()
   afhds3TypeLabel->show();
   afhds3TypeForm->show();
   afhds3PhyMode->update();
+#if defined(RADIO_NB4)
+  // Receiver outputs and telemetry do not exist in Mini-Z FHSS.
+  const bool miniZ = afhds3::nb4MiniZSelected();
+  afhds3TypeLabel->show(!miniZ);
+  afhds3TypeForm->show(!miniZ);
+  for (auto miniZLine : miniZLines) miniZLine->show(miniZ);
+#endif
   if (afhds3Emi) afhds3Emi->update();
   if (moduleIdx == EXTERNAL_MODULE) {
     afhds3RfPower->update();
@@ -186,6 +209,13 @@ void AFHDS3Settings::checkEvents()
   if (afhds3::getConfig(moduleIdx)->others.lastUpdated > lastRefresh) {
     update();
   }
+#if defined(RADIO_NB4)
+  // Follow a control that changes the gain while the page is open.
+  if (gyroEdit && afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN) != gyroShown) {
+    gyroShown = afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN);
+    gyroEdit->update();
+  }
+#endif
   Window::checkEvents();
 }
 

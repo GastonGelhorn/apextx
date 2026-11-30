@@ -76,15 +76,12 @@ class UpdatePage : public MenuPage {
     lv_label_set_long_mode(audio->getLvObj(),LV_LABEL_LONG_WRAP);
 #endif
     auto module = new DynamicText(content(), {0, 0, LV_PCT(100), 0}, [] {
-      const auto value = afhds3::getModuleVersionInfo(0);
-      const std::string prefix = std::string(STR_NB4_RF_MODULE_VERSION) + ": ";
-      if (!value.valid || !value.firmwareKnown) return prefix + (value.unavailable || !modulePortPowered(0)
-          ? STR_NB4_RF_VERSION_UNAVAILABLE : STR_NB4_LOADING);
-      char text[20];
-      snprintf(text, sizeof(text), "0x%lX", static_cast<unsigned long>(value.firmwareVersion));
-      return prefix + text;
+      return std::string(STR_NB4_RF_MODULE_VERSION) + ": " + afhds3::nb4ModuleVersionText();
     });
     lv_label_set_long_mode(module->getLvObj(), LV_LABEL_LONG_WRAP);
+    // The Mini-Z module has no receiver or RF update. A pending recovery of the
+    // internal module stays visible whatever the car uses.
+    if (!afhds3::nb4MiniZSelected() || nb4RfUpdateNeedsRecovery()) {
     auto receiver = new DynamicText(content(), {0, 0, LV_PCT(100), 0}, [] {
       if (!afhds3::isConnected(0)) return std::string(STR_NB4_UPDATE_RECEIVER_PENDING);
       const std::string prefix = std::string(STR_NB4_RF_RECEIVER_VERSION) + ": ";
@@ -111,6 +108,7 @@ class UpdatePage : public MenuPage {
 #endif
     });
     lv_label_set_long_mode(progress->getLvObj(), LV_LABEL_LONG_WRAP);
+    }
     auto connect = button(STR_NB4_UPDATE_USB_INVENTORY, [] {
       new ConfirmDialog(STR_NB4_UPDATE,
 #if defined(NB4_RF_UPDATE_BENCH)

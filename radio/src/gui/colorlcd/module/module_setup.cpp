@@ -138,7 +138,9 @@ class Nb4BindDialog : public BaseDialog
         case BindPhase::Preparing: title = STR_NB4_1_3_PREPARING_RADIO; break;
         case BindPhase::Searching: title = STR_NB4_2_3_SEARCHING_FOR_RECEIVER; break;
         case BindPhase::Confirming: title = STR_NB4_3_3_CONFIRMING_CONNECTION; break;
-        case BindPhase::ManualFinish: title = STR_NB4_3_3_FINISH_BINDING; break;
+        // Mini-Z reports nothing back, so there is no step the radio can count.
+        case BindPhase::ManualFinish: title = afhds3::nb4MiniZSelected()
+            ? STR_NB4_MINIZ_BIND_TITLE : STR_NB4_3_3_FINISH_BINDING; break;
         case BindPhase::Connected: title = STR_NB4_RECEIVER_CONNECTED; break;
         case BindPhase::Failed: title = STR_NB4_BINDING_NOT_COMPLETED; break;
       }
@@ -153,6 +155,7 @@ class Nb4BindDialog : public BaseDialog
     etx_solid_bg(progress, COLOR_THEME_FOCUS_INDEX, LV_PART_INDICATOR);
     lv_bar_set_range(progress, 0, 3);
     lv_bar_set_value(progress, 0, LV_ANIM_OFF);
+    if (afhds3::nb4MiniZSelected()) lv_obj_add_flag(progress, LV_OBJ_FLAG_HIDDEN);
 
     new DynamicText(form, rect_t{0, 0, LV_PCT(100), 0}, [moduleIdx]() {
       using afhds3::BindPhase;
@@ -165,7 +168,9 @@ class Nb4BindDialog : public BaseDialog
         case BindPhase::Confirming:
           text = STR_NB4_RECEIVER_SAVED_WAITING_FOR_CONNECTION_CO; break;
         case BindPhase::ManualFinish:
-          text = STR_NB4_ONE_WAY_PRESS_FINISH_WHEN_THE; break;
+          text = afhds3::nb4MiniZSelected() ? STR_NB4_MINIZ_BIND_HINT
+                                            : STR_NB4_ONE_WAY_PRESS_FINISH_WHEN_THE;
+          break;
         case BindPhase::Connected:
           text = STR_NB4_CONNECTION_CONFIRMED_AND_SAVED_IN_THIS; break;
         case BindPhase::Failed: {
@@ -193,8 +198,13 @@ class Nb4BindDialog : public BaseDialog
                      COLOR_THEME_PRIMARY3_INDEX, CENTERED);
 #endif
     new TextButton(form, rect_t{0, 0, LV_PCT(100), 0},
-                   g_model.moduleData[moduleIdx].afhds3.telemetry ? STR_NB4_CANCEL :
-                     STR_NB4_FINISH,
+                   g_model.moduleData[moduleIdx].afhds3.telemetry &&
+#if defined(RADIO_NB4)
+                       !afhds3::nb4MiniZSelected()
+#else
+                       true
+#endif
+                     ? STR_NB4_CANCEL : STR_NB4_FINISH,
                    [this]() { close(false); return 0; });
   }
 
@@ -329,10 +339,20 @@ class ModuleWindow : public Window
     }
   #endif
 
+    // With the Mini-Z module only what it can do is listed: its four channels
+    // are fixed, and it has no receiver record, failsafe or update here.
+#if defined(RADIO_NB4) && defined(AFHDS3)
+    const bool miniZ = moduleIdx == INTERNAL_MODULE && afhds3::nb4MiniZSelected();
+#else
+    constexpr bool miniZ = false;
+#endif
+
     // Channel Range
-    auto line = newLine(grid);
-    new StaticText(line, rect_t{}, STR_CHANNELRANGE);
-    chRange = new ModuleChannelRange(line, moduleIdx);
+    if (!miniZ) {
+      auto line = newLine(grid);
+      new StaticText(line, rect_t{}, STR_CHANNELRANGE);
+      chRange = new ModuleChannelRange(line, moduleIdx);
+    }
 
     // Failsafe
     fsLine = newLine(grid);
@@ -350,14 +370,10 @@ class ModuleWindow : public Window
         // LVGL may keep hidden editors alive. Merely reading cached values
         // must not trigger RF traffic from those parked screens.
         if (lv_obj_is_visible(lvobj)) afhds3::requestVersionInfo(INTERNAL_MODULE);
-        const auto v = afhds3::getModuleVersionInfo(INTERNAL_MODULE);
-        if (!v.valid || !v.firmwareKnown)
-          return std::string(v.unavailable ? STR_NB4_RF_VERSION_UNAVAILABLE : STR_NB4_LOADING);
-        // Normalize the 26-byte layout before displaying its application word.
-        char b[16];
-        snprintf(b, sizeof(b), "0x%lX", (unsigned long)v.firmwareVersion);
-        return std::string(b);
+        // Normalizes the 26-byte layout before displaying its application word.
+        return afhds3::nb4ModuleVersionText();
       });
+      if (!miniZ) {
       auto modelLine = newLine(grid);
       new StaticText(modelLine, rect_t{}, STR_NB4_RF_RECEIVER_MODEL);
       new DynamicText(modelLine, rect_t{}, []() {
@@ -388,6 +404,7 @@ class ModuleWindow : public Window
         nb4OpenRoute("settings/system/update");
         return 0;
       });
+      }
     }
 #endif
 
@@ -1011,7 +1028,11 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
   header->setTitle2(title2);
 #if defined(RADIO_NB4_FAMILY)
   header->setTitle(STR_NB4_RECEIVER);
+#if defined(RADIO_NB4) && defined(AFHDS3)
+  header->setTitle2(afhds3::nb4MiniZSelected() ? STR_NB4_PHY_MINIZ_FHSS : "AFHDS 3");
+#else
   header->setTitle2("AFHDS 3");
+#endif
 #endif
 
   body->setFlexLayout();
@@ -1027,6 +1048,25 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
   box->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_SMALL, LV_SIZE_CONTENT);
 
   ModuleData* md = &g_model.moduleData[moduleIdx];
+#if defined(RADIO_NB4) && defined(AFHDS3)
+  // One slot, two modules: the internal AFHDS3 one or the Mini-Z one in the
+  // grip. As in the stock menu both are always listed; the status line tells
+  // whether the chosen one answers.
+  auto moduleChoice = new Choice(
+      box, rect_t{},
+      std::vector<std::string>{STR_MODULE_PROTOCOLS[MODULE_TYPE_NONE],
+                               STR_MODULE_PROTOCOLS[MODULE_TYPE_FLYSKY_AFHDS3],
+                               STR_NB4_PHY_MINIZ_FHSS},
+      0, 2, []() { return int(afhds3::nb4RfMode()); });
+  moduleChoice->setAvailableHandler([](int mode) {
+    if (mode == afhds3::NB4_RF_OFF) return true;
+    // Never away from a car that is being driven.
+    if (mode == afhds3::NB4_RF_MINIZ)
+      return afhds3::nb4MiniZSelected() || !afhds3::isConnected(INTERNAL_MODULE);
+    return isInternalModuleAvailable(MODULE_TYPE_FLYSKY_AFHDS3);
+  });
+  (void)md;
+#else
   auto moduleChoice =
       new Choice(box, rect_t{}, STR_MODULE_PROTOCOLS, MODULE_TYPE_NONE,
                  MODULE_TYPE_COUNT - 1, GET_DEFAULT(md->type));
@@ -1036,6 +1076,7 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
     return moduleIdx == INTERNAL_MODULE ? isInternalModuleAvailable(moduleType)
                                         : isExternalModuleAvailable(moduleType);
   });
+#endif
 
   auto subTypeChoice = new ModuleSubTypeChoice(box, moduleIdx);
   auto moduleWindow = new ModuleWindow(body, moduleIdx);
@@ -1044,7 +1085,12 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
 
   // This needs to be after moduleWindow has been created
   moduleChoice->setSetValueHandler([=](int32_t newValue) {
+#if defined(RADIO_NB4) && defined(AFHDS3)
+    afhds3::nb4SelectRfMode(afhds3::Nb4RfMode(newValue));
+    header->setTitle2(afhds3::nb4MiniZSelected() ? STR_NB4_PHY_MINIZ_FHSS : "AFHDS 3");
+#else
     setModuleType(moduleIdx, newValue);
+#endif
 
     moduleWindow->updateModule();
     subTypeChoice->updateLayout();

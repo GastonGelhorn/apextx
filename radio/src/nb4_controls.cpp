@@ -8,6 +8,9 @@
 #include "nb4_racing.h"
 #include "nb4_model_compat.h"
 #include "hal/switch_driver.h"
+#if defined(RADIO_NB4) && defined(AFHDS3)
+#include "pulses/afhds3.h"
+#endif
 #include <atomic>
 SwitchHwPos boardSwitchGetPosition(uint8_t index);
 
@@ -31,6 +34,7 @@ struct Input {
   bool fired = false;
 };
 Input inputs[NB4_CONTROL_COUNT]; // used only by the timer task
+constexpr unsigned GYRO_COMMAND_BIT = 8; // above the five timer and lap commands
 
 uint8_t sanitize(uint8_t binding)
 {
@@ -48,6 +52,10 @@ bool nb4ControlIsNavigation(uint8_t action)
 bool nb4ControlCanHold(uint8_t action)
 {
   return action >= NB4_CONTROL_RUN_PAUSE && action <= NB4_CONTROL_UNDO;
+}
+bool nb4ControlIsGyro(uint8_t action)
+{
+  return action == NB4_CONTROL_GYRO_DOWN || action == NB4_CONTROL_GYRO_UP;
 }
 uint8_t nb4ControlBinding(unsigned index)
 {
@@ -172,6 +180,16 @@ void nb4ControlsFilter(uint32_t& keys, uint32_t& trims, uint8_t switches)
       else if (action >= NB4_CONTROL_ST_DOWN && action <= NB4_CONTROL_TH_UP)
         mappedTrims |= 1u << (action - NB4_CONTROL_ST_DOWN);
     }
+    if (settled && nb4ControlIsGyro(action)) {
+      // One step per press, then ten per second after half a second held.
+      const bool first = !input.fired;
+      input.fired = true;
+      if (input.duration < 60) ++input.duration;
+      else input.duration = 51;
+      if (first || input.duration == 60)
+        commands.fetch_or(1u << (GYRO_COMMAND_BIT + action - NB4_CONTROL_GYRO_DOWN));
+      continue;
+    }
     if (!settled || !nb4ControlCanHold(action)) continue;
     if (input.duration < 100) ++input.duration;
     if (!input.fired && (!(binding & NB4_CONTROL_LONG) || input.duration >= 60)) {
@@ -202,6 +220,18 @@ void nb4ControlsProcessCommands()
 {
   const uint16_t pending = commands.exchange(0);
   if (!pending || learning.load() || nb4ModelBlocked()) return;
+#if defined(RADIO_NB4) && defined(AFHDS3)
+  const int step = ((pending >> (GYRO_COMMAND_BIT + 1)) & 1) - ((pending >> GYRO_COMMAND_BIT) & 1);
+  if (step && afhds3::nb4MiniZSelected()) {
+    const int gain = afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN) + step;
+    if (gain < 0) AUDIO_TRIM_MIN();
+    else if (gain > afhds3::NB4_MINIZ_LEVEL_MAX) AUDIO_TRIM_MAX();
+    else {
+      afhds3::nb4SetMiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN, gain);
+      AUDIO_KEY_PRESS();
+    }
+  }
+#endif
   // Destructive commands have priority when two controls are pressed together.
   if (pending & (1u << (NB4_CONTROL_RESET - NB4_CONTROL_RUN_PAUSE))) {
     timerReset(0);

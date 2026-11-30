@@ -13,6 +13,8 @@ The target uses an STM32F429 with 2 MiB internal flash, external SDRAM, a
 | Power button / hold | PI11 active low / PI14 |
 | AFHDS3 UART | USART6, PC6 TX, PC7 RX, AF8, 1.5 Mbaud 8N1 |
 | AFHDS3 power | enabled PD11=1, PI8=1; disabled PD11=0, PI8=1 |
+| Mini-Z grip module UART | USART3, PB10 TX, PB11 RX, AF7, 1.5 Mbaud 8N1 |
+| Mini-Z grip module power | enabled PD11=0, PI8=0; disabled PD11=0, PI8=1 |
 | Haptic motor | PA8, TIM1 channel 1 |
 | Addressable LED | PH12, TIM5 channel 3, four WS2812 pixels |
 
@@ -29,6 +31,14 @@ small invalidations no longer force a near-full 320 x 480 copy.
 
 The AFHDS3 framing is addressless SLIP with a complement checksum. The selected
 route and electrical sequence are recorded in `rf/qualification.json`.
+
+The FS-RM005 Mini-Z FHSS module in the grip slot speaks the same framing. The
+two modules are never powered together: PD11 goes low before PI8 does. The
+grip module keeps repeating the last channel frame it received, so stopping RF
+always removes its power instead of only stopping the frames. Only the ready,
+state, mode, bind, channel and version commands may be sent to it; anything
+else, module updates in particular, is dropped in the transport. This route has
+been tested on an NB4+ with a Mini-Z MR-04 RWD, not on an original NB4.
 
 ## SPI NOR layout
 

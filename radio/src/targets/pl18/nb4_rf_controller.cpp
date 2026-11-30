@@ -49,6 +49,7 @@ bool bootApplied = false;
 bool shutdownApplied = false;
 volatile bool uartErrorPending = false;
 etx_module_state_t* activeTransport = nullptr;
+Nb4RfRoute activeRoute = Nb4RfRoute::Internal;
 
 void onUartError()
 {
@@ -149,12 +150,15 @@ bool Nb4RfController::prepare()
 }
 
 etx_module_state_t* Nb4RfController::startTransport(
-  uint8_t module, const etx_serial_init& baseParams)
+  uint8_t module, const etx_serial_init& baseParams, Nb4RfRoute route)
 {
   if (module != INTERNAL_MODULE || activeTransport || !prepare())
     return nullptr;
 
-  const auto& transport = nb4RfSelectedTransport();
+  // The route can only change while the RF slot is stopped and unpowered.
+  activeRoute = nb4RfMiniZAvailable() ? route : Nb4RfRoute::Internal;
+  const bool miniZ = activeRoute == Nb4RfRoute::MiniZ;
+  const auto& transport = nb4RfTransport(activeRoute);
   const auto& framing = nb4RfSelectedFraming();
   if (transport.baudrate == 0 || framing.framing == Nb4RfFraming::Unknown ||
       framing.cadenceUs == 0) {
@@ -166,7 +170,8 @@ etx_module_state_t* Nb4RfController::startTransport(
   params.baudrate = transport.baudrate;
   params.polarity = framing.uartInverted ? ETX_Pol_Inverted : ETX_Pol_Normal;
   activeTransport =
-    modulePortInitSerial(module, ETX_MOD_PORT_UART, &params, false);
+    modulePortInitSerial(module, miniZ ? ETX_MOD_PORT_UART2 : ETX_MOD_PORT_UART,
+                         &params, false);
   if (!activeTransport) {
     trip(Nb4RfFault::UartInitFailed);
     return nullptr;
@@ -177,7 +182,14 @@ etx_module_state_t* Nb4RfController::startTransport(
   // shared STM32 serial driver clears PUPDR during init, so restore these
   // electrical settings afterwards on every start, including recovery from
   // UART faults.
-  for (gpio_t pin : {INTMODULE_TX_GPIO, INTMODULE_RX_GPIO}) {
+  gpio_t pins[] = {INTMODULE_TX_GPIO, INTMODULE_RX_GPIO};
+  #if defined(NB4_MINIZ_USART)
+  if (miniZ) {
+    pins[0] = NB4_MINIZ_TX_GPIO;
+    pins[1] = NB4_MINIZ_RX_GPIO;
+  }
+  #endif
+  for (gpio_t pin : pins) {
     auto port = gpio_get_port(pin);
     const auto mask = 1u << gpio_get_pin(pin);
     LL_GPIO_SetPinOutputType(port, mask, LL_GPIO_OUTPUT_PUSHPULL);
@@ -218,8 +230,10 @@ void Nb4RfController::setEnabled(bool requested)
     return;
   }
 
-  if (apply(requested ? kNb4QualifiedHardwareProfile.enable
-                      : kNb4QualifiedHardwareProfile.disable)) {
+  const auto& enable = activeRoute == Nb4RfRoute::MiniZ
+                         ? kNb4RfMiniZEnable
+                         : kNb4QualifiedHardwareProfile.enable;
+  if (apply(requested ? enable : kNb4QualifiedHardwareProfile.disable)) {
     enabled = requested;
   } else {
     trip(Nb4RfFault::InvalidElectricalSequence);
@@ -237,6 +251,9 @@ bool Nb4RfController::servicePendingFault()
 {
   if (!uartErrorPending) return false;
   uartErrorPending = false;
+  // Plugging or powering the grip module disturbs its line. Damaged frames
+  // fail their checksum and a silent module is reported by the protocol.
+  if (activeTransport && activeRoute == Nb4RfRoute::MiniZ) return false;
   trip(Nb4RfFault::UartError);
   return true;
 }
@@ -272,6 +289,11 @@ void Nb4RfController::shutdown()
   enabled = false;
   bootApplied = false;
   uartErrorPending = false;
+}
+
+Nb4RfRoute Nb4RfController::getRoute()
+{
+  return activeRoute;
 }
 
 Nb4RfFault Nb4RfController::getFault()

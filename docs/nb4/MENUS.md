@@ -136,6 +136,20 @@ An overwritten template is retained as .previous. Only personal templates offer
 Delete, with confirmation; built-in templates are not deletable from this page.
 Storage errors are shown, not silently treated as success.
 
+## Mini-Z FHSS
+
+The Mode choice of Receiver & RF selects, per car, the internal AFHDS3 module
+or an FS-RM005 Mini-Z module in the grip slot. The choice is refused while a
+receiver is connected. With Mini-Z FHSS the page only lists what that module
+can do: bind, steering force, gyro gain and the module version. Telemetry,
+failsafe, receiver options and RF updates stay hidden.
+
+The radio gets no answer from the car, so binding is ended by hand once the LED
+of the car stays on. The car stores the position of its front wheels as centre
+while it binds. Steering force and gyro gain are values for the car electronics
+(0-100, default 62), not endpoints; gyro gain can also be changed with the
+"Mini-Z gyro" button functions.
+
 ## Controls and racing
 
 Controls separates Trims, Button functions, Channel assignment, Switch response

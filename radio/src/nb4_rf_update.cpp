@@ -132,6 +132,8 @@ bool assetVerified(unsigned index) {
   return ok && !memcmp(digest, rfImages[index].sha256, 32);
 }
 RfUpdateIdentity snapshot(bool receiver) {
+  // The catalog only describes the internal module and its receivers.
+  if (afhds3::nb4MiniZActive()) return {};
   const auto module = afhds3::getModuleVersionInfo(0);
   const auto rx = afhds3::getReceiverVersionInfo(0);
   uint32_t car = 2166136261u;

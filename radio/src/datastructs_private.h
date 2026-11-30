@@ -962,6 +962,8 @@ PACK(struct ModelData {
 #if defined(RADIO_NB4)
   // Versioned receiver identity and PWM options, persisted independently per car.
   uint8_t nb4RfSettings[196];
+  // Mini-Z FHSS steering force and gyro gain, value + 1; 0 means default.
+  uint8_t nb4MiniZ[2];
 #endif
 #endif
 

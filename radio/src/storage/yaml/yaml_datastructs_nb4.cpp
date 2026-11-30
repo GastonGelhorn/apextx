@@ -945,6 +945,7 @@ static const struct YamlNode struct_ModelData[] = {
   YAML_ARRAY("nb4Bindings", 8, 12, struct_unsigned_8, NULL),
   YAML_UNSIGNED( "nb4ScreenVersion", 8 ),
   YAML_ARRAY("nb4RfSettings", 8, 196, struct_unsigned_8, NULL),
+  YAML_ARRAY("nb4MiniZ", 8, 2, struct_unsigned_8, NULL),
   YAML_END
 };
 static const struct YamlNode struct_PartialModel[] = {

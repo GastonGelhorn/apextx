@@ -83,6 +83,14 @@ enum RX_CMDRESULT: uint8_t
   RXINVALID=3,
 };
 
+#if defined(RADIO_NB4)
+// While the Mini-Z grip module is addressed only the commands needed to drive,
+// bind and identify it may leave the radio. Nothing that could start its
+// firmware update or write to it passes, whoever asks for it.
+bool nb4CommandAllowed(COMMAND command);
+bool nb4MiniZActive();
+#endif
+
 // one byte frames for request queue
 struct Frame {
   enum COMMAND command;
@@ -219,6 +227,9 @@ class Transport
    */
   uint16_t repeatCount;
   uint16_t maxResponseRetries;
+#if defined(RADIO_NB4)
+  bool lastWasAck = false;
+#endif
   uint8_t pendingIndex;
   COMMAND pendingCommand;
   FRAME_TYPE pendingType;

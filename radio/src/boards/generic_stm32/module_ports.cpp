@@ -72,6 +72,24 @@ static const stm32_usart_t intmoduleUSART = {
 
 DEFINE_STM32_SERIAL_PORT(InternalModule, intmoduleUSART, INTMODULE_FIFO_SIZE, 0);
 
+#if defined(NB4_MINIZ_USART)
+static const stm32_usart_t nb4MiniZUSART = {
+  .USARTx = NB4_MINIZ_USART,
+  .txGPIO = NB4_MINIZ_TX_GPIO,
+  .rxGPIO = NB4_MINIZ_RX_GPIO,
+  .IRQn = NB4_MINIZ_USART_IRQn,
+  .IRQ_Prio = INTMODULE_USART_IRQ_PRIORITY,
+  .txDMA = NB4_MINIZ_DMA,
+  .txDMA_Stream = NB4_MINIZ_DMA_STREAM,
+  .txDMA_Channel = NB4_MINIZ_DMA_CHANNEL,
+  .rxDMA = NB4_MINIZ_RX_DMA,
+  .rxDMA_Stream = NB4_MINIZ_RX_DMA_STREAM,
+  .rxDMA_Channel = NB4_MINIZ_RX_DMA_CHANNEL,
+};
+
+DEFINE_STM32_SERIAL_PORT(Nb4MiniZModule, nb4MiniZUSART, INTMODULE_FIFO_SIZE, 0);
+#endif
+
 #else // INTMODULE_USART
 
 #include "stm32_pulse_driver.h"
@@ -422,6 +440,15 @@ static const etx_module_port_t _internal_ports[] = {
     .drv = { .serial = &STM32SerialDriver },
     .hw_def = REF_STM32_SERIAL_PORT(InternalModule),
   },
+#if defined(NB4_MINIZ_USART)
+  {
+    .port = ETX_MOD_PORT_UART2,
+    .type = ETX_MOD_TYPE_SERIAL,
+    .dir_flags = ETX_MOD_DIR_TX_RX | ETX_MOD_FULL_DUPLEX,
+    .drv = { .serial = &STM32SerialDriver },
+    .hw_def = REF_STM32_SERIAL_PORT(Nb4MiniZModule),
+  },
+#endif
 #else // INTMODULE_USART
   {
     .port = ETX_MOD_PORT_SOFT_INV,

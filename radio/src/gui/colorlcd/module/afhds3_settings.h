@@ -23,6 +23,7 @@
 
 #include "window.h"
 #include "choice.h"
+#include "numberedit.h"
 #include "module_setup.h"
 
 struct ModuleData;
@@ -39,6 +40,9 @@ class AFHDS3Settings : public Window, public ModuleOptions
   Window* afhds3TypeLabel = nullptr;
   Window* afhds3TypeForm = nullptr;
   Choice *afhds3PhyMode = nullptr;
+  Window* miniZLines[2] = {};
+  NumberEdit* gyroEdit = nullptr;
+  uint8_t gyroShown = 0xff;
   Choice *afhds3Emi = nullptr;
   Choice *afhds3RfPower = nullptr;
   void hideAFHDS3Options();
