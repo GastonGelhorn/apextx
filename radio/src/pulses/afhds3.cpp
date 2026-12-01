@@ -543,9 +543,18 @@ Nb4RfMode nb4RfMode()
   return nb4MiniZSelected() ? NB4_RF_MINIZ : NB4_RF_AFHDS3;
 }
 
-void nb4SelectRfMode(Nb4RfMode mode)
+bool nb4CanSelectRfMode(Nb4RfMode mode)
 {
-  if (mode == nb4RfMode()) return;
+  if (mode == NB4_RF_MINIZ)
+    return nb4::nb4RfMiniZAvailable() &&
+           (nb4MiniZSelected() || !isConnected(INTERNAL_MODULE));
+  return mode == NB4_RF_OFF || mode == NB4_RF_AFHDS3;
+}
+
+bool nb4SelectRfMode(Nb4RfMode mode)
+{
+  if (mode == nb4RfMode()) return true;
+  if (!nb4CanSelectRfMode(mode)) return false;
   auto& module = g_model.moduleData[INTERNAL_MODULE];
   if (mode == NB4_RF_OFF) {
     setModuleType(INTERNAL_MODULE, MODULE_TYPE_NONE);
@@ -560,6 +569,7 @@ void nb4SelectRfMode(Nb4RfMode mode)
                                                       : CLASSIC_FLCR1_18CH;
   }
   SET_DIRTY();
+  return true;
 }
 
 // A receiver or module recovery always talks to the internal module, no matter
@@ -731,10 +741,12 @@ void ProtoState::getStatusString(char* buffer) const
     default: break;
   }
   if (nb4Error) { strcpy(buffer, nb4Error()); return; }
+  if (nb4MiniZ && miniZLost.load()) {
+    strcpy(buffer, STR_NB4_RF_MODULE_NOT_RESPONDING);
+    return;
+  }
   if (nb4MiniZ && nb4Stage == Nb4Stage::Active) {
-    strcpy(buffer, miniZLost.load() ? STR_NB4_RF_MODULE_NOT_RESPONDING
-                   : nb4Binding ? STR_NB4_RF_STATE_BINDING
-                                : STR_NB4_MINIZ_ACTIVE);
+    strcpy(buffer, nb4Binding ? STR_NB4_RF_STATE_BINDING : STR_NB4_MINIZ_ACTIVE);
     return;
   }
   if (nb4Stage == Nb4Stage::Pages) {
@@ -1069,7 +1081,8 @@ void ProtoState::nb4Fail(Nb4Str message)
   resetVersions();
   nb4Error = message;
   nb4Stage = Nb4Stage::Failed;
-  nb4Pending = 0xff; // Send standby on the mixer task, not from the RX task.
+  nb4Pending = 0xff; // Stop RF on the mixer task, which owns the hardware.
+  if (nb4MiniZ) miniZLost = true;
   cfg.others.isConnected = false;
   cfg.others.lastUpdated = get_tmr10ms();
   nb4FailedAt = get_tmr10ms();
@@ -1078,6 +1091,15 @@ void ProtoState::nb4Fail(Nb4Str message)
 
 void ProtoState::setupNb4Frame()
 {
+  if (nb4MiniZ && nb4Stage == Nb4Stage::Failed && nb4Pending == 0xff &&
+      nb4MiniZAnswered) {
+    // The RM005 repeats its last throttle command if serial stops. Cut power
+    // before waiting for a restart, even if the restart cannot be queued yet.
+    modulePortSetPower(module_index, false);
+    nb4Pending = 0;
+    trsp.clear();
+    return;
+  }
   // Checked before anything is sent: a frame for one module must never reach
   // the other one. The restart powers the slot off before the route changes.
   if (nb4::Nb4RfController::getRoute() != nb4WantedRoute()) {
@@ -1208,17 +1230,16 @@ void ProtoState::setupNb4Frame()
       trsp.clear();
       nb4Pending = 0;
     }
-    // A state poll timing out while driving must not stop channel streaming.
-    // Configuration failures, however, must never be reported as a bind.
+    // Tolerate an occasional missed state poll. The RM005 needs a power
+    // cycle if the command path stays unresponsive.
     else if (nb4Stage == Nb4Stage::Active &&
              (nb4Pending == MODULE_STATE || nb4Pending == SEND_COMMAND)) {
-      trsp.clear();
-      // Channels keep flowing, so a module that is plugged in again resumes.
       if (nb4MiniZ && nb4Pending == MODULE_STATE &&
           ++nb4MissedPolls >= NB4_MINIZ_LOST_POLLS) {
-        nb4MissedPolls = NB4_MINIZ_LOST_POLLS;
-        miniZLost = true;
+        nb4Fail(NB4_STR(RF_MODULE_NOT_RESPONDING));
+        return;
       }
+      trsp.clear();
       nb4Pending = 0;
       state = STATE_SYNC_RUNNING;
       cfg.others.isConnected = false;
@@ -1380,9 +1401,15 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
       return true;
     }
     if (data[0] <= STATE_READY) state = (ModuleState)data[0];
-    if (nb4MiniZ) {
+    if (nb4MiniZ && reply && nb4Pending == MODULE_STATE) {
+      // Unsolicited status may arrive even if the module cannot hear us.
+      // Only a reply to our poll proves that the outgoing path works.
+      const bool running = data[0] == STATE_SYNC_RUNNING || data[0] == STATE_SYNC_DONE;
+      if (nb4Stage == Nb4Stage::Active && !nb4Binding && !running) {
+        nb4Fail(NB4_STR(RF_MODULE_NOT_RESPONDING));
+        return true;
+      }
       nb4MissedPolls = 0;
-      miniZLost = false;
     }
     if (reply) nb4Pending = 0;
     cfg.others.isConnected = isConnected();
@@ -1425,10 +1452,7 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
             nb4Fail(NB4_STR(RF_MODULE_NOT_READY));
         } else {
           state = STATE_READY;
-          if (nb4MiniZ) {
-            miniZLost = false;
-            nb4MiniZAnswered = true;
-          }
+          if (nb4MiniZ) nb4MiniZAnswered = true;
           nb4Stage = Nb4Stage::Standby;
           // The module (re)booted: read its version again on the next run.
           resetVersions();
@@ -1447,6 +1471,7 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
         } else if (nb4Stage == Nb4Stage::Run) {
           state = STATE_SYNC_RUNNING;
           nb4Stage = Nb4Stage::Active;
+          if (nb4MiniZ) miniZLost = false;
           if (cfg.version) setIbusType(cfg.v1.NewPortTypes);
           else memset(ibus_type, SES_NPT_IBUS1_IN, sizeof(ibus_type));
         }
@@ -1470,6 +1495,7 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
           nb4Fail(NB4_STR(RF_BIND_REJECTED));
         } else {
           nb4Stage = Nb4Stage::Active;
+          if (nb4MiniZ) miniZLost = false;
           if (state != STATE_SYNC_DONE) state = STATE_BINDING;
         }
         break;
@@ -1571,6 +1597,7 @@ void ProtoState::init(uint8_t moduleIndex, void* buffer,
   trsp.init(buffer, mod_st, fAddr);
 #if defined(RADIO_NB4)
   nb4MiniZ = nb4::Nb4RfController::getRoute() == nb4::Nb4RfRoute::MiniZ;
+  if (!nb4MiniZ) miniZLost = false;
   nb4MissedPolls = 0;
   nb4MiniZAnswered = false;
   hardFaulted = false;

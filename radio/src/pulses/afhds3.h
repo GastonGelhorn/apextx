@@ -74,13 +74,14 @@ enum Nb4MiniZLevel : uint8_t { NB4_MINIZ_STEERING_FORCE, NB4_MINIZ_GYRO_GAIN };
 bool nb4MiniZSelected();
 // The grip module is the one being addressed right now.
 bool nb4MiniZActive();
-// The grip module was answering and stopped, or never answered.
+// The grip module failed to respond or is still recovering from a fault.
 bool nb4MiniZLost();
 enum Nb4RfMode : uint8_t { NB4_RF_OFF, NB4_RF_AFHDS3, NB4_RF_MINIZ };
 Nb4RfMode nb4RfMode();
 // Switching between the two modules keeps the car settings and the bound
 // AFHDS3 receiver; only turning RF off or on resets them, as before.
-void nb4SelectRfMode(Nb4RfMode mode);
+bool nb4CanSelectRfMode(Nb4RfMode mode);
+bool nb4SelectRfMode(Nb4RfMode mode);
 uint8_t nb4MiniZLevel(Nb4MiniZLevel which);
 void nb4SetMiniZLevel(Nb4MiniZLevel which, uint8_t value);
 #endif

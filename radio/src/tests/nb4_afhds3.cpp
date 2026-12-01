@@ -1260,6 +1260,7 @@ class Nb4MiniZ : public Nb4Afhds3Bind {
   void run() {
     restart();
     ASSERT_EQ(nb4::Nb4RfController::getRoute(), nb4::Nb4RfRoute::MiniZ);
+    modulePortSetPower(0, true);
     auto f = next(); ASSERT_EQ(f.command, MODULE_READY);
     ASSERT_EQ(f.frameType, REQUEST_GET_DATA); ack(f, 2);
     standbyAndRun();
@@ -1390,26 +1391,58 @@ TEST_F(Nb4MiniZ, ForeignFramesCannotReplaceTheSavedReceiver) {
   EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
 }
 
-TEST_F(Nb4MiniZ, RemovedModuleIsReportedAndChannelsKeepFlowing) {
+TEST_F(Nb4MiniZ, UnansweredPollsCutPowerEvenWhenStatusNotificationsArrive) {
   run();
-  unsigned channels = 0;
-  for (unsigned i = 0; i < 400; ++i) {
+  ASSERT_TRUE(modulePortPowered(0));
+  channelOutputs[1] = 1024;
+  ASSERT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  for (unsigned i = 0; i < 200 && modulePortPowered(0); ++i) {
     ++g_tmr10ms;
-    const auto f = next();
-    if (f.command == CHANNELS_FAILSAFE_DATA) ++channels;
+    receive(MODULE_STATE, {3}, 81, REQUEST_SET_NO_RESP);
+    ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
   }
+  EXPECT_FALSE(modulePortPowered(0));
   EXPECT_TRUE(nb4MiniZLost());
-  EXPECT_GT(channels, 50u);
+  for (unsigned i = 0; i < 10; ++i) EXPECT_TRUE(silent());
   char status[64]; getStatusString(0, status);
   EXPECT_STREQ(status, STR_NB4_RF_MODULE_NOT_RESPONDING);
-  for (unsigned i = 0; i < 100 && nb4MiniZLost(); ++i) {
-    ++g_tmr10ms;
-    const auto f = next();
-    if (f.command == MODULE_STATE) ack(f, 3);
-  }
+}
+
+TEST_F(Nb4MiniZ, StandbyReplyRequiresPowerCycleAndFullHandshake) {
+  run();
+  g_tmr10ms += 20;
+  auto poll = next(); ASSERT_EQ(poll.command, MODULE_STATE);
+  ack(poll, 5); // The module rebooted and is back in standby.
+  EXPECT_TRUE(silent());
+  ASSERT_FALSE(modulePortPowered(0));
+  ASSERT_TRUE(nb4MiniZLost());
+
+  // Simulate the asynchronous restart after the power has been off.
+  restart();
+  modulePortSetPower(0, true);
+  auto ready = next(); ASSERT_EQ(ready.command, MODULE_READY);
+  ack(ready, 2);
+  EXPECT_TRUE(nb4MiniZLost());
+  auto standby = next(); ASSERT_EQ(standby.command, MODULE_MODE);
+  ASSERT_EQ(standby.value, 1); ack(standby, 2);
+  EXPECT_TRUE(nb4MiniZLost());
+  auto start = next(); ASSERT_EQ(start.command, MODULE_MODE);
+  ASSERT_EQ(start.value, 2); ack(start, 2);
   EXPECT_FALSE(nb4MiniZLost());
-  getStatusString(0, status);
-  EXPECT_STREQ(status, STR_NB4_MINIZ_ACTIVE);
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+}
+
+TEST_F(Nb4MiniZ, ReceiverThatConnectsAfterOpeningMenuPreventsModeChange) {
+  g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;
+  restart();
+  start(false);
+  pages(false);
+  auto run = next(); ASSERT_EQ(run.command, MODULE_MODE); ack(run, 2);
+  ASSERT_TRUE(nb4CanSelectRfMode(NB4_RF_MINIZ));
+  receive(MODULE_STATE, {4}, 81, REQUEST_SET_NO_RESP);
+  ASSERT_TRUE(afhds3::isConnected(0));
+  EXPECT_FALSE(nb4SelectRfMode(NB4_RF_MINIZ));
+  EXPECT_EQ(nb4RfMode(), NB4_RF_AFHDS3);
 }
 
 TEST_F(Nb4MiniZ, UartNoiseOfAPluggableModuleDoesNotStopRf) {

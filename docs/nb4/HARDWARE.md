@@ -35,7 +35,10 @@ route and electrical sequence are recorded in `rf/qualification.json`.
 The FS-RM005 Mini-Z FHSS module in the grip slot speaks the same framing. The
 two modules are never powered together: PD11 goes low before PI8 does. The
 grip module keeps repeating the last channel frame it received, so stopping RF
-always removes its power instead of only stopping the frames. Only the ready,
+always removes its power instead of only stopping the frames. Five consecutive
+unanswered status polls or a reply outside run mode while driving cut power.
+The radio waits before restarting the module and resumes channel output after
+completing the ready, standby and run handshake. Only the ready,
 state, mode, bind, channel and version commands may be sent to it; anything
 else, module updates in particular, is dropped in the transport. This route has
 been tested on an NB4+ with a Mini-Z MR-04 RWD, not on an original NB4.

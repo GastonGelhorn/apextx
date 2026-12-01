@@ -352,11 +352,11 @@ void Transport::sendBuffer()
     acknowledgements.skip();
     ack = acknowledgements.getCommand();
   }
-#endif
   // Acknowledgements go first, but must not starve our own request while the
   // grip module keeps asking: its retries are counted whether sent or not.
   if (ack && nb4MiniZActive() && lastWasAck && trsp.getFrameSize()) ack = nullptr;
   lastWasAck = ack != nullptr;
+#endif
   if (ack) {
     FrameTransport frame;
     frame.init(ackBuffer, trsp.frameAddress, trsp.omitAddress, sizeof(ackBuffer));

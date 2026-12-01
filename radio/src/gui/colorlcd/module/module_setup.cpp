@@ -1059,11 +1059,9 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
                                STR_NB4_PHY_MINIZ_FHSS},
       0, 2, []() { return int(afhds3::nb4RfMode()); });
   moduleChoice->setAvailableHandler([](int mode) {
-    if (mode == afhds3::NB4_RF_OFF) return true;
-    // Never away from a car that is being driven.
-    if (mode == afhds3::NB4_RF_MINIZ)
-      return afhds3::nb4MiniZSelected() || !afhds3::isConnected(INTERNAL_MODULE);
-    return isInternalModuleAvailable(MODULE_TYPE_FLYSKY_AFHDS3);
+    return afhds3::nb4CanSelectRfMode(afhds3::Nb4RfMode(mode)) &&
+           (mode != afhds3::NB4_RF_AFHDS3 ||
+            isInternalModuleAvailable(MODULE_TYPE_FLYSKY_AFHDS3));
   });
   (void)md;
 #else
@@ -1086,7 +1084,10 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
   // This needs to be after moduleWindow has been created
   moduleChoice->setSetValueHandler([=](int32_t newValue) {
 #if defined(RADIO_NB4) && defined(AFHDS3)
-    afhds3::nb4SelectRfMode(afhds3::Nb4RfMode(newValue));
+    if (!afhds3::nb4SelectRfMode(afhds3::Nb4RfMode(newValue))) {
+      new MessageDialog(STR_NB4_RECEIVER, STR_TURN_OFF_RECEIVER);
+      return;
+    }
     header->setTitle2(afhds3::nb4MiniZSelected() ? STR_NB4_PHY_MINIZ_FHSS : "AFHDS 3");
 #else
     setModuleType(moduleIdx, newValue);

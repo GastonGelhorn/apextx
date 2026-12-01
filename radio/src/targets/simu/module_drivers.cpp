@@ -24,6 +24,9 @@
 #include "hal/module_port.h"
 #include "dataconstants.h"
 #include "debug.h"
+#if defined(RADIO_NB4)
+#include "targets/pl18/nb4_rf_controller.h"
+#endif
 
 void intmoduleStop() {}
 void intmoduleFifoError() {}
@@ -181,7 +184,11 @@ const etx_module_port_t _internal_ports[] = {
 
 static const etx_module_t _internal_module = {
   .ports = _internal_ports,
+#if defined(RADIO_NB4)
+  .set_pwr = [](uint8_t enabled) { nb4::Nb4RfController::setEnabled(enabled); },
+#else
   .set_pwr = nullptr,
+#endif
   .set_bootcmd = nullptr,
   .n_ports = DIM(_internal_ports),
 };
