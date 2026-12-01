@@ -26,8 +26,8 @@ class Nb4AuxWidget : public Nb4AdaptiveWidget
     lv_obj_set_style_bg_opa(lvobj, LV_OPA_COVER, 0);
     if (w < 240 || h < 88) {
       const auto font = fontForChars(w - 8, 9, h / 2);
-      new DynamicNumber<int16_t>(this,{0,0,w,h/2},[](){return channelPct(2);},COLOR_THEME_PRIMARY1_INDEX,font|CENTERED,"CH3 ","%");
-      new DynamicNumber<int16_t>(this,{0,h/2,w,h/2},[](){return channelPct(3);},COLOR_THEME_PRIMARY1_INDEX,font|CENTERED,"CH4 ","%");
+      new DynamicNumber(DN_SIGNED, this,{0,0,w,h/2},[](){return channelPct(2);},COLOR_THEME_PRIMARY1_INDEX,font|CENTERED,"CH3 ","%");
+      new DynamicNumber(DN_SIGNED, this,{0,h/2,w,h/2},[](){return channelPct(3);},COLOR_THEME_PRIMARY1_INDEX,font|CENTERED,"CH4 ","%");
       return;
     }
     // Side by side in a short zone, stacked otherwise.
@@ -42,7 +42,7 @@ class Nb4AuxWidget : public Nb4AdaptiveWidget
       const coord_t bx = x + PAD + 44, bw = cw - PAD * 2 - 44 - 46;
       bars[i].build(lvobj, bx, y + ch / 2 - 5, bw < 20 ? 20 : bw, 10, color);
       const uint8_t channel = 2 + i;
-      new DynamicNumber<int16_t>(this, {(coord_t)(x + cw - PAD - 44), (coord_t)(y + (ch - 21) / 2), 44, 21},
+      new DynamicNumber(DN_SIGNED, this, {(coord_t)(x + cw - PAD - 44), (coord_t)(y + (ch - 21) / 2), 44, 21},
                                  [channel]() { return channelPct(channel); },
                                  COLOR_THEME_PRIMARY1_INDEX, FONT(STD) | RIGHT);
     }

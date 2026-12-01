@@ -30,15 +30,11 @@
 // form grid
 static const lv_coord_t line_col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(1),
                                           LV_GRID_TEMPLATE_LAST};
-static const lv_coord_t line_row_dsc[] = {LV_GRID_CONTENT,
-                                          LV_GRID_TEMPLATE_LAST};
 
 #else
 
 // form grid
 static const lv_coord_t line_col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(2),
-                                          LV_GRID_TEMPLATE_LAST};
-static const lv_coord_t line_row_dsc[] = {LV_GRID_CONTENT,
                                           LV_GRID_TEMPLATE_LAST};
 
 #endif
@@ -61,7 +57,7 @@ void ScreenUserInterfacePage::build(Window* window)
   lv_label_set_long_mode(help->getLvObj(), LV_LABEL_LONG_WRAP);
 #endif
 
-  FlexGridLayout grid(line_col_dsc, line_row_dsc, PAD_TINY);
+  FlexGridLayout grid(line_col_dsc, PAD_TINY);
 
   // Top Bar
   auto line = window->newLine(grid);

@@ -45,7 +45,7 @@ class Nb4ThrSplitWidget : public Nb4TrimWidget
       fills[i] = rectangle(lvobj, x[i] + 2, bottom, colW - 4, 0, inks[i], 2);
       colX[i] = x[i];
     }
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {PAD, (coord_t)(h - PAD - fh), (coord_t)(w - PAD * 2), fh},
         []() { return channelPct(g_model.nb4Racing.throttleChannel); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");

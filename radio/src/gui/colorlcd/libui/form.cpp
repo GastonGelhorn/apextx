@@ -20,6 +20,26 @@
 
 #include "etx_lv_theme.h"
 
+const lv_coord_t default_row_dsc[] = {LV_GRID_CONTENT, LV_GRID_CONTENT,
+                                     LV_GRID_TEMPLATE_LAST};
+
+FlexGridLayout::FlexGridLayout(const lv_coord_t col_dsc[],
+                PaddingSize padding) :
+    FlexGridLayout(col_dsc, default_row_dsc, padding)
+{
+}
+
+FlexGridLayout::FlexGridLayout(const lv_coord_t col_dsc[],
+                               const lv_coord_t row_dsc[], PaddingSize padding) :
+    col_dsc(col_dsc), row_dsc(row_dsc), padding(padding)
+{
+}
+
+FlexGridLayout::FlexGridLayout(const FlexGridLayout& g) :
+    FlexGridLayout(g.col_dsc, g.row_dsc, g.padding)
+{
+}
+
 void FlexGridLayout::apply(Window* w)
 {
   w->padAll(padding);
@@ -36,6 +56,31 @@ void FlexGridLayout::add(Window* w)
   if (col_dsc && row_dsc) {
     lv_obj_set_grid_cell(w->getLvObj(), LV_GRID_ALIGN_START, col_pos, col_span,
                          LV_GRID_ALIGN_CENTER, row_pos, row_span);
+  }
+}
+
+void FlexGridLayout::resetPos()
+{
+  col_pos = 0;
+  row_pos = 0;
+}
+
+void FlexGridLayout::nextColumn()
+{
+  col_pos += col_span;
+}
+
+void FlexGridLayout::nextRow()
+{
+  row_pos += row_span;
+  col_pos = 0;
+}
+
+void FlexGridLayout::nextCell()
+{
+  nextColumn();
+  if (col_dsc[col_pos] == LV_GRID_TEMPLATE_LAST) {
+    nextRow();
   }
 }
 

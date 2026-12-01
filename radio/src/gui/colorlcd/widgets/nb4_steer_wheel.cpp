@@ -63,7 +63,7 @@ class Nb4SteerWheelWidget : public Nb4TrimWidget
       f = fontForChars(w - PAD * 2, 5, h - cy - r - 12);
       pr = {0, (coord_t)(cy + r + 6), w, fontHeight(f)};
     }
-    pct = new DynamicNumber<int16_t>(this, pr, []() { return channelPct(g_model.nb4Racing.steeringChannel); },
+    pct = new DynamicNumber(DN_SIGNED, this, pr, []() { return channelPct(g_model.nb4Racing.steeringChannel); },
                                      COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");
     last = INT16_MIN;
     update();

@@ -50,7 +50,7 @@ class Nb4ThrGaugeWidget : public Nb4TrimWidget
 
     const LcdFlags f = fontForChars(r * 6 / 5, 4, r / 2 + 8);
     const coord_t fh = fontHeight(f);
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {(coord_t)(cx - r * 3 / 5), (coord_t)(cy - fh), (coord_t)(r * 6 / 5), fh},
         []() { return (int16_t)abs(channelPct(g_model.nb4Racing.throttleChannel)); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED);
