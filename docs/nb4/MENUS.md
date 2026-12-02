@@ -147,8 +147,10 @@ failsafe, receiver options and RF updates stay hidden.
 The radio gets no answer from the car, so binding is ended by hand once the LED
 of the car stays on. The car stores the position of its front wheels as centre
 while it binds. Steering force and gyro gain are values for the car electronics
-(0-100, default 62), not endpoints; gyro gain can also be changed with the
-"Mini-Z gyro" button functions.
+(0-100, default 62), not endpoints. In **Controls > Button functions > Mini-Z**,
+assign the plus or minus action for gyro gain or steering force to a physical
+button. Each press changes the value by one, and holding the button repeats.
+The Receiver & RF page reflects the new value while it is open.
 
 ## Controls and racing
 

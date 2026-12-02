@@ -41,8 +41,10 @@ class AFHDS3Settings : public Window, public ModuleOptions
   Window* afhds3TypeForm = nullptr;
   Choice *afhds3PhyMode = nullptr;
   Window* miniZLines[2] = {};
-  NumberEdit* gyroEdit = nullptr;
-  uint8_t gyroShown = 0xff;
+#if defined(RADIO_NB4)
+  NumberEdit* miniZEdits[2] = {};
+  uint8_t miniZShown[2] = {0xff, 0xff};
+#endif
   Choice *afhds3Emi = nullptr;
   Choice *afhds3RfPower = nullptr;
   void hideAFHDS3Options();

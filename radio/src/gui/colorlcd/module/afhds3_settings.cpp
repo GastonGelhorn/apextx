@@ -126,11 +126,9 @@ AFHDS3Settings::AFHDS3Settings(Window* parent, const FlexGridLayout& g,
     const auto level = afhds3::Nb4MiniZLevel(i);
     miniZLines[i] = line = newLine(grid);
     new StaticText(line, rect_t{}, miniZNames[i]);
-    auto edit = new NumberEdit(line, rect_t{}, 0, afhds3::NB4_MINIZ_LEVEL_MAX,
+    miniZEdits[i] = new NumberEdit(line, rect_t{}, 0, afhds3::NB4_MINIZ_LEVEL_MAX,
         [=]() { return afhds3::nb4MiniZLevel(level); },
         [=](int32_t value) { afhds3::nb4SetMiniZLevel(level, value); });
-    // The gyro gain can also be changed by a control, see Assignments.
-    if (level == afhds3::NB4_MINIZ_GYRO_GAIN) gyroEdit = edit;
   }
 #endif
 
@@ -210,10 +208,15 @@ void AFHDS3Settings::checkEvents()
     update();
   }
 #if defined(RADIO_NB4)
-  // Follow a control that changes the gain while the page is open.
-  if (gyroEdit && afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN) != gyroShown) {
-    gyroShown = afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN);
-    gyroEdit->update();
+  // Both levels can change while this page is open via assigned buttons.
+  if (afhds3::nb4MiniZSelected()) {
+    for (unsigned i = 0; i < DIM(miniZEdits); ++i) {
+      auto value = afhds3::nb4MiniZLevel(afhds3::Nb4MiniZLevel(i));
+      if (value != miniZShown[i]) {
+        miniZShown[i] = value;
+        miniZEdits[i]->update();
+      }
+    }
   }
 #endif
   Window::checkEvents();

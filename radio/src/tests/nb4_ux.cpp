@@ -1970,6 +1970,49 @@ TEST(Nb4Ux, ReceiverVersionReadoutsFitAllLanguagesAndBothOrientations)
   }
 }
 
+TEST(Nb4Ux, MiniZButtonFunctionsHaveTheirOwnCategory)
+{
+  Scene scene;
+  nb4AcceptNewCarModel();
+  ViewMain::instance();
+  nb4ControlSetBinding(4, NB4_CONTROL_GYRO_UP);
+  nb4OpenControlAssignment(4);
+  render(scene.root);
+  auto* picker = Layer::back();
+  std::vector<std::string> labels;
+  collectLabels(picker->getLvObj(), labels);
+  EXPECT_NE(std::find(labels.begin(), labels.end(), "Mini-Z"), labels.end());
+  std::vector<Choice*> choices;
+  std::function<void(lv_obj_t*)> collect = [&](lv_obj_t* obj) {
+    if (auto* window = static_cast<Window*>(lv_obj_get_user_data(obj)))
+      if (auto* choice = dynamic_cast<Choice*>(window)) choices.push_back(choice);
+    for (uint32_t i = 0; i < lv_obj_get_child_cnt(obj); ++i)
+      collect(lv_obj_get_child(obj, i));
+  };
+  collect(picker->getLvObj());
+  ASSERT_GE(choices.size(), 2u);
+  auto click = [&](const char* label) {
+    const bool found = clickLabel(Layer::back()->getLvObj(), label);
+    render(scene.root);
+    return found;
+  };
+
+  choices[0]->onClicked(); render(scene.root);
+  ASSERT_TRUE(click(STR_NB4_ADJUST_TRIMS));
+  choices[1]->onClicked(); render(scene.root);
+  EXPECT_FALSE(click(STR_NB4_GYRO_PLUS));
+  EXPECT_FALSE(click(STR_NB4_MINIZ_FORCE_MINUS));
+  ASSERT_TRUE(click(STR_NB4_STEERING_MINUS));
+
+  choices[0]->onClicked(); render(scene.root);
+  ASSERT_TRUE(click("Mini-Z"));
+  choices[1]->onClicked(); render(scene.root);
+  ASSERT_TRUE(click(STR_NB4_MINIZ_FORCE_PLUS));
+  EXPECT_EQ(Layer::back(), picker);
+  ASSERT_TRUE(click(STR_NB4_SAVE_ASSIGNMENT));
+  EXPECT_EQ(nb4ControlBinding(4), NB4_CONTROL_MINIZ_FORCE_UP);
+}
+
 TEST(Nb4Ux, MiniZPageListsOnlyWhatTheModuleCanDo)
 {
   using namespace afhds3;
