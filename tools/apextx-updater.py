@@ -462,13 +462,21 @@ def serve(port=0, open_browser=True, startup_health=None):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
-                                if action in ('approve','install','recover','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
+                                if action in ('approve','install','recover','restore-factory','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
                                     raise ValueError('Review and confirm the selected component action.')
                                 if type(data.get('reinstall',False)) is not bool: raise ValueError('Invalid reinstallation choice.')
                                 worker=session.component_action
                                 args=(data.get('id'),action,data.get('component'),data.get('path'),data.get('selected'),data.get('reinstall',False))
                             elif request_path=='/api/components/open':
                                 worker=session.open_components; args=(data.get('path'),)
+                            elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
+                                target = data.get('target')
+                                if (type(target) is not int or target not in (1, 2) or not data.get('serial') or
+                                        data['serial'] != session.device.get('serial')):
+                                    raise ValueError('Select the model of the radio currently in ROM DFU.')
+                                session.require_replaceable_components()
+                                worker = session.download_components
+                                args = (dict(session.device), None, target)
                             else:
                                 device=dict(session.device); offer=session.offer
                                 if (not offer or data.get('release_id')!=offer['id'] or

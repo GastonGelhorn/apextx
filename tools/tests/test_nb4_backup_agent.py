@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -35,6 +36,27 @@ class SyntheticAgent:
 
 
 class BackupAgentTests(unittest.TestCase):
+    def test_final_restore_compares_live_internal_flash_and_nor_before_boot(self):
+        serial = '000000031234'
+        with tempfile.TemporaryDirectory() as directory:
+            peer = SyntheticAgent()
+            root = Path(directory) / 'factory'
+            agent.capture(peer, peer.internal, serial, root)
+            image = root.parent / 'agent.bin'
+            image.write_bytes(b'agent')
+            digest = hashlib.sha256((root / 'backup.json').read_bytes()).hexdigest()
+            with patch.object(agent, 'read_only_agent', return_value=nullcontext(peer)):
+                agent.verify_restored_unit(image, 'agent-hash', root, serial,
+                                           lambda *_: None, backup_sha256=digest)
+                stock_nor = peer.nor
+                peer.nor = b'x' + stock_nor[1:]
+                with self.assertRaisesRegex(agent.RomFlashError, 'restored nor.bin'):
+                    agent.verify_restored_unit(image, 'agent-hash', root, serial, lambda *_: None)
+                peer.nor = stock_nor
+                peer.internal = b'x' + peer.internal[1:]
+                with self.assertRaisesRegex(agent.RomFlashError, 'restored internal.bin'):
+                    agent.verify_restored_unit(image, 'agent-hash', root, serial, lambda *_: None)
+
     def test_inlined_timer_must_increment_the_hal_counter(self):
         spec = importlib.util.spec_from_file_location('backup_agent_verifier',
             Path(__file__).resolve().parents[1]/'nb4-verify-backup-agent.py')

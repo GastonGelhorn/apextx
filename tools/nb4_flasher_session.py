@@ -152,6 +152,7 @@ class FlasherSession:
         unfinished=bool(self.integrated_view and any(step['state'] in ('running','staged','verifying','recovery_required','failed')
             for step in self.integrated_view['steps'].values()))
         if self.integrated_view and self.integrated_view.get('outcome')=='recovery_required': unfinished=True
+        if self.integrated_view and self.integrated_view.get('outcome') == 'factory_restored': unfinished = False
         return bool(self.status['running'] or self.bootloader_install or self.radio_unconfirmed or unfinished)
 
     def reserve_app_update(self):
@@ -172,6 +173,9 @@ class FlasherSession:
         with self.lock:
             if self.status['running'] or self.app_updating:
                 raise UpdateError('An operation is already in progress.')
+            if (self.integrated and self.integrated.factory_restore_pending() and
+                    operation not in ('components', 'inventory')):
+                raise UpdateError('Finish restoring the factory backup before starting another radio operation.')
             self.status.update(running=True, error=False, progress=0, message='',
                                operation=operation, serial=self.device.get('serial'),
                                target=self.device.get('target'))
@@ -215,7 +219,15 @@ class FlasherSession:
         else:
             self.finish()
 
-    def prepare_components(self,data,expected_serial=None):
+    def require_replaceable_components(self):
+        plan = self.integrated
+        if plan and plan.outcome() != 'factory_restored' and (
+                plan.factory_restore_pending() or any(
+                    step['state'] in ('staged', 'running', 'recovery_required')
+                    for step in plan.record['steps'].values())):
+            raise UpdateError('Finish or recover the existing component plan before replacing it.')
+
+    def prepare_components(self,data,expected_serial=None,expected_target=None):
         from pathlib import Path
         import tempfile,uuid
         from nb4_integrated_update import IntegratedUpdate,unpack_package,Package
@@ -225,12 +237,12 @@ class FlasherSession:
                 if not device.get('serial') or device.get('state') not in ('normal','ready','recovery'):
                     raise UpdateError('Connect only the transmitter you want to prepare.')
                 if device['serial']!=expected_serial: raise UpdateError('The selected transmitter changed before package preparation.')
-                if self.integrated and any(step['state'] in ('staged','running','recovery_required') for step in self.integrated.record['steps'].values()):
-                    raise UpdateError('Finish or recover the existing component plan before replacing it.')
+                self.require_replaceable_components()
                 with tempfile.TemporaryDirectory(prefix='apextx-components-') as folder:
                     package=unpack_package(data,Path(folder)/'package')
                     target=Package(package).target
-                    if device.get('target') not in (None,target): raise UpdateError('This complete package is for another transmitter.')
+                    if device.get('target') not in (None,target) or expected_target not in (None,target):
+                        raise UpdateError('This complete package is for another transmitter.')
                     plan=IntegratedUpdate.create(package,device['serial'],target,
                         Path.home()/'ApexTX-updates'/device['serial']/uuid.uuid4().hex)
                 with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
@@ -239,16 +251,21 @@ class FlasherSession:
         except Exception as error: self.finish(error)
         else: self.finish()
 
-    def download_components(self,device,offer):
+    def download_components(self,device,offer,rom_target=None):
         try:
+            if rom_target is not None:
+                offer = self.client.latest(rom_target, self.preview)
+            if not offer:
+                raise UpdateError('No complete release is available for this model.')
             asset=offer.get('package_asset')
             if not asset: raise UpdateError('This release has no complete component package. Choose a local package.')
             data=self.client.download_asset(offer,asset,self.progress)
             with self.usb_lock:
                 current=probe()
-                if (current.get('serial'),current.get('target'))!=(device['serial'],device['target']):
+                if ((current.get('serial'), current.get('target')) != (device['serial'], device.get('target')) or
+                        (rom_target is not None and current.get('state') != 'recovery')):
                     raise UpdateError('The selected transmitter changed while downloading.')
-                self.prepare_components(data,device['serial'])
+                self.prepare_components(data,device['serial'],rom_target or device.get('target'))
         except Exception as error: self.finish(error)
 
     def download_component_audio(self,device,offer,identifier,language):
@@ -292,6 +309,8 @@ class FlasherSession:
                 elif action=='storage': plan.prepare_storage()
                 elif action=='restore-nor': plan.restore_nor(progress)
                 elif action=='restore-application': plan.restore_application(progress)
+                elif action=='restore-factory':
+                    plan.restore_factory(progress)
                 elif action=='restore-audio': plan.restore_audio(path,progress)
                 elif action=='audio-pack': plan.add_audio(path)
                 elif component in ('module','receiver') and action in ('stage','install','recover','cancel'):
@@ -301,7 +320,8 @@ class FlasherSession:
                 elif action=='install' and component=='audio': plan.audio(path,progress)
                 else: raise UpdateError('Unsupported component-plan action.')
                 with self.lock: self.integrated_view=plan.snapshot()
-                self.progress('Component plan saved. Review the result and the required connection for the next phase.',100)
+                if action != 'restore-factory':
+                    self.progress('Component plan saved. Review the result and the required connection for the next phase.',100)
         except Exception as error:
             if plan:
                 with self.lock: self.integrated_view=plan.snapshot()
@@ -312,8 +332,7 @@ class FlasherSession:
         from nb4_integrated_update import IntegratedUpdate
         try:
             with self.usb_lock:
-                if self.integrated and any(step['state'] in ('staged','running','recovery_required') for step in self.integrated.record['steps'].values()):
-                    raise UpdateError('Finish or recover the current component plan before opening another.')
+                self.require_replaceable_components()
                 plan=IntegratedUpdate.load(path)
                 with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
                 self.remember_components()

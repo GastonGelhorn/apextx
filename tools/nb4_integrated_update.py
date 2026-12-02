@@ -19,7 +19,7 @@ from nb4_rf_transfer import RfTransfer, TransferClient, plan as rf_plan, save_js
 from nb4_rf_catalog import verify_bundle, MAX_BUNDLE, IMAGES, image_name
 from nb4_update_image import update_package, package_target, VARIANTS, HEADER, BOOT_SIZE, validate_full_image_auth
 from nb4_usb_update import probe, run_update, UpdateError
-from nb4_backup_agent import full_backup, verify as verify_backup, validate_agent
+from nb4_backup_agent import full_backup, verify as verify_backup, validate_agent, verify_restored_unit
 from nb4_storage_backup import validate_storage_session, file_hash
 from nb4_releases import bootloader_required, image_bootloader_generation
 import nb4_rom_flash
@@ -28,6 +28,9 @@ COMPONENTS=('application','module','receiver','resources','audio')
 # Software support is distinct from demonstrating complete rollback on each
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
+# Fill only in a local bench checkout. Public builds qualify by model after
+# a successful installation and byte-for-byte rollback on hardware.
+FACTORY_BENCH_UNITS = frozenset()
 
 
 def unpack_package(data,directory):
@@ -185,14 +188,31 @@ class IntegratedUpdate:
                     operation=transfer.load()
                     if not operation['write_started']: state='staged' if operation['state']=='staged' else 'failed'
                 step.update(state=state,reason='Interrupted operation; inspect before continuing.')
+        restoration = r.get('factory_restoration', {})
+        if restoration.get('state') in ('restoring_nor', 'restoring_internal'):
+            restoration.update(state='recovery_required')
+            r['approved'] = False
         value.save(); return value
 
     def save(self): save_json(self.root/'session.json',self.record)
     def snapshot(self):
         result=copy.deepcopy(self.record)
-        result.update(directory=str(self.root.resolve()),package_version=self.package.manifest.get('release'),outcome=self.outcome())
+        result.update(directory=str(self.root.resolve()),package_version=self.package.manifest.get('release'),
+                      outcome=self.outcome(),factory_qualified=self.factory_qualified())
         return result
+    def factory_qualified(self):
+        return (self.record['target'] in FIRST_INSTALL_QUALIFIED or
+                (self.record['target'], self.record['serial']) in FACTORY_BENCH_UNITS)
+
+    def factory_restore_pending(self):
+        return self.record.get('factory_restoration', {}).get('state') in (
+            'restoring_nor', 'reconnect_rom', 'restoring_internal', 'recovery_required')
+
     def outcome(self):
+        if self.factory_restore_pending():
+            return 'recovery_required'
+        if self.record.get('factory_restoration', {}).get('state') == 'complete':
+            return 'factory_restored'
         if any(self.record.get(key,{}).get('state') in ('running','recovery_required') for key in ('nor_restoration','internal_restoration')):
             return 'recovery_required'
         if any(step['state']=='recovery_required' for step in self.record['steps'].values()): return 'recovery_required'
@@ -255,6 +275,10 @@ class IntegratedUpdate:
             raise UpdateError('Review the complete component selection.')
         if any(step['state'] in ('running','recovery_required','staged') for step in self.record['steps'].values()):
             raise UpdateError('Finish, cancel or recover the existing RF operation before changing the plan.')
+        if self.factory_restore_pending():
+            raise UpdateError('Finish restoring the factory backup before changing the plan.')
+        if self.record.get('first_installation') and (selected['module'] or selected['receiver']):
+            raise UpdateError('A factory installation preserves the RF module and receiver firmware.')
         if selected['audio'] and not (self.root/'audio.zip').is_file(): raise UpdateError('Select and verify one audio pack first.')
         self.record.update(selected=selected,approved=False); self.save()
     def approve(self):
@@ -262,25 +286,40 @@ class IntegratedUpdate:
     def require_approval(self):
         if not self.record['approved']: raise UpdateError('Review and confirm this component plan first.')
         if not self.record.get('backup'): raise UpdateError('Create or attach the complete recovery backup before installing a component.')
-        metadata=verify_backup(self.record['backup'])
+        metadata=verify_backup(self.record['backup'], expected_sha256=self.record.get('backup_sha256'))
         if metadata['identity']['serial']!=self.record['serial'] or metadata['target']!=VARIANTS[self.record['target']]:
             raise UpdateError('The recovery backup belongs to another transmitter.')
         return metadata
-    def attach_backup(self,path):
-        metadata=verify_backup(path)
+    def require_replaceable_backup(self):
+        if self.factory_restore_pending():
+            raise UpdateError('Finish restoring the original factory backup before replacing it.')
+        if self.record.get('first_installation') and self.record['steps']['application']['state'] in (
+                'running', 'recovery_required', 'verifying', 'complete'):
+            raise UpdateError('Keep the original factory backup for this installation.')
+
+    def attach_backup(self, path, *, captured=False):
+        self.require_replaceable_backup()
+        backup_sha256 = file_hash(Path(path) / 'backup.json')
+        metadata=verify_backup(path, expected_sha256=backup_sha256)
         if (metadata['identity']['serial'],metadata['target'])!=(self.record['serial'],VARIANTS[self.record['target']]):
             raise UpdateError('The complete backup belongs to another transmitter.')
         first=False
         try: update_package((Path(path)/'internal.bin').read_bytes())
         except ValueError: first=True
-        self.record.update(backup=str(Path(path).resolve()),first_installation=first,approved=False); self.save()
+        self.record.update(backup=str(Path(path).resolve()),backup_sha256=backup_sha256,
+                           first_installation=first, factory_backup_captured=captured and first, approved=False)
+        if first:
+            self.record['selected'].update(module=False, receiver=False)
+        self.save()
     def backup(self,progress):
+        self.require_replaceable_backup()
         self.device('rom')
         path=self.package.root/'recovery/nb4-backup-agent.bin'
         digest=self.package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256']
         output=self.root/('backup-'+uuid.uuid4().hex[:8])
-        full_backup(path,digest,output,self.record['serial'],progress)
-        self.attach_backup(output)
+        full_backup(path, digest, output, self.record['serial'], progress,
+                    expected_target=VARIANTS[self.record['target']])
+        self.attach_backup(output, captured=True)
     def add_audio(self,path):
         from nb4_audio_install import safe_extract,read_and_verify_pack,MAX_ARCHIVE_BYTES
         import tempfile
@@ -298,6 +337,8 @@ class IntegratedUpdate:
         self.record['selected']['audio']=True; self.record['approved']=False; self.save()
     def prepare_storage(self):
         self.require_approval(); self.device('maintenance')
+        if self.factory_restore_pending():
+            raise UpdateError('Finish restoring the factory backup before opening storage.')
         if any(self.record['steps'][key]['state']=='recovery_required' for key in ('module','receiver')):
             raise UpdateError('Recover the interrupted RF component before handing storage to USB.')
         nonce=bytes.fromhex(self.record['storage_nonce']) if self.record.get('storage_nonce') else secrets.token_bytes(16)
@@ -314,6 +355,10 @@ class IntegratedUpdate:
         return validate_storage_session(path,self.record['serial'],self.package.hardware,self.record.get('storage_nonce'))
     def dependencies(self,key):
         self.require_approval()
+        if self.factory_restore_pending():
+            raise UpdateError('Finish restoring the factory backup before installing components.')
+        if self.record.get('factory_restoration', {}).get('state') == 'complete':
+            raise UpdateError('Start a new component plan after restoring FlySky.')
         if not self.record['selected'][key]: raise UpdateError('This component is not selected.')
         for parent in ('application','module'):
             if parent==key: break
@@ -325,8 +370,12 @@ class IntegratedUpdate:
         normal=False
         try: update_package((Path(self.record['backup'])/'internal.bin').read_bytes()); normal=True
         except ValueError: pass
-        if not normal and self.record['target'] not in FIRST_INSTALL_QUALIFIED:
-            raise UpdateError('First installation remains gated until complete rollback is demonstrated on this transmitter model.')
+        if not normal:
+            self.require_factory_backup(metadata)
+            if not self.record.get('factory_backup_captured'):
+                raise UpdateError('Create a fresh factory backup in this plan before installing ApexTX.')
+            self.device('rom')
+            self.verify_factory_source(metadata, progress)
         if device.get('state')=='recovery':
             self.device('rom')
             if normal and self.record['steps']['application']['state']!='recovery_required' and self.record.get('bootloader',{}).get('state')!='available':
@@ -347,8 +396,116 @@ class IntegratedUpdate:
         except Exception:
             self.record['steps']['application']=dict(state='recovery_required',reason='Inspect Update/ROM DFU and verify the application before retrying.'); raise
         finally: self.save()
+
+    def require_factory_backup(self, metadata):
+        if not self.record.get('first_installation') or not self.record.get('backup_sha256'):
+            raise UpdateError('Attach and review the complete factory backup before starting.')
+        if not self.factory_qualified():
+            raise UpdateError('Factory installation and restoration are awaiting physical validation for this transmitter model.')
+        if metadata['identity']['jedec'] != 0xc84017:
+            raise UpdateError('Factory restoration has not been validated for this NOR chip.')
+        try:
+            update_package((Path(self.record['backup']) / 'internal.bin').read_bytes())
+        except ValueError:
+            return
+        raise UpdateError('The backup contains ApexTX firmware. Attach the original FlySky backup.')
+
+    def verify_factory_source(self, metadata, progress):
+        serial = self.record['serial']
+        nb4_rom_flash.verify_rom_identity(serial, metadata['identity']['uid'])
+        if self.record['steps']['application']['state'] == 'recovery_required':
+            # A prior write may have been interrupted. Keep the original backup
+            # and require explicit recovery of this exact radio.
+            return
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='apextx-factory-preflight-') as folder:
+            current = Path(folder) / 'internal.bin'
+            nb4_rom_flash.backup_internal(current, progress, serial)
+            if file_hash(current) != metadata['files']['internal.bin']['sha256']:
+                raise UpdateError('The installed FlySky firmware differs from the factory backup. Nothing was written.')
+
+    def restore_factory(self, progress):
+        from nb4_nor_restore import run
+        metadata = self.require_approval()
+        self.require_factory_backup(metadata)
+        self.device('rom')
+        serial = self.record['serial']
+        nb4_rom_flash.verify_rom_identity(serial, metadata['identity']['uid'])
+        backup = self.record['backup']
+        original_digest = self.record['backup_sha256']
+        previous = self.record.get('factory_restoration', {})
+        if previous.get('state') == 'complete':
+            raise UpdateError('The factory backup has already been restored and verified.')
+        if previous.get('state') == 'reconnect_rom':
+            try:
+                self.verify_factory_restore_receipt(previous, metadata)
+            except Exception:
+                previous.update(state='recovery_required')
+                self.record['approved'] = False
+                self.save()
+                raise
+            self.record['factory_restoration'] = dict(previous, state='restoring_internal')
+            self.save()
+            try:
+                nb4_rom_flash.restore_internal_backup(
+                    backup, lambda message, percent: progress(message, percent // 2),
+                    serial, confirmed=True, stay_in_dfu=True, backup_sha256=original_digest)
+                verify_restored_unit(
+                    self.package.root / 'recovery/nb4-backup-agent.bin',
+                    self.package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256'],
+                    backup, serial, lambda message, percent: progress(message, 50 + percent // 2),
+                    backup_sha256=original_digest)
+                self.require_approval()
+            except Exception:
+                self.record['factory_restoration'].update(state='recovery_required')
+                self.record['approved'] = False
+                self.save()
+                raise
+            self.record['factory_restoration'].update(state='complete', readback_verified=True)
+            self.record['approved'] = False
+            self.save()
+            progress('Both restored memories match the factory backup. Switch off completely, then start the radio normally.', 100)
+            return
+        operation = self.root / ('factory-restore-' + uuid.uuid4().hex)
+        self.record['factory_restoration'] = dict(state='restoring_nor', operation=operation.name,
+                                                   backup_sha256=original_digest)
+        self.save()
+        try:
+            result = run(self.package.root / 'recovery/nb4-nor-restore-agent.bin',
+                         self.package.manifest['files']['recovery/nb4-nor-restore-agent.bin']['sha256'],
+                         backup, operation, serial, confirmed=True, progress=progress,
+                         backup_sha256=original_digest)
+            if not result.get('readback_verified') or result['backup_sha256'] != original_digest:
+                raise UpdateError('External storage verification did not match the reviewed factory backup.')
+            self.require_approval()
+        except Exception:
+            self.record['factory_restoration'].update(state='recovery_required')
+            self.record['approved'] = False
+            self.save()
+            raise
+        self.record['factory_restoration'].update(state='reconnect_rom')
+        self.save()
+        progress('External storage verified. Reconnect in ROM DFU without starting the radio normally, then continue restoration.', 100)
+
+    def verify_factory_restore_receipt(self, restoration, metadata):
+        operation = restoration.get('operation', '')
+        if not re.fullmatch(r'factory-restore-[0-9a-f]{32}', operation):
+            raise UpdateError('The NOR restoration receipt is missing. Restart factory restoration.')
+        path = safe_path(self.root, operation + '/restore.json')
+        if not path.is_file() or path.stat().st_size > 8192:
+            raise UpdateError('The NOR restoration receipt is missing. Restart factory restoration.')
+        receipt = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+        if (receipt.get('format') != 'apextx-nor-restoration-1' or receipt.get('state') != 'complete' or
+                receipt.get('readback_verified') is not True or
+                receipt.get('serial') != self.record['serial'] or receipt.get('target') != metadata['target'] or
+                receipt.get('backup_sha256') != self.record['backup_sha256'] or
+                restoration.get('backup_sha256') != self.record['backup_sha256']):
+            raise UpdateError('The NOR restoration receipt does not match the reviewed backup. Restart factory restoration.')
+
     def rf(self,key,action,progress,*,reinstall=False):
         if key not in ('module','receiver'): raise UpdateError('Select a module or receiver operation.')
+        if self.record.get('first_installation'):
+            raise UpdateError('A factory installation preserves the RF module and receiver firmware.')
         self.dependencies(key); self.device('maintenance')
         step=self.record['steps'][key]
         with connection(self.record['serial'],self.package.hardware,verified=True) as port:
@@ -413,6 +570,8 @@ class IntegratedUpdate:
         step.update(state='complete',backup=str(result.backup),preserved=result.preserved); self.save()
     def restore_nor(self,progress):
         from nb4_nor_restore import run
+        if self.record.get('first_installation'):
+            raise UpdateError('Use Restore FlySky for the complete factory restore.')
         self.require_approval(); self.device('rom')
         path=self.package.root/'recovery/nb4-nor-restore-agent.bin'
         operation=self.root/('nor-restore-'+uuid.uuid4().hex[:8])
@@ -427,6 +586,8 @@ class IntegratedUpdate:
         self.record['nor_restoration']=result; self.save()
     def restore_audio(self,volume,progress=lambda *_:None):
         from nb4_audio_install import restore_backup,JOURNAL
+        if self.factory_restore_pending():
+            raise UpdateError('Finish restoring the factory backup before restoring audio.')
         self.require_approval(); device=self.volume(volume)
         path=self.record['steps']['audio'].get('backup')
         if not path:
@@ -441,6 +602,8 @@ class IntegratedUpdate:
         self.record['steps']['audio']=dict(state='deferred',restoration=result)
         self.record['selected']['audio']=False; self.record['approved']=False; self.save()
     def restore_application(self,progress):
+        if self.record.get('first_installation'):
+            raise UpdateError('Use Restore FlySky for the complete factory restore.')
         self.require_approval(); self.device('rom')
         self.record['internal_restoration']=dict(state='running'); self.save()
         try: nb4_rom_flash.restore_internal_backup(self.record['backup'],progress,self.record['serial'],confirmed=True)

@@ -270,27 +270,37 @@ def run_install(image, progress, serial=None):
     return _write_verified_image(image, progress, serial, start_address)
 
 
-def restore_internal_backup(backup, progress, serial, *, confirmed=False):
+def verify_rom_identity(serial, uid):
+    """Compare the full MCU UID using a read-only STM32 ROM request."""
+    if discover_rom_dfu(serial) != serial:
+        raise RomFlashError('Reconnect this transmitter in ROM DFU before continuing.')
+    with tempfile.TemporaryDirectory(prefix='apextx-restore-uid-') as directory:
+        output = Path(directory) / 'uid.bin'
+        result = _run([dfu_util_path(), *_device_args(serial), '-a', '0',
+                       '-s', '0x1fff7a10:12:force', '-U', str(output)])
+        if (result.returncode or not output.is_file() or
+                output.read_bytes() != struct.pack('<3I', *uid)):
+            raise RomFlashError('The ROM hardware identity does not match the private backup. Nothing was written.')
+
+
+def restore_internal_backup(backup, progress, serial, *, confirmed=False, stay_in_dfu=False,
+                            backup_sha256=None):
     from nb4_backup_agent import verify
-    metadata=verify(backup)
+    metadata = verify(backup, expected_sha256=backup_sha256)
     if not confirmed or metadata['identity']['serial']!=serial:
         raise RomFlashError('Confirm a complete backup belonging to this exact transmitter.')
-    if discover_rom_dfu(serial)!=serial:
-        raise RomFlashError('Reconnect this transmitter in ROM DFU before restoring internal firmware.')
     # Read the hardware UID, not option bytes or OTP. Never use a shared USB
     # PID or the selected image name as authorization to restore a unit.
-    with tempfile.TemporaryDirectory(prefix='apextx-restore-uid-') as directory:
-        output=Path(directory)/'uid.bin'
-        result=_run([dfu_util_path(),*_device_args(serial),'-a','0','-s','0x1fff7a10:12:force','-U',str(output)])
-        if (result.returncode or not output.is_file() or output.read_bytes()!=struct.pack('<3I',*metadata['identity']['uid'])):
-            raise RomFlashError('The ROM hardware identity does not match the private backup. Nothing was restored.')
+    verify_rom_identity(serial, metadata['identity']['uid'])
     image=(Path(backup)/'internal.bin').read_bytes()
     if hashlib.sha256(image).hexdigest()!=metadata['files']['internal.bin']['sha256']:
         raise RomFlashError('The internal backup changed before restoration.')
+    if stay_in_dfu:
+        return _write_verified_image(image, progress, serial, None, stay_in_dfu=True)
     return _write_verified_image(image,progress,serial,None)
 
 
-def _write_verified_image(image, progress, serial, start_address):
+def _write_verified_image(image, progress, serial, start_address, *, stay_in_dfu=False):
     exe = dfu_util_path()
     serial = discover_rom_dfu(serial)
     if serial is None:
@@ -322,6 +332,9 @@ def _write_verified_image(image, progress, serial, start_address):
         if read_path.read_bytes() != image:
             raise RomFlashError('The read-back does not match the image. Nothing was started; '
                                 'the radio stays in DFU. Retry with a known-good image and cable.')
+        if stay_in_dfu:
+            progress('Internal firmware verified. The radio remains in ROM DFU.', 100)
+            return
         progress('Verified. Finishing up...', 96)
         # Use the new image's explicit resume entry only after exact read-back.
         # A normal cold boot retains its power-button qualification. See ST

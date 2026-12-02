@@ -172,6 +172,28 @@ class Progress(unittest.TestCase):
 
 
 class Installation(unittest.TestCase):
+    def test_verified_factory_write_can_stay_in_rom_without_booting(self):
+        image = b'F' * rom_flash.FLASH_SIZE
+        serial = 'SERIAL'
+        operations = []
+
+        def stream(args, _progress, **kwargs):
+            if '-D' in args:
+                self.assertEqual(pathlib.Path(args[-1]).read_bytes(), image)
+                operations.append('write')
+            else:
+                pathlib.Path(args[-1]).write_bytes(image)
+                operations.append('readback')
+            return 0
+
+        with patch.object(rom_flash, 'dfu_util_path', return_value='dfu-util'), \
+                patch.object(rom_flash, 'discover_rom_dfu', return_value=serial), \
+                patch.object(rom_flash, '_stream_dfu', side_effect=stream), \
+                patch.object(rom_flash, '_run') as command:
+            rom_flash._write_verified_image(image, lambda *_: None, serial, None, stay_in_dfu=True)
+            command.assert_not_called()
+        self.assertEqual(operations, ['write', 'readback'])
+
     def test_verified_new_image_uses_the_resume_entry_and_reports_automatic_start(self):
         image = full_image(auto_start=True)
         operations, reports = [], []

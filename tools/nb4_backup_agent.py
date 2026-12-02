@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Read-only RAM-agent launch and verified full-unit backups."""
 import hashlib
+from contextlib import contextmanager
 import datetime
 import json
 import os
@@ -208,13 +209,16 @@ def capture(transport, installed_flash, serial, directory, progress=lambda *_: N
     return metadata
 
 
-def verify(directory):
+def verify(directory, *, expected_sha256=None):
     root = Path(directory)
     manifest = root / 'backup.json'
-    if root.is_symlink() or manifest.is_symlink() or manifest.stat().st_size > 4096:
+    if root.is_symlink() or manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4096:
         raise RomFlashError('Invalid full-unit backup manifest.')
     from nb4_maintenance import unique_object
-    data = json.loads(manifest.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    raw = manifest.read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise RomFlashError('The factory backup manifest changed after review.')
+    data = json.loads(raw, object_pairs_hook=unique_object)
     if (not isinstance(data, dict) or data.get('format') != 'apextx-full-unit-backup-1' or
             data.get('raw_nor') is not True):
         raise RomFlashError('This is not a complete internal-flash and NOR backup.')
@@ -245,7 +249,61 @@ def verify(directory):
     return data
 
 
-def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_: None):
+@contextmanager
+def read_only_agent(agent, expected_hash, installed, serial, progress):
+    launch(agent, expected_hash, installed, serial, progress)
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        selected = discover(serial)
+        if selected:
+            break
+        time.sleep(.25)
+    else:
+        raise RomFlashError('The read-only RAM agent did not enumerate. No MCU or NOR writes were sent. Confirm the radio state before retrying.')
+    transport = AgentTransport(selected)
+    try:
+        yield transport
+    finally:
+        try:
+            transport.exit()
+        except (OSError, RuntimeError):
+            progress('Agent exit was not confirmed. Release Power, then hold it for two seconds to switch off.', 0)
+        transport.close()
+
+
+def verify_restored_unit(agent, expected_hash, backup, serial, progress, *, backup_sha256=None):
+    """Compare both live memories with the private backup before booting."""
+    metadata = verify(backup, expected_sha256=backup_sha256)
+    if metadata['identity']['serial'] != serial:
+        raise RomFlashError('The restoration backup belongs to another radio.')
+    installed = (Path(backup) / 'internal.bin').read_bytes()
+    with read_only_agent(Path(agent).read_bytes(), expected_hash, installed, serial, progress) as transport:
+        expected = metadata['identity']
+        fields = ('serial', 'uid', 'mcu', 'jedec', 'internal_bytes', 'nor_bytes')
+        identity = read_info(transport, serial)
+        if any(identity[key] != expected[key] for key in fields):
+            raise RomFlashError('The restored radio does not match the saved hardware identity.')
+        total = expected['internal_bytes'] + expected['nor_bytes']
+        completed = 0
+        for name, address, size in (('internal.bin', 0x08000000, expected['internal_bytes']),
+                                    ('nor.bin', 0x90000000, expected['nor_bytes'])):
+            digest = hashlib.sha256()
+            for offset in range(0, size, 65536):
+                length = min(65536, size - offset)
+                block = transport.read(address + offset, length)
+                if len(block) != length:
+                    raise RomFlashError('The final restore readback was incomplete.')
+                digest.update(block)
+                completed += length
+                progress('Verifying both restored memories', completed * 99 // total)
+            if digest.hexdigest() != metadata['files'][name]['sha256']:
+                raise RomFlashError(f'The restored {name} did not match the factory backup.')
+        if read_info(transport, serial) != identity:
+            raise RomFlashError('The radio identity changed during the final restore readback.')
+
+
+def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_: None, *,
+                expected_target=None):
     serial = discover_rom_dfu(serial)
     if not serial:
         raise RomFlashError('Connect the radio in STM32 ROM DFU. ApexTX Update cannot launch a RAM agent.')
@@ -263,27 +321,15 @@ def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_
     installed = internal.read_bytes()
     target = identify_flash(installed)
     write_backup_metadata(internal, target, serial)
+    if expected_target is not None and target != expected_target:
+        raise RomFlashError('The installed firmware identifies a different radio model. No RAM agent was loaded.')
     # Keep the first read even if USB transfer, execution or the NOR read fails.
     progress(f'Internal firmware backup retained at {preflight}', 22)
-    launch(image, expected_hash, installed, serial,
-           lambda message, percent: progress(message, 22 + percent))
-    deadline = time.monotonic() + 15
-    selected = None
-    while time.monotonic() < deadline:
-        selected = discover(serial)
-        if selected: break
-        time.sleep(.25)
-    if selected is None:
-        raise RomFlashError('The read-only RAM agent did not enumerate. No MCU or NOR writes were sent. Confirm the radio state before retrying.')
-    transport = AgentTransport(selected)
-    try:
+    def report_launch(message, percent):
+        progress(message, 22 + percent if percent else 0)
+
+    with read_only_agent(image, expected_hash, installed, serial, report_launch) as transport:
         result = capture(transport, installed, serial, directory,
                          lambda message, percent: progress(message, 25 + percent * 74 // 100))
-        progress('Complete firmware and NOR backup verified. Keep it private.', 100)
-        return result
-    finally:
-        try:
-            transport.exit()
-        except (OSError, RuntimeError):
-            progress('Agent exit was not confirmed. Release Power, then hold it for two seconds to switch off.', 0)
-        transport.close()
+    progress('Complete firmware and NOR backup verified. Keep it private. Reconnect in ROM DFU to continue.', 100)
+    return result

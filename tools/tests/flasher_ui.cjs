@@ -142,6 +142,30 @@ assert.equal(get('componentDownloadAudio').disabled,false,'One explicitly select
 assert.equal(get('audioLanguage_en').disabled,true,'Only packs published for this release are offered');
 state(device,offer,{integrated:components});
 assert.equal(get('componentOnlineAudioBox').hidden,true,'Another release cannot replace the reviewed voice pack');
+const rom={state:'recovery',serial:'A'};
+const factory={...components,first_installation:true,factory_qualified:true,factory_backup_captured:true,
+ selected:{...components.selected,module:false,receiver:false},
+ steps:{...components.steps,application:{state:'pending'}}};
+state(rom,null,{integrated:{...factory,factory_qualified:false}});
+assert.equal(get('componentRomChoice').hidden,false);
+assert.equal(get('install_application').disabled,true,'An unqualified factory install must be blocked');
+assert.equal(get('componentInstallFactory').disabled,true);
+assert.equal(get('componentRestoreFactory').disabled,true);
+assert.equal(get('componentRestoreNor').hidden,true,'Factory backups use the complete restore flow');
+state(rom,null,{integrated:{...factory,factory_backup_captured:false}});
+assert.equal(get('install_application').disabled,true,'An attached factory backup alone cannot authorize installation');
+state(rom,null,{integrated:factory});
+assert.equal(get('install_application').disabled,false);
+assert.equal(get('componentInstallFactory').disabled,false);
+assert.equal(get('componentAdvancedReview').hidden,true,'The first install has dedicated controls');
+assert.equal(get('componentApproval').parentElement,get('componentFactoryReview'));
+assert.equal(get('select_module').disabled,true,'Factory installation preserves the RF module');
+state(rom,null,{integrated:{...factory,factory_restoration:{state:'reconnect_rom'}}});
+assert.equal(get('componentRestoreFactory').disabled,false);
+assert.equal(get('componentRestoreFactory').textContent,run('T[lang].wizardRestoreContinue'));
+assert.equal(get('install_application').disabled,true,'Never install while factory restoration is pending');
+state({...rom,serial:'B'},null,{integrated:factory});
+assert.equal(get('componentRestoreFactory').disabled,true,'The restore is bound to the backed-up radio');
 state(device);
 for(const language of ['en','es','de']) {
  run(`applyLang('${language}')`);
