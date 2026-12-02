@@ -226,6 +226,7 @@ jobs:
           subject-path: |
             dist/*.exe
             dist/ApexTX-Flasher-macOS-*.zip
+            dist/ApexTX-Flasher-Linux-x86_64.tar.gz
 
       - name: Record checksums
         working-directory: dist
@@ -250,7 +251,8 @@ jobs:
             "apextx-audio-cn-$version.zip" \
             ApexTX-Flasher.exe \
             ApexTX-Flasher-macOS-arm64.zip \
-            ApexTX-Flasher-macOS-x86_64.zip; do
+            ApexTX-Flasher-macOS-x86_64.zip \
+            ApexTX-Flasher-Linux-x86_64.tar.gz; do
             test -s "dist/$file" || { echo "Missing release download: $file" >&2; exit 1; }
           done
 
@@ -268,17 +270,20 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - A refreshed ApexTX Flasher desktop app: a cleaner interface that
-            follows your system's light or dark appearance, plain-language
-            guidance in English, Spanish, German and Chinese, and a new icon
-            that is visible in the Dock and taskbar. Every flow is unchanged:
-            one-click updates from the radio's **ApexTX Flasher** USB mode,
-            install / recovery, the Components wizard and voice packs.
-          - The desktop app now updates itself: ApexTX Flasher 1.4.0-alpha.2
-            is the first signed app release, and installed copies of
-            1.4.0-alpha.1 can install it from **App updates**.
-          - RF module and receiver firmware updates from the radio, one-click
-            updates and receiver readouts from 0.1.0-alpha.7 are included.
+          - Support for the FlySky/Kyosho FS-RM005 Mini-Z FHSS grip module.
+            Switch RF modes per car in **Receiver & RF**. Adjust gyro gain and
+            steering force in that panel or assign buttons under
+            **Controls > Button functions > Mini-Z**. The serial-loss power
+            cut and automatic restart were tested on an NB4+ with an MR-04 RWD.
+          - **Personalization** in ApexTX Flasher now has a theme and screen
+            editor with native firmware preview, a visual colour picker,
+            backgrounds, surface styles, ready-made screen layouts, and undo.
+            Work offline or save to a compatible radio with verified backups.
+          - New firmware themes and widgets, with a settings shortcut on custom
+            screens. The editor and native previews are packaged for Windows,
+            macOS Apple Silicon and Intel, and Linux x64.
+
+          See the [personalization guide](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/CUSTOMIZATION.md).
 
           ## Choose your radio
 
@@ -297,6 +302,7 @@ jobs:
           | Windows | \`ApexTX-Flasher.exe\` |
           | Mac with Apple Silicon | \`ApexTX-Flasher-macOS-arm64.zip\` |
           | Mac with Intel | \`ApexTX-Flasher-macOS-x86_64.zip\` |
+          | Linux x64 | \`ApexTX-Flasher-Linux-x86_64.tar.gz\` |
 
           Mac archives contain \`ApexTX-Flasher.app\`. The apps include their
           USB tools and do not require a separate Python installation. The
@@ -323,8 +329,10 @@ jobs:
           See [audio installation instructions](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/AUDIO.md).
 
           The NB4+ build is experimental. Installation and update have been
-          verified on real NB4+ hardware, but status-LED flicker or incorrect
-          colours remain under investigation; see issues #19 and #20.
+          verified on real NB4+ hardware. Status-LED flicker or incorrect
+          colours remain under investigation (issues #19 and #20). An intermittent
+          UI stall warning was reported while saving a new car on an NB4+;
+          the reporter confirmed that the model was saved (PR #41).
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \

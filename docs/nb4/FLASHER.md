@@ -239,8 +239,9 @@ by the automatic Update path.
 
 ### Install / Recovery (new)
 Writes the **complete 2 MiB image** (bootloader + application) over **STM32 ROM
-DFU**, for first installation (from FlySky) and for recovery. Driven by a bundled
-`dfu-util`, the same operation as [`tools/nb4-flash.sh`](../../tools/nb4-flash.sh).
+DFU** to recover an existing ApexTX installation. The app uses bundled
+`dfu-util` to write and verify internal flash. It refuses to overwrite an
+unmarked factory image in this mode.
 
 Safeguards, for people who have never flashed before:
 - **Image validated before any write** (`nb4_rom_flash.validate_full_image`):
@@ -259,8 +260,7 @@ Safeguards, for people who have never flashed before:
 - **Current-firmware detection** (`inspect_flash` on the backup): ApexTX images
   carry markers that name the firmware and variant, so for recovery the radio's
   model (NB4 / NB4+) is known and the chosen image is cross-checked against it.
-  Stock firmware has no marker, so the model is confirmed by the user (the
-  image's own marker is shown).
+  An unmarked image is backed up and then refused before installation.
 - **Model cross-check**: an NB4 image on a detected ApexTX-NB4+ (or the reverse)
   is refused.
 - **Read-back verify**: after writing, the whole image is read back and compared;
@@ -293,8 +293,9 @@ restoration checks the MCU UID before writing. See
 [Integrated update](INTEGRATED_UPDATE.md) for the mode transitions, component
 planner and exact qualification limits.
 
-The legacy single-image Install/Recovery path does not provide a complete NOR
-backup and now refuses first installation over an unmarked previous firmware.
+The single-image Install/Recovery path does not provide a complete NOR backup.
+The internal-flash write is separate from the first ApexTX boot, which can
+program mapping tables in NOR before the user chooses **Create filesystem**.
 First installation through Components remains gated until full rollback is
 physically demonstrated on the selected model. Ordinary ApexTX application
 updates remain available and preserve storage.

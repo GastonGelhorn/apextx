@@ -43,8 +43,8 @@ FlySky Assistant is not an installer for the ApexTX image.
 
 The first-installation guide covers these steps:
 
-1. Back up the original storage and MCU contents. Review the separate raw NOR
-   backup requirement before formatting if a complete factory rollback matters.
+1. Back up the original storage and MCU contents. A complete factory rollback
+   requires a separate raw NOR backup taken before the first ApexTX boot.
 2. Enter **STM32 ROM DFU** and confirm its internal-flash, option-byte, and OTP
    interfaces. A black display or USB ID alone does not identify this mode.
 3. Build and validate the complete 2 MiB `firmware.bin`, then install it with

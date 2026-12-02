@@ -37,11 +37,14 @@ and OTP, but it cannot read the external SPI NOR. An exact return to the stock
 firmware after formatting requires both the original internal-flash image and a
 unit-specific raw dump of the external NOR. Copying the USB storage volume does
 not replace the raw NOR dump because factory calibration and configuration can
-live outside the visible filesystem.
+live outside the visible filesystem. If ApexTX cannot load a compatible NOR
+mapping table, its first boot can erase and program mapping pages before any
+explicit filesystem creation.
 
-> **Stop before formatting if an exact stock rollback matters and no raw NOR
-> dump exists.** Obtain it with a known-good recovery image or an SPI programmer.
-> Never restore a NOR image, option bytes, or calibration from another radio.
+> **Back up the original NOR before installing ApexTX if an exact rollback matters.**
+> The installer may start ApexTX automatically after flash verification. Obtain
+> the raw backup with a known-good recovery image or an SPI programmer. Never
+> restore a NOR image, option bytes, or calibration from another radio.
 
 The custom firmware does not depend on the FlySky calibration records; it uses
 the calibration performed in its own System > Calibration page. The factory
@@ -174,8 +177,8 @@ publish, edit, or restore them to another unit. The installation never needs to
 write option bytes or OTP.
 
 This helper does **not** back up the external 8 MiB NOR. Record the location and
-SHA-256 of a raw NOR dump separately if one was made. If no raw dump exists,
-acknowledge that an exact factory rollback will not be available after step 7.
+SHA-256 of a raw NOR dump taken before installation. Without it, an exact
+factory rollback cannot be guaranteed once the new firmware has booted.
 
 ## 5. Build and test the firmware
 
@@ -381,9 +384,9 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave
 Only request the DfuSe leave after `cmp` succeeds. It transfers control to the
 restored FlySky bootloader at `0x08000000`; a generic `dfu-util -e` does not exit
 the STM32 ROM DFU on this radio. If the device remains in DFU, disconnect USB and
-perform a normal power cycle. Restoring the FlySky application after step 7 is
-incomplete unless the original raw external NOR is also restored with a
-compatible recovery image or SPI programmer. STM32 ROM DFU and
+perform a normal power cycle. An exact rollback requires restoring any NOR
+contents modified by ApexTX with a compatible recovery image or SPI programmer.
+The FlySky updater has not been verified to reconstruct the missing factory data. STM32 ROM DFU and
 `tools/nb4-flash.sh` cannot write that SPI NOR.
 
 Do not write saved option bytes as a routine rollback step. Never try to write

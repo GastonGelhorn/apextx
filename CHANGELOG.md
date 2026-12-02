@@ -21,6 +21,19 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [0.1.0-alpha.9] - 2026-12-02
+
+- Added FlySky/Kyosho FS-RM005 Mini-Z FHSS support, with per-car RF mode,
+  binding, gyro gain and steering force. Mini-Z button functions can adjust
+  both settings. A serial-loss bench test on an NB4+ verified the car stopped
+  and recovered control automatically.
+- Added the Personalization workspace to ApexTX Flasher 1.4.0-alpha.5
+  (build 14005), with theme and screen editing, firmware preview, visual colour
+  selection, backgrounds, undo and verified saves. Windows and macOS have an
+  independent signed update, and the firmware release includes portable Linux.
+- Added adaptable firmware widgets, expanded themes and custom-screen menu
+  access. NB4+ remains experimental.
+
 ## [0.1.0-alpha.8] - 2026-10-29
 
 - Refreshed the ApexTX Flasher desktop interface: a calmer layout that
@@ -170,7 +183,9 @@ First public build for the original FlySky Noble NB4.
 - English and Spanish interface, switchable on the radio.
 - Build, validation, packaging, compatibility and installation documentation.
 
-[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.7...HEAD
+[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.9...HEAD
+[0.1.0-alpha.9]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.8...v0.1.0-alpha.9
+[0.1.0-alpha.8]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.7...v0.1.0-alpha.8
 [0.1.0-alpha.7]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.6...v0.1.0-alpha.7
 [0.1.0-alpha.6]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.5...v0.1.0-alpha.6
 [0.1.0-alpha.5]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.4...v0.1.0-alpha.5
