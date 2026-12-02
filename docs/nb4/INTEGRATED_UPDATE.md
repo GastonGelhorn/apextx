@@ -113,11 +113,52 @@ does not establish RF recovery or complete raw-NOR restoration.
    automatically. Desktop self-update cannot restart the app during an
    unresolved installation.
 
-First installation remains disabled until complete rollback is physically
-demonstrated for the selected transmitter model. Cars from the previous system
-remain in the private backup and are not automatically converted. After an
-initial installation, complete **Menu > System > Calibration** before setting
-up a car, binding, and checking channels and failsafe.
+### Switch between FlySky and ApexTX
+
+The Flasher can prepare a package and capture a factory backup before ApexTX
+is installed. Its **Switch between FlySky and ApexTX** workflow requires
+hardware qualification to enable the two write operations for a model.
+
+1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
+   DFU**. With the radio off, hold the recessed grip button while switching
+   it on, then connect a USB data cable. In **Install or recover**, open
+   **Switch between FlySky and ApexTX** and select your model. Download a
+   complete package or open one already on the computer.
+2. Select **Create complete backup**. The Flasher identifies supported stock
+   firmware from its application fingerprint before loading the model's RAM
+   agent. It reads and independently verifies 2 MiB of internal flash and
+   8 MiB of external NOR. Copy the entire backup folder to a second location.
+   The backup contains private calibration, configuration and model data.
+3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
+   writing, the Flasher checks the full MCU UID and compares the installed
+   internal image with the new factory backup. The factory plan leaves the
+   RF module and receiver out of the installation. If ApexTX asks to create
+   its filesystem, use **Menu > System > Storage**. Run **Calibration**,
+   create a car, bind its receiver and check channels and failsafe.
+4. To return to the FlySky version copied in step 2, open the saved plan in
+   the Flasher, connect in **ROM DFU**, review the backup and select **Restore
+   FlySky from backup**. You can also prepare a compatible plan and attach
+   the original backup folder if you moved it to another computer.
+5. After NOR verification, reconnect in **ROM DFU** without booting normally
+   and select **Continue restoring FlySky**. The Flasher restores and reads
+   back the internal firmware, then reads both memories again with the
+   read-only agent. Start the radio normally only after both match the saved
+   hashes. If interrupted, the Flasher keeps the same backup and asks for
+   confirmation before resuming.
+
+Restoration returns the saved internal flash and external NOR from that radio.
+Any separate RF module or receiver updates stay installed. A FlySky image or
+NOR chip that the Flasher cannot identify stops the workflow before firmware
+installation. The NOR restore agent currently supports JEDEC ID `c84017`.
+
+For bench qualification, use a private build with the intended
+`(target, USB serial)` in `FACTORY_BENCH_UNITS`; target 1 is NB4 and target 2
+is NB4+. Record the starting firmware and both backup hashes. Confirm the
+normal FlySky home screen, models, calibration and receiver operation after
+the two restored memories pass readback. Repeat with a controlled interruption
+during NOR restoration and internal flashing, and confirm the same result.
+Leave the public model gate closed until those checks pass on the corresponding
+hardware. Until then, the backup phase remains available in regular builds.
 
 ### Linux / offline CLI
 

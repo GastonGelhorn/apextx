@@ -293,7 +293,10 @@ restoration checks the MCU UID before writing. See
 [Integrated update](INTEGRATED_UPDATE.md) for the mode transitions, component
 planner and exact qualification limits.
 
-The single-image Install/Recovery path does not provide a complete NOR backup.
+For a radio running FlySky, use
+[Switch between FlySky and ApexTX](INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx)
+to prepare and verify a complete backup. The single-image recovery path only
+backs up internal flash.
 The internal-flash write is separate from the first ApexTX boot, which can
 program mapping tables in NOR before the user chooses **Create filesystem**.
 First installation through Components remains gated until full rollback is

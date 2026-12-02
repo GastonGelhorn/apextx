@@ -251,6 +251,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 <!-- UPDATE -->
 <section class="panel" id="updatePanel">
   <div class="device-head"><span class="device-dot" id="deviceDot" aria-hidden="true"></span><strong id="deviceTitle"></strong><button class="quiet" id="refresh" data-k="refresh">Check again</button></div>
+  <div class="actions" id="factoryQuickStart" hidden><button class="quiet" id="factoryStart" data-k="wizardFactoryTitle"></button></div>
   <div class="device-meta">
     <div><span data-k="installed">Installed version</span><strong id="installedVersion">—</strong></div>
     <div><span data-k="latest">Latest available</span><strong id="latestVersion">—</strong><small class="preview-badge" id="previewBadge" data-k="previewLabel" hidden>PREVIEW</small></div>
@@ -300,6 +301,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 <section class="panel hide" id="componentPanel">
   <h2 data-k="wizardTitle"></h2><p class="device-help" data-k="wizardHelp" style="margin-top:0"></p><div id="componentTransferSlot"></div><details class="manual" id="componentErrorDetails" hidden><summary data-k="wizardTechnical"></summary><pre id="componentErrorTechnical"></pre></details>
   <details class="wizard-step" id="componentPackageDetails" open><summary data-k="wizardPackage"></summary><label class="file"><div class="file-text"><strong data-k="wizardPackage"></strong><span id="componentPackageName"></span></div><input id="componentPackage" type="file" accept=".zip,.gz,.tgz"></label>
+  <div id="componentRomChoice" hidden>
+    <p class="device-help" data-k="wizardFactoryConnect"></p>
+    <div id="componentRomModelRow" hidden>
+      <label for="componentRomModel" data-k="radioPrompt"></label>
+      <select id="componentRomModel"><option value="" data-k="wizardFactoryPick"></option><option value="1">Noble NB4</option><option value="2">Noble NB4+</option></select>
+    </div>
+  </div>
   <div class="actions"><button class="quiet" id="componentDownload" data-k="wizardDownload"></button></div></details>
   <details class="manual"><summary data-k="wizardResume"></summary>
     <label for="componentSessionPath" data-k="wizardSessionFolder"></label><input id="componentSessionPath" type="text">
@@ -308,16 +316,27 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   <div id="componentPlan" hidden>
     <h3 id="componentUnit"></h3><p class="device-help" id="componentOutcome" role="status"></p><p class="device-help" id="componentMode"></p>
     <p class="note" id="componentDirectory"></p>
+    <div id="componentFactory" hidden>
+      <h3 data-k="wizardFactoryTitle"></h3>
+      <p class="device-help" id="componentFactoryStatus" role="status"></p>
+      <p class="note" id="componentFactoryBackup"></p>
+      <div id="componentFactoryReview"></div>
+      <div class="actions">
+        <button class="quiet" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
+        <button class="quiet" id="componentRestoreFactory" data-k="wizardRestoreFactory"></button>
+      </div>
+    </div>
     <details class="wizard-step" id="componentBackupDetails" open><summary data-k="wizardBackup"></summary><p class="device-help" data-k="wizardBackupHelp" style="margin-top:0"></p>
     <div class="actions"><button class="quiet" id="componentBackup" data-k="wizardBackupCreate"></button></div>
     <label for="componentBackupPath" data-k="wizardBackupFolder"></label><input id="componentBackupPath" type="text">
     <div class="actions" style="margin-top:0"><button class="quiet" id="componentBackupBrowse" data-k="wizardBrowse"></button><button class="quiet" id="componentAttachBackup" data-k="wizardBackupAttach"></button></div><p class="device-help" id="componentBackupStatus" style="margin-bottom:12px"></p></details>
+    <div id="componentAdvancedReview">
     <h3 data-k="wizardReview"></h3>
     <p class="device-help" id="componentBootloader" style="margin-top:0"></p>
     <div id="componentRows">
       <div class="component-row"><label><input id="select_application" type="checkbox"><strong data-k="wizardApplication"></strong></label><p id="state_application"></p><button class="quiet" id="install_application" data-k="wizardInstall"></button></div>
-      <div class="component-row"><label><input id="select_module" type="checkbox"><strong data-k="componentModule"></strong></label><p id="state_module"></p><button class="quiet" id="stage_module" data-k="wizardStage"></button><button class="quiet" id="install_module" data-k="wizardInstall"></button><button class="quiet" id="cancel_module" data-k="wizardCancel"></button><button class="quiet" id="recover_module" data-k="wizardRecover"></button></div>
-      <div class="component-row"><label><input id="select_receiver" type="checkbox"><strong data-k="componentReceiver"></strong></label><p id="state_receiver"></p><button class="quiet" id="stage_receiver" data-k="wizardStage"></button><button class="quiet" id="install_receiver" data-k="wizardInstall"></button><button class="quiet" id="cancel_receiver" data-k="wizardCancel"></button><button class="quiet" id="recover_receiver" data-k="wizardRecover"></button></div>
+      <div class="component-row" id="componentModuleRow"><label><input id="select_module" type="checkbox"><strong data-k="componentModule"></strong></label><p id="state_module"></p><button class="quiet" id="stage_module" data-k="wizardStage"></button><button class="quiet" id="install_module" data-k="wizardInstall"></button><button class="quiet" id="cancel_module" data-k="wizardCancel"></button><button class="quiet" id="recover_module" data-k="wizardRecover"></button></div>
+      <div class="component-row" id="componentReceiverRow"><label><input id="select_receiver" type="checkbox"><strong data-k="componentReceiver"></strong></label><p id="state_receiver"></p><button class="quiet" id="stage_receiver" data-k="wizardStage"></button><button class="quiet" id="install_receiver" data-k="wizardInstall"></button><button class="quiet" id="cancel_receiver" data-k="wizardCancel"></button><button class="quiet" id="recover_receiver" data-k="wizardRecover"></button></div>
       <div class="component-row"><label><input id="select_resources" type="checkbox"><strong data-k="wizardResources"></strong></label><p id="state_resources"></p><button class="quiet" id="install_resources" data-k="wizardInstall"></button></div>
       <div class="component-row"><label><input id="select_audio" type="checkbox"><strong data-k="wizardAudio"></strong></label><p id="state_audio"></p><button class="quiet" id="install_audio" data-k="wizardInstall"></button></div>
     </div>
@@ -327,14 +346,17 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
       <div class="actions" style="margin-top:0"><button class="quiet" id="componentDownloadAudio" data-k="wizardAudioDownload"></button></div>
     </div>
     <label class="file"><div class="file-text"><strong data-k="wizardAudioChoose"></strong><span id="componentAudioName"></span></div><input id="componentAudio" type="file" accept=".zip"></label>
-    <label class="channel"><input id="componentReinstall" type="checkbox"><span data-k="wizardReinstall"></span></label>
-    <label class="channel"><input id="componentConfirm" type="checkbox"><span data-k="wizardConfirm"></span></label>
-    <button class="cta" id="componentApprove" data-k="wizardApprove"></button>
+    <label class="channel" id="componentReinstallControl"><input id="componentReinstall" type="checkbox"><span data-k="wizardReinstall"></span></label>
+    </div>
+    <div id="componentNormalReview"><div id="componentApproval">
+      <label class="channel"><input id="componentConfirm" type="checkbox"><span data-k="wizardConfirm"></span></label>
+      <button class="cta" id="componentApprove" data-k="wizardApprove"></button>
+    </div></div>
     <details class="wizard-step" id="componentStorageDetails"><summary data-k="wizardStorage"></summary><p class="device-help" data-k="wizardStorageHelp" style="margin-top:0"></p>
     <div class="actions"><button class="quiet" id="componentStorage" data-k="wizardStoragePrepare"></button></div>
     <label for="componentVolume" data-k="wizardVolumeFolder"></label><input id="componentVolume" type="text">
     <div class="actions" style="margin-top:0;margin-bottom:12px"><button class="quiet" id="componentVolumeBrowse" data-k="wizardBrowse"></button></div></details>
-    <details class="manual"><summary data-k="wizardRecovery"></summary><p class="device-help" data-k="wizardRecoveryHelp" style="margin-top:0"></p>
+    <details class="manual" id="componentRecoveryDetails"><summary data-k="wizardRecovery"></summary><p class="device-help" data-k="wizardRecoveryHelp" style="margin-top:0"></p>
       <div class="actions" style="margin-bottom:12px"><button class="quiet" id="componentRestoreAudio" data-k="wizardRestoreAudio"></button><button class="quiet" id="componentRestoreNor" data-k="wizardRestoreNor"></button><button class="quiet" id="componentRestoreApp" data-k="wizardRestoreApp"></button></div>
     </details>
   </div>
@@ -342,6 +364,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 
 <!-- INSTALL / RECOVER -->
 <section class="panel hide" id="recoverPanel">
+  <p class="device-help" data-k="wizardFactoryConnect"></p>
+  <button class="quiet" id="factoryComponents" data-k="wizardFactoryTitle"></button>
   <div class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-k="rwarn"></span></div>
   <label class="file">
     <div class="file-text"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg><span data-k="rimglabel">Complete firmware file</span></strong>
@@ -404,7 +428,7 @@ en:{
  "imglabel":"Firmware file",
  "fileinfo":"firmware.bin · ApexTX for the Noble NB4 / NB4+",
  "note":"Keep the radio switched on and connected until the update finishes. If something goes wrong, leave it on and try again.",
- "rwarn":"This replaces everything on the radio, including its start-up program. Use it for a first installation or to recover a radio that no longer starts. For everyday updates use the Update tab. The radio must be in recovery mode (black screen). Your current firmware is saved first.",
+ "rwarn":"Use this tool to recover an existing ApexTX radio in ROM DFU. The current internal firmware is saved before installing the image.",
  "rdone":"Installation complete and verified. Switch the radio off (hold the power button until it is fully off), then switch it on again.",
  "rimglabel":"Complete firmware file",
  "rfileinfo":"Complete firmware.bin for your radio model",
@@ -547,6 +571,18 @@ en:{
  "wizardOutcome_complete":"All selected components are up to date and verified.",
  "wizardOutcome_partial":"Some components are still pending.",
  "wizardOutcome_recovery_required":"A component needs recovery before you continue.",
+ "wizardFactoryTitle":"Switch between FlySky and ApexTX",
+ "wizardFactoryInstall":"Install ApexTX",
+ "wizardFactoryPick":"Choose your radio",
+ "wizardFactoryConnect":"Switch the radio off. Hold the recessed grip button while switching it on, then connect a USB data cable.",
+ "wizardFactoryUnavailable":"FlySky installation and restore are awaiting hardware validation for this model.",
+ "wizardFactoryReady":"Before installing ApexTX, create a fresh backup of both factory memories. Keep a second copy on your computer or a separate drive.",
+ "wizardFactoryCopied":"Factory backup verified. Reconnect in ROM DFU, review the plan and install ApexTX. Keep a second copy of the backup.",
+ "wizardRestoreFactory":"Restore FlySky from backup",
+ "wizardRestoreContinue":"Continue restoring FlySky",
+ "wizardRestoreReconnect":"External storage verified. Reconnect in ROM DFU without starting normally. Then continue the restoration.",
+ "wizardRestoreRecovery":"Reconnect in ROM DFU. Confirm the plan and retry with the same factory backup.",
+ "wizardOutcome_factory_restored":"Both memories match your factory backup. Switch the radio off completely, then start FlySky normally to check it.",
  "wizardMode_maintenance":"ApexTX Flasher mode connected · read versions, prepare RF updates or storage.",
  "wizardMode_update":"Update mode connected · the radio firmware can be installed.",
  "wizardMode_storage":"USB Storage connected · themes and voice packs can be installed.",
@@ -570,7 +606,7 @@ en:{
  "wizardBackupFolder":"Backup folder on this computer",
  "wizardKeepAudio":"Keep the installed voice pack",
  "wizardSessionFolder":"Saved plan folder",
- "wizardFirstSetup":"After a first installation: open Menu > System > Calibration, then create a car and bind its receiver. Cars from the previous system stay in the backup.",
+ "wizardFirstSetup":"If ApexTX asks to create its filesystem, use Menu > System > Storage. Then run Calibration, create a car and bind the receiver. Keep the factory backup.",
  "wizardPhaseSaved":"Plan saved. Check each component before the next step.",
  "wizardPhaseWorking":"Working on the selected component…",
  "wizardPhasePreparing":"Preparing and checking the release package…",
@@ -643,7 +679,7 @@ es:{
  "imglabel":"Archivo de firmware",
  "fileinfo":"firmware.bin · ApexTX para la Noble NB4 / NB4+",
  "note":"Mantén la emisora encendida y conectada hasta que termine la actualización. Si algo falla, déjala encendida y vuelve a intentarlo.",
- "rwarn":"Esto reemplaza todo el contenido de la emisora, incluido su programa de arranque. Úsalo para una primera instalación o para recuperar una emisora que ya no arranca. Para las actualizaciones habituales usa la pestaña Actualizar. La emisora debe estar en modo recuperación (pantalla negra). Antes se guarda una copia de tu firmware actual.",
+ "rwarn":"Usa esta opción para recuperar una emisora con ApexTX en modo DFU ROM. El firmware interno actual se guarda antes de instalar la imagen.",
  "rdone":"Instalación completada y verificada. Apaga la emisora (mantén el botón de encendido hasta que se apague del todo) y vuelve a encenderla.",
  "rimglabel":"Archivo de firmware completo",
  "rfileinfo":"firmware.bin completo para tu modelo de emisora",
@@ -786,6 +822,18 @@ es:{
  "wizardOutcome_complete":"Todos los componentes elegidos están al día y verificados.",
  "wizardOutcome_partial":"Quedan componentes pendientes.",
  "wizardOutcome_recovery_required":"Un componente necesita recuperación antes de continuar.",
+ "wizardFactoryTitle":"Cambiar entre FlySky y ApexTX",
+ "wizardFactoryInstall":"Instalar ApexTX",
+ "wizardFactoryPick":"Elige tu emisora",
+ "wizardFactoryConnect":"Apaga la emisora. Mantén pulsado el botón hundido de la empuñadura al encenderla y conecta un cable USB de datos.",
+ "wizardFactoryUnavailable":"La instalación desde FlySky y la restauración aún requieren una prueba física para este modelo.",
+ "wizardFactoryReady":"Antes de instalar ApexTX, crea una copia nueva de ambas memorias de fábrica. Guarda otra copia en el ordenador o en otra unidad.",
+ "wizardFactoryCopied":"Copia de fábrica verificada. Reconecta en DFU ROM, revisa el plan e instala ApexTX. Conserva una segunda copia.",
+ "wizardRestoreFactory":"Restaurar FlySky desde la copia",
+ "wizardRestoreContinue":"Continuar la restauración de FlySky",
+ "wizardRestoreReconnect":"Almacenamiento externo verificado. Reconecta en DFU ROM sin arrancar normalmente y continúa la restauración.",
+ "wizardRestoreRecovery":"Reconecta en DFU ROM. Confirma el plan y reintenta con la misma copia de fábrica.",
+ "wizardOutcome_factory_restored":"Las dos memorias coinciden con la copia de fábrica. Apaga la emisora por completo y arranca FlySky para comprobarlo.",
  "wizardMode_maintenance":"Modo ApexTX Flasher conectado · consultar versiones, preparar actualizaciones RF o el almacenamiento.",
  "wizardMode_update":"Modo actualización conectado · se puede instalar el firmware de la emisora.",
  "wizardMode_storage":"Almacenamiento USB conectado · se pueden instalar temas y paquetes de voz.",
@@ -809,7 +857,7 @@ es:{
  "wizardBackupFolder":"Carpeta de la copia en este ordenador",
  "wizardKeepAudio":"Conservar el paquete de voz instalado",
  "wizardSessionFolder":"Carpeta del plan guardado",
- "wizardFirstSetup":"Después de una primera instalación: abre Menú > Sistema > Calibración, crea un coche y enlaza su receptor. Los coches del sistema anterior quedan en la copia de seguridad.",
+ "wizardFirstSetup":"Si ApexTX pide crear el sistema de archivos, usa Menú > Sistema > Almacenamiento. Calibra la emisora, crea un coche y enlaza su receptor. Conserva la copia de fábrica.",
  "wizardPhaseSaved":"Plan guardado. Revisa cada componente antes del siguiente paso.",
  "wizardPhaseWorking":"Trabajando en el componente elegido…",
  "wizardPhasePreparing":"Preparando y comprobando el paquete de la versión…",
@@ -882,7 +930,7 @@ de:{
  "imglabel":"Firmware-Datei",
  "fileinfo":"firmware.bin · ApexTX für die Noble NB4 / NB4+",
  "note":"Lass den Sender eingeschaltet und verbunden, bis das Update fertig ist. Geht etwas schief, lass ihn eingeschaltet und versuche es erneut.",
- "rwarn":"Dies ersetzt alles auf dem Sender, auch sein Startprogramm. Nutze es für eine Erstinstallation oder um einen Sender wiederherzustellen, der nicht mehr startet. Für normale Updates nimm den Reiter Aktualisieren. Der Sender muss im Wiederherstellungsmodus sein (schwarzer Bildschirm). Deine aktuelle Firmware wird vorher gesichert.",
+ "rwarn":"Diese Funktion stellt einen vorhandenen ApexTX-Sender im ROM-DFU-Modus wieder her. Die interne Firmware wird vor der Installation gesichert.",
  "rdone":"Installation abgeschlossen und geprüft. Schalte den Sender aus (Einschalttaste halten, bis er ganz aus ist) und dann wieder ein.",
  "rimglabel":"Vollständige Firmware-Datei",
  "rfileinfo":"Vollständige firmware.bin für dein Sendermodell",
@@ -1025,6 +1073,18 @@ de:{
  "wizardOutcome_complete":"Alle gewählten Komponenten sind aktuell und geprüft.",
  "wizardOutcome_partial":"Einige Komponenten stehen noch aus.",
  "wizardOutcome_recovery_required":"Eine Komponente braucht eine Wiederherstellung, bevor es weitergeht.",
+ "wizardFactoryTitle":"Zwischen FlySky und ApexTX wechseln",
+ "wizardFactoryInstall":"ApexTX installieren",
+ "wizardFactoryPick":"Sender wählen",
+ "wizardFactoryConnect":"Sender ausschalten. Beim Einschalten die versenkte Taste am Griff gedrückt halten und ein USB-Datenkabel anschließen.",
+ "wizardFactoryUnavailable":"Für die Installation von FlySky und die Wiederherstellung steht bei diesem Modell noch der Hardwaretest aus.",
+ "wizardFactoryReady":"Vor der ApexTX-Installation beide Werksspeicher neu sichern. Eine zweite Kopie auf dem Computer oder einem separaten Laufwerk aufbewahren.",
+ "wizardFactoryCopied":"Werkssicherung geprüft. Erneut im ROM-DFU-Modus verbinden, den Plan prüfen und ApexTX installieren. Eine zweite Sicherung aufbewahren.",
+ "wizardRestoreFactory":"FlySky aus Sicherung wiederherstellen",
+ "wizardRestoreContinue":"FlySky-Wiederherstellung fortsetzen",
+ "wizardRestoreReconnect":"Externer Speicher geprüft. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten. Dann die Wiederherstellung fortsetzen.",
+ "wizardRestoreRecovery":"Im ROM-DFU-Modus verbinden. Plan bestätigen und die Wiederherstellung mit derselben Werkssicherung wiederholen.",
+ "wizardOutcome_factory_restored":"Beide Speicher stimmen mit der Werkssicherung überein. Sender ganz ausschalten und FlySky zur Kontrolle normal starten.",
  "wizardMode_maintenance":"ApexTX-Flasher-Modus verbunden · Versionen lesen, HF-Updates oder Speicher vorbereiten.",
  "wizardMode_update":"Update-Modus verbunden · die Sender-Firmware kann installiert werden.",
  "wizardMode_storage":"USB-Speicher verbunden · Themen und Sprachpakete können installiert werden.",
@@ -1048,7 +1108,7 @@ de:{
  "wizardBackupFolder":"Sicherungsordner auf diesem Computer",
  "wizardKeepAudio":"Installiertes Sprachpaket behalten",
  "wizardSessionFolder":"Ordner des gespeicherten Plans",
- "wizardFirstSetup":"Nach einer Erstinstallation: Menü > System > Kalibrierung öffnen, dann ein Auto anlegen und seinen Empfänger binden. Autos des vorherigen Systems bleiben in der Sicherung.",
+ "wizardFirstSetup":"Falls ApexTX ein Dateisystem anfordert, Menü > System > Speicher öffnen. Anschließend Sender kalibrieren, ein Auto anlegen und den Empfänger binden. Werkssicherung aufbewahren.",
  "wizardPhaseSaved":"Plan gespeichert. Prüfe jede Komponente vor dem nächsten Schritt.",
  "wizardPhaseWorking":"Gewählte Komponente wird bearbeitet…",
  "wizardPhasePreparing":"Veröffentlichungspaket wird vorbereitet und geprüft…",
@@ -1121,7 +1181,7 @@ cn:{
  "imglabel":"固件文件",
  "fileinfo":"firmware.bin · Noble NB4 / NB4+ 的 ApexTX 固件",
  "note":"更新完成前请保持遥控器开机并连接。如果出现问题，请保持开机并重试。",
- "rwarn":"此操作会替换遥控器上的全部内容，包括启动程序。仅用于首次安装或恢复无法启动的遥控器。日常更新请使用“更新”标签页。遥控器必须处于恢复模式（黑屏）。写入前会先保存当前固件。",
+ "rwarn":"此功能用于在 ROM DFU 模式下恢复已安装 ApexTX 的遥控器。写入前会备份当前内部固件。",
  "rdone":"安装完成并已校验。请关闭遥控器（按住电源键直到完全关机），然后重新开机。",
  "rimglabel":"完整固件文件",
  "rfileinfo":"适用于你遥控器型号的完整 firmware.bin",
@@ -1264,6 +1324,18 @@ cn:{
  "wizardOutcome_complete":"所选组件均已是最新并已校验。",
  "wizardOutcome_partial":"仍有组件待处理。",
  "wizardOutcome_recovery_required":"继续前有组件需要恢复。",
+ "wizardFactoryTitle":"在 FlySky 与 ApexTX 之间切换",
+ "wizardFactoryInstall":"安装 ApexTX",
+ "wizardFactoryPick":"选择遥控器",
+ "wizardFactoryConnect":"关闭遥控器，按住手柄上的凹入按键并开机，然后连接 USB 数据线。",
+ "wizardFactoryUnavailable":"此型号的 FlySky 安装和恢复尚待实机验证。",
+ "wizardFactoryReady":"安装 ApexTX 前，请重新备份两块出厂存储器，并将第二份副本保存在电脑或其他磁盘中。",
+ "wizardFactoryCopied":"出厂备份已验证。重新进入 ROM DFU，检查方案后安装 ApexTX。请保留第二份备份。",
+ "wizardRestoreFactory":"从备份恢复 FlySky",
+ "wizardRestoreContinue":"继续恢复 FlySky",
+ "wizardRestoreReconnect":"外部存储已验证。请重新进入 ROM DFU，避免正常开机，然后继续恢复。",
+ "wizardRestoreRecovery":"重新进入 ROM DFU。确认方案后使用同一份出厂备份重试。",
+ "wizardOutcome_factory_restored":"两块存储器均与出厂备份匹配。请彻底关机，再正常启动 FlySky 并检查。",
  "wizardMode_maintenance":"ApexTX Flasher 模式已连接 · 读取版本、准备射频更新或存储。",
  "wizardMode_update":"更新模式已连接 · 可安装遥控器固件。",
  "wizardMode_storage":"USB 存储已连接 · 可安装主题和语音包。",
@@ -1287,7 +1359,7 @@ cn:{
  "wizardBackupFolder":"本机上的备份文件夹",
  "wizardKeepAudio":"保留已安装的语音包",
  "wizardSessionFolder":"已保存计划的文件夹",
- "wizardFirstSetup":"首次安装后：打开菜单 > 系统 > 校准，然后创建车辆并绑定接收机。原系统的车辆保留在备份中。",
+ "wizardFirstSetup":"若 ApexTX 要求创建文件系统，请打开菜单 > 系统 > 存储。然后进行校准，创建车辆并绑定接收机。请保留出厂备份。",
  "wizardPhaseSaved":"计划已保存。进入下一步前请检查各组件。",
  "wizardPhaseWorking":"正在处理所选组件…",
  "wizardPhasePreparing":"正在准备并检查发布包…",
@@ -1391,6 +1463,8 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#installedVersion').title=device.revision||'';
  $('#latestVersion').textContent=offer?offer.version:s.checking?'…':'—';$('#previewBadge').hidden=!offer||!offer.prerelease;
  $('#deviceHelp').textContent=plan?'':maintenance?d.maintenanceHelp:state==='ready'?d.readyHelp:state==='normal'?d.normalHelp:state==='recovery'?d.recoveryHelp:state==='multiple'?d.multipleHelp:state==='error'?device.message:d.connectHelp;
+ $('#factoryQuickStart').hidden=!!plan||!['absent','recovery'].includes(state);
+ $('#factoryStart').disabled=running||requesting;
  const components=s.components;
  $('#readComponents').disabled=running||requesting||!!plan||state!=='normal'||!device.maintenance||!device.target||!device.serial;
  $('#componentsStatus').textContent=components?(s.components_fresh?d.componentsDone:d.componentsStale):'';
@@ -1428,13 +1502,21 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
 }
 function renderComponents(){
  const p=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
+ const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
+ const restoring=restoration&&restoration!=='complete',restored=restoration==='complete';
+ const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
+ const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
  $('#componentPlan').hidden=!p;
- if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;displayedComponentPlan=p?.id;}
+ $('#factoryComponents').disabled=busy;
+ $('#componentRomChoice').hidden=!rom&&!(device.state==='absent'&&!p);
+ $('#componentRomModelRow').hidden=!rom;
+ $('#componentRomModel').disabled=busy||!rom;
+ if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;$('#componentConfirm').checked=false;displayedComponentPlan=p?.id;}
  if(p?.backup&&p.backup!==displayedComponentBackup){$('#componentBackupDetails').open=false;displayedComponentBackup=p.backup;}
  if(storage)$('#componentStorageDetails').open=true;
  $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial;
  $('#componentAudio').disabled=busy||!p;
- $('#componentDownload').disabled=busy||!snapshot?.release||!device.target;
+ $('#componentDownload').disabled=busy||restoring||(rom?!$('#componentRomModel').value:!snapshot?.release||!device.target);
  $('#componentOpen').disabled=busy||!($('#componentSessionPath').value||'').trim();
  for(const id of ['componentSessionBrowse','componentVolumeBrowse','componentBackupBrowse'])$('#'+id).disabled=busy;
  if(snapshot?.operation==='components'&&!localError){$('#componentErrorDetails').hidden=!snapshot.error;$('#componentErrorTechnical').textContent=snapshot.error?snapshot.message||'':'';}
@@ -1448,42 +1530,65 @@ function renderComponents(){
  $('#componentDirectory').textContent=p.directory;
  $('#componentOutcome').textContent=d['wizardOutcome_'+p.outcome]+' '+d[p.approved?'wizardApproved':'wizardUnapproved'];
  const mode=device.state==='recovery'?'recovery':device.mode;
- $('#componentMode').textContent=(d['wizardMode_'+mode]||d.wizardMode_other)+(p.first_installation?' '+d.wizardFirstSetup:'');
+ $('#componentMode').textContent=(d['wizardMode_'+mode]||d.wizardMode_other);
+ $('#componentFactory').hidden=!factory;
+ $('#componentFactoryBackup').textContent=p.backup||'';
+ const approvalSlot=$('#'+(factory?'componentFactoryReview':'componentNormalReview'));
+ if($('#componentApproval').parentElement!==approvalSlot)approvalSlot.appendChild($('#componentApproval'));
+ $('#componentApproval').hidden=!!restored;
+ $('#componentAdvancedReview').hidden=!!(initialFactory||restoring||restored);
+ $('#componentStorageDetails').hidden=!!(initialFactory||restoring||restored);
+ $('#componentRecoveryDetails').hidden=!!(initialFactory||restoring||restored);
+ $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
+ $('#componentFactoryStatus').textContent=restored?d.wizardOutcome_factory_restored:
+  restoring?(restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
+  !p.factory_qualified?d.wizardFactoryUnavailable:
+  ['verifying','complete'].includes(p.steps.application.state)?d.wizardFirstSetup:
+  p.factory_backup_captured?d.wizardFactoryCopied:d.wizardFactoryReady;
+ $('#componentRestoreFactory').textContent=restoration==='reconnect_rom'?d.wizardRestoreContinue:d.wizardRestoreFactory;
+ $('#componentRestoreFactory').hidden=restored;
+ $('#componentRestoreFactory').disabled=busy||!rom||!p.approved||!p.backup||!p.factory_qualified||device.serial!==p.serial;
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
- $('#componentBackup').disabled=busy||!rom||device.serial!==p.serial;
- $('#componentAttachBackup').disabled=busy||!($('#componentBackupPath').value||'').trim();
- $('#componentRead').disabled=busy||!(maintenance||device.state==='ready')||device.serial!==p.serial;
+ $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
+ $('#componentAttachBackup').disabled=busy||factoryBackupLocked||!($('#componentBackupPath').value||'').trim();
+ $('#componentRead').disabled=busy||restoring||restored||!(maintenance||device.state==='ready')||device.serial!==p.serial;
  const boot=p.bootloader||{state:'pending'};
+ $('#componentBootloader').hidden=factory&&boot.state==='pending';
  $('#componentBootloader').textContent=d.wizardBootloader+' · '+(d['wizardState_'+boot.state]||d.wizardState_unknown)+(Number.isInteger(boot.current)?` · ${boot.current} → ${boot.proposed}`:'')+(boot.state==='pending'?' · '+d.wizardBootRead:boot.state==='available'?' · '+d.wizardBootRom:'');
- $('#componentApprove').disabled=busy||!p.backup||!$('#componentConfirm').checked;
+ $('#componentApprove').disabled=busy||restored||!p.backup||!$('#componentConfirm').checked;
  $('#componentApprove').textContent=d[p.approved?'wizardApproved':'wizardApprove'];
- $('#componentStorage').disabled=busy||!maintenance||!p.approved||!p.backup;
- $('#componentRestoreAudio').disabled=busy||!storage||!p.approved||!p.backup||device.serial!==p.serial;
+ $('#componentStorage').disabled=busy||restoring||restored||!maintenance||!p.approved||!p.backup;
+ $('#componentRestoreAudio').disabled=busy||restoring||restored||!storage||!p.approved||!p.backup||device.serial!==p.serial;
+ $('#componentRestoreNor').hidden=$('#componentRestoreApp').hidden=!!factory;
  $('#componentRestoreNor').disabled=$('#componentRestoreApp').disabled=busy||!rom||!p.approved||!p.backup||device.serial!==p.serial;
  const active=Object.values(p.steps).some(step=>['staged','running','recovery_required'].includes(step.state));
  for(const key of componentKeys){
   const step=p.steps[key],selected=p.selected[key],status=selected?step.state:'unselected';
-  $('#select_'+key).checked=selected;$('#select_'+key).disabled=busy||active||(key==='audio'&&!step.sha256);
+  const rf=key==='module'||key==='receiver';
+  $('#select_'+key).checked=selected;$('#select_'+key).disabled=busy||active||restoring||restored||(factory&&rf)||(key==='audio'&&!step.sha256);
   const audioInfo=key==='audio'?` · ${p.installed_audio?.state==='installed'?[(p.installed_audio.language||'').toUpperCase(),p.installed_audio.release].filter(Boolean).join(' '):d.wizardState_unknown}`+(step.sha256?` → ${(step.language||'').toUpperCase()} ${step.release||''}`:''):'';
   const versions=Number.isInteger(step.current)&&Number.isInteger(step.proposed)?` · 0x${step.current.toString(16).toUpperCase()} → 0x${step.proposed.toString(16).toUpperCase()}`:'';
   $('#state_'+key).textContent=(key==='audio'&&!selected?d.wizardKeepAudio:d['wizardState_'+status]||d.wizardState_unknown)+versions+audioInfo+(step.write_supported===false?' · '+d.wizardQualified:'');
   const ready=p.approved&&!!p.backup&&selected&&device.serial===p.serial;
   let dependencies=!p.selected.application||['current','complete'].includes(p.steps.application.state)||key==='application';
   if(!['application','module'].includes(key))dependencies=dependencies&&(!p.selected.module||['current','complete'].includes(p.steps.module.state));
-  let installable=key==='application'?(device.state==='ready'&&boot.state==='current')||(rom&&(boot.state==='available'||step.state==='recovery_required'||p.first_installation)):key==='resources'||key==='audio'?storage:maintenance&&step.write_supported===true;
-  $('#install_'+key).hidden=!selected||(step.state==='current'&&!$('#componentReinstall').checked);
-  $('#install_'+key).disabled=busy||!ready||!dependencies||!installable||['running','recovery_required','verifying','complete'].includes(step.state)||(step.state==='current'&&!$('#componentReinstall').checked);
+  const factoryInstall=factory&&rom&&p.factory_qualified&&p.factory_backup_captured;
+  const installable=key==='application'?(device.state==='ready'&&boot.state==='current'&&!factory)||(rom&&(factory?factoryInstall:boot.state==='available'||step.state==='recovery_required')):key==='resources'||key==='audio'?storage:maintenance&&step.write_supported===true;
+  $('#install_'+key).hidden=(factory&&key==='application')||!selected||(step.state==='current'&&!$('#componentReinstall').checked);
+  $('#install_'+key).disabled=busy||restoring||restored||!ready||!dependencies||!installable||['running','verifying','complete'].includes(step.state)||(step.state==='recovery_required'&&!(key==='application'&&factoryInstall))||(step.state==='current'&&!$('#componentReinstall').checked);
   if(key==='module'||key==='receiver'){
    $('#stage_'+key).disabled=busy||!ready||!dependencies||!maintenance||!p.rf_assets||!Number.isInteger(step.image)||['staged','running','recovery_required'].includes(step.state);
    $('#cancel_'+key).hidden=!['staged','failed'].includes(step.state);$('#cancel_'+key).disabled=busy||!ready||!maintenance;
    $('#recover_'+key).hidden=step.state!=='recovery_required';$('#recover_'+key).disabled=busy||!ready||!maintenance;
   }
  }
+ $('#componentInstallFactory').hidden=!initialFactory||!!restoring||!!restored;
+ $('#componentInstallFactory').disabled=$('#install_application').disabled;
 }
 async function componentAction(action,component,path){
  const p=snapshot?.integrated;if(!p||running||requesting)return;
- const destructive=['install','recover','restore-nor','restore-application','restore-audio'].includes(action);
- const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
+ const destructive=['install','recover','restore-factory','restore-nor','restore-application','restore-audio'].includes(action);
+ const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
  if(destructive&&!confirm(d.wizardDestructive+'\nNoble '+(p.target===1?'NB4':'NB4+')+' · '+p.serial+'\n'+label+(path?'\n'+path:'')))return;
  return request('/api/components/action',{id:p.id,action,component,path,confirmed:destructive||action==='approve',reinstall:$('#componentReinstall').checked});
 }
@@ -1503,7 +1608,8 @@ $('#componentPackage').onchange=()=>{const f=$('#componentPackage').files[0];$('
 $('#componentOnlineAudio').onchange=renderComponents;
 $('#componentDownloadAudio').onclick=()=>{const p=snapshot?.integrated,o=snapshot?.release;if(!p||!o||$('#componentDownloadAudio').disabled)return;return request('/api/components/download-audio',{id:p.id,language:$('#componentOnlineAudio').value,serial:p.serial,target:p.target,release_id:o.id});};
 $('#componentAudio').onchange=()=>{const f=$('#componentAudio').files[0];$('#componentAudioName').textContent=f?.name||'';return send('/api/components/audio',f,{'X-ApexTX-Serial':snapshot?.device?.serial,'X-ApexTX-Plan':snapshot?.integrated?.id});};
-$('#componentDownload').onclick=()=>request('/api/components/download',{serial:snapshot?.device?.serial,target:snapshot?.device?.target,release_id:snapshot?.release?.id});
+$('#componentRomModel').onchange=renderComponents;
+$('#componentDownload').onclick=()=>request('/api/components/download',{serial:snapshot?.device?.serial,target:snapshot?.device?.state==='recovery'?Number($('#componentRomModel').value):snapshot?.device?.target,release_id:snapshot?.release?.id});
 $('#componentBackup').onclick=()=>componentAction('backup');
 $('#componentAttachBackup').onclick=()=>componentAction('attach-backup',null,$('#componentBackupPath').value);
 $('#componentRead').onclick=()=>componentAction('read');
@@ -1512,6 +1618,9 @@ $('#componentStorage').onclick=()=>componentAction('storage');
 $('#componentRestoreAudio').onclick=()=>componentAction('restore-audio',null,$('#componentVolume').value);
 $('#componentRestoreNor').onclick=()=>componentAction('restore-nor');
 $('#componentRestoreApp').onclick=()=>componentAction('restore-application');
+$('#componentRestoreFactory').onclick=()=>componentAction('restore-factory');
+$('#componentInstallFactory').onclick=()=>componentAction('install','application');
+$('#factoryStart').onclick=$('#factoryComponents').onclick=()=>setMode('components');
 for(const key of componentKeys){
  $('#select_'+key).onchange=()=>{const selected={...snapshot.integrated.selected,[key]:$('#select_'+key).checked};return request('/api/components/action',{id:snapshot.integrated.id,action:'select',selected});};
  $('#install_'+key).onclick=()=>componentAction('install',key,['resources','audio'].includes(key)?$('#componentVolume').value:undefined);

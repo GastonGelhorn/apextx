@@ -86,6 +86,123 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.record['steps']['application']['state'],'recovery_required')
             write.assert_not_called()
 
+    def factory_backup(self, *, captured=True):
+        source = self.root / 'factory'
+        source.mkdir()
+        stock = b'STK\0' * (2097152 // 4)
+        nor = b'\x47' * 8388608
+        fingerprint = ('NB4', 512, hashlib.sha256(stock[0x8000:0x8200]).hexdigest())
+        patcher = patch('nb4_backup_agent.APPLICATIONS', (fingerprint,))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        files = {}
+        for name, image in (('internal.bin', stock), ('nor.bin', nor)):
+            (source / name).write_bytes(image)
+            files[name] = dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest())
+        metadata = dict(format='apextx-full-unit-backup-1', raw_nor=True, target='NB4', files=files,
+                        identity=dict(serial='000000000001', uid=[0, 0x10000, 0], mcu=0x10016419,
+                                      jedec=0xc84017, nor_bytes=len(nor), internal_bytes=len(stock)))
+        (source / 'backup.json').write_text(json.dumps(metadata))
+        self.plan.attach_backup(source, captured=captured)
+        self.plan.approve()
+        self.rom = dict(state='recovery', serial=self.plan.record['serial'])
+        return source
+
+    def test_factory_install_requires_qualification_fresh_backup_and_matching_rom_image(self):
+        backup = self.factory_backup()
+        self.assertFalse(self.plan.record['selected']['module'])
+        self.assertFalse(self.plan.record['selected']['receiver'])
+        with patch.object(integrated, 'probe', return_value=self.rom), \
+                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as uid, \
+                patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
+                patch.object(integrated.nb4_rom_flash, 'run_install') as write:
+            with self.assertRaisesRegex(RuntimeError, 'physical validation'):
+                self.plan.application(lambda *_: None)
+            uid.assert_not_called()
+            write.assert_not_called()
+            with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})):
+                self.plan.record['factory_backup_captured'] = False
+                with self.assertRaisesRegex(RuntimeError, 'fresh factory backup'):
+                    self.plan.application(lambda *_: None)
+                self.plan.record['factory_backup_captured'] = True
+                read.side_effect = lambda path, *_: path.write_bytes(b'changed')
+                with self.assertRaisesRegex(RuntimeError, 'differs from the factory backup'):
+                    self.plan.application(lambda *_: None)
+                write.assert_not_called()
+                read.side_effect = lambda path, *_: path.write_bytes((backup / 'internal.bin').read_bytes())
+                self.plan.application(lambda *_: None)
+                uid.assert_called_with(self.rom['serial'], [0, 0x10000, 0])
+                write.assert_called_once()
+                self.assertEqual(self.plan.record['steps']['application']['state'], 'verifying')
+
+    def test_factory_restore_journals_nor_first_and_never_completes_on_unverified_readback(self):
+        from nb4_flasher_session import FlasherSession
+        self.factory_backup(captured=False)
+        events = []
+
+        def restore_nor(agent, digest, backup, directory, serial, *, backup_sha256, **kwargs):
+            events.append('nor')
+            directory.mkdir()
+            receipt = dict(format='apextx-nor-restoration-1', serial=serial, target='NB4',
+                           state='complete', readback_verified=True, backup_sha256=backup_sha256)
+            (directory / 'restore.json').write_text(json.dumps(receipt))
+            return receipt
+
+        def restore_internal(backup, progress, serial, *, confirmed, stay_in_dfu, backup_sha256):
+            self.assertTrue(confirmed and stay_in_dfu)
+            self.assertEqual(backup_sha256, self.plan.record['backup_sha256'])
+            events.append('internal')
+
+        def verify(*args, **kwargs):
+            events.append('verify')
+
+        with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})), \
+                patch.object(integrated, 'probe', return_value=self.rom), \
+                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
+                patch('nb4_nor_restore.run', side_effect=restore_nor), \
+                patch.object(integrated.nb4_rom_flash, 'restore_internal_backup', side_effect=restore_internal), \
+                patch.object(integrated, 'verify_restored_unit', side_effect=OSError('disconnected')) as check:
+            self.plan.restore_factory(lambda *_: None)
+            self.assertEqual(events, ['nor'])
+            self.assertEqual(self.plan.outcome(), 'recovery_required')
+            self.plan = integrated.IntegratedUpdate.load(self.plan.root)
+            self.assertEqual(self.plan.record['factory_restoration']['state'], 'reconnect_rom')
+            session = FlasherSession()
+            session.integrated = self.plan
+            with self.assertRaisesRegex(RuntimeError, 'factory backup'):
+                session.begin('recover')
+            with self.assertRaisesRegex(OSError, 'disconnected'):
+                self.plan.restore_factory(lambda *_: None)
+            self.assertEqual(events, ['nor', 'internal'])
+            self.assertEqual(self.plan.outcome(), 'recovery_required')
+            self.assertFalse(self.plan.record['approved'])
+            self.plan.approve()
+            check.side_effect = verify
+            self.plan.restore_factory(lambda *_: None)
+            self.plan.restore_factory(lambda *_: None)
+            self.assertEqual(events, ['nor', 'internal', 'nor', 'internal', 'verify'])
+            self.assertEqual(self.plan.outcome(), 'factory_restored')
+
+    def test_factory_restore_rejects_replaced_backup_and_changed_receipt_before_mcu_write(self):
+        source = self.factory_backup()
+        original = (source / 'backup.json').read_text()
+        (source / 'backup.json').write_text(original + '\n')
+        with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})), \
+                patch.object(integrated, 'probe', return_value=self.rom), \
+                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
+                patch.object(integrated.nb4_rom_flash, 'restore_internal_backup') as internal, \
+                patch('nb4_nor_restore.run') as nor:
+            with self.assertRaisesRegex(RuntimeError, 'changed after review'):
+                self.plan.restore_factory(lambda *_: None)
+            nor.assert_not_called()
+            (source / 'backup.json').write_text(original)
+            self.plan.record['factory_restoration'] = dict(state='reconnect_rom',
+                operation='factory-restore-'+'1'*32, backup_sha256=self.plan.record['backup_sha256'])
+            with self.assertRaisesRegex(RuntimeError, 'receipt is missing'):
+                self.plan.restore_factory(lambda *_: None)
+            internal.assert_not_called()
+            self.assertEqual(self.plan.outcome(), 'recovery_required')
+
     def test_current_rf_is_not_reinstalled_and_bench_reinstall_still_needs_qualification(self):
         from test_nb4_rf_transfer import Radio
         from nb4_maintenance import START,PREPARE

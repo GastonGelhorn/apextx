@@ -44,11 +44,11 @@ def send(transport, address, data):
 
 
 def restore_connected(transport, backup, directory, *, confirmed=False,
-                      progress=lambda *_: None, clock=time.monotonic, pause=time.sleep):
+                      progress=lambda *_: None, clock=time.monotonic, pause=time.sleep, backup_sha256=None):
     if not confirmed:
         raise RomFlashError('Confirm the exact unit and complete external-storage replacement first.')
     backup = Path(backup)
-    metadata = verify(backup)
+    metadata = verify(backup, expected_sha256=backup_sha256)
     image = (backup/'nor.bin').read_bytes()
     if (len(image) != metadata['identity']['nor_bytes'] or
             hashlib.sha256(image).hexdigest() != metadata['files']['nor.bin']['sha256']):
@@ -60,7 +60,8 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     nonce = secrets.token_bytes(16)
     record = dict(format='apextx-nor-restoration-1', serial=serial, target=metadata['target'],
-                  backup=str(backup.resolve()), backup_sha256=hashlib.sha256((backup/'backup.json').read_bytes()).hexdigest(),
+                  backup=str(backup.resolve()),
+                  backup_sha256=backup_sha256 or hashlib.sha256((backup/'backup.json').read_bytes()).hexdigest(),
                   nonce=nonce.hex(), state='arming', write_started=False, completed=0, changed=0)
     receipt = directory/'restore.json'
     save_json(receipt, record)
@@ -116,10 +117,11 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
         raise
 
 
-def run(agent, expected_hash, backup, directory, serial, *, confirmed=False, progress=lambda *_: None):
+def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
+        progress=lambda *_: None, backup_sha256=None):
     if not confirmed:
         raise RomFlashError('Confirm the exact unit before loading the restore agent.')
-    metadata = verify(backup)
+    metadata = verify(backup, expected_sha256=backup_sha256)
     if metadata['identity']['serial'] != serial:
         raise RomFlashError('The backup belongs to another transmitter.')
     image = Path(agent).read_bytes(); validate_agent(image,expected_hash)
@@ -139,7 +141,8 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False, pro
     if not selected: raise RomFlashError('The NOR restore agent did not enumerate; no NOR write was requested.')
     transport = AgentTransport(selected)
     try:
-        return restore_connected(transport,backup,directory,confirmed=True,progress=progress)
+        return restore_connected(transport, backup, directory, confirmed=True, progress=progress,
+                                 backup_sha256=backup_sha256)
     finally:
         try: transport.exit()
         except (OSError,RuntimeError): pass
