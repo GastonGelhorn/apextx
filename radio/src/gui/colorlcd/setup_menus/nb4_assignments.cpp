@@ -255,6 +255,7 @@ class ControlEditor : public BaseDialog
     uint8_t selected = draft & ~NB4_CONTROL_LONG;
     if (result) { result->setText(""); result->hide(); }
     const int group = groupOf(selected);
+    action->setPopupWidth(nb4ControlIsMiniZAdjustment(selected) ? displayWidth() * 3 / 4 : 0);
     action->setMin(firstAction[group]); action->setMax(lastAction[group]); action->update();
     gesture->show(nb4ControlCanHold(selected));
     gesture->enable(selected != NB4_CONTROL_RESET);
