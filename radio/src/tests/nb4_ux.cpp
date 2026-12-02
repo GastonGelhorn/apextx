@@ -6088,6 +6088,75 @@ TEST(Nb4Ux, PowerSettingsAppearOnceInBothOrientationsAndEveryLanguage)
   }
 }
 
+#if defined(RADIO_NB4) && defined(AFHDS3)
+TEST(Nb4Ux, CreatingSecondCarFromMiniZKeepsBothModelsAndLeavesNewRfOff)
+{
+  Scene scene;
+  ViewMain::instance();
+  nb4FlushSettings();
+  const auto dir = std::filesystem::temp_directory_path() /
+                   ("nb4-miniz-second-car-" + std::to_string(getpid()));
+  for (const char* folder : {"MODELS", "RADIO"})
+    std::filesystem::create_directories(dir / folder);
+  struct Cleanup {
+    std::filesystem::path dir;
+    ~Cleanup() {
+      Keyboard::hide(true);
+      nb4FlushSettings();
+      modelslist.clear();
+      simuFatfsSetPaths(TESTS_PATH, nullptr);
+      std::filesystem::remove_all(dir);
+    }
+  } cleanup{dir};
+  simuFatfsSetPaths(dir.c_str(), nullptr);
+  modelslist.clear();
+  nb4AcceptNewCarModel();
+  setModuleType(INTERNAL_MODULE, MODULE_TYPE_FLYSKY_AFHDS3);
+  g_model.moduleData[INTERNAL_MODULE].afhds3.phyMode = afhds3::NB4_PHY_MINIZ_FHSS;
+  afhds3::nb4SetMiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN, 45);
+  strcpy(g_eeGeneral.currModelFilename, "miniz.yml");
+  modelslist.setCurrentModel(modelslist.addModel("miniz.yml", false));
+  ASSERT_EQ(writeModel(), nullptr);
+  ASSERT_TRUE(afhds3::nb4MiniZSelected());
+
+  nb4OpenSettingsSection("cars");
+  render(scene.root);
+  ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_UX_CREATE_CAR));
+  render(scene.root);
+  auto dialog = Layer::back()->getLvObj();
+  ASSERT_TRUE(clickLabel(dialog, "---"));
+  render(scene.root);
+  const std::function<lv_obj_t*(lv_obj_t*)> findTextArea = [&](lv_obj_t* obj) -> lv_obj_t* {
+    if (lv_obj_has_class(obj, &lv_textarea_class)) return obj;
+    for (uint32_t n = 0; n < lv_obj_get_child_cnt(obj); ++n)
+      if (auto* child = findTextArea(lv_obj_get_child(obj, n))) return child;
+    return nullptr;
+  };
+  auto* text = findTextArea(dialog);
+  ASSERT_NE(text, nullptr);
+  lv_textarea_set_text(text, "Second car");
+  Keyboard::hide(false);
+  ASSERT_TRUE(clickLabel(dialog, STR_SAVE));
+  render(scene.root);
+
+  EXPECT_STRNE(g_eeGeneral.currModelFilename, "miniz.yml");
+  EXPECT_STREQ(g_model.header.name, "Second car");
+  EXPECT_EQ(afhds3::nb4RfMode(), afhds3::NB4_RF_OFF);
+  EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), afhds3::NB4_MINIZ_LEVEL_DEFAULT);
+  EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS" / g_eeGeneral.currModelFilename));
+  EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS/miniz.yml"));
+  EXPECT_EQ(lv_mem_test(), LV_RES_OK);
+
+  Layer::back()->onCancel();
+  render(scene.root);
+  Layer::back()->onCancel();
+  render(scene.root);
+  ASSERT_EQ(loadModel("miniz.yml", false), nullptr);
+  EXPECT_TRUE(afhds3::nb4MiniZSelected());
+  EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), 45);
+}
+#endif
+
 TEST(Nb4Ux, CarsIsOneMenuEntryWithCurrentCarReceiverTemplatesAndCreation)
 {
   Scene scene; nb4AcceptNewCarModel();
