@@ -206,13 +206,14 @@ class IntegratedUpdate:
 
     def factory_restore_pending(self):
         return self.record.get('factory_restoration', {}).get('state') in (
-            'restoring_nor', 'reconnect_rom', 'restoring_internal', 'recovery_required')
+            'reconnect_for_nor', 'restoring_nor', 'reconnect_rom', 'restoring_internal', 'recovery_required')
 
     def outcome(self):
         if self.factory_restore_pending():
             return 'recovery_required'
-        if self.record.get('factory_restoration', {}).get('state') == 'complete':
-            return 'factory_restored'
+        restoration = self.record.get('factory_restoration', {})
+        if restoration.get('state') == 'complete':
+            return 'apextx_restored' if restoration.get('destination') == 'apextx' else 'factory_restored'
         if any(self.record.get(key,{}).get('state') in ('running','recovery_required') for key in ('nor_restoration','internal_restoration')):
             return 'recovery_required'
         if any(step['state']=='recovery_required' for step in self.record['steps'].values()): return 'recovery_required'
@@ -424,21 +425,45 @@ class IntegratedUpdate:
             if file_hash(current) != metadata['files']['internal.bin']['sha256']:
                 raise UpdateError('The installed FlySky firmware differs from the factory backup. Nothing was written.')
 
-    def restore_factory(self, progress):
-        from nb4_nor_restore import run
-        metadata = self.require_approval()
-        self.require_factory_backup(metadata)
+    def restore_factory(self, progress, *, destination='flysky'):
+        """Preserve the outgoing system before restoring the selected system."""
+        from nb4_nor_restore import run, SourceChanged
+        if destination not in ('flysky', 'apextx'):
+            raise UpdateError('Choose FlySky or ApexTX to restore.')
+        factory = self.require_approval()
+        self.require_factory_backup(factory)
         self.device('rom')
         serial = self.record['serial']
-        nb4_rom_flash.verify_rom_identity(serial, metadata['identity']['uid'])
-        backup = self.record['backup']
-        original_digest = self.record['backup_sha256']
+        nb4_rom_flash.verify_rom_identity(serial, factory['identity']['uid'])
         previous = self.record.get('factory_restoration', {})
-        if previous.get('state') == 'complete':
-            raise UpdateError('The factory backup has already been restored and verified.')
+        snapshots = self.record.get('system_backups', {})
+        original = dict(path=self.record['backup'], sha256=self.record['backup_sha256'])
+        if self.factory_restore_pending():
+            if previous.get('destination', 'flysky') != destination:
+                raise UpdateError('Continue the in-progress restore before switching to another system.')
+            # Sessions from the factory-only restore used the original backup.
+            target_snapshot = previous.get('target_snapshot', original)
+            if previous.get('backup_sha256') != target_snapshot['sha256']:
+                raise UpdateError('Resume with the original restoration backup.')
+        else:
+            target_snapshot = snapshots.get(destination, original if destination == 'flysky' else None)
+            if not target_snapshot:
+                raise UpdateError('There is no saved ApexTX state for this transmitter.')
+
+        backup = target_snapshot['path']
+        original_digest = target_snapshot['sha256']
+        self.verify_system_snapshot(target_snapshot, factory, destination)
+        if not self.factory_restore_pending():
+            self.save_outgoing_system(destination, target_snapshot, factory, progress)
+            return
+
+        source = None
+        if previous.get('source_snapshot'):
+            outgoing = 'flysky' if destination == 'apextx' else 'apextx'
+            source = self.verify_system_snapshot(previous['source_snapshot'], factory, outgoing)
         if previous.get('state') == 'reconnect_rom':
             try:
-                self.verify_factory_restore_receipt(previous, metadata)
+                self.verify_factory_restore_receipt(previous)
             except Exception:
                 previous.update(state='recovery_required')
                 self.record['approved'] = False
@@ -455,7 +480,7 @@ class IntegratedUpdate:
                     self.package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256'],
                     backup, serial, lambda message, percent: progress(message, 50 + percent // 2),
                     backup_sha256=original_digest)
-                self.require_approval()
+                self.verify_system_snapshot(target_snapshot, factory, destination)
             except Exception:
                 self.record['factory_restoration'].update(state='recovery_required')
                 self.record['approved'] = False
@@ -464,42 +489,92 @@ class IntegratedUpdate:
             self.record['factory_restoration'].update(state='complete', readback_verified=True)
             self.record['approved'] = False
             self.save()
-            progress('Both restored memories match the factory backup. Switch off completely, then start the radio normally.', 100)
+            progress('Both restored memories match the saved state. Switch off completely, then start the radio normally.', 100)
             return
         operation = self.root / ('factory-restore-' + uuid.uuid4().hex)
-        self.record['factory_restoration'] = dict(state='restoring_nor', operation=operation.name,
-                                                   backup_sha256=original_digest)
+        may_have_written = previous.get('nor_may_have_changed', False)
+        if previous.get('state') == 'recovery_required' and source is not None:
+            receipt = self.factory_restore_receipt(previous)
+            may_have_written = may_have_written or bool(receipt and receipt.get('write_started') is True)
+        preimage = None if may_have_written else source
+        self.record['factory_restoration'] = dict(previous, state='restoring_nor', operation=operation.name,
+                                                   nor_may_have_changed=may_have_written)
         self.save()
         try:
             result = run(self.package.root / 'recovery/nb4-nor-restore-agent.bin',
                          self.package.manifest['files']['recovery/nb4-nor-restore-agent.bin']['sha256'],
                          backup, operation, serial, confirmed=True, progress=progress,
-                         backup_sha256=original_digest)
+                         backup_sha256=original_digest, expected_source=preimage)
             if not result.get('readback_verified') or result['backup_sha256'] != original_digest:
-                raise UpdateError('External storage verification did not match the reviewed factory backup.')
-            self.require_approval()
+                raise UpdateError('External storage verification did not match the reviewed backup.')
+            self.verify_system_snapshot(target_snapshot, factory, destination)
+        except SourceChanged:
+            self.record['factory_restoration'].update(state='source_changed')
+            self.record['approved'] = False
+            self.save()
+            raise
         except Exception:
             self.record['factory_restoration'].update(state='recovery_required')
             self.record['approved'] = False
             self.save()
             raise
-        self.record['factory_restoration'].update(state='reconnect_rom')
+        self.record['factory_restoration'].update(state='reconnect_rom', nor_may_have_changed=True)
         self.save()
         progress('External storage verified. Reconnect in ROM DFU without starting the radio normally, then continue restoration.', 100)
 
-    def verify_factory_restore_receipt(self, restoration, metadata):
+    def save_outgoing_system(self, destination, target_snapshot, factory, progress):
+        serial = self.record['serial']
+        name = 'recovery/nb4-backup-agent.bin'
+        output = self.root / ('before-system-switch-' + uuid.uuid4().hex)
+        full_backup(self.package.root / name, self.package.manifest['files'][name]['sha256'],
+                    output, serial, progress, expected_target=factory['target'])
+        snapshot = dict(path=str(output.resolve()), sha256=file_hash(output / 'backup.json'))
+        outgoing = 'flysky' if destination == 'apextx' else 'apextx'
+        self.verify_system_snapshot(snapshot, factory, outgoing)
+        self.record.setdefault('system_backups', {})[outgoing] = snapshot
+        self.record['factory_restoration'] = dict(state='reconnect_for_nor', destination=destination,
+                                                   target_snapshot=target_snapshot,
+                                                   source_snapshot=snapshot,
+                                                   backup_sha256=target_snapshot['sha256'])
+        self.save()
+        progress('Current firmware and settings backed up. Reconnect in ROM DFU without starting normally, then continue.', 100)
+
+    def verify_system_snapshot(self, snapshot, factory, system):
+        metadata = verify_backup(snapshot['path'], expected_sha256=snapshot['sha256'])
+        fields = ('serial', 'uid', 'mcu', 'jedec', 'internal_bytes', 'nor_bytes')
+        if metadata['target'] != factory['target'] or any(
+                metadata['identity'][field] != factory['identity'][field] for field in fields):
+            raise UpdateError('The saved state belongs to another radio.')
+        try:
+            update_package((Path(snapshot['path']) / 'internal.bin').read_bytes())
+        except ValueError:
+            actual = 'flysky'
+        else:
+            actual = 'apextx'
+        if actual != system:
+            raise UpdateError('The saved firmware does not match the system expected for this step.')
+        return metadata
+
+    def factory_restore_receipt(self, restoration):
         operation = restoration.get('operation', '')
         if not re.fullmatch(r'factory-restore-[0-9a-f]{32}', operation):
-            raise UpdateError('The NOR restoration receipt is missing. Restart factory restoration.')
+            return None
         path = safe_path(self.root, operation + '/restore.json')
         if not path.is_file() or path.stat().st_size > 8192:
-            raise UpdateError('The NOR restoration receipt is missing. Restart factory restoration.')
+            return None
         receipt = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
-        if (receipt.get('format') != 'apextx-nor-restoration-1' or receipt.get('state') != 'complete' or
-                receipt.get('readback_verified') is not True or
-                receipt.get('serial') != self.record['serial'] or receipt.get('target') != metadata['target'] or
-                receipt.get('backup_sha256') != self.record['backup_sha256'] or
-                restoration.get('backup_sha256') != self.record['backup_sha256']):
+        if (receipt.get('format') != 'apextx-nor-restoration-1' or
+                receipt.get('serial') != self.record['serial'] or
+                receipt.get('target') != self.package.manifest['target'] or
+                receipt.get('backup_sha256') != restoration.get('backup_sha256')):
+            raise UpdateError('The NOR restoration receipt does not match the reviewed backup.')
+        return receipt
+
+    def verify_factory_restore_receipt(self, restoration):
+        receipt = self.factory_restore_receipt(restoration)
+        if receipt is None:
+            raise UpdateError('The NOR restoration receipt is missing. Restart factory restoration.')
+        if receipt.get('state') != 'complete' or receipt.get('readback_verified') is not True:
             raise UpdateError('The NOR restoration receipt does not match the reviewed backup. Restart factory restoration.')
 
     def rf(self,key,action,progress,*,reinstall=False):

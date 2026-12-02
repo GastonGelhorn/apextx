@@ -271,6 +271,18 @@ def read_only_agent(agent, expected_hash, installed, serial, progress):
         transport.close()
 
 
+def memory_digest(transport, address, size, on_read=lambda *_: None):
+    digest = hashlib.sha256()
+    for offset in range(0, size, 65536):
+        length = min(65536, size - offset)
+        block = transport.read(address + offset, length)
+        if len(block) != length:
+            raise RomFlashError('The memory readback was incomplete.')
+        digest.update(block)
+        on_read(length)
+    return digest.hexdigest()
+
+
 def verify_restored_unit(agent, expected_hash, backup, serial, progress, *, backup_sha256=None):
     """Compare both live memories with the private backup before booting."""
     metadata = verify(backup, expected_sha256=backup_sha256)
@@ -285,18 +297,15 @@ def verify_restored_unit(agent, expected_hash, backup, serial, progress, *, back
             raise RomFlashError('The restored radio does not match the saved hardware identity.')
         total = expected['internal_bytes'] + expected['nor_bytes']
         completed = 0
+
+        def report(length):
+            nonlocal completed
+            completed += length
+            progress('Verifying both restored memories', completed * 99 // total)
+
         for name, address, size in (('internal.bin', 0x08000000, expected['internal_bytes']),
                                     ('nor.bin', 0x90000000, expected['nor_bytes'])):
-            digest = hashlib.sha256()
-            for offset in range(0, size, 65536):
-                length = min(65536, size - offset)
-                block = transport.read(address + offset, length)
-                if len(block) != length:
-                    raise RomFlashError('The final restore readback was incomplete.')
-                digest.update(block)
-                completed += length
-                progress('Verifying both restored memories', completed * 99 // total)
-            if digest.hexdigest() != metadata['files'][name]['sha256']:
+            if memory_digest(transport, address, size, report) != metadata['files'][name]['sha256']:
                 raise RomFlashError(f'The restored {name} did not match the factory backup.')
         if read_info(transport, serial) != identity:
             raise RomFlashError('The radio identity changed during the final restore readback.')

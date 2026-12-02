@@ -17,13 +17,13 @@ if __name__=='__main__':
     parser.add_argument('--select',nargs='+',choices=COMPONENTS,help='Replace the reviewed selection; omitted components are explicitly deferred.')
     parser.add_argument('--path',type=Path,help='Backup, audio pack or mounted storage root for the selected action.')
     parser.add_argument('--action',choices=('status','read','backup','attach-backup','approve','storage','audio-pack',
-        'stage','install','cancel','recover','restore-factory','restore-nor','restore-application','restore-audio'),default='status')
+        'stage','install','cancel','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio'),default='status')
     parser.add_argument('--reinstall',action='store_true')
     args=parser.parse_args()
     try:
         plan=IntegratedUpdate.create(args.create,args.serial,{'nb4':1,'nb4plus':2}.get(args.target),args.session) if args.create else IntegratedUpdate.load(args.session)
         if args.select is not None: plan.select({name:name in args.select for name in COMPONENTS})
-        if args.action in ('approve','install','recover','restore-factory','restore-nor','restore-application','restore-audio') and args.confirm_unit!=plan.record['serial']:
+        if args.action in ('approve','install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio') and args.confirm_unit!=plan.record['serial']:
             raise RuntimeError('Review the plan, then confirm the exact transmitter serial with --confirm-unit.')
         progress=lambda message,percent: print(f'{percent:3d}% {message}',flush=True)
         if args.action=='read': plan.inventory()
@@ -35,6 +35,7 @@ if __name__=='__main__':
         elif args.action=='restore-nor': plan.restore_nor(progress)
         elif args.action=='restore-application': plan.restore_application(progress)
         elif args.action=='restore-factory': plan.restore_factory(progress)
+        elif args.action=='restore-apextx': plan.restore_factory(progress, destination='apextx')
         elif args.action=='restore-audio': plan.restore_audio(args.path,progress)
         elif args.action in ('stage','install','cancel','recover'):
             if args.component in ('module','receiver'): plan.rf(args.component,args.action,progress,reinstall=args.reinstall)

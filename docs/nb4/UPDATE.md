@@ -151,9 +151,14 @@ NB4+ hardware, but that does not replace the remaining charging, RF/failsafe
 under load and peripheral checks. Status LEDs can still flicker or show incorrect colours
 (issue #19).
 
-Firmware updates do not modify the external audio files. When a release changes
-voice resources, install one matching English, Spanish, German or Mandarin Chinese package
-separately in USB Storage mode as described in [AUDIO.md](AUDIO.md).
+A normal ApexTX Update writes the application to internal flash and leaves
+external NOR in place, including the radio settings, models, model IDs,
+calibration, themes and audio. It does not update the RF module or receivers.
+Use [the system-switch workflow](INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx)
+to save separate complete snapshots when moving between ApexTX and FlySky.
+When a release changes voice resources, install one matching English, Spanish,
+German or Mandarin Chinese package separately in USB Storage mode as described
+in [AUDIO.md](AUDIO.md).
 
 ## Failure and recovery
 

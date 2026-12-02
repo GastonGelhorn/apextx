@@ -462,7 +462,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
-                                if action in ('approve','install','recover','restore-factory','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
+                                if action in ('approve','install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
                                     raise ValueError('Review and confirm the selected component action.')
                                 if type(data.get('reinstall',False)) is not bool: raise ValueError('Invalid reinstallation choice.')
                                 worker=session.component_action

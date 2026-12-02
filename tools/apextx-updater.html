@@ -320,10 +320,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
       <h3 data-k="wizardFactoryTitle"></h3>
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
       <p class="note" id="componentFactoryBackup"></p>
+      <p class="note" id="componentApexBackup" hidden></p>
       <div id="componentFactoryReview"></div>
       <div class="actions">
         <button class="quiet" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
         <button class="quiet" id="componentRestoreFactory" data-k="wizardRestoreFactory"></button>
+        <button class="quiet" id="componentRestoreApex" data-k="wizardRestoreApex" hidden></button>
       </div>
     </div>
     <details class="wizard-step" id="componentBackupDetails" open><summary data-k="wizardBackup"></summary><p class="device-help" data-k="wizardBackupHelp" style="margin-top:0"></p>
@@ -580,8 +582,12 @@ en:{
  "wizardFactoryCopied":"Factory backup verified. Reconnect in ROM DFU, review the plan and install ApexTX. Keep a second copy of the backup.",
  "wizardRestoreFactory":"Restore FlySky from backup",
  "wizardRestoreContinue":"Continue restoring FlySky",
+ "wizardRestoreApex":"Restore saved ApexTX",
+ "wizardRestoreApexContinue":"Continue restoring ApexTX",
+ "wizardRestoreBackupReady":"Current firmware and settings backed up. Reconnect in ROM DFU without starting normally, then continue.",
+ "wizardOutcome_apextx_restored":"Both memories match your saved ApexTX state. Switch the radio off completely, then start ApexTX normally.",
  "wizardRestoreReconnect":"External storage verified. Reconnect in ROM DFU without starting normally. Then continue the restoration.",
- "wizardRestoreRecovery":"Reconnect in ROM DFU. Confirm the plan and retry with the same factory backup.",
+ "wizardRestoreRecovery":"Reconnect in ROM DFU. Confirm the plan and retry with the same backup.",
  "wizardOutcome_factory_restored":"Both memories match your factory backup. Switch the radio off completely, then start FlySky normally to check it.",
  "wizardMode_maintenance":"ApexTX Flasher mode connected · read versions, prepare RF updates or storage.",
  "wizardMode_update":"Update mode connected · the radio firmware can be installed.",
@@ -831,8 +837,12 @@ es:{
  "wizardFactoryCopied":"Copia de fábrica verificada. Reconecta en DFU ROM, revisa el plan e instala ApexTX. Conserva una segunda copia.",
  "wizardRestoreFactory":"Restaurar FlySky desde la copia",
  "wizardRestoreContinue":"Continuar la restauración de FlySky",
+ "wizardRestoreApex":"Restaurar la copia de ApexTX",
+ "wizardRestoreApexContinue":"Continuar la restauración de ApexTX",
+ "wizardRestoreBackupReady":"Firmware y ajustes actuales guardados. Reconecta en DFU ROM sin arrancar normalmente y continúa.",
+ "wizardOutcome_apextx_restored":"Las dos memorias coinciden con la copia de ApexTX. Apaga la emisora por completo y arranca ApexTX normalmente.",
  "wizardRestoreReconnect":"Almacenamiento externo verificado. Reconecta en DFU ROM sin arrancar normalmente y continúa la restauración.",
- "wizardRestoreRecovery":"Reconecta en DFU ROM. Confirma el plan y reintenta con la misma copia de fábrica.",
+ "wizardRestoreRecovery":"Reconecta en DFU ROM. Confirma el plan y reintenta con la misma copia.",
  "wizardOutcome_factory_restored":"Las dos memorias coinciden con la copia de fábrica. Apaga la emisora por completo y arranca FlySky para comprobarlo.",
  "wizardMode_maintenance":"Modo ApexTX Flasher conectado · consultar versiones, preparar actualizaciones RF o el almacenamiento.",
  "wizardMode_update":"Modo actualización conectado · se puede instalar el firmware de la emisora.",
@@ -1082,8 +1092,12 @@ de:{
  "wizardFactoryCopied":"Werkssicherung geprüft. Erneut im ROM-DFU-Modus verbinden, den Plan prüfen und ApexTX installieren. Eine zweite Sicherung aufbewahren.",
  "wizardRestoreFactory":"FlySky aus Sicherung wiederherstellen",
  "wizardRestoreContinue":"FlySky-Wiederherstellung fortsetzen",
+ "wizardRestoreApex":"Gesichertes ApexTX wiederherstellen",
+ "wizardRestoreApexContinue":"ApexTX-Wiederherstellung fortsetzen",
+ "wizardRestoreBackupReady":"Aktuelle Firmware und Einstellungen gesichert. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten, und fortfahren.",
+ "wizardOutcome_apextx_restored":"Beide Speicher stimmen mit der ApexTX-Sicherung überein. Sender ganz ausschalten und ApexTX normal starten.",
  "wizardRestoreReconnect":"Externer Speicher geprüft. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten. Dann die Wiederherstellung fortsetzen.",
- "wizardRestoreRecovery":"Im ROM-DFU-Modus verbinden. Plan bestätigen und die Wiederherstellung mit derselben Werkssicherung wiederholen.",
+ "wizardRestoreRecovery":"Im ROM-DFU-Modus verbinden. Plan bestätigen und die Wiederherstellung mit derselben Sicherung wiederholen.",
  "wizardOutcome_factory_restored":"Beide Speicher stimmen mit der Werkssicherung überein. Sender ganz ausschalten und FlySky zur Kontrolle normal starten.",
  "wizardMode_maintenance":"ApexTX-Flasher-Modus verbunden · Versionen lesen, HF-Updates oder Speicher vorbereiten.",
  "wizardMode_update":"Update-Modus verbunden · die Sender-Firmware kann installiert werden.",
@@ -1333,8 +1347,12 @@ cn:{
  "wizardFactoryCopied":"出厂备份已验证。重新进入 ROM DFU，检查方案后安装 ApexTX。请保留第二份备份。",
  "wizardRestoreFactory":"从备份恢复 FlySky",
  "wizardRestoreContinue":"继续恢复 FlySky",
+ "wizardRestoreApex":"恢复已备份的 ApexTX",
+ "wizardRestoreApexContinue":"继续恢复 ApexTX",
+ "wizardRestoreBackupReady":"当前固件和设置已备份。请重新进入 ROM DFU，避免正常开机，然后继续。",
+ "wizardOutcome_apextx_restored":"两块存储器均与 ApexTX 备份匹配。请彻底关机，再正常启动 ApexTX。",
  "wizardRestoreReconnect":"外部存储已验证。请重新进入 ROM DFU，避免正常开机，然后继续恢复。",
- "wizardRestoreRecovery":"重新进入 ROM DFU。确认方案后使用同一份出厂备份重试。",
+ "wizardRestoreRecovery":"重新进入 ROM DFU。确认方案后使用同一份备份重试。",
  "wizardOutcome_factory_restored":"两块存储器均与出厂备份匹配。请彻底关机，再正常启动 FlySky 并检查。",
  "wizardMode_maintenance":"ApexTX Flasher 模式已连接 · 读取版本、准备射频更新或存储。",
  "wizardMode_update":"更新模式已连接 · 可安装遥控器固件。",
@@ -1503,7 +1521,9 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
 function renderComponents(){
  const p=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
- const restoring=restoration&&restoration!=='complete',restored=restoration==='complete';
+ const destination=p?.factory_restoration?.destination||'flysky';
+ const restoring=['reconnect_for_nor','restoring_nor','reconnect_rom','restoring_internal','recovery_required'].includes(restoration);
+ const restored=restoration==='complete';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
  $('#componentPlan').hidden=!p;
@@ -1532,22 +1552,28 @@ function renderComponents(){
  const mode=device.state==='recovery'?'recovery':device.mode;
  $('#componentMode').textContent=(d['wizardMode_'+mode]||d.wizardMode_other);
  $('#componentFactory').hidden=!factory;
- $('#componentFactoryBackup').textContent=p.backup||'';
+ $('#componentFactoryBackup').textContent='FlySky · '+(p.system_backups?.flysky?.path||p.backup||'');
+ const apexBackup=p.system_backups?.apextx?.path;
+ $('#componentApexBackup').hidden=!apexBackup;
+ $('#componentApexBackup').textContent=apexBackup?'ApexTX · '+apexBackup:'';
  const approvalSlot=$('#'+(factory?'componentFactoryReview':'componentNormalReview'));
  if($('#componentApproval').parentElement!==approvalSlot)approvalSlot.appendChild($('#componentApproval'));
- $('#componentApproval').hidden=!!restored;
  $('#componentAdvancedReview').hidden=!!(initialFactory||restoring||restored);
  $('#componentStorageDetails').hidden=!!(initialFactory||restoring||restored);
  $('#componentRecoveryDetails').hidden=!!(initialFactory||restoring||restored);
  $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
- $('#componentFactoryStatus').textContent=restored?d.wizardOutcome_factory_restored:
-  restoring?(restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
+ $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
+  restoring?(restoration==='reconnect_for_nor'?d.wizardRestoreBackupReady:restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
   !p.factory_qualified?d.wizardFactoryUnavailable:
   ['verifying','complete'].includes(p.steps.application.state)?d.wizardFirstSetup:
   p.factory_backup_captured?d.wizardFactoryCopied:d.wizardFactoryReady;
- $('#componentRestoreFactory').textContent=restoration==='reconnect_rom'?d.wizardRestoreContinue:d.wizardRestoreFactory;
- $('#componentRestoreFactory').hidden=restored;
- $('#componentRestoreFactory').disabled=busy||!rom||!p.approved||!p.backup||!p.factory_qualified||device.serial!==p.serial;
+ const restoreDisabled=busy||!rom||!p.approved||!p.backup||!p.factory_qualified||device.serial!==p.serial;
+ $('#componentRestoreFactory').textContent=restoring?d.wizardRestoreContinue:d.wizardRestoreFactory;
+ $('#componentRestoreFactory').hidden=(restored&&destination==='flysky')||(restoring&&destination==='apextx');
+ $('#componentRestoreFactory').disabled=restoreDisabled;
+ $('#componentRestoreApex').textContent=restoring?d.wizardRestoreApexContinue:d.wizardRestoreApex;
+ $('#componentRestoreApex').hidden=!apexBackup||(restored&&destination==='apextx')||(restoring&&destination==='flysky');
+ $('#componentRestoreApex').disabled=restoreDisabled;
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
  $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
  $('#componentAttachBackup').disabled=busy||factoryBackupLocked||!($('#componentBackupPath').value||'').trim();
@@ -1555,7 +1581,7 @@ function renderComponents(){
  const boot=p.bootloader||{state:'pending'};
  $('#componentBootloader').hidden=factory&&boot.state==='pending';
  $('#componentBootloader').textContent=d.wizardBootloader+' · '+(d['wizardState_'+boot.state]||d.wizardState_unknown)+(Number.isInteger(boot.current)?` · ${boot.current} → ${boot.proposed}`:'')+(boot.state==='pending'?' · '+d.wizardBootRead:boot.state==='available'?' · '+d.wizardBootRom:'');
- $('#componentApprove').disabled=busy||restored||!p.backup||!$('#componentConfirm').checked;
+ $('#componentApprove').disabled=busy||!p.backup||!$('#componentConfirm').checked;
  $('#componentApprove').textContent=d[p.approved?'wizardApproved':'wizardApprove'];
  $('#componentStorage').disabled=busy||restoring||restored||!maintenance||!p.approved||!p.backup;
  $('#componentRestoreAudio').disabled=busy||restoring||restored||!storage||!p.approved||!p.backup||device.serial!==p.serial;
@@ -1587,8 +1613,8 @@ function renderComponents(){
 }
 async function componentAction(action,component,path){
  const p=snapshot?.integrated;if(!p||running||requesting)return;
- const destructive=['install','recover','restore-factory','restore-nor','restore-application','restore-audio'].includes(action);
- const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
+ const destructive=['install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio'].includes(action);
+ const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-apextx':'wizardRestoreApex','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
  if(destructive&&!confirm(d.wizardDestructive+'\nNoble '+(p.target===1?'NB4':'NB4+')+' · '+p.serial+'\n'+label+(path?'\n'+path:'')))return;
  return request('/api/components/action',{id:p.id,action,component,path,confirmed:destructive||action==='approve',reinstall:$('#componentReinstall').checked});
 }
@@ -1619,6 +1645,7 @@ $('#componentRestoreAudio').onclick=()=>componentAction('restore-audio',null,$('
 $('#componentRestoreNor').onclick=()=>componentAction('restore-nor');
 $('#componentRestoreApp').onclick=()=>componentAction('restore-application');
 $('#componentRestoreFactory').onclick=()=>componentAction('restore-factory');
+$('#componentRestoreApex').onclick=()=>componentAction('restore-apextx');
 $('#componentInstallFactory').onclick=()=>componentAction('install','application');
 $('#factoryStart').onclick=$('#factoryComponents').onclick=()=>setMode('components');
 for(const key of componentKeys){
