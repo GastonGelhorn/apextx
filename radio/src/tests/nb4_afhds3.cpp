@@ -1606,6 +1606,53 @@ TEST_F(Nb4MiniZ, GyroGainFollowsAssignedControls) {
   ticks(2, 10); EXPECT_EQ(gain(), 0u); ticks(0, 20);
 }
 
+TEST_F(Nb4MiniZ, SteeringForceButtonsKeepTheirOwnLevelAndUpdateTheChannelFrame) {
+  struct Cleanup { ~Cleanup() {
+    for (unsigned i = 0; i < NB4_CONTROL_COUNT; ++i) g_model.nb4Bindings[i] = 0;
+    nb4ControlsReload(); } } cleanup;
+  nb4ControlSetBinding(4, NB4_CONTROL_MINIZ_FORCE_DOWN);
+  nb4ControlSetBinding(5, NB4_CONTROL_MINIZ_FORCE_UP);
+  nb4ControlSetBinding(6, NB4_CONTROL_GYRO_UP);
+  nb4ControlsReload();
+  const auto ticks = [](uint32_t held, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) {
+      uint32_t keys = 0, trims = held;
+      nb4ControlsFilter(keys, trims, 0);
+      EXPECT_EQ(trims & 7, 0u);
+      nb4ControlsProcessCommands();
+    }
+  };
+  const auto force = [] { return unsigned(nb4MiniZLevel(NB4_MINIZ_STEERING_FORCE)); };
+  const auto gyro = [] { return unsigned(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN)); };
+  ticks(0, 20);
+  ticks(2 | 4, 10); // Both levels can be adjusted on the same scan.
+  EXPECT_EQ(force(), 63u);
+  EXPECT_EQ(gyro(), 63u);
+  ticks(0, 20);
+  ticks(1, 150);
+  EXPECT_LT(force(), 62u);
+  EXPECT_EQ(gyro(), 63u);
+  ticks(0, 20);
+  nb4SetMiniZLevel(NB4_MINIZ_STEERING_FORCE, 0);
+  ticks(1, 10);
+  EXPECT_EQ(force(), 0u);
+  ticks(0, 20);
+  nb4SetMiniZLevel(NB4_MINIZ_STEERING_FORCE, 99);
+  ticks(2, 150);
+  EXPECT_EQ(force(), 100u);
+  ticks(0, 20);
+
+  run();
+  ASSERT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  ASSERT_EQ(last.size(), 21u);
+  EXPECT_EQ(uint16_t(last[15] | last[16] << 8), 0xa000 | 1800);
+  EXPECT_EQ(uint16_t(last[17] | last[18] << 8), 0xb000 | (1000 + 7 * 63));
+
+  ASSERT_TRUE(nb4SelectRfMode(NB4_RF_AFHDS3));
+  ticks(1, 10);
+  EXPECT_EQ(force(), 100u);
+}
+
 TEST_F(Nb4MiniZ, FailsafeIsOnlyOfferedWhereItExists) {
   EXPECT_FALSE(isModuleFailsafeAvailable(0));
   g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;

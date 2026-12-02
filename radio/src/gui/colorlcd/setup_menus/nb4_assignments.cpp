@@ -40,7 +40,8 @@ const char* actionName(unsigned action)
       NB4_STR(MARK_LAP), NB4_STR(FINISH_RACE), NB4_STR(RESET_TIMER),
       NB4_STR(UNDO_LAP_ACTION), NB4_STR(STEERING_MINUS), NB4_STR(STEERING_PLUS),
       NB4_STR(THROTTLE_MINUS), NB4_STR(THROTTLE_PLUS),
-      NB4_STR(GYRO_MINUS), NB4_STR(GYRO_PLUS)};
+      NB4_STR(GYRO_MINUS), NB4_STR(GYRO_PLUS),
+      NB4_STR(MINIZ_FORCE_MINUS), NB4_STR(MINIZ_FORCE_PLUS)};
   return action < NB4_CONTROL_ACTION_COUNT ? names[action]() : "--";
 }
 std::string summary(unsigned i)
@@ -63,10 +64,13 @@ int groupOf(uint8_t action)
 {
   if (nb4ControlIsNavigation(action)) return 1;
   if (nb4ControlCanHold(action)) return 2;
+  if (nb4ControlIsMiniZAdjustment(action)) return 4;
   return action >= NB4_CONTROL_ST_DOWN ? 3 : 0;
 }
-constexpr uint8_t firstAction[] = {NB4_CONTROL_DEFAULT, NB4_CONTROL_PREVIOUS, NB4_CONTROL_RUN_PAUSE, NB4_CONTROL_ST_DOWN};
-constexpr uint8_t lastAction[] = {NB4_CONTROL_OFF, NB4_CONTROL_QUICK, NB4_CONTROL_UNDO, NB4_CONTROL_GYRO_UP};
+constexpr uint8_t firstAction[] = {NB4_CONTROL_DEFAULT, NB4_CONTROL_PREVIOUS, NB4_CONTROL_RUN_PAUSE,
+                                  NB4_CONTROL_ST_DOWN, NB4_CONTROL_GYRO_DOWN};
+constexpr uint8_t lastAction[] = {NB4_CONTROL_OFF, NB4_CONTROL_QUICK, NB4_CONTROL_UNDO,
+                                 NB4_CONTROL_TH_UP, NB4_CONTROL_MINIZ_FORCE_UP};
 
 StaticText* note(Window* parent, const char* text)
 {
@@ -163,10 +167,11 @@ class ControlEditor : public BaseDialog
       info->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_MEDIUM, columnWidth, LV_SIZE_CONTENT);
     }
     sectionLabel(settings, STR_NB4_FUNCTION);
-    auto group = new Choice(settings, {0, 0, LV_PCT(100), Nb4Ui::Touch}, navigationOnly ? 1 : 0, navigationOnly ? 1 : 3,
+    auto group = new Choice(settings, {0, 0, LV_PCT(100), Nb4Ui::Touch}, navigationOnly ? 1 : 0, navigationOnly ? 1 : 4,
         [this]() { return groupOf(draft & ~NB4_CONTROL_LONG); },
         [this](int v) { draft = firstAction[v]; refreshChoices(); });
     group->setTextHandler([](int v) {
+      if (v == 4) return std::string("Mini-Z");
       static const Nb4Str names[] = {NB4_STR(ORIGINAL_DISABLED), NB4_STR(NAVIGATION),
           NB4_STR(TIMER_AND_LAPS), NB4_STR(ADJUST_TRIMS)};
       return std::string(names[v]());
@@ -250,6 +255,7 @@ class ControlEditor : public BaseDialog
     uint8_t selected = draft & ~NB4_CONTROL_LONG;
     if (result) { result->setText(""); result->hide(); }
     const int group = groupOf(selected);
+    action->setPopupWidth(nb4ControlIsMiniZAdjustment(selected) ? displayWidth() * 3 / 4 : 0);
     action->setMin(firstAction[group]); action->setMax(lastAction[group]); action->update();
     gesture->show(nb4ControlCanHold(selected));
     gesture->enable(selected != NB4_CONTROL_RESET);
@@ -257,7 +263,7 @@ class ControlEditor : public BaseDialog
     detail->setText(group == 1 ? STR_NB4_PREVIOUS_NEXT_MOVES_FOCUS_SELECT_OPENS :
         selected == NB4_CONTROL_RESET ? STR_NB4_HOLD_TO_CLEAR_TIMER_1_AND :
         group == 2 ? STR_NB4_CONTROLS_TIMER_1_AND_LAPS_PAUSE :
-        nb4ControlIsGyro(selected) ? STR_NB4_GYRO_ACTION_HELP :
+        nb4ControlIsMiniZAdjustment(selected) ? STR_NB4_MINIZ_ADJUST_ACTION_HELP :
         group == 3 ? STR_NB4_USES_THE_NATIVE_TRIM_STEP_AND :
         STR_NB4_ORIGINAL_FUNCTION_RESTORES_THIS_KEY_S);
   }
