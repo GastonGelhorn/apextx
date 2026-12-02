@@ -1970,6 +1970,102 @@ TEST(Nb4Ux, ReceiverVersionReadoutsFitAllLanguagesAndBothOrientations)
   }
 }
 
+TEST(Nb4Ux, MiniZPageListsOnlyWhatTheModuleCanDo)
+{
+  using namespace afhds3;
+  Scene scene;
+  ViewMain::instance();
+  for (bool landscape : {false, true}) for (const char* language : NB4_UI_LANGUAGES) {
+    SCOPED_TRACE(std::string(language) + (landscape ? " landscape" : " portrait"));
+    scene.orient(landscape);
+    memcpy(g_eeGeneral.uiLanguage, language, 2);
+    nb4TestApplyUiLanguage();
+    setModuleType(0, MODULE_TYPE_FLYSKY_AFHDS3);
+    for (bool miniZ : {false, true}) {
+      nb4SelectRfMode(miniZ ? NB4_RF_MINIZ : NB4_RF_AFHDS3);
+      auto page = new ModulePage(0);
+      for (unsigned i = 0; i < 3; ++i) render(scene.root);
+      std::vector<std::string> labels;
+      std::function<void(lv_obj_t*)> visible = [&](lv_obj_t* obj) {
+        if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return;
+        if (lv_obj_check_type(obj, &lv_label_class)) labels.push_back(lv_label_get_text(obj));
+        for (uint32_t c = 0; c < lv_obj_get_child_cnt(obj); ++c) visible(lv_obj_get_child(obj, c));
+      };
+      visible(page->getLvObj());
+      const auto has = [&](const char* text) {
+        return std::find(labels.begin(), labels.end(), text) != labels.end();
+      };
+      for (const char* text : {STR_MODE, STR_NB4_RF_MODULE_VERSION, STR_NB4_BIND, STR_MODULE_STATUS})
+        EXPECT_TRUE(has(text)) << text;
+      for (const char* text : {STR_NB4_MINIZ_STEERING_FORCE, STR_NB4_MINIZ_GYRO_GAIN, STR_NB4_PHY_MINIZ_FHSS})
+        EXPECT_EQ(has(text), miniZ) << text;
+      for (const char* text : {STR_CHANNELRANGE, STR_FAILSAFE, STR_TYPE, STR_MODULE_OPTIONS,
+                               STR_TELEMETRY_SENSORS, STR_NB4_UPDATE,
+                               STR_NB4_RF_RECEIVER_MODEL, STR_NB4_RF_RECEIVER_VERSION})
+        EXPECT_EQ(has(text), !miniZ) << text;
+      if (miniZ) {
+        char name[80]; snprintf(name, sizeof(name), "miniz-%s-%s", language,
+                                landscape ? "landscape" : "portrait");
+        saveFrame(name, lv_disp_get_hor_res(nullptr), lv_disp_get_ver_res(nullptr));
+        expectEveryGlyphRenderable(page->getLvObj(), name);
+      }
+      page->deleteLater(); render(scene.root);
+    }
+  }
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+}
+
+TEST(Nb4Ux, MiniZBindDialogTellsWhatTheRadioCannotSee)
+{
+  using namespace afhds3;
+  Scene scene;
+  ViewMain::instance();
+  for (bool landscape : {false, true}) for (const char* language : NB4_UI_LANGUAGES) {
+    SCOPED_TRACE(std::string(language) + (landscape ? " landscape" : " portrait"));
+    scene.orient(landscape);
+    memcpy(g_eeGeneral.uiLanguage, language, 2);
+    nb4TestApplyUiLanguage();
+    nb4::Nb4RfController::shutdown(); modulePortInit();
+    setModuleType(0, MODULE_TYPE_FLYSKY_AFHDS3);
+    g_model.moduleData[0].afhds3.telemetry = true;
+    nb4SelectRfMode(NB4_RF_MINIZ);
+    void* ctx = ProtoDriver.init(0); ASSERT_NE(ctx, nullptr);
+    auto page = new ModulePage(0); render(scene.root);
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NB4_BIND)); render(scene.root);
+    const auto reply = [&](uint8_t command, uint8_t value) {
+      uint8_t wire[64]{}, rx[TELEMETRY_RX_PACKET_SIZE]{}, count = 0;
+      Nb4TransportDiagnostics d; getDiagnostics(0, d);
+      FrameTransport sender; sender.init(wire, 0, true, sizeof(wire));
+      sender.putFrame(COMMAND(command), RESPONSE_DATA, &value, 1, d.lastTx[1]);
+      for (unsigned i = 0; i < sender.getFrameSize(); ++i) ProtoDriver.processData(ctx, wire[i], rx, &count);
+    };
+    const uint8_t steps[][2] = {{1, 2}, {3, 2}, {5, 15}};
+    for (const auto& step : steps) {
+      ProtoDriver.sendPulses(ctx, nullptr, nullptr, 0);
+      reply(step[0], step[1]);
+    }
+    ASSERT_EQ(getBindPhase(0), BindPhase::ManualFinish);
+    for (unsigned i = 0; i < 3; ++i) { Layer::back()->checkEvents(); render(scene.root); }
+    std::vector<std::string> labels;
+    collectLabels(Layer::back()->getLvObj(), labels);
+    const auto has = [&](const char* text) {
+      return std::find(labels.begin(), labels.end(), text) != labels.end();
+    };
+    EXPECT_TRUE(has(STR_NB4_MINIZ_BIND_TITLE));
+    EXPECT_TRUE(has(STR_NB4_MINIZ_BIND_HINT));
+    EXPECT_TRUE(has(STR_NB4_FINISH));
+    EXPECT_FALSE(has(STR_NB4_3_3_FINISH_BINDING));
+    char name[80]; snprintf(name, sizeof(name), "miniz-bind-%s-%s", language, landscape ? "landscape" : "portrait");
+    saveFrame(name, lv_disp_get_hor_res(nullptr), lv_disp_get_ver_res(nullptr));
+    expectEveryGlyphRenderable(Layer::back()->getLvObj(), name);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_FINISH)); render(scene.root);
+    EXPECT_NE(moduleState[0].mode, MODULE_MODE_BIND);
+    page->deleteLater(); render(scene.root);
+    ProtoDriver.deinit(ctx); nb4::Nb4RfController::shutdown();
+  }
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+}
+
 TEST(Nb4Ux, BindDialogShowsRealStagesAndFitsBothLanguagesAndOrientations)
 {
   using namespace afhds3;
@@ -5991,6 +6087,75 @@ TEST(Nb4Ux, PowerSettingsAppearOnceInBothOrientationsAndEveryLanguage)
     }
   }
 }
+
+#if defined(RADIO_NB4) && defined(AFHDS3)
+TEST(Nb4Ux, CreatingSecondCarFromMiniZKeepsBothModelsAndLeavesNewRfOff)
+{
+  Scene scene;
+  ViewMain::instance();
+  nb4FlushSettings();
+  const auto dir = std::filesystem::temp_directory_path() /
+                   ("nb4-miniz-second-car-" + std::to_string(getpid()));
+  for (const char* folder : {"MODELS", "RADIO"})
+    std::filesystem::create_directories(dir / folder);
+  struct Cleanup {
+    std::filesystem::path dir;
+    ~Cleanup() {
+      Keyboard::hide(true);
+      nb4FlushSettings();
+      modelslist.clear();
+      simuFatfsSetPaths(TESTS_PATH, nullptr);
+      std::filesystem::remove_all(dir);
+    }
+  } cleanup{dir};
+  simuFatfsSetPaths(dir.c_str(), nullptr);
+  modelslist.clear();
+  nb4AcceptNewCarModel();
+  setModuleType(INTERNAL_MODULE, MODULE_TYPE_FLYSKY_AFHDS3);
+  g_model.moduleData[INTERNAL_MODULE].afhds3.phyMode = afhds3::NB4_PHY_MINIZ_FHSS;
+  afhds3::nb4SetMiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN, 45);
+  strcpy(g_eeGeneral.currModelFilename, "miniz.yml");
+  modelslist.setCurrentModel(modelslist.addModel("miniz.yml", false));
+  ASSERT_EQ(writeModel(), nullptr);
+  ASSERT_TRUE(afhds3::nb4MiniZSelected());
+
+  nb4OpenSettingsSection("cars");
+  render(scene.root);
+  ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_UX_CREATE_CAR));
+  render(scene.root);
+  auto dialog = Layer::back()->getLvObj();
+  ASSERT_TRUE(clickLabel(dialog, "---"));
+  render(scene.root);
+  const std::function<lv_obj_t*(lv_obj_t*)> findTextArea = [&](lv_obj_t* obj) -> lv_obj_t* {
+    if (lv_obj_has_class(obj, &lv_textarea_class)) return obj;
+    for (uint32_t n = 0; n < lv_obj_get_child_cnt(obj); ++n)
+      if (auto* child = findTextArea(lv_obj_get_child(obj, n))) return child;
+    return nullptr;
+  };
+  auto* text = findTextArea(dialog);
+  ASSERT_NE(text, nullptr);
+  lv_textarea_set_text(text, "Second car");
+  Keyboard::hide(false);
+  ASSERT_TRUE(clickLabel(dialog, STR_SAVE));
+  render(scene.root);
+
+  EXPECT_STRNE(g_eeGeneral.currModelFilename, "miniz.yml");
+  EXPECT_STREQ(g_model.header.name, "Second car");
+  EXPECT_EQ(afhds3::nb4RfMode(), afhds3::NB4_RF_OFF);
+  EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), afhds3::NB4_MINIZ_LEVEL_DEFAULT);
+  EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS" / g_eeGeneral.currModelFilename));
+  EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS/miniz.yml"));
+  EXPECT_EQ(lv_mem_test(), LV_RES_OK);
+
+  Layer::back()->onCancel();
+  render(scene.root);
+  Layer::back()->onCancel();
+  render(scene.root);
+  ASSERT_EQ(loadModel("miniz.yml", false), nullptr);
+  EXPECT_TRUE(afhds3::nb4MiniZSelected());
+  EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), 45);
+}
+#endif
 
 TEST(Nb4Ux, CarsIsOneMenuEntryWithCurrentCarReceiverTemplatesAndCreation)
 {

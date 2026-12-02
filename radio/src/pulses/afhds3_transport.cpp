@@ -300,6 +300,12 @@ void Transport::clear(bool preserveAcknowledgements)
 void Transport::putFrame(COMMAND command, FRAME_TYPE frameType, uint8_t* data,
                           uint8_t dataLength)
 {
+#if defined(RADIO_NB4)
+  if (!nb4CommandAllowed(command)) {
+    skipFrame();
+    return;
+  }
+#endif
   operationState = State::SENDING_COMMAND;
   repeatCount = 0;
 
@@ -338,7 +344,20 @@ void Transport::sendBuffer()
     return;
   }
 #endif
-  if (auto ack = acknowledgements.getCommand()) {
+  auto ack = acknowledgements.getCommand();
+#if defined(RADIO_NB4)
+  // The grip module starts its updater on any frame with that command, even
+  // an acknowledgement, so acknowledgements obey the same list.
+  while (ack && !nb4CommandAllowed(ack->command)) {
+    acknowledgements.skip();
+    ack = acknowledgements.getCommand();
+  }
+  // Acknowledgements go first, but must not starve our own request while the
+  // grip module keeps asking: its retries are counted whether sent or not.
+  if (ack && nb4MiniZActive() && lastWasAck && trsp.getFrameSize()) ack = nullptr;
+  lastWasAck = ack != nullptr;
+#endif
+  if (ack) {
     FrameTransport frame;
     frame.init(ackBuffer, trsp.frameAddress, trsp.omitAddress, sizeof(ackBuffer));
     frame.putFrame(ack->command, ack->frameType, &ack->payload,
@@ -395,6 +414,7 @@ void Transport::putReadOnlyFrame(COMMAND command, FRAME_TYPE type,
 bool Transport::queueResponse(COMMAND command, uint8_t index,
                               const uint8_t* payload, uint8_t size)
 {
+  if (!nb4CommandAllowed(command)) return false;
   if (responsePending || size > sizeof(responsePayload)) return false;
   memcpy(responsePayload, payload, size);
   responseCommand = command;
@@ -467,6 +487,16 @@ bool Transport::handleReply(uint8_t* buffer, uint8_t len)
     // A MODULE_READY reply carries 2 when RF is enabled. The peer can query
     // us before answering our own query.
     // Queue the response with the peer's sequence; preserve our pending query.
+    // The grip module repeats this every 4 ms, faster than one frame per mixer
+    // tick answers it. Only its latest sequence counts, so keep one response.
+    if (nb4MiniZActive()) {
+      auto queued = acknowledgements.getCommand();
+      if (queued && queued->command == MODULE_READY &&
+          queued->frameType == RESPONSE_DATA) {
+        queued->frameNumber = responseFrame->frameNumber;
+        return true;
+      }
+    }
     acknowledgements.enqueueResponse(MODULE_READY, responseFrame->frameNumber, 2);
     return true;
   }

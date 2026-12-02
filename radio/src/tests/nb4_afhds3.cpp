@@ -1224,4 +1224,418 @@ TEST_F(Nb4Afhds3Bind, UartFaultIsVisibleAndReleasedContextDoesNotCrashOnNextTick
   ProtoDriver.processData(context, 0xc0, rxBuffer, &rxCount);
   restart(); start(); pages();
 }
+
+// ---- Mini-Z FHSS through the FS-RM005 grip module ----
+
+#include "nb4_controls.h"
+namespace afhds3 { Transport* getTestTransport(uint8_t module); }
+
+namespace {
+class Nb4MiniZ : public Nb4Afhds3Bind {
+ protected:
+  std::vector<uint8_t> savedReceiver;
+  void SetUp() override {
+    Nb4Afhds3Bind::SetUp();
+    nb4RfUpdateTestReset();
+    // A bound AFHDS3 receiver that must survive everything below.
+    bindCommit(); learned(0x44);
+    setModuleMode(0, MODULE_MODE_NORMAL);
+    savedReceiver.assign(g_model.nb4RfSettings,
+                         g_model.nb4RfSettings + sizeof(g_model.nb4RfSettings));
+    g_model.moduleData[0].afhds3.phyMode = NB4_PHY_MINIZ_FHSS;
+  }
+  void TearDown() override {
+    EXPECT_EQ(memcmp(savedReceiver.data(), g_model.nb4RfSettings, savedReceiver.size()), 0)
+      << "the AFHDS3 receiver was touched";
+    nb4RfUpdateTestReset();
+    Nb4Afhds3Bind::TearDown();
+  }
+  bool silent() {
+    Nb4TransportDiagnostics before, after;
+    getDiagnostics(0, before);
+    ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
+    getDiagnostics(0, after);
+    return before.txFrames == after.txFrames;
+  }
+  void run() {
+    restart();
+    ASSERT_EQ(nb4::Nb4RfController::getRoute(), nb4::Nb4RfRoute::MiniZ);
+    modulePortSetPower(0, true);
+    auto f = next(); ASSERT_EQ(f.command, MODULE_READY);
+    ASSERT_EQ(f.frameType, REQUEST_GET_DATA); ack(f, 2);
+    standbyAndRun();
+  }
+  void standbyAndRun() {
+    auto f = next(); ASSERT_EQ(f.command, MODULE_MODE); ASSERT_EQ(f.value, 1); ack(f, 2);
+    f = next(); ASSERT_EQ(f.command, MODULE_MODE); ASSERT_EQ(f.value, 2);
+    ASSERT_EQ(f.frameType, REQUEST_SET_EXPECT_DATA); ack(f, 2);
+  }
+};
+}
+
+TEST_F(Nb4MiniZ, StreamsFourChannelsAndTheTwoTaggedLevels) {
+  channelOutputs[0] = 1024; channelOutputs[1] = -1024;
+  channelOutputs[2] = 0; channelOutputs[3] = 512;
+  nb4SetMiniZLevel(NB4_MINIZ_STEERING_FORCE, 100);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 0);
+  run();
+  const auto f = next();
+  ASSERT_EQ(f.command, CHANNELS_FAILSAFE_DATA);
+  // The module only takes type 5 and a length that matches the word count.
+  EXPECT_EQ(f.frameType, REQUEST_SET_NO_RESP);
+  ASSERT_EQ(last.size(), 14u + 7u);
+  EXPECT_EQ(last[5], 1); EXPECT_EQ(last[6], 6);
+  const auto word = [&](unsigned i) { return uint16_t(last[7 + i * 2] | last[8 + i * 2] << 8); };
+  EXPECT_EQ(int16_t(word(0)), 10240); EXPECT_EQ(int16_t(word(1)), -10240);
+  EXPECT_EQ(word(2), 0); EXPECT_EQ(int16_t(word(3)), 5120);
+  EXPECT_EQ(word(4), 0xa000 | 1800);
+  EXPECT_EQ(word(5), 0xb000 | 1000);
+  EXPECT_FALSE(afhds3::isConnected(0));
+}
+
+TEST_F(Nb4MiniZ, LevelsDefaultToTheStockValueAndAreLimited) {
+  memset(g_model.nb4MiniZ, 0, sizeof(g_model.nb4MiniZ));
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_STEERING_FORCE), 62);
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN), 62);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 0);
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN), 0);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 255);
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN), 100);
+  g_model.nb4MiniZ[1] = 255; // damaged file
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN), 62);
+  nb4SetMiniZLevel(NB4_MINIZ_STEERING_FORCE, 40);
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_STEERING_FORCE), 40);
+  EXPECT_EQ(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN), 62);
+}
+
+TEST_F(Nb4MiniZ, BindSendsNoPagesAndEndsWithRunInsteadOfReady) {
+  run();
+  ASSERT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  setModuleMode(0, MODULE_MODE_BIND);
+  auto f = next(); ASSERT_EQ(f.command, MODULE_MODE); ASSERT_EQ(f.value, 1); ack(f, 2);
+  f = next(); ASSERT_EQ(f.command, MODULE_APPLY_CONFIG);
+  ASSERT_EQ(f.frameType, REQUEST_SET_EXPECT_DATA);
+  ASSERT_EQ(last.size(), 7u); ack(f, 15);
+  EXPECT_EQ(getBindPhase(0), BindPhase::ManualFinish);
+  // Long after the AFHDS3 bind timeout it still waits for the user, in silence.
+  g_tmr10ms += 4000;
+  f = next(); EXPECT_EQ(f.command, MODULE_STATE); ack(f, 2);
+  EXPECT_TRUE(silent());
+  EXPECT_EQ(getBindPhase(0), BindPhase::ManualFinish);
+  // READY would leave the module binding, so RUN has to come without it.
+  setModuleMode(0, MODULE_MODE_NORMAL);
+  standbyAndRun();
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+}
+
+TEST_F(Nb4MiniZ, BindFromPowerUpStillStartsWithReady) {
+  setModuleMode(0, MODULE_MODE_BIND);
+  restart();
+  auto f = next(); ASSERT_EQ(f.command, MODULE_READY); ack(f, 2);
+  f = next(); ASSERT_EQ(f.command, MODULE_MODE); ack(f, 2);
+  EXPECT_EQ(next().command, MODULE_APPLY_CONFIG);
+}
+
+TEST_F(Nb4MiniZ, NothingIsSentWhileTheWrongModuleIsPowered) {
+  // SetUp leaves the internal route running with Mini-Z already selected.
+  ASSERT_EQ(nb4::Nb4RfController::getRoute(), nb4::Nb4RfRoute::Internal);
+  silent(); // the acknowledgement of the learned receiver
+  EXPECT_TRUE(silent());
+  run();
+  g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;
+  EXPECT_TRUE(silent());
+  restart();
+  EXPECT_EQ(nb4::Nb4RfController::getRoute(), nb4::Nb4RfRoute::Internal);
+  EXPECT_EQ(next().command, MODULE_READY);
+}
+
+TEST_F(Nb4MiniZ, RfRecoveryAlwaysUsesTheInternalModule) {
+  run();
+  nb4RfUpdateTestRequireRecovery(true);
+  ASSERT_TRUE(nb4RfUpdateDrivingLocked());
+  EXPECT_TRUE(silent());
+  restart();
+  EXPECT_EQ(nb4::Nb4RfController::getRoute(), nb4::Nb4RfRoute::Internal);
+  EXPECT_FALSE(nb4MiniZActive());
+}
+
+TEST_F(Nb4MiniZ, UpdateFunctionsNeverSeeTheGripModuleAsTheRfModule) {
+  run();
+  std::vector<uint8_t> version(26);
+  // Worst case: the grip module reports the product of the internal module.
+  version[10] = 0x03; version[12] = 0x01;
+  version[18] = 0x02; version[20] = 0x01;
+  AfhdsFrame query{};
+  for (unsigned i = 0; i < 700 && query.command != MODULE_VERSION; ++i) {
+    requestVersionInfo(0); ++g_tmr10ms;
+    query = next();
+    if (query.command == MODULE_STATE) ack(query, 3);
+  }
+  ASSERT_EQ(query.command, MODULE_VERSION);
+  receive(MODULE_VERSION, version, query.frameNumber);
+  ASSERT_TRUE(getModuleVersionInfo(0).valid);
+  EXPECT_EQ(getModuleVersionInfo(0).productNumber, 0x10003u);
+  EXPECT_EQ(nb4RfUpdateCandidate(false), -1);
+  EXPECT_FALSE(nb4RfUpdateWriteSupported(false));
+  EXPECT_FALSE(nb4RfUpdateWriteSupported(true));
+  EXPECT_EQ(nb4ModuleVersionText(), "RM005 0x10002");
+}
+
+TEST_F(Nb4MiniZ, ForeignFramesCannotReplaceTheSavedReceiver) {
+  run();
+  std::vector<uint8_t> payload(168, 0x55);
+  receive(MODULE_APPLY_CONFIG, payload, 81, REQUEST_SET_NO_RESP);
+  receive(MODULE_SET_CONFIG, {1}, 82, REQUEST_GET_DATA);
+  receive(MODULE_STATE, {4}, 83, REQUEST_SET_NO_RESP);
+  EXPECT_FALSE(afhds3::isConnected(0));
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+}
+
+TEST_F(Nb4MiniZ, UnansweredPollsCutPowerEvenWhenStatusNotificationsArrive) {
+  run();
+  ASSERT_TRUE(modulePortPowered(0));
+  channelOutputs[1] = 1024;
+  ASSERT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  for (unsigned i = 0; i < 200 && modulePortPowered(0); ++i) {
+    ++g_tmr10ms;
+    receive(MODULE_STATE, {3}, 81, REQUEST_SET_NO_RESP);
+    ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
+  }
+  EXPECT_FALSE(modulePortPowered(0));
+  EXPECT_TRUE(nb4MiniZLost());
+  for (unsigned i = 0; i < 10; ++i) EXPECT_TRUE(silent());
+  char status[64]; getStatusString(0, status);
+  EXPECT_STREQ(status, STR_NB4_RF_MODULE_NOT_RESPONDING);
+}
+
+TEST_F(Nb4MiniZ, StandbyReplyRequiresPowerCycleAndFullHandshake) {
+  run();
+  g_tmr10ms += 20;
+  auto poll = next(); ASSERT_EQ(poll.command, MODULE_STATE);
+  ack(poll, 5); // The module rebooted and is back in standby.
+  EXPECT_TRUE(silent());
+  ASSERT_FALSE(modulePortPowered(0));
+  ASSERT_TRUE(nb4MiniZLost());
+
+  // Simulate the asynchronous restart after the power has been off.
+  restart();
+  modulePortSetPower(0, true);
+  auto ready = next(); ASSERT_EQ(ready.command, MODULE_READY);
+  ack(ready, 2);
+  EXPECT_TRUE(nb4MiniZLost());
+  auto standby = next(); ASSERT_EQ(standby.command, MODULE_MODE);
+  ASSERT_EQ(standby.value, 1); ack(standby, 2);
+  EXPECT_TRUE(nb4MiniZLost());
+  auto start = next(); ASSERT_EQ(start.command, MODULE_MODE);
+  ASSERT_EQ(start.value, 2); ack(start, 2);
+  EXPECT_FALSE(nb4MiniZLost());
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+}
+
+TEST_F(Nb4MiniZ, ReceiverThatConnectsAfterOpeningMenuPreventsModeChange) {
+  g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;
+  restart();
+  start(false);
+  pages(false);
+  auto run = next(); ASSERT_EQ(run.command, MODULE_MODE); ack(run, 2);
+  ASSERT_TRUE(nb4CanSelectRfMode(NB4_RF_MINIZ));
+  receive(MODULE_STATE, {4}, 81, REQUEST_SET_NO_RESP);
+  ASSERT_TRUE(afhds3::isConnected(0));
+  EXPECT_FALSE(nb4SelectRfMode(NB4_RF_MINIZ));
+  EXPECT_EQ(nb4RfMode(), NB4_RF_AFHDS3);
+}
+
+TEST_F(Nb4MiniZ, UartNoiseOfAPluggableModuleDoesNotStopRf) {
+  run();
+  nb4::Nb4RfController::notifyUartErrorFromIsr();
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  EXPECT_EQ(nb4::Nb4RfController::getFault(), nb4::Nb4RfFault::None);
+}
+
+TEST_F(Nb4MiniZ, ModeSwitchKeepsCarSettingsAndTheReceiverFamily) {
+  auto& module = g_model.moduleData[0];
+  EXPECT_EQ(nb4RfMode(), NB4_RF_MINIZ);
+  const auto channels = module.channelsCount;
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+  EXPECT_EQ(nb4RfMode(), NB4_RF_AFHDS3);
+  EXPECT_EQ(module.afhds3.phyMode, CLASSIC_FLCR1_18CH) << "the saved receiver is Classic";
+  EXPECT_EQ(module.channelsCount, channels);
+  EXPECT_TRUE(module.afhds3.telemetry);
+  // Choosing the current mode must not reset anything.
+  module.afhds3.phyMode = ROUTINE_FLCR1_18CH;
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+  EXPECT_EQ(module.afhds3.phyMode, ROUTINE_FLCR1_18CH);
+  nb4SelectRfMode(NB4_RF_MINIZ);
+  EXPECT_EQ(module.channelsCount, channels);
+  EXPECT_TRUE(nb4MiniZSelected());
+  nb4SelectRfMode(NB4_RF_OFF);
+  EXPECT_EQ(nb4RfMode(), NB4_RF_OFF);
+  EXPECT_FALSE(nb4MiniZSelected());
+  nb4SelectRfMode(NB4_RF_MINIZ);
+  EXPECT_TRUE(nb4MiniZSelected());
+}
+
+TEST_F(Nb4MiniZ, NoCommandThatCouldChangeTheModuleCanBeSent) {
+  run();
+  Transport* transport = getTestTransport(0);
+  ASSERT_NE(transport, nullptr);
+  // 0x23 starts the firmware update of the module and 0x24..0x27 belong to it;
+  // the others configure modules this one is not.
+  uint8_t data[4] = {1, 2, 3, 4};
+  for (unsigned command = 0; command < 256; ++command) {
+    const bool known = command == 1 || command == 2 || command == 3 ||
+                       command == 5 || command == 7 || command == 0x20;
+    Nb4TransportDiagnostics before, after;
+    getDiagnostics(0, before);
+    transport->clear();
+    transport->putFrame(COMMAND(command), REQUEST_SET_NO_RESP, data, sizeof(data));
+    transport->sendBuffer();
+    getDiagnostics(0, after);
+    if (known) EXPECT_GT(after.txFrames, before.txFrames) << command;
+    else EXPECT_EQ(after.txFrames, before.txFrames) << command;
+    if (!known) {
+      EXPECT_FALSE(transport->queueResponse(COMMAND(command), 1, data, sizeof(data))) << command;
+    }
+  }
+  // The internal module keeps its full command set.
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+  restart();
+  transport = getTestTransport(0);
+  transport->putFrame(COMMAND(0x23), REQUEST_SET_NO_RESP, data, sizeof(data));
+  Nb4TransportDiagnostics before, after;
+  getDiagnostics(0, before);
+  transport->sendBuffer();
+  getDiagnostics(0, after);
+  EXPECT_GT(after.txFrames, before.txFrames);
+}
+
+TEST_F(Nb4MiniZ, EvenAcknowledgementsNeverCarryTheUpdateCommand) {
+  run();
+  silent();
+  // Requests that a normal link would acknowledge automatically.
+  for (unsigned command = 0; command < 256; ++command) {
+    receive(COMMAND(command), {1, 2}, uint8_t(0x40 + command), REQUEST_SET_EXPECT_ACK);
+    receive(COMMAND(command), {1, 2}, uint8_t(0x41 + command), REQUEST_SET_EXPECT_DATA);
+    for (unsigned i = 0; i < 4; ++i) {
+      ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
+      Nb4TransportDiagnostics d; getDiagnostics(0, d);
+      ASSERT_GE(d.lastTxSize, 4);
+      const unsigned sent = d.lastTx[3];
+      EXPECT_TRUE(sent == 1 || sent == 2 || sent == 3 || sent == 5 || sent == 7 || sent == 0x20)
+        << "received " << command << " sent " << sent;
+    }
+  }
+}
+
+TEST_F(Nb4MiniZ, PowerUpBurstOfTheModuleDoesNotStarveTheHandshake) {
+  // The RM005 asks READY every 4 ms after power-up, faster than one frame per
+  // mixer tick can answer, with one sequence for five tries.
+  restart();
+  uint8_t sequence = 1;
+  bool sawMode = false, sawRun = false;
+  unsigned channels = 0;
+  Nb4TransportDiagnostics d;
+  for (unsigned tick = 0; tick < 200; ++tick) {
+    if (tick % 2 == 0) ++g_tmr10ms;
+    const bool asking = !sawMode;
+    if (asking) {
+      receive(MODULE_READY, {}, sequence, REQUEST_GET_DATA);
+      if (tick % 4 == 3) receive(MODULE_READY, {}, sequence, REQUEST_GET_DATA);
+      if (tick % 5 == 4) ++sequence;
+    }
+    ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
+    getDiagnostics(0, d);
+    ASSERT_GE(d.lastTxSize, 5);
+    // c0 sequence type command ...
+    const uint8_t index = d.lastTx[1], type = d.lastTx[2], command = d.lastTx[3];
+    // The module only starts answering after it has booted.
+    if (tick < 12) continue;
+    if (type == REQUEST_GET_DATA && command == MODULE_READY) receive(MODULE_READY, {2}, index);
+    if (type == REQUEST_GET_DATA && command == MODULE_STATE) receive(MODULE_STATE, {3}, index);
+    if (type == REQUEST_SET_EXPECT_DATA && command == MODULE_MODE) {
+      receive(MODULE_MODE, {2}, index);
+      sawMode = true;
+      if (d.lastTx[4] == 2) sawRun = true;
+    }
+    if (command == CHANNELS_FAILSAFE_DATA) ++channels;
+  }
+  EXPECT_TRUE(sawMode);
+  EXPECT_TRUE(sawRun);
+  EXPECT_GT(channels, 100u);
+  char status[64]; getStatusString(0, status);
+  EXPECT_STREQ(status, STR_NB4_MINIZ_ACTIVE);
+}
+
+TEST_F(Nb4MiniZ, MissingModuleIsReportedInsteadOfPretendingToWork) {
+  restart();
+  char status[64];
+  for (unsigned i = 0; i < 800; ++i) { ++g_tmr10ms; ProtoDriver.sendPulses(context, nullptr, nullptr, 0); }
+  getStatusString(0, status);
+  EXPECT_TRUE(!strcmp(status, STR_NB4_RF_MODULE_NOT_RESPONDING) ||
+              !strcmp(status, STR_NB4_RF_STATE_NOT_READY)) << status;
+}
+
+TEST_F(Nb4MiniZ, GyroGainFollowsAssignedControls) {
+  struct Cleanup { ~Cleanup() {
+    for (unsigned i = 0; i < NB4_CONTROL_COUNT; ++i) g_model.nb4Bindings[i] = 0;
+    nb4ControlsReload(); } } cleanup;
+  nb4ControlSetBinding(4, NB4_CONTROL_GYRO_DOWN);
+  nb4ControlSetBinding(5, NB4_CONTROL_GYRO_UP);
+  nb4ControlsReload();
+  const auto ticks = [](uint32_t held, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) {
+      uint32_t keys = 0, trims = held;
+      nb4ControlsFilter(keys, trims, 0);
+      EXPECT_EQ(trims & 3, 0u) << "an assigned trim must not trim as well";
+      nb4ControlsProcessCommands();
+    }
+  };
+  const auto gain = [] { return unsigned(nb4MiniZLevel(NB4_MINIZ_GYRO_GAIN)); };
+  ticks(0, 20);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 62);
+  ticks(2, 10); EXPECT_EQ(gain(), 63u); ticks(0, 20);
+  ticks(1, 10); EXPECT_EQ(gain(), 62u); ticks(0, 20);
+  // Held for 1.5 s: one step at once, then about ten per second.
+  ticks(2, 150); EXPECT_GE(gain(), 70u); EXPECT_LE(gain(), 74u); ticks(0, 20);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 100);
+  ticks(2, 10); EXPECT_EQ(gain(), 100u); ticks(0, 20);
+  nb4SetMiniZLevel(NB4_MINIZ_GYRO_GAIN, 0);
+  ticks(1, 10); EXPECT_EQ(gain(), 0u); ticks(0, 20);
+  // Without the Mini-Z module the same control does nothing.
+  nb4SelectRfMode(NB4_RF_AFHDS3);
+  ticks(2, 10); EXPECT_EQ(gain(), 0u); ticks(0, 20);
+}
+
+TEST_F(Nb4MiniZ, FailsafeIsOnlyOfferedWhereItExists) {
+  EXPECT_FALSE(isModuleFailsafeAvailable(0));
+  g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;
+  EXPECT_TRUE(isModuleFailsafeAvailable(0));
+}
+
+TEST_F(Nb4MiniZ, SelectingMiniZKeepsTheSavedReceiverUsable) {
+  run();
+  g_model.moduleData[0].afhds3.phyMode = CLASSIC_FLCR1_18CH;
+  restart(); start(false);
+  EXPECT_EQ(next().command, MODULE_SET_CONFIG) << "still bound";
+}
+
+TEST_F(Nb4MiniZ, ElectricalSequencesNeverPowerBothModules) {
+  const auto level = [](const nb4::Nb4RfElectricalSequence& s, nb4::Nb4RfSharedLine line) {
+    auto result = nb4::Nb4RfLevel::Keep;
+    for (unsigned i = 0; i < s.count; ++i)
+      if (s.steps[i].line == line) result = s.steps[i].level;
+    return result;
+  };
+  using nb4::Nb4RfLevel; using nb4::Nb4RfSharedLine;
+  const auto& q = nb4::kNb4QualifiedHardwareProfile;
+  // PD11 high powers the internal module, PI8 low powers the grip module.
+  EXPECT_EQ(level(nb4::kNb4RfMiniZEnable, Nb4RfSharedLine::Pd11), Nb4RfLevel::Low);
+  EXPECT_EQ(level(nb4::kNb4RfMiniZEnable, Nb4RfSharedLine::Pi8), Nb4RfLevel::Low);
+  EXPECT_EQ(nb4::kNb4RfMiniZEnable.steps[0].line, Nb4RfSharedLine::Pd11) << "off first";
+  EXPECT_EQ(level(q.enable, Nb4RfSharedLine::Pi8), Nb4RfLevel::High);
+  for (const auto* off : {&q.boot, &q.disable, &q.shutdown}) {
+    EXPECT_EQ(level(*off, Nb4RfSharedLine::Pd11), Nb4RfLevel::Low);
+    EXPECT_EQ(level(*off, Nb4RfSharedLine::Pi8), Nb4RfLevel::High);
+  }
+}
 #endif

@@ -36,7 +36,14 @@ struct Nb4RfConfig {
   bool bound = false;
   static uint16_t get16(const uint8_t* p) { return p[0] | (uint16_t(p[1]) << 8); }
   static void put16(uint8_t* p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
-  static bool enhanced() { return g_model.moduleData[0].afhds3.phyMode >= ROUTINE_FLCR1_18CH; }
+  static bool enhanced() {
+    const auto phy = g_model.moduleData[0].afhds3.phyMode;
+    // Mini-Z FHSS has no AFHDS3 PHY. Keep the one of the saved receiver, so
+    // selecting Mini-Z and returning never disturbs that binding.
+    if (phy == NB4_PHY_MINIZ_FHSS)
+      return g_model.nb4RfSettings[0] == 1 && g_model.nb4RfSettings[195] == 1;
+    return phy >= ROUTINE_FLCR1_18CH;
+  }
   static uint32_t modelKey() {
     const auto& module = g_model.moduleData[0];
     uint32_t key = sentModuleChannels(0) | (module.afhds3.telemetry << 8) |

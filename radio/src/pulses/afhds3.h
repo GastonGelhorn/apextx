@@ -60,6 +60,32 @@ enum eDATA_PHYMODE {
   PHYMODE_MAX = ROUTINE_LORA_12CH
 };
 
+#if defined(RADIO_NB4)
+// NB4 only, stored in the same model field: Kyosho Mini-Z FHSS through the
+// FS-RM005 grip module instead of AFHDS3 through the internal module.
+constexpr uint8_t NB4_PHY_MINIZ_FHSS = 5;
+constexpr uint8_t NB4_MINIZ_CHANNELS = 4;
+constexpr uint8_t NB4_MINIZ_LEVEL_MAX = 100;
+constexpr uint8_t NB4_MINIZ_LEVEL_DEFAULT = 62; // stock default for both values
+// Both are values for the electronics of the car, see the stock manual 7.2/7.3.
+enum Nb4MiniZLevel : uint8_t { NB4_MINIZ_STEERING_FORCE, NB4_MINIZ_GYRO_GAIN };
+
+// Selected in the model, whether or not the module is already running.
+bool nb4MiniZSelected();
+// The grip module is the one being addressed right now.
+bool nb4MiniZActive();
+// The grip module failed to respond or is still recovering from a fault.
+bool nb4MiniZLost();
+enum Nb4RfMode : uint8_t { NB4_RF_OFF, NB4_RF_AFHDS3, NB4_RF_MINIZ };
+Nb4RfMode nb4RfMode();
+// Switching between the two modules keeps the car settings and the bound
+// AFHDS3 receiver; only turning RF off or on resets them, as before.
+bool nb4CanSelectRfMode(Nb4RfMode mode);
+bool nb4SelectRfMode(Nb4RfMode mode);
+uint8_t nb4MiniZLevel(Nb4MiniZLevel which);
+void nb4SetMiniZLevel(Nb4MiniZLevel which, uint8_t value);
+#endif
+
 #if defined(AFHDS3_EXT_UART)
 typedef SerialData ExtmoduleData;
 #else
@@ -107,6 +133,8 @@ Nb4ModuleVersion getModuleVersionInfo(uint8_t module);
 // Page demand remains optional; connection checks also run without a visible UI.
 // Getters are passive. The epoch invalidates inventories after rebind/reconnect.
 void requestVersionInfo(uint8_t module);
+// Version of whichever module is powered; the grip module is named.
+std::string nb4ModuleVersionText();
 uint32_t getVersionEpoch(uint8_t module);
 // Read-only version information reported by a connected AFHDS3 receiver.
 // `valid` is false until a bound receiver has answered the version request.

@@ -20,8 +20,10 @@ enum class Nb4RfFault : uint8_t {
 class Nb4RfController final {
  public:
   static bool prepare();
-  static etx_module_state_t* startTransport(uint8_t module,
-                                            const etx_serial_init& baseParams);
+  static etx_module_state_t* startTransport(
+    uint8_t module, const etx_serial_init& baseParams,
+    Nb4RfRoute route = Nb4RfRoute::Internal);
+  static Nb4RfRoute getRoute();
   static void stopTransport(etx_module_state_t* state);
   static void setEnabled(bool enabled);
   static void notifyUartErrorFromIsr();

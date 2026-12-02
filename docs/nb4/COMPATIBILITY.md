@@ -88,6 +88,7 @@ turn the NB4 into a Pro+ and does not add hardware that the transmitter lacks.
 | Capability | ApexTX on NB4 | Official Pro+ reference |
 | --- | --- | --- |
 | Steering and throttle travel, reverse, trim, curves, mixes, and failsafe | Available | Available |
+| Mini-Z FHSS with the FS-RM005 grip module | Available, four channels, steering force and gyro gain; tested on an NB4+ | Available |
 | AFHDS3 bind, receiver telemetry, link quality, and receiver voltage | Available for qualified receivers and reported sensors | Available |
 | Physical-control assignment | Available, including assign-by-press, navigation, trims, timer, and lap actions | Available, including copying assignments between models |
 | Race timer, lap marking, best/last/delta, undo, pit estimate, and persistent history | Available | The official firmware provides timers and race-oriented controls; this workflow is project-specific |

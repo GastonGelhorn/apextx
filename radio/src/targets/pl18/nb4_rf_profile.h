@@ -235,6 +235,37 @@ constexpr const Nb4RfFramingProfile& nb4RfSelectedFraming()
 #endif
 }
 
+// Which module of the shared RF slot is powered and addressed.
+enum class Nb4RfRoute : uint8_t {
+  Internal,  // AFHDS3, USART6, PD11
+  MiniZ,     // FS-RM005 Mini-Z FHSS in the grip, USART3, PI8 (active low)
+};
+
+// The stock firmware never powers both modules: FHSS drops PD11 first and then
+// pulls PI8 low. The off state is the one of the qualified profile.
+constexpr Nb4RfElectricalSequence kNb4RfMiniZEnable = {
+  {
+    {Nb4RfSharedLine::Pd11, Nb4RfPinMode::OutputPushPull, Nb4RfLevel::Low, 0},
+    {Nb4RfSharedLine::Pi8, Nb4RfPinMode::OutputPushPull, Nb4RfLevel::Low, 0},
+  },
+  2,
+};
+
+constexpr bool nb4RfMiniZAvailable()
+{
+#if defined(NB4_RF_PROFILE_RECOVERED_LAB) && defined(NB4_RF_TRANSPORT_USART6)
+  return true;
+#else
+  return false;
+#endif
+}
+
+constexpr const Nb4RfTransportDescriptor& nb4RfTransport(Nb4RfRoute route)
+{
+  return route == Nb4RfRoute::MiniZ ? kNb4RfCandidateUsart3
+                                    : nb4RfSelectedTransport();
+}
+
 constexpr bool nb4RfProfileCanTransmit()
 {
 #if defined(NB4_RF_PROFILE_RECOVERED_LAB)
