@@ -115,9 +115,11 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-The Flasher can prepare a package and capture a factory backup before ApexTX
-is installed. Its **Switch between FlySky and ApexTX** workflow requires
-hardware qualification to enable the two write operations for a model.
+Flasher 1.4.0-alpha.6 opens **Switch between FlySky and ApexTX** as a hardware
+trial on the Noble NB4 and NB4+. Use the complete package for your model from
+ApexTX 0.1.0-alpha.10. The switch uses ROM DFU and the bundled RAM agents.
+On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
+if the radio does not appear.
 
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
@@ -135,30 +137,38 @@ hardware qualification to enable the two write operations for a model.
    RF module and receiver out of the installation. If ApexTX asks to create
    its filesystem, use **Menu > System > Storage**. Run **Calibration**,
    create a car, bind its receiver and check channels and failsafe.
-4. To return to the FlySky version copied in step 2, open the saved plan in
-   the Flasher, connect in **ROM DFU**, review the backup and select **Restore
-   FlySky from backup**. You can also prepare a compatible plan and attach
-   the original backup folder if you moved it to another computer.
-5. After NOR verification, reconnect in **ROM DFU** without booting normally
-   and select **Continue restoring FlySky**. The Flasher restores and reads
-   back the internal firmware, then reads both memories again with the
-   read-only agent. Start the radio normally only after both match the saved
-   hashes. If interrupted, the Flasher keeps the same backup and asks for
-   confirmation before resuming.
+4. To switch back to FlySky, open the saved plan in the Flasher, connect in
+   **ROM DFU**, review the backup and select **Restore FlySky from backup**.
+   The Flasher first verifies and saves the current ApexTX firmware and NOR.
+   Reconnect in **ROM DFU** without starting normally and continue. The
+   Flasher compares both live memories with the outgoing backup before it
+   writes the destination NOR. If the radio changed, capture a new backup.
+5. After NOR verification, reconnect in **ROM DFU** without starting normally
+   and continue again. The Flasher restores and reads back the internal
+   firmware, then compares both memories with the selected backup before
+   you boot normally. If interrupted after a write, resume the same
+   destination. The Flasher retains the original outgoing backup.
+6. To return to ApexTX, use **Restore saved ApexTX** in the same plan. This
+   saves the current FlySky firmware and NOR for the next switch, then restores
+   the last ApexTX state. The original factory backup remains available on
+   the computer. Every new snapshot gets its own directory.
 
-Restoration returns the saved internal flash and external NOR from that radio.
-Any separate RF module or receiver updates stay installed. A FlySky image or
-NOR chip that the Flasher cannot identify stops the workflow before firmware
+Each snapshot contains the firmware, models, model IDs, calibration, themes,
+audio and other settings stored in the radio's internal flash and external NOR.
+The switch leaves the RF module and receivers alone. Information changed in those
+components by a separate firmware update or rebind is outside these snapshots.
+Check the receiver link and failsafe after restoring, with the motor disconnected.
+A FlySky image or NOR chip the Flasher cannot identify stops the workflow before
 installation. The NOR restore agent currently supports JEDEC ID `c84017`.
 
 For bench qualification, use a private build with the intended
 `(target, USB serial)` in `FACTORY_BENCH_UNITS`; target 1 is NB4 and target 2
 is NB4+. Record the starting firmware and both backup hashes. Confirm the
 normal FlySky home screen, models, calibration and receiver operation after
-the two restored memories pass readback. Repeat with a controlled interruption
-during NOR restoration and internal flashing, and confirm the same result.
-Leave the public model gate closed until those checks pass on the corresponding
-hardware. Until then, the backup phase remains available in regular builds.
+the two restored memories pass readback. Record the Flasher and FlySky versions,
+the hashes of both backups and the readback result. Keep the memory images
+private. Validate interrupted-write recovery as a separate bench test. The
+trial is enabled in this Flasher version while hardware qualification continues.
 
 ### Linux / offline CLI
 
@@ -191,6 +201,10 @@ For a reviewed RF candidate use `--action stage --component module` or
 `receiver`. `--action cancel` cancels preparation; `install` and `recover`
 require `--confirm-unit`. A current component is skipped; `--reinstall` is
 reserved for an explicitly selected bench test. See [RF bench](RF_BENCH.md).
+
+Use `--action restore-factory` to return to FlySky or `--action restore-apextx`
+to restore saved ApexTX. Confirm the unit with `--confirm-unit`. Repeat the
+same action after the ROM DFU reconnects reported by the Flasher.
 
 For resources/audio first use `--action storage` in Maintenance. In Storage
 use `--action install --component resources --path /mounted/radio
@@ -310,7 +324,7 @@ chosen language and retains the installed pack until installation is confirmed.
 2. Prove interrupted-write recovery independently for the radio, RF module and
    both receiver models. Do not assume the radio's ROM DFU repairs other chips.
 3. Qualify the read-only RAM backup agent on NB4+ and complete NOR/internal
-   restoration on both transmitters before enabling first installation.
+   restoration on both transmitters. The alpha.6 trial covers both models.
 4. Exercise the component wizard, storage handover, voice selection, resource
    preservation and interruption/resume using actual mounted radio storage.
 5. Exercise normal updates, first installation and controlled interruption on

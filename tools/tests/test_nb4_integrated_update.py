@@ -17,13 +17,14 @@ from test_nb4_rom_flash import full_image
 from test_nb4_maintenance import inventory
 
 
-def make_package(root):
-    root.mkdir(); files={'firmware.bin':full_image(),'resources/THEMES/ApexTXDark/theme.yml':b'theme'}
+def make_package(root, hardware='nb4'):
+    root.mkdir(); files={'firmware.bin':full_image(hardware.encode()),'resources/THEMES/ApexTXDark/theme.yml':b'theme'}
     for name,kind,magic in (('backup','apextx-backup-agent-1',b'APXBKP3\0'),('nor-restore','apextx-nor-restore-agent-1',b'APXNOR1\0')):
         data=bytearray(512); struct.pack_into('<II',data,0,RAM+RAM_CAPACITY,RAM+0x101); data[64:72]=magic
         files[f'recovery/nb4-{name}-agent.bin']=bytes(data)
         files[f'recovery/{name}-agent.json']=json.dumps(dict(format=kind,sha256=hashlib.sha256(data).hexdigest())).encode()
-    manifest=dict(formatVersion=3,target='NB4',hardware='nb4',release='0.1.0-alpha.6',files={})
+    model = {'nb4': 'NB4', 'nb4plus': 'NB4+'}[hardware]
+    manifest=dict(formatVersion=3,target=model,hardware=hardware,release='0.1.0-alpha.6',files={})
     for name,data in files.items():
         path=root/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(data)
         manifest['files'][name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest())
@@ -91,7 +92,8 @@ class IntegratedTests(unittest.TestCase):
         source.mkdir()
         stock = b'STK\0' * (2097152 // 4)
         nor = b'\x47' * 8388608
-        fingerprint = ('NB4', 512, hashlib.sha256(stock[0x8000:0x8200]).hexdigest())
+        model = self.plan.package.manifest['target']
+        fingerprint = (model, 512, hashlib.sha256(stock[0x8000:0x8200]).hexdigest())
         patcher = patch('nb4_backup_agent.APPLICATIONS', (fingerprint,))
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -99,7 +101,7 @@ class IntegratedTests(unittest.TestCase):
         for name, image in (('internal.bin', stock), ('nor.bin', nor)):
             (source / name).write_bytes(image)
             files[name] = dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest())
-        metadata = dict(format='apextx-full-unit-backup-1', raw_nor=True, target='NB4', files=files,
+        metadata = dict(format='apextx-full-unit-backup-1', raw_nor=True, target=model, files=files,
                         identity=dict(serial='000000000001', uid=[0, 0x10000, 0], mcu=0x10016419,
                                       jedec=0xc84017, nor_bytes=len(nor), internal_bytes=len(stock)))
         (source / 'backup.json').write_text(json.dumps(metadata))
@@ -116,11 +118,13 @@ class IntegratedTests(unittest.TestCase):
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as uid, \
                 patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
                 patch.object(integrated.nb4_rom_flash, 'run_install') as write:
-            with self.assertRaisesRegex(RuntimeError, 'physical validation'):
-                self.plan.application(lambda *_: None)
+            with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset()):
+                self.assertFalse(self.plan.snapshot()['factory_preview'])
+                with self.assertRaisesRegex(RuntimeError, 'physical validation'):
+                    self.plan.application(lambda *_: None)
             uid.assert_not_called()
             write.assert_not_called()
-            with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})):
+            with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})):
                 self.plan.record['factory_backup_captured'] = False
                 with self.assertRaisesRegex(RuntimeError, 'fresh factory backup'):
                     self.plan.application(lambda *_: None)
@@ -137,34 +141,63 @@ class IntegratedTests(unittest.TestCase):
 
     def test_factory_restore_journals_nor_first_and_never_completes_on_unverified_readback(self):
         from nb4_flasher_session import FlasherSession
-        self.factory_backup(captured=False)
+        plus = make_package(self.root / 'plus-package', 'nb4plus')
+        self.plan = integrated.IntegratedUpdate.create(plus, '000000000001', 2, self.root / 'plus-session')
+        factory = self.factory_backup(captured=False)
         events = []
+        active = 'apextx'
+        config = {'apextx': b'A', 'flysky': b'F'}
+        snapshots = {}
 
-        def restore_nor(agent, digest, backup, directory, serial, *, backup_sha256, **kwargs):
+        def capture(agent, digest, path, serial, progress, *, expected_target):
+            events.append('backup')
+            path.mkdir()
+            metadata = json.loads((factory / 'backup.json').read_text())
+            internal = full_image(b'nb4plus') if active == 'apextx' else (factory / 'internal.bin').read_bytes()
+            nor = config[active] * (8 << 20)
+            for name, image in (('internal.bin', internal), ('nor.bin', nor)):
+                (path / name).write_bytes(image)
+                metadata['files'][name]['sha256'] = hashlib.sha256(image).hexdigest()
+            (path / 'backup.json').write_text(json.dumps(metadata))
+            snapshots[active] = path
+
+        def restore_nor(agent, digest, backup, directory, serial, *, backup_sha256, expected_source, **kwargs):
             events.append('nor')
+            if expected_source:
+                self.assertEqual(expected_source['files']['nor.bin']['sha256'],
+                                 hashlib.sha256(config[active] * (8 << 20)).hexdigest())
             directory.mkdir()
-            receipt = dict(format='apextx-nor-restoration-1', serial=serial, target='NB4',
-                           state='complete', readback_verified=True, backup_sha256=backup_sha256)
+            receipt = dict(format='apextx-nor-restoration-1', serial=serial, target='NB4+',
+                           state='complete', readback_verified=True, write_started=True,
+                           backup_sha256=backup_sha256)
             (directory / 'restore.json').write_text(json.dumps(receipt))
             return receipt
 
         def restore_internal(backup, progress, serial, *, confirmed, stay_in_dfu, backup_sha256):
             self.assertTrue(confirmed and stay_in_dfu)
-            self.assertEqual(backup_sha256, self.plan.record['backup_sha256'])
+            self.assertEqual(backup_sha256, self.plan.record['factory_restoration']['backup_sha256'])
             events.append('internal')
 
         def verify(*args, **kwargs):
             events.append('verify')
 
-        with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})), \
+        with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})), \
                 patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
+                patch.object(integrated, 'full_backup', side_effect=capture), \
                 patch('nb4_nor_restore.run', side_effect=restore_nor), \
                 patch.object(integrated.nb4_rom_flash, 'restore_internal_backup', side_effect=restore_internal), \
                 patch.object(integrated, 'verify_restored_unit', side_effect=OSError('disconnected')) as check:
+            self.assertTrue(self.plan.snapshot()['factory_preview'])
+            self.assertFalse(self.plan.snapshot()['factory_qualified'])
             self.plan.restore_factory(lambda *_: None)
-            self.assertEqual(events, ['nor'])
+            self.assertEqual(events, ['backup'])
             self.assertEqual(self.plan.outcome(), 'recovery_required')
+            self.assertEqual(self.plan.record['factory_restoration']['state'], 'reconnect_for_nor')
+            with self.assertRaisesRegex(RuntimeError, 'in-progress restore'):
+                self.plan.restore_factory(lambda *_: None, destination='apextx')
+            self.plan.restore_factory(lambda *_: None)
+            self.assertEqual(events, ['backup', 'nor'])
             self.plan = integrated.IntegratedUpdate.load(self.plan.root)
             self.assertEqual(self.plan.record['factory_restoration']['state'], 'reconnect_rom')
             session = FlasherSession()
@@ -173,15 +206,35 @@ class IntegratedTests(unittest.TestCase):
                 session.begin('recover')
             with self.assertRaisesRegex(OSError, 'disconnected'):
                 self.plan.restore_factory(lambda *_: None)
-            self.assertEqual(events, ['nor', 'internal'])
+            self.assertEqual(events, ['backup', 'nor', 'internal'])
             self.assertEqual(self.plan.outcome(), 'recovery_required')
             self.assertFalse(self.plan.record['approved'])
             self.plan.approve()
             check.side_effect = verify
             self.plan.restore_factory(lambda *_: None)
             self.plan.restore_factory(lambda *_: None)
-            self.assertEqual(events, ['nor', 'internal', 'nor', 'internal', 'verify'])
+            self.assertEqual(events, ['backup', 'nor', 'internal', 'nor', 'internal', 'verify'])
             self.assertEqual(self.plan.outcome(), 'factory_restored')
+            active = 'flysky'
+            self.plan.approve()
+            for _ in range(3):
+                self.plan.restore_factory(lambda *_: None, destination='apextx')
+            self.assertEqual(events[-4:], ['backup', 'nor', 'internal', 'verify'])
+            self.assertEqual(self.plan.outcome(), 'apextx_restored')
+            self.assertEqual(self.plan.record['system_backups']['flysky']['path'], str(snapshots['flysky'].resolve()))
+            self.assertEqual(self.plan.record['factory_restoration']['target_snapshot']['path'],
+                             str(snapshots['apextx'].resolve()))
+            self.assertEqual(Path(self.plan.record['backup']), factory.resolve())
+            previous_apextx = snapshots['apextx']
+            latest_flysky = snapshots['flysky']
+            active = 'apextx'
+            config[active] = b'B'
+            self.plan.approve()
+            self.plan.restore_factory(lambda *_: None)
+            self.assertEqual(self.plan.record['factory_restoration']['target_snapshot']['path'],
+                             str(latest_flysky.resolve()))
+            self.assertEqual((previous_apextx / 'nor.bin').read_bytes()[:1], b'A')
+            self.assertEqual((snapshots['apextx'] / 'nor.bin').read_bytes()[:1], b'B')
 
     def test_factory_restore_rejects_replaced_backup_and_changed_receipt_before_mcu_write(self):
         source = self.factory_backup()

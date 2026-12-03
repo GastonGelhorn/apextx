@@ -8,7 +8,7 @@ import secrets
 import struct
 import time
 
-from nb4_backup_agent import AgentTransport, discover, launch, read_info, validate_agent, verify
+from nb4_backup_agent import AgentTransport, discover, launch, memory_digest, read_info, validate_agent, verify
 from nb4_rf_transfer import save_json
 from nb4_rom_flash import RomFlashError, discover_rom_dfu
 
@@ -43,8 +43,13 @@ def send(transport, address, data):
     transport.download(2, data)
 
 
+class SourceChanged(RomFlashError):
+    """The live transmitter changed after its outgoing snapshot."""
+
+
 def restore_connected(transport, backup, directory, *, confirmed=False,
-                      progress=lambda *_: None, clock=time.monotonic, pause=time.sleep, backup_sha256=None):
+                      progress=lambda *_: None, clock=time.monotonic, pause=time.sleep,
+                      backup_sha256=None, expected_source=None):
     if not confirmed:
         raise RomFlashError('Confirm the exact unit and complete external-storage replacement first.')
     backup = Path(backup)
@@ -56,6 +61,13 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
     serial = metadata['identity']['serial']
     current = read_info(transport, serial, restore=True)
     identity_matches(current, metadata['identity'])
+    if expected_source is not None:
+        identity_matches(current, expected_source['identity'])
+        progress('Checking the saved state of the radio before writing', 0)
+        for name, address in (('internal.bin', 0x08000000), ('nor.bin', 0x90000000)):
+            entry = expected_source['files'][name]
+            if memory_digest(transport, address, entry['bytes']) != entry['sha256']:
+                raise SourceChanged('The radio changed after the backup. Capture its current state again before restoring.')
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     nonce = secrets.token_bytes(16)
@@ -118,7 +130,7 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
 
 
 def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
-        progress=lambda *_: None, backup_sha256=None):
+        progress=lambda *_: None, backup_sha256=None, expected_source=None):
     if not confirmed:
         raise RomFlashError('Confirm the exact unit before loading the restore agent.')
     metadata = verify(backup, expected_sha256=backup_sha256)
@@ -142,7 +154,7 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
     transport = AgentTransport(selected)
     try:
         return restore_connected(transport, backup, directory, confirmed=True, progress=progress,
-                                 backup_sha256=backup_sha256)
+                                 backup_sha256=backup_sha256, expected_source=expected_source)
     finally:
         try: transport.exit()
         except (OSError,RuntimeError): pass

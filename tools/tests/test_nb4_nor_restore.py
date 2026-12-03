@@ -17,6 +17,7 @@ class Port:
         self.commands=[]; self.nonce=bytes(16); self.completed=0; self.changed=0
         self.wrong=wrong; self.lost_commit=lost_commit
         self.nor=bytearray(b'\x33'*8388608)
+        self.internal=full_image()
     def address(self,address): self.at=address
     def download(self,number,data):
         assert number==2
@@ -39,6 +40,9 @@ class Port:
                                0xc84017,8388608,2097152,0,0)
         if address==0x92000200:
             return restore.STATUS.pack(7 if self.completed==2048 else 1,0,self.completed,self.changed,self.nonce)
+        if address < 0x90000000:
+            offset = address - 0x08000000
+            return self.internal[offset:offset+size]
         return bytes(self.nor[address-0x90000000:address-0x90000000+size])
 
 
@@ -70,6 +74,23 @@ class NorRestoreTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'checksum'):
             restore.restore_connected(port,self.backup,self.root/'operation',confirmed=True)
         self.assertEqual(port.commands,[])
+
+    def test_outgoing_nor_changed_after_backup_cannot_arm(self):
+        port = Port()
+        port.nor[0] = 0xff
+        with self.assertRaisesRegex(restore.SourceChanged, 'changed after the backup'):
+            restore.restore_connected(port, self.backup, self.root/'operation', confirmed=True,
+                                      expected_source=self.metadata)
+        self.assertEqual(port.commands, [])
+        self.assertFalse((self.root/'operation').exists())
+
+    def test_outgoing_internal_flash_changed_after_backup_cannot_arm(self):
+        port = Port()
+        port.internal = bytes([port.internal[0] ^ 1]) + port.internal[1:]
+        with self.assertRaisesRegex(restore.SourceChanged, 'changed after the backup'):
+            restore.restore_connected(port, self.backup, self.root/'operation', confirmed=True,
+                                      expected_source=self.metadata)
+        self.assertEqual(port.commands, [])
 
     def test_ambiguous_commit_retains_intent_and_is_not_repeated(self):
         port=Port(lost_commit=True)

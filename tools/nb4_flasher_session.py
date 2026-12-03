@@ -152,7 +152,8 @@ class FlasherSession:
         unfinished=bool(self.integrated_view and any(step['state'] in ('running','staged','verifying','recovery_required','failed')
             for step in self.integrated_view['steps'].values()))
         if self.integrated_view and self.integrated_view.get('outcome')=='recovery_required': unfinished=True
-        if self.integrated_view and self.integrated_view.get('outcome') == 'factory_restored': unfinished = False
+        if self.integrated_view and self.integrated_view.get('outcome') in ('factory_restored', 'apextx_restored'):
+            unfinished = False
         return bool(self.status['running'] or self.bootloader_install or self.radio_unconfirmed or unfinished)
 
     def reserve_app_update(self):
@@ -221,7 +222,7 @@ class FlasherSession:
 
     def require_replaceable_components(self):
         plan = self.integrated
-        if plan and plan.outcome() != 'factory_restored' and (
+        if plan and plan.outcome() not in ('factory_restored', 'apextx_restored') and (
                 plan.factory_restore_pending() or any(
                     step['state'] in ('staged', 'running', 'recovery_required')
                     for step in plan.record['steps'].values())):
@@ -311,6 +312,8 @@ class FlasherSession:
                 elif action=='restore-application': plan.restore_application(progress)
                 elif action=='restore-factory':
                     plan.restore_factory(progress)
+                elif action=='restore-apextx':
+                    plan.restore_factory(progress, destination='apextx')
                 elif action=='restore-audio': plan.restore_audio(path,progress)
                 elif action=='audio-pack': plan.add_audio(path)
                 elif component in ('module','receiver') and action in ('stage','install','recover','cancel'):
@@ -320,7 +323,7 @@ class FlasherSession:
                 elif action=='install' and component=='audio': plan.audio(path,progress)
                 else: raise UpdateError('Unsupported component-plan action.')
                 with self.lock: self.integrated_view=plan.snapshot()
-                if action != 'restore-factory':
+                if action not in ('restore-factory', 'restore-apextx'):
                     self.progress('Component plan saved. Review the result and the required connection for the next phase.',100)
         except Exception as error:
             if plan:

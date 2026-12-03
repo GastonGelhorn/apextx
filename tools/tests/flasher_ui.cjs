@@ -152,6 +152,12 @@ assert.equal(get('install_application').disabled,true,'An unqualified factory in
 assert.equal(get('componentInstallFactory').disabled,true);
 assert.equal(get('componentRestoreFactory').disabled,true);
 assert.equal(get('componentRestoreNor').hidden,true,'Factory backups use the complete restore flow');
+for(const target of [1,2]){
+ state(rom,null,{integrated:{...factory,target,factory_qualified:false,factory_preview:true}});
+ assert.equal(get('componentFactoryPreview').hidden,false,'The trial is labelled separately from qualification');
+ assert.equal(get('componentInstallFactory').disabled,false);
+ assert.equal(get('componentRestoreFactory').disabled,false);
+}
 state(rom,null,{integrated:{...factory,factory_backup_captured:false}});
 assert.equal(get('install_application').disabled,true,'An attached factory backup alone cannot authorize installation');
 state(rom,null,{integrated:factory});
@@ -164,6 +170,16 @@ state(rom,null,{integrated:{...factory,factory_restoration:{state:'reconnect_rom
 assert.equal(get('componentRestoreFactory').disabled,false);
 assert.equal(get('componentRestoreFactory').textContent,run('T[lang].wizardRestoreContinue'));
 assert.equal(get('install_application').disabled,true,'Never install while factory restoration is pending');
+const savedApex={...factory,system_backups:{apextx:{path:'/private/apextx'}}};
+state(rom,null,{integrated:{...savedApex,outcome:'factory_restored',
+ factory_restoration:{state:'complete',destination:'flysky'}}});
+assert.equal(get('componentRestoreFactory').hidden,true);
+assert.equal(get('componentRestoreApex').hidden,false,'The saved ApexTX state is available after restoring FlySky');
+state(rom,null,{integrated:{...savedApex,outcome:'recovery_required',
+ factory_restoration:{state:'reconnect_for_nor',destination:'apextx'}}});
+assert.equal(get('componentRestoreFactory').hidden,true);
+assert.equal(get('componentRestoreApex').textContent,run('T[lang].wizardRestoreApexContinue'));
+assert.equal(get('componentFactoryStatus').textContent,run('T[lang].wizardRestoreBackupReady'));
 state({...rom,serial:'B'},null,{integrated:factory});
 assert.equal(get('componentRestoreFactory').disabled,true,'The restore is bound to the backed-up radio');
 state(device);

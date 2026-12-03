@@ -299,9 +299,9 @@ to prepare and verify a complete backup. The single-image recovery path only
 backs up internal flash.
 The internal-flash write is separate from the first ApexTX boot, which can
 program mapping tables in NOR before the user chooses **Create filesystem**.
-First installation through Components remains gated until full rollback is
-physically demonstrated on the selected model. Ordinary ApexTX application
-updates remain available and preserve storage.
+Flasher 1.4.0-alpha.6 offers first installation and rollback as a hardware
+trial on the Noble NB4 and NB4+. Ordinary ApexTX application updates
+preserve storage on both models.
 
 ## UI
 Native window (Edge WebView2 on Windows, WKWebView on macOS, with a default-browser

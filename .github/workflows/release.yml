@@ -270,20 +270,20 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - Support for the FlySky/Kyosho FS-RM005 Mini-Z FHSS grip module.
-            Switch RF modes per car in **Receiver & RF**. Adjust gyro gain and
-            steering force in that panel or assign buttons under
-            **Controls > Button functions > Mini-Z**. The serial-loss power
-            cut and automatic restart were tested on an NB4+ with an MR-04 RWD.
-          - **Personalization** in ApexTX Flasher now has a theme and screen
-            editor with native firmware preview, a visual colour picker,
-            backgrounds, surface styles, ready-made screen layouts, and undo.
-            Work offline or save to a compatible radio with verified backups.
-          - New firmware themes and widgets, with a settings shortcut on custom
-            screens. The editor and native previews are packaged for Windows,
-            macOS Apple Silicon and Intel, and Linux x64.
+          - **Noble NB4 and NB4+ hardware trial.** Flasher 1.4.0-alpha.6 can
+            install ApexTX from supported FlySky firmware and restore it from a
+            verified backup of the same radio. Open **Install or recover >
+            Switch between FlySky and ApexTX** and use the complete package for
+            your model.
+          - When switching systems, the Flasher saves separate FlySky and
+            ApexTX snapshots and verifies both memories before startup.
 
-          See the [personalization guide](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/CUSTOMIZATION.md).
+          [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
+          Keep the memory images private. Record the FlySky version before and
+          after, both backup hashes, the verification result, and whether a test
+          model retains its receiver link and failsafe. The [hardware
+          discussion](https://github.com/GastonGelhorn/apextx/issues/42) has
+          the test context.
 
           ## Choose your radio
 
