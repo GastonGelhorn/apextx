@@ -29,8 +29,8 @@ COMPONENTS=('application','module','receiver','resources','audio')
 # Software support is distinct from demonstrating complete rollback on each
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
-# Public hardware trial for the NB4+ in this preview only.
-FACTORY_PREVIEW_MODELS = frozenset({2}) if app_version() == '1.4.0-alpha.6' else frozenset()
+# Public hardware trial for both radio models in this preview only.
+FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() == '1.4.0-alpha.6' else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
 # a successful installation and byte-for-byte rollback on hardware.
 FACTORY_BENCH_UNITS = frozenset()

@@ -270,19 +270,18 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - **Noble NB4+ hardware trial.** Flasher 1.4.0-alpha.6 can install
-            ApexTX from supported FlySky firmware and restore it from a
+          - **Noble NB4 and NB4+ hardware trial.** Flasher 1.4.0-alpha.6 can
+            install ApexTX from supported FlySky firmware and restore it from a
             verified backup of the same radio. Open **Install or recover >
-            Switch between FlySky and ApexTX** and use the complete NB4+ package.
+            Switch between FlySky and ApexTX** and use the complete package for
+            your model.
           - When switching systems, the Flasher saves separate FlySky and
             ApexTX snapshots and verifies both memories before startup.
-          - The original NB4 can create complete backups. Its first-install and
-            restore actions await separate hardware qualification.
 
           [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
           Keep the memory images private. Record the FlySky version before and
           after, both backup hashes, the verification result, and whether a test
-          model retains its receiver link and failsafe. The [NB4+ hardware
+          model retains its receiver link and failsafe. The [hardware
           discussion](https://github.com/GastonGelhorn/apextx/issues/42) has
           the test context.
 

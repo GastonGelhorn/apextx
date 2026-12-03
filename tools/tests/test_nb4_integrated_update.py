@@ -112,18 +112,19 @@ class IntegratedTests(unittest.TestCase):
 
     def test_factory_install_requires_qualification_fresh_backup_and_matching_rom_image(self):
         backup = self.factory_backup()
-        self.assertFalse(self.plan.snapshot()['factory_preview'])
         self.assertFalse(self.plan.record['selected']['module'])
         self.assertFalse(self.plan.record['selected']['receiver'])
         with patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as uid, \
                 patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
                 patch.object(integrated.nb4_rom_flash, 'run_install') as write:
-            with self.assertRaisesRegex(RuntimeError, 'physical validation'):
-                self.plan.application(lambda *_: None)
+            with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset()):
+                self.assertFalse(self.plan.snapshot()['factory_preview'])
+                with self.assertRaisesRegex(RuntimeError, 'physical validation'):
+                    self.plan.application(lambda *_: None)
             uid.assert_not_called()
             write.assert_not_called()
-            with patch.object(integrated, 'FIRST_INSTALL_QUALIFIED', frozenset({1})):
+            with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})):
                 self.plan.record['factory_backup_captured'] = False
                 with self.assertRaisesRegex(RuntimeError, 'fresh factory backup'):
                     self.plan.application(lambda *_: None)
@@ -180,7 +181,7 @@ class IntegratedTests(unittest.TestCase):
         def verify(*args, **kwargs):
             events.append('verify')
 
-        with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({2})), \
+        with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})), \
                 patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
                 patch.object(integrated, 'full_backup', side_effect=capture), \

@@ -1,8 +1,7 @@
 ApexTX Flasher 1.4.0-alpha.6 opens an installation and restoration trial for
-compatible Noble NB4+ radios. In **Install or recover**, choose **Switch
-between FlySky and ApexTX** and use the complete NB4+ package from ApexTX
-0.1.0-alpha.10. The original NB4 can make a complete backup and awaits its own
-hardware qualification.
+compatible Noble NB4 and NB4+ radios. In **Install or recover**, choose
+**Switch between FlySky and ApexTX** and use the complete matching package
+from ApexTX 0.1.0-alpha.10.
 
 The Flasher verifies the 2 MiB internal flash and 8 MiB external NOR backup
 before installation. Each later switch saves the outgoing system, including

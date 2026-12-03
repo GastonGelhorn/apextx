@@ -24,8 +24,8 @@ on top of a separately identified EdgeTX base release.
 ## [0.1.0-alpha.10] - 2026-12-03
 
 - ApexTX Flasher 1.4.0-alpha.6 (build 14006) adds a hardware trial for
-  first installation from FlySky and restoration on compatible Noble NB4+
-  units. The original NB4 can create the backup and awaits a separate trial.
+  first installation from FlySky and restoration on compatible Noble NB4
+  and NB4+ units.
 - The Flasher saves the outgoing firmware and storage when switching systems.
   It keeps separate verified FlySky and ApexTX backups for each transmitter,
   checks the radio before writing, and compares both memories before startup.

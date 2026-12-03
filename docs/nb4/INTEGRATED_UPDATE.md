@@ -116,9 +116,10 @@ does not establish RF recovery or complete raw-NOR restoration.
 ### Switch between FlySky and ApexTX
 
 Flasher 1.4.0-alpha.6 opens **Switch between FlySky and ApexTX** as a hardware
-trial on the Noble NB4+. Use the complete NB4+ package from ApexTX
-0.1.0-alpha.10. The original NB4 can prepare a package and capture a verified
-backup while its installation and restoration await separate qualification.
+trial on the Noble NB4 and NB4+. Use the complete package for your model from
+ApexTX 0.1.0-alpha.10. The switch uses ROM DFU and the bundled RAM agents.
+On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
+if the radio does not appear.
 
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
@@ -167,8 +168,7 @@ normal FlySky home screen, models, calibration and receiver operation after
 the two restored memories pass readback. Record the Flasher and FlySky versions,
 the hashes of both backups and the readback result. Keep the memory images
 private. Validate interrupted-write recovery as a separate bench test. The
-NB4+ preview expires with this Flasher version until the hardware results have
-been reviewed.
+trial is enabled in this Flasher version while hardware qualification continues.
 
 ### Linux / offline CLI
 
@@ -324,7 +324,7 @@ chosen language and retains the installed pack until installation is confirmed.
 2. Prove interrupted-write recovery independently for the radio, RF module and
    both receiver models. Do not assume the radio's ROM DFU repairs other chips.
 3. Qualify the read-only RAM backup agent on NB4+ and complete NOR/internal
-   restoration on both transmitters. The alpha.6 trial covers NB4+.
+   restoration on both transmitters. The alpha.6 trial covers both models.
 4. Exercise the component wizard, storage handover, voice selection, resource
    preservation and interruption/resume using actual mounted radio storage.
 5. Exercise normal updates, first installation and controlled interruption on
