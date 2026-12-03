@@ -152,6 +152,10 @@ assert.equal(get('install_application').disabled,true,'An unqualified factory in
 assert.equal(get('componentInstallFactory').disabled,true);
 assert.equal(get('componentRestoreFactory').disabled,true);
 assert.equal(get('componentRestoreNor').hidden,true,'Factory backups use the complete restore flow');
+state(rom,null,{integrated:{...factory,target:2,factory_qualified:false,factory_preview:true}});
+assert.equal(get('componentFactoryPreview').hidden,false,'NB4+ trial is labelled separately from qualification');
+assert.equal(get('componentInstallFactory').disabled,false);
+assert.equal(get('componentRestoreFactory').disabled,false);
 state(rom,null,{integrated:{...factory,factory_backup_captured:false}});
 assert.equal(get('install_application').disabled,true,'An attached factory backup alone cannot authorize installation');
 state(rom,null,{integrated:factory});

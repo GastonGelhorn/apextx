@@ -318,6 +318,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
     <p class="note" id="componentDirectory"></p>
     <div id="componentFactory" hidden>
       <h3 data-k="wizardFactoryTitle"></h3>
+      <p class="device-help" id="componentFactoryPreview" data-k="wizardFactoryPreview" hidden></p>
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
       <p class="note" id="componentFactoryBackup"></p>
       <p class="note" id="componentApexBackup" hidden></p>
@@ -578,6 +579,7 @@ en:{
  "wizardFactoryPick":"Choose your radio",
  "wizardFactoryConnect":"Switch the radio off. Hold the recessed grip button while switching it on, then connect a USB data cable.",
  "wizardFactoryUnavailable":"FlySky installation and restore are awaiting hardware validation for this model.",
+ "wizardFactoryPreview":"NB4+ hardware trial. Keep the verified FlySky and ApexTX backups on your computer.",
  "wizardFactoryReady":"Before installing ApexTX, create a fresh backup of both factory memories. Keep a second copy on your computer or a separate drive.",
  "wizardFactoryCopied":"Factory backup verified. Reconnect in ROM DFU, review the plan and install ApexTX. Keep a second copy of the backup.",
  "wizardRestoreFactory":"Restore FlySky from backup",
@@ -833,6 +835,7 @@ es:{
  "wizardFactoryPick":"Elige tu emisora",
  "wizardFactoryConnect":"Apaga la emisora. Mantén pulsado el botón hundido de la empuñadura al encenderla y conecta un cable USB de datos.",
  "wizardFactoryUnavailable":"La instalación desde FlySky y la restauración aún requieren una prueba física para este modelo.",
+ "wizardFactoryPreview":"Prueba en NB4+. Conserva en el ordenador las copias verificadas de FlySky y ApexTX.",
  "wizardFactoryReady":"Antes de instalar ApexTX, crea una copia nueva de ambas memorias de fábrica. Guarda otra copia en el ordenador o en otra unidad.",
  "wizardFactoryCopied":"Copia de fábrica verificada. Reconecta en DFU ROM, revisa el plan e instala ApexTX. Conserva una segunda copia.",
  "wizardRestoreFactory":"Restaurar FlySky desde la copia",
@@ -1088,6 +1091,7 @@ de:{
  "wizardFactoryPick":"Sender wählen",
  "wizardFactoryConnect":"Sender ausschalten. Beim Einschalten die versenkte Taste am Griff gedrückt halten und ein USB-Datenkabel anschließen.",
  "wizardFactoryUnavailable":"Für die Installation von FlySky und die Wiederherstellung steht bei diesem Modell noch der Hardwaretest aus.",
+ "wizardFactoryPreview":"NB4+ Hardwaretest. Die geprüften FlySky- und ApexTX-Sicherungen auf dem Computer aufbewahren.",
  "wizardFactoryReady":"Vor der ApexTX-Installation beide Werksspeicher neu sichern. Eine zweite Kopie auf dem Computer oder einem separaten Laufwerk aufbewahren.",
  "wizardFactoryCopied":"Werkssicherung geprüft. Erneut im ROM-DFU-Modus verbinden, den Plan prüfen und ApexTX installieren. Eine zweite Sicherung aufbewahren.",
  "wizardRestoreFactory":"FlySky aus Sicherung wiederherstellen",
@@ -1343,6 +1347,7 @@ cn:{
  "wizardFactoryPick":"选择遥控器",
  "wizardFactoryConnect":"关闭遥控器，按住手柄上的凹入按键并开机，然后连接 USB 数据线。",
  "wizardFactoryUnavailable":"此型号的 FlySky 安装和恢复尚待实机验证。",
+ "wizardFactoryPreview":"NB4+ 实机测试。请在电脑上保留已验证的 FlySky 和 ApexTX 备份。",
  "wizardFactoryReady":"安装 ApexTX 前，请重新备份两块出厂存储器，并将第二份副本保存在电脑或其他磁盘中。",
  "wizardFactoryCopied":"出厂备份已验证。重新进入 ROM DFU，检查方案后安装 ApexTX。请保留第二份备份。",
  "wizardRestoreFactory":"从备份恢复 FlySky",
@@ -1522,6 +1527,7 @@ function renderComponents(){
  const p=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
+ const factoryEnabled=p?.factory_qualified||p?.factory_preview;
  const restoring=['reconnect_for_nor','restoring_nor','reconnect_rom','restoring_internal','recovery_required'].includes(restoration);
  const restored=restoration==='complete';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
@@ -1552,6 +1558,7 @@ function renderComponents(){
  const mode=device.state==='recovery'?'recovery':device.mode;
  $('#componentMode').textContent=(d['wizardMode_'+mode]||d.wizardMode_other);
  $('#componentFactory').hidden=!factory;
+ $('#componentFactoryPreview').hidden=!p.factory_preview;
  $('#componentFactoryBackup').textContent='FlySky · '+(p.system_backups?.flysky?.path||p.backup||'');
  const apexBackup=p.system_backups?.apextx?.path;
  $('#componentApexBackup').hidden=!apexBackup;
@@ -1564,10 +1571,10 @@ function renderComponents(){
  $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
   restoring?(restoration==='reconnect_for_nor'?d.wizardRestoreBackupReady:restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
-  !p.factory_qualified?d.wizardFactoryUnavailable:
+  !factoryEnabled?d.wizardFactoryUnavailable:
   ['verifying','complete'].includes(p.steps.application.state)?d.wizardFirstSetup:
   p.factory_backup_captured?d.wizardFactoryCopied:d.wizardFactoryReady;
- const restoreDisabled=busy||!rom||!p.approved||!p.backup||!p.factory_qualified||device.serial!==p.serial;
+ const restoreDisabled=busy||!rom||!p.approved||!p.backup||!factoryEnabled||device.serial!==p.serial;
  $('#componentRestoreFactory').textContent=restoring?d.wizardRestoreContinue:d.wizardRestoreFactory;
  $('#componentRestoreFactory').hidden=(restored&&destination==='flysky')||(restoring&&destination==='apextx');
  $('#componentRestoreFactory').disabled=restoreDisabled;
@@ -1598,7 +1605,7 @@ function renderComponents(){
   const ready=p.approved&&!!p.backup&&selected&&device.serial===p.serial;
   let dependencies=!p.selected.application||['current','complete'].includes(p.steps.application.state)||key==='application';
   if(!['application','module'].includes(key))dependencies=dependencies&&(!p.selected.module||['current','complete'].includes(p.steps.module.state));
-  const factoryInstall=factory&&rom&&p.factory_qualified&&p.factory_backup_captured;
+  const factoryInstall=factory&&rom&&factoryEnabled&&p.factory_backup_captured;
   const installable=key==='application'?(device.state==='ready'&&boot.state==='current'&&!factory)||(rom&&(factory?factoryInstall:boot.state==='available'||step.state==='recovery_required')):key==='resources'||key==='audio'?storage:maintenance&&step.write_supported===true;
   $('#install_'+key).hidden=(factory&&key==='application')||!selected||(step.state==='current'&&!$('#componentReinstall').checked);
   $('#install_'+key).disabled=busy||restoring||restored||!ready||!dependencies||!installable||['running','verifying','complete'].includes(step.state)||(step.state==='recovery_required'&&!(key==='application'&&factoryInstall))||(step.state==='current'&&!$('#componentReinstall').checked);

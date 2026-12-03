@@ -22,12 +22,15 @@ from nb4_usb_update import probe, run_update, UpdateError
 from nb4_backup_agent import full_backup, verify as verify_backup, validate_agent, verify_restored_unit
 from nb4_storage_backup import validate_storage_session, file_hash
 from nb4_releases import bootloader_required, image_bootloader_generation
+from flasher_app_update import app_version
 import nb4_rom_flash
 
 COMPONENTS=('application','module','receiver','resources','audio')
 # Software support is distinct from demonstrating complete rollback on each
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
+# Public hardware trial for the NB4+ in this preview only.
+FACTORY_PREVIEW_MODELS = frozenset({2}) if app_version() == '1.4.0-alpha.6' else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
 # a successful installation and byte-for-byte rollback on hardware.
 FACTORY_BENCH_UNITS = frozenset()
@@ -198,11 +201,15 @@ class IntegratedUpdate:
     def snapshot(self):
         result=copy.deepcopy(self.record)
         result.update(directory=str(self.root.resolve()),package_version=self.package.manifest.get('release'),
-                      outcome=self.outcome(),factory_qualified=self.factory_qualified())
+                      outcome=self.outcome(), factory_qualified=self.factory_qualified(),
+                      factory_preview=self.factory_preview())
         return result
     def factory_qualified(self):
         return (self.record['target'] in FIRST_INSTALL_QUALIFIED or
                 (self.record['target'], self.record['serial']) in FACTORY_BENCH_UNITS)
+
+    def factory_preview(self):
+        return self.record['target'] in FACTORY_PREVIEW_MODELS
 
     def factory_restore_pending(self):
         return self.record.get('factory_restoration', {}).get('state') in (
@@ -401,7 +408,7 @@ class IntegratedUpdate:
     def require_factory_backup(self, metadata):
         if not self.record.get('first_installation') or not self.record.get('backup_sha256'):
             raise UpdateError('Attach and review the complete factory backup before starting.')
-        if not self.factory_qualified():
+        if not (self.factory_qualified() or self.factory_preview()):
             raise UpdateError('Factory installation and restoration are awaiting physical validation for this transmitter model.')
         if metadata['identity']['jedec'] != 0xc84017:
             raise UpdateError('Factory restoration has not been validated for this NOR chip.')

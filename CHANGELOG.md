@@ -21,6 +21,15 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [0.1.0-alpha.10] - 2026-12-03
+
+- ApexTX Flasher 1.4.0-alpha.6 (build 14006) adds a hardware trial for
+  first installation from FlySky and restoration on compatible Noble NB4+
+  units. The original NB4 can create the backup and awaits a separate trial.
+- The Flasher saves the outgoing firmware and storage when switching systems.
+  It keeps separate verified FlySky and ApexTX backups for each transmitter,
+  checks the radio before writing, and compares both memories before startup.
+
 ## [0.1.0-alpha.9] - 2026-12-02
 
 - Added FlySky/Kyosho FS-RM005 Mini-Z FHSS support, with per-car RF mode,
@@ -183,7 +192,8 @@ First public build for the original FlySky Noble NB4.
 - English and Spanish interface, switchable on the radio.
 - Build, validation, packaging, compatibility and installation documentation.
 
-[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.9...HEAD
+[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.10...HEAD
+[0.1.0-alpha.10]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.9...v0.1.0-alpha.10
 [0.1.0-alpha.9]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.8...v0.1.0-alpha.9
 [0.1.0-alpha.8]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.7...v0.1.0-alpha.8
 [0.1.0-alpha.7]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.6...v0.1.0-alpha.7

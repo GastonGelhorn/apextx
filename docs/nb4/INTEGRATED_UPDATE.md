@@ -115,9 +115,10 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-The Flasher can prepare a package and capture a factory backup before ApexTX
-is installed. Its **Switch between FlySky and ApexTX** workflow requires
-hardware qualification to enable the two write operations for a model.
+Flasher 1.4.0-alpha.6 opens **Switch between FlySky and ApexTX** as a hardware
+trial on the Noble NB4+. Use the complete NB4+ package from ApexTX
+0.1.0-alpha.10. The original NB4 can prepare a package and capture a verified
+backup while its installation and restoration await separate qualification.
 
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
@@ -163,10 +164,11 @@ For bench qualification, use a private build with the intended
 `(target, USB serial)` in `FACTORY_BENCH_UNITS`; target 1 is NB4 and target 2
 is NB4+. Record the starting firmware and both backup hashes. Confirm the
 normal FlySky home screen, models, calibration and receiver operation after
-the two restored memories pass readback. Repeat with a controlled interruption
-during NOR restoration and internal flashing, and confirm the same result.
-Leave the public model gate closed until those checks pass on the corresponding
-hardware. Until then, the backup phase remains available in regular builds.
+the two restored memories pass readback. Record the Flasher and FlySky versions,
+the hashes of both backups and the readback result. Keep the memory images
+private. Validate interrupted-write recovery as a separate bench test. The
+NB4+ preview expires with this Flasher version until the hardware results have
+been reviewed.
 
 ### Linux / offline CLI
 
@@ -322,7 +324,7 @@ chosen language and retains the installed pack until installation is confirmed.
 2. Prove interrupted-write recovery independently for the radio, RF module and
    both receiver models. Do not assume the radio's ROM DFU repairs other chips.
 3. Qualify the read-only RAM backup agent on NB4+ and complete NOR/internal
-   restoration on both transmitters before enabling first installation.
+   restoration on both transmitters. The alpha.6 trial covers NB4+.
 4. Exercise the component wizard, storage handover, voice selection, resource
    preservation and interruption/resume using actual mounted radio storage.
 5. Exercise normal updates, first installation and controlled interruption on
