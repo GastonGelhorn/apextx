@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.10] - 2026-12-05
+
+- Added the NB4+ FlySky 1.0.30std fingerprint, two NB4+ 1.0.31 EN
+  variants and seven older NB4 stock applications.
+- An unrecognized internal flash image retains its private readback and
+  reports a candidate fingerprint for review while the RAM agent remains unloaded.
+
 ## [Flasher 1.4.0-alpha.9] - 2026-12-05
 
 - Detect STM32 ROM DFU devices that report an extra space in the USB

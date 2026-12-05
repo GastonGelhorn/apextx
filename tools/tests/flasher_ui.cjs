@@ -187,6 +187,7 @@ for(const language of ['en','es','de']) {
  run(`applyLang('${language}')`);
  assert.equal(get('upgrade').textContent.includes('0.1.0-alpha.4'),true);
  assert.equal(translations.every(e=>e.textContent.length>0),true,'Every visible translation has text');
+ assert.equal(run("componentError('The installed image does not identify supported hardware. No RAM agent was loaded.')===T[lang].wizardErrorUnknownFirmware"),true);
  assert.equal(run("operationMessage({message:'Waiting for the radio to finish writing flash...',progress:65})===T[lang].flashBusy"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Installation complete and verified. The radio is starting automatically.',progress:100})===T[lang].rautoDone"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Erasing flash 25%',progress:30})===T[lang].rerase"),true);

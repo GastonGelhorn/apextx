@@ -115,7 +115,7 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.9 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.10 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
 ApexTX 0.1.0-alpha.11. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
@@ -165,6 +165,23 @@ components by a separate firmware update or rebind is outside these snapshots.
 Check the receiver link and failsafe after restoring, with the motor disconnected.
 A FlySky image or NOR chip the Flasher cannot identify stops the workflow before
 installation. The NOR restore agent currently supports JEDEC ID `c84017`.
+
+The recognized stock applications include the NB4 versions 2.0.78, 2.0.79,
+2.0.83, 2.0.85 (STD and FCC), 2.0.93 (both official packages), and 2.0.116
+(STD and FCC). For NB4+, they include the reported EU 1.0.30std and the
+four 1.0.31 packages (EU/EN, STD/FCC). The official updater fingerprints
+cover PE resource 10/900 at internal flash offset `0x8000`. [NB4 early
+downloads](https://www.flysky-cn.com/nb4) · [FlySky's firmware archive](https://github.com/flysky-rc/FLYSKY-ProductInformationDownload/tree/4cc6be1680063431d86864397c72ce06ab0fea1b/Transmitter/NB4) ·
+[NB4 downloads](https://www.flysky-cn.com/nb4-xiazai) ·
+[NB4+ downloads](https://www.flysky-cn.com/noble-nb4plus-downloads) ·
+[NB4+ 1.0.30std hardware report](https://github.com/GastonGelhorn/apextx/issues/52#issuecomment-7439730692)
+
+For an unrecognized image, the Flasher preserves the private 2 MiB internal
+read in the plan's backup folder and stops before loading the RAM agent.
+**Details** includes a candidate application length and SHA-256. Report
+those values and the exact model and version from FlySky About. Keep the
+firmware image on your computer. An unknown image needs confirmation before
+its fingerprint can be accepted.
 
 For bench qualification, use a private build with the intended
 `(target, USB serial)` in `FACTORY_BENCH_UNITS`; target 1 is NB4 and target 2
