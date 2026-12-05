@@ -2427,8 +2427,7 @@ class WidgetPage : public NavWindow, public LuaEventHandler
              lv_dir_t scrollDir, bool showScrollBar,
              bool showBackBtn, bool showPrevBtn, bool showNextBtn) :
       NavWindow(parent, {0, 0, LCD_W, LCD_H}),
-      backAction(std::move(backAction)), menuAction(menuAction),
-      prevAction(std::move(prevAction)), nextAction(std::move(nextAction)),
+      backAction(std::move(backAction)),
       prevActive(std::move(prevActive)), nextActive(std::move(nextActive)),
       showPrev(showPrevBtn), showNext(showNextBtn)
   {
@@ -2440,7 +2439,7 @@ class WidgetPage : public NavWindow, public LuaEventHandler
 #if defined(HARDWARE_TOUCH)
     if (showBackBtn) {
       new HeaderBackIcon(header);
-      addCustomButton(0, 0, this->menuAction);
+      addCustomButton(0, 0, menuAction);
       addCustomButton(LCD_W - EdgeTxStyles::MENU_HEADER_HEIGHT, 0, this->backAction);
     } else {
       addCustomButton(0, 0, this->backAction);
@@ -2461,20 +2460,15 @@ class WidgetPage : public NavWindow, public LuaEventHandler
     if (showScrollBar)
       etx_scrollbar(body->getLvObj());
 
-    delayLoad();
-  }
-
-  void delayedInit() override
-  {
 #if defined(HARDWARE_TOUCH)
     if (showPrev) {
-      prevBtn = new IconButton(this, ICON_BTN_PREV, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_XO * 3, PAD_MEDIUM, [=]() {
+      prevBtn = new IconButton(this, ICON_BTN_PREV, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_XO * 3, PAD_MEDIUM, [prevAction]() {
         prevAction();
         return 0;
       });
     }
     if (showNext) {
-      nextBtn = new IconButton(this, ICON_BTN_NEXT, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_XO * 2, PAD_MEDIUM, [=]() {
+      nextBtn = new IconButton(this, ICON_BTN_NEXT, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_XO * 2, PAD_MEDIUM, [nextAction]() {
         nextAction();
         return 0;
       });
@@ -2489,9 +2483,6 @@ class WidgetPage : public NavWindow, public LuaEventHandler
 
  protected:
   std::function<void()> backAction;
-  std::function<void()> menuAction;
-  std::function<void()> prevAction;
-  std::function<void()> nextAction;
   std::function<bool()> prevActive;
   std::function<bool()> nextActive;
   bool showPrev = false;
