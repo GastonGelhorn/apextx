@@ -25,11 +25,15 @@ class Probe(unittest.TestCase):
         d.strings = {0:None,2:product,3:'A',4:info,6:interface}
         return d
 
-    def probe(self, *devices):
+    def probe(self, *devices, windows=None, platform='linux'):
         util = Mock(get_string=lambda d,i:d.strings[i])
         core = Mock(find=Mock(return_value=devices))
-        with patch.object(usb, 'usb_modules', return_value=(core,util,None)):
+        with patch.object(usb, 'usb_modules', return_value=(core,util,None)), \
+                patch.object(usb.sys, 'platform', platform), \
+                patch.object(usb, 'windows_serial_radios', return_value=windows or []) as listed:
             result = usb.probe()
+        if platform != 'win32':
+            listed.assert_not_called()
         for d in devices:
             d.set_configuration.assert_not_called()
             d.ctrl_transfer.assert_not_called()
@@ -81,6 +85,60 @@ class Probe(unittest.TestCase):
         self.assertEqual(self.probe(self.device('STM32 BOOTLOADER'))['state'],'recovery')
         self.assertEqual(self.probe(self.device(),self.device())['state'],'multiple')
         with self.assertRaises(usb.UpdateError): self.probe(self.device(info='APXINFO1;nb4plus;'))
+
+
+class WindowsSerialModes(unittest.TestCase):
+    """Windows binds Serial and Maintenance to usbser, which libusb cannot open."""
+    SERIAL = '394230543133'
+
+    def instance(self, suffix=''):
+        return f'USB\\VID_0483&PID_5740{suffix}\\{self.SERIAL}'
+
+    def test_maintenance_and_serial_are_identified_from_the_reported_product(self):
+        found = usb.windows_serial_radios([(self.instance(), 'ApexTX NB4+ Maintenance'),
+                                           (self.instance().lower(), 'ApexTX NB4+ Serial Port')])
+        self.assertEqual([(r['mode'], r['maintenance'], r['target'], r['serial'], r['state'])
+                          for r in found],
+                         [('maintenance', True, 2, self.SERIAL, 'normal'),
+                          ('serial', False, 2, self.SERIAL.lower(), 'normal')])
+        self.assertIsNone(found[0]['version'])
+        self.assertIsNone(found[0]['bootloader'])
+
+    def test_only_the_original_nb4_serial_port_name_stays_ambiguous(self):
+        # Maintenance was added after the NB4+ USB name, so it names its model.
+        maintenance, serial = usb.windows_serial_radios([
+            (self.instance(), 'ApexTX NB4 Maintenance'), (self.instance(), 'ApexTX NB4 Serial Port')])
+        self.assertEqual((maintenance['maintenance'], maintenance['target'], maintenance['model']),
+                         (True, 1, 'NB4'))
+        self.assertIsNone(serial['target'])
+        self.assertEqual(serial['model'], 'NB4 / NB4+')
+
+    def test_composite_halves_foreign_products_and_other_ids_are_ignored(self):
+        self.assertEqual(usb.windows_serial_radios([
+            ('USB\\VID_0483&PID_5740&MI_00\\B&2F9BC3CB&0&0000', 'ApexTX NB4+ Maintenance'),
+            (self.instance(), 'STM32 Virtual ComPort'),
+            (self.instance(), 'ApexTX NB4+ Mass Storage'),
+            (f'USB\\VID_0483&PID_5720\\{self.SERIAL}', 'ApexTX NB4+ Maintenance'),
+            (f'USB\\VID_0483&PID_5740\\{self.SERIAL}\\extra', 'ApexTX NB4+ Maintenance'),
+        ]), [])
+
+    def test_an_unavailable_device_list_finds_nothing(self):
+        with patch.object(usb, '_windows_usb_products', side_effect=OSError('no cfgmgr32')):
+            self.assertEqual(usb.windows_serial_radios(), [])
+
+    def test_probe_adds_them_only_on_windows_and_never_twice(self):
+        maintenance, = usb.windows_serial_radios([(self.instance(), 'ApexTX NB4+ Maintenance')])
+        probe = Probe()
+        result = probe.probe(windows=[maintenance], platform='win32')
+        self.assertEqual((result['mode'], result['target']), ('maintenance', 2))
+        self.assertEqual(probe.probe(windows=[maintenance])['state'], 'absent')
+        seen = probe.device('ApexTX NB4+ Maintenance')
+        seen.strings[3] = self.SERIAL
+        self.assertEqual(probe.probe(seen, windows=[maintenance], platform='win32')['mode'],
+                         'maintenance')
+        other = dict(maintenance, serial='another')
+        self.assertEqual(probe.probe(windows=[maintenance, other], platform='win32')['state'],
+                         'multiple')
 
 
 class Session(unittest.TestCase):
