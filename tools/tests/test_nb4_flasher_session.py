@@ -86,6 +86,18 @@ class Probe(unittest.TestCase):
         self.assertEqual(self.probe(self.device(),self.device())['state'],'multiple')
         with self.assertRaises(usb.UpdateError): self.probe(self.device(info='APXINFO1;nb4plus;'))
 
+    def test_rom_dfu_accepts_the_actual_stm32_product_spacing_on_windows(self):
+        serial = '000000000001'
+        for product in ('STM32 BOOTLOADER', 'STM32  BOOTLOADER'):
+            with self.subTest(product=product):
+                boot = self.device(product)
+                boot.strings[3] = serial
+                self.assertEqual(self.probe(boot, platform='win32'),
+                                 {'state':'recovery', 'serial':serial})
+        unrelated = self.device('STM32  BOOTLOADER')
+        unrelated.idProduct = 0x5740
+        self.assertEqual(self.probe(unrelated, platform='win32')['state'], 'absent')
+
 
 class WindowsSerialModes(unittest.TestCase):
     """Windows binds Serial and Maintenance to usbser, which libusb cannot open."""

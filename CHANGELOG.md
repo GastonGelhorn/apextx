@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.9] - 2026-12-05
+
+- Detect STM32 ROM DFU devices that report an extra space in the USB
+  product name, as observed on Noble NB4+ in Windows.
+- Keep saved component plans separate until their radio is identified.
+  Opening a saved plan now reports completion.
+
 ## [Flasher 1.4.0-alpha.8] - 2026-12-05
 
 - The FlySky switch wizard now downloads the matching release package and

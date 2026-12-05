@@ -128,8 +128,8 @@ assert.equal(get('stage_receiver').disabled,true,'An unidentified receiver remai
 assert.equal(get('componentBackup').disabled,true,'Complete backup needs ROM DFU');
 assert.equal(get('componentPackageDetails').open,false,'A prepared package is collapsed to keep the plan visible');
 state({...device,state:'normal',mode:'maintenance',maintenance:true,serial:'B'},offer,{integrated:components});
-assert.equal(get('stage_module').disabled,true,'A plan cannot be applied to another transmitter');
-assert.equal(get('componentRead').disabled,true);
+assert.equal(get('componentPlan').hidden,true,'A plan for another transmitter must stay in saved plans');
+assert.equal(get('componentSavedPlanNotice').hidden,false);
 assert.equal(calls.length,0,'Rendering a plan cannot start a component operation');
 state(device,offer,{integrated:{...components,rf_assets:false,bootloader:{state:'pending',proposed:1}}});
 assert.equal(get('componentRead').disabled,false,'Update can read bootloader requirements without serial commands');
@@ -181,7 +181,7 @@ assert.equal(get('componentRestoreFactory').hidden,true);
 assert.equal(get('componentRestoreApex').textContent,run('T[lang].wizardRestoreApexContinue'));
 assert.equal(get('componentFactoryStatus').textContent,run('T[lang].wizardRestoreBackupReady'));
 state({...rom,serial:'B'},null,{integrated:factory});
-assert.equal(get('componentRestoreFactory').disabled,true,'The restore is bound to the backed-up radio');
+assert.equal(get('componentPlan').hidden,true,'The restore plan is only shown for the backed-up radio');
 state(device);
 for(const language of ['en','es','de']) {
  run(`applyLang('${language}')`);
@@ -200,11 +200,19 @@ for(const language of ['en','es','de']) {
 }
 (async()=>{
  run("setMode('recover')");
- state({state:'absent'},null);
+ state({state:'absent'},null,{integrated:factory});
  get('factoryComponents').onclick();
  assert.equal(run('mode'),'factory');
  assert.equal(get('workspaceTitle').textContent,run('T[lang].wizardFactoryTitle'));
  assert.equal(get('componentDownload').disabled,true,'Wait for an identified radio in ROM DFU');
+ assert.equal(get('componentPlan').hidden,true,'A saved plan is hidden until its radio is identified');
+ assert.equal(get('componentPackageDetails').open,true);
+ assert.equal(get('componentSavedPlanNotice').hidden,false);
+ await get('componentBackup').onclick();
+ assert.equal(calls.length,0,'A saved plan cannot trigger backup without its radio');
+
+ state({state:'error',message:'USB descriptors unavailable'},null,{integrated:factory});
+ assert.equal(get('componentRomInstructions').textContent,'USB descriptors unavailable');
  assert.equal(get('componentPlan').hidden,true);
 
  state(rom,null);
@@ -229,9 +237,16 @@ for(const language of ['en','es','de']) {
  assert.equal(get('componentInstallFactory').disabled,true,'A completed backup still requires explicit approval');
  assert.equal(calls.length,1,'Preparing the backup never requests an install');
 
+ state({state:'absent'},null,{integrated:factory,operation:'components',serial:'A',progress:100});
+ assert.equal(get('componentPlan').hidden,false,'Keep reconnect instructions for the current plan');
+ assert.equal(get('componentRestoreFactory').disabled,true,'Reconnect the original radio before restoring');
+ await get('componentInstallFactory').onclick();
+ assert.equal(calls.length,1,'Nothing starts while waiting for the original radio');
+
  state({...rom,serial:'B'},null,{integrated:factory});
  assert.equal(get('componentDownload').disabled,true,'Choose the model again for a different radio');
  assert.equal(get('componentPlan').hidden,true,'Hide the other radio’s plan when preparing a backup');
+ assert.equal(get('componentSavedPlanNotice').hidden,false);
  assert.equal(get('componentPackageDetails').open,true);
  run("setMode('components')");
  state(rom,null);
