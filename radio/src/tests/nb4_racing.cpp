@@ -260,6 +260,45 @@ TEST(Nb4Racing, LapLimitFinishesTheRace)
   EXPECT_EQ(st.laps, 3);
 }
 
+TEST(Nb4Racing, ExternalLapsKeepTheirOwnTimeAndTheRadioDelay)
+{
+  Nb4LapState st = {};
+
+  for (int i = 0; i < 1234; i++) nb4RacingLapTick(st, false, 1);
+  // The gate measured 12.10 s; the radio heard about it 24 cs later.
+  EXPECT_TRUE(nb4RacingExternalLap(st, 1210));
+  EXPECT_EQ(st.laps, 1);
+  EXPECT_EQ(st.times[0], 1210u);
+  EXPECT_EQ(st.last, 1210u);
+  EXPECT_EQ(st.best, 1210u);
+  EXPECT_EQ(st.elapsed, 24u);
+
+  // A late radio never makes the running lap negative.
+  EXPECT_TRUE(nb4RacingExternalLap(st, 1300));
+  EXPECT_EQ(st.elapsed, 0u);
+  EXPECT_EQ(st.best, 1210u);
+  EXPECT_TRUE(nb4RacingExternalLap(st, 1100));
+  EXPECT_EQ(st.best, 1100u);
+  EXPECT_EQ(st.laps, 3);
+
+  EXPECT_FALSE(nb4RacingExternalLap(st, 0));
+  EXPECT_EQ(st.laps, 3);
+}
+
+TEST(Nb4Racing, ExternalLapsRespectTheLapLimit)
+{
+  Nb4LapState st = {};
+  EXPECT_TRUE(nb4RacingExternalLap(st, 1000, 2));
+  EXPECT_TRUE(nb4RacingExternalLap(st, 1000, 2));
+  EXPECT_FALSE(nb4RacingExternalLap(st, 1000, 2));
+  EXPECT_EQ(st.laps, 2);
+
+  Nb4LapState full = {};
+  for (int i = 0; i < NB4_MAX_LAPS; i++) EXPECT_TRUE(nb4RacingExternalLap(full, 500));
+  EXPECT_FALSE(nb4RacingExternalLap(full, 500));
+  EXPECT_EQ(full.laps, NB4_MAX_LAPS);
+}
+
 TEST(Nb4Racing, PresetsAreDifferentAndNeitherAssignsSwitches)
 {
   Nb4RacingData e, n;

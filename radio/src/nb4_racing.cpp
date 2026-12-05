@@ -45,6 +45,12 @@ static void publishLaps() {
   lapElapsed.store(st.elapsed); lapCount.store(st.laps);
 }
 static std::atomic<uint8_t> _nb4LapTouch{0};
+// External laps: single producer (Lua), single consumer (mixer).
+#define NB4_EXT_LAP_QUEUE 4
+static std::atomic<uint32_t> extLapQueue[NB4_EXT_LAP_QUEUE];
+static std::atomic<uint8_t> extLapHead{0}, extLapTail{0};
+static std::atomic<bool> externalLaps{false};
+static void dropExternalLaps() { extLapTail.store(extLapHead.load()); }
 static std::atomic<uint8_t> raceCommand{0};
 static std::atomic<Nb4RacePhase> racePhase{Nb4RacePhase::Ready};
 static std::atomic<uint32_t> raceElapsed{0};
@@ -69,10 +75,10 @@ bool nb4RaceStart() {
 #endif
   if (!nb4HistoryCanReserve() || nb4RacePhase() == Nb4RacePhase::Running) return false;
   if (queueCommand(1)) return true;
-  // Starting includes a native reset, so a reset queued by a physical key can
-  // safely coalesce with Start before the mixer consumes it.
-  uint8_t reset = 5;
-  return raceCommand.compare_exchange_strong(reset, 1);
+  // Starting already resets the timer, so a queued reset can coalesce with Start.
+  uint8_t pending = raceCommand.load();
+  return (pending == 5 || pending == 7) &&
+         raceCommand.compare_exchange_strong(pending, 1);
 }
 bool nb4RaceFinish() { return queueCommand(2); }
 bool nb4RaceTogglePause() { return queueCommand(6); }
@@ -91,6 +97,7 @@ static void beginRace() {
 #endif
   memset(&_nb4LapState, 0, sizeof(_nb4LapState));
   publishLaps();
+  dropExternalLaps();
   raceElapsed.store(0);
   racePhase.store(Nb4RacePhase::Running);
 }
@@ -109,14 +116,38 @@ static void finishRace() {
   racePaused.store(false);
   racePhase.store(Nb4RacePhase::Finished);
 }
+static bool drainExternalLaps(uint8_t lapLimit)
+{
+  bool closed = false;
+  const uint8_t head = extLapHead.load();
+  for (uint8_t tail = extLapTail.load(); tail != head; ++tail) {
+    uint32_t lap = extLapQueue[tail % NB4_EXT_LAP_QUEUE].load(std::memory_order_relaxed);
+    extLapTail.store(uint8_t(tail + 1));
+    closed |= nb4RacingExternalLap(_nb4LapState, lap, lapLimit);
+  }
+  return closed;
+}
+
+static void publishClosedLaps(uint8_t lapLimit)
+{
+  publishLaps();
+  _nb4LapPending.store(1);
+  if (_nb4LapState.laps >= NB4_MAX_LAPS ||
+      (lapLimit && _nb4LapState.laps >= lapLimit)) finishRace();
+}
+
 static void undoLap();
 void nb4RaceProcessCommands() {
   processingCommand.store(true);
   switch (raceCommand.exchange(0)) {
     case 6:
       if (nb4RacePhase() == Nb4RacePhase::Running) {
-        racePaused.store(!racePaused.load());
+        const bool pausing = !racePaused.load();
+        racePaused.store(pausing);
         manualTimer = true;
+        const uint8_t lapLimit = g_model.nb4Racing.lapCount;
+        // A lap and a pause can arrive in the same batch from a timing gate.
+        if (pausing && drainExternalLaps(lapLimit)) publishClosedLaps(lapLimit);
         break;
       }
       // Starting from Ready/Finished uses exactly the existing race start.
@@ -130,7 +161,13 @@ void nb4RaceProcessCommands() {
         beginRace();
       }
       break;
-    case 2: finishRace(); break;
+    case 2:
+      if (nb4RacePhase() == Nb4RacePhase::Running) {
+        const uint8_t lapLimit = g_model.nb4Racing.lapCount;
+        if (drainExternalLaps(lapLimit)) publishClosedLaps(lapLimit);
+        finishRace();
+      }
+      break;
     case 3:
       if (nb4RacePhase() != Nb4RacePhase::Running) {
         raceElapsed.store(0);
@@ -142,9 +179,13 @@ void nb4RaceProcessCommands() {
       }
       break;
     case 4: if (nb4RacePhase() == Nb4RacePhase::Running) { undoLap(); publishLaps(); } break;
+    case 7:
+      timerReset(0);
+      [[fallthrough]];
     case 5:
       nb4HistoryRelease(historySlot); historySlot = -1;
       raceElapsed.store(0); memset(&_nb4LapState, 0, sizeof(_nb4LapState)); publishLaps();
+      dropExternalLaps();
       racePaused.store(false);
       manualTimer = false; nativeAdvance = 0;
       // timerReset/timerSet already applied the native value. A deferred reset
@@ -282,6 +323,20 @@ bool nb4RacingLapTick(Nb4LapState& st, bool pressed, uint8_t tick10ms,
   return closed;
 }
 
+bool nb4RacingExternalLap(Nb4LapState& st, uint32_t lapCs, uint8_t lapLimit)
+{
+  bool finished = st.laps >= NB4_MAX_LAPS ||
+                  (lapLimit > 0 && st.laps >= lapLimit);
+  if (finished || lapCs == 0) return false;
+  st.last = lapCs;
+  if (st.best == 0 || st.last < st.best) st.best = st.last;
+  st.times[st.laps++] = st.last;
+  // The radio learns about the lap a little after the gate saw it; that
+  // delay already belongs to the next lap.
+  st.elapsed = st.elapsed > lapCs ? st.elapsed - lapCs : 0;
+  return true;
+}
+
 uint8_t nb4RacingLaps() { return lapCount.load(); }
 uint32_t nb4RacingLastLap() { return lastLap.load(); }
 uint32_t nb4RacingBestLap() { return bestLap.load(); }
@@ -315,12 +370,26 @@ uint32_t nb4RacingLapTime(uint8_t idx)
 uint32_t nb4RacingRaceTotal() { return lapTotal.load(); }
 uint32_t nb4RacingRaceAverage() { return lapAverage.load(); }
 
-void nb4RacingLapsReset()
+bool nb4RacingLapsReset()
 {
-  queueCommand(5);
+  return queueCommand(7);
 }
 
 void nb4RacingMarkLap() { _nb4LapTouch.store(1); }
+
+bool nb4RacingAddExternalLap(uint32_t lapCs)
+{
+  if (lapCs == 0 || nb4RacePhase() != Nb4RacePhase::Running || nb4RaceIsPaused())
+    return false;
+  uint8_t head = extLapHead.load();
+  if (uint8_t(head - extLapTail.load()) >= NB4_EXT_LAP_QUEUE) return false;
+  extLapQueue[head % NB4_EXT_LAP_QUEUE].store(lapCs, std::memory_order_relaxed);
+  extLapHead.store(uint8_t(head + 1));
+  return true;
+}
+
+void nb4RacingSetExternalLaps(bool external) { externalLaps.store(external); }
+bool nb4RacingExternalLaps() { return externalLaps.load(); }
 
 bool nb4RacingUndoLap() { return nb4RacePhase() == Nb4RacePhase::Running && nb4RacingLaps() && queueCommand(4); }
 
@@ -364,6 +433,8 @@ void nb4RacingReset()
   raceElapsed.store(0);
   raceCommand.store(0);
   _nb4LapTouch.store(0);
+  dropExternalLaps();
+  externalLaps.store(false);
   _nb4LapPending = 0;
   nativeAdvance = 0;
   manualTimer = false;
@@ -541,27 +612,33 @@ void nb4RacingTick(uint8_t tick10ms)
   const uint8_t advance = nativeAdvance;
   nativeAdvance = 0;
   bool touch = _nb4LapTouch.exchange(0) != 0;
-  bool pressed = (cfg.lapSw != 0 && getSwitch(cfg.lapSw)) || touch;
+  bool pressed = !externalLaps.load() &&
+                 ((cfg.lapSw != 0 && getSwitch(cfg.lapSw)) || touch);
   if (nb4RacePhase() == Nb4RacePhase::Ready && advance) beginRace();
   if (nb4RacePhase() != Nb4RacePhase::Running || nb4RaceIsPaused()) {
     _nb4LapState.pressed = pressed;
+    dropExternalLaps();
     return;
   }
   raceElapsed.store(min<uint64_t>(UINT32_MAX, uint64_t(nb4RaceElapsed()) + advance));
-  if (nb4RacingLapTick(_nb4LapState, pressed, advance, cfg.lapCount)) {
-    publishLaps();
-    _nb4LapPending.store(1);
-    if (_nb4LapState.laps >= NB4_MAX_LAPS ||
-        (cfg.lapCount && _nb4LapState.laps >= cfg.lapCount)) finishRace();
-  }
+  bool closed = nb4RacingLapTick(_nb4LapState, pressed, advance, cfg.lapCount);
+  closed |= drainExternalLaps(cfg.lapCount);
+  if (closed) publishClosedLaps(cfg.lapCount);
   lapElapsed.store(_nb4LapState.elapsed);
+}
+
+bool nb4RacingTakeLapFeedback()
+{
+  // With an external source, the script that feeds the laps gives its own
+  // feedback; a second click and announcement would only talk over it.
+  return _nb4LapPending.exchange(0) && !externalLaps.load();
 }
 
 void nb4RacingPerMain()
 {
   nb4PitPerMain();
 
-  if (!_nb4LapPending.exchange(0)) return;
+  if (!nb4RacingTakeLapFeedback()) return;
 
   AUDIO_KEY_PRESS();
 #if defined(HAPTIC)
