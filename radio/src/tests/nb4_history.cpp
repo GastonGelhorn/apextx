@@ -139,6 +139,34 @@ TEST(Nb4RaceSession, ManualLapsStillWorkWithoutAnExternalSource) {
   EXPECT_EQ(nb4RacingLapTime(1), 700u);
 }
 
+TEST(Nb4RaceSession, ExternalLapsSurvivePauseAndFinishQueuedInTheSameTick) {
+  StorageFixture fixture;
+  nb4RacingSetExternalLaps(true);
+  ASSERT_TRUE(nb4RaceStart());
+  tick(1000);
+
+  ASSERT_TRUE(nb4RacingAddExternalLap(900));
+  ASSERT_TRUE(nb4RaceTogglePause());
+  tick(1);
+  ASSERT_TRUE(nb4RaceIsPaused());
+  EXPECT_EQ(nb4RacingLaps(), 1);
+  EXPECT_FALSE(nb4RacingAddExternalLap(100));
+
+  ASSERT_TRUE(nb4RaceTogglePause());
+  tick(1000);
+  ASSERT_TRUE(nb4RacingAddExternalLap(950));
+  ASSERT_TRUE(nb4RaceFinish());
+  tick(1);
+  ASSERT_EQ(nb4RacePhase(), Nb4RacePhase::Finished);
+
+  nb4StorageProcess();
+  auto view = readHistory();
+  ASSERT_EQ(view.count, 1);
+  ASSERT_EQ(view.records[0].laps, 2);
+  EXPECT_EQ(view.records[0].times[0], 900u);
+  EXPECT_EQ(view.records[0].times[1], 950u);
+}
+
 TEST(Nb4History, ResultReceiptNeverPointsToAnEarlierRunOnSaveFailure) {
   StorageFixture fixture;
   finishOneRun();

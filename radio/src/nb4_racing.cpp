@@ -75,10 +75,10 @@ bool nb4RaceStart() {
 #endif
   if (!nb4HistoryCanReserve() || nb4RacePhase() == Nb4RacePhase::Running) return false;
   if (queueCommand(1)) return true;
-  // Starting includes a native reset, so a reset queued by a physical key can
-  // safely coalesce with Start before the mixer consumes it.
-  uint8_t reset = 5;
-  return raceCommand.compare_exchange_strong(reset, 1);
+  // Starting already resets the timer, so a queued reset can coalesce with Start.
+  uint8_t pending = raceCommand.load();
+  return (pending == 5 || pending == 7) &&
+         raceCommand.compare_exchange_strong(pending, 1);
 }
 bool nb4RaceFinish() { return queueCommand(2); }
 bool nb4RaceTogglePause() { return queueCommand(6); }
@@ -116,14 +116,38 @@ static void finishRace() {
   racePaused.store(false);
   racePhase.store(Nb4RacePhase::Finished);
 }
+static bool drainExternalLaps(uint8_t lapLimit)
+{
+  bool closed = false;
+  const uint8_t head = extLapHead.load();
+  for (uint8_t tail = extLapTail.load(); tail != head; ++tail) {
+    uint32_t lap = extLapQueue[tail % NB4_EXT_LAP_QUEUE].load(std::memory_order_relaxed);
+    extLapTail.store(uint8_t(tail + 1));
+    closed |= nb4RacingExternalLap(_nb4LapState, lap, lapLimit);
+  }
+  return closed;
+}
+
+static void publishClosedLaps(uint8_t lapLimit)
+{
+  publishLaps();
+  _nb4LapPending.store(1);
+  if (_nb4LapState.laps >= NB4_MAX_LAPS ||
+      (lapLimit && _nb4LapState.laps >= lapLimit)) finishRace();
+}
+
 static void undoLap();
 void nb4RaceProcessCommands() {
   processingCommand.store(true);
   switch (raceCommand.exchange(0)) {
     case 6:
       if (nb4RacePhase() == Nb4RacePhase::Running) {
-        racePaused.store(!racePaused.load());
+        const bool pausing = !racePaused.load();
+        racePaused.store(pausing);
         manualTimer = true;
+        const uint8_t lapLimit = g_model.nb4Racing.lapCount;
+        // A lap and a pause can arrive in the same batch from a timing gate.
+        if (pausing && drainExternalLaps(lapLimit)) publishClosedLaps(lapLimit);
         break;
       }
       // Starting from Ready/Finished uses exactly the existing race start.
@@ -137,7 +161,13 @@ void nb4RaceProcessCommands() {
         beginRace();
       }
       break;
-    case 2: finishRace(); break;
+    case 2:
+      if (nb4RacePhase() == Nb4RacePhase::Running) {
+        const uint8_t lapLimit = g_model.nb4Racing.lapCount;
+        if (drainExternalLaps(lapLimit)) publishClosedLaps(lapLimit);
+        finishRace();
+      }
+      break;
     case 3:
       if (nb4RacePhase() != Nb4RacePhase::Running) {
         raceElapsed.store(0);
@@ -149,9 +179,13 @@ void nb4RaceProcessCommands() {
       }
       break;
     case 4: if (nb4RacePhase() == Nb4RacePhase::Running) { undoLap(); publishLaps(); } break;
+    case 7:
+      timerReset(0);
+      [[fallthrough]];
     case 5:
       nb4HistoryRelease(historySlot); historySlot = -1;
       raceElapsed.store(0); memset(&_nb4LapState, 0, sizeof(_nb4LapState)); publishLaps();
+      dropExternalLaps();
       racePaused.store(false);
       manualTimer = false; nativeAdvance = 0;
       // timerReset/timerSet already applied the native value. A deferred reset
@@ -336,9 +370,9 @@ uint32_t nb4RacingLapTime(uint8_t idx)
 uint32_t nb4RacingRaceTotal() { return lapTotal.load(); }
 uint32_t nb4RacingRaceAverage() { return lapAverage.load(); }
 
-void nb4RacingLapsReset()
+bool nb4RacingLapsReset()
 {
-  queueCommand(5);
+  return queueCommand(7);
 }
 
 void nb4RacingMarkLap() { _nb4LapTouch.store(1); }
@@ -588,17 +622,8 @@ void nb4RacingTick(uint8_t tick10ms)
   }
   raceElapsed.store(min<uint64_t>(UINT32_MAX, uint64_t(nb4RaceElapsed()) + advance));
   bool closed = nb4RacingLapTick(_nb4LapState, pressed, advance, cfg.lapCount);
-  for (uint8_t tail = extLapTail.load(); tail != extLapHead.load(); ++tail) {
-    uint32_t lap = extLapQueue[tail % NB4_EXT_LAP_QUEUE].load(std::memory_order_relaxed);
-    extLapTail.store(uint8_t(tail + 1));
-    closed |= nb4RacingExternalLap(_nb4LapState, lap, cfg.lapCount);
-  }
-  if (closed) {
-    publishLaps();
-    _nb4LapPending.store(1);
-    if (_nb4LapState.laps >= NB4_MAX_LAPS ||
-        (cfg.lapCount && _nb4LapState.laps >= cfg.lapCount)) finishRace();
-  }
+  closed |= drainExternalLaps(cfg.lapCount);
+  if (closed) publishClosedLaps(cfg.lapCount);
   lapElapsed.store(_nb4LapState.elapsed);
 }
 

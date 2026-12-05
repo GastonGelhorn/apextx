@@ -87,6 +87,22 @@ TEST(Lua, ExternalLapTimingApi)
   nb4RacingReset();
 }
 
+TEST(Lua, RaceResetReportsTheBusyCommandSlotAndResetsTimer)
+{
+  SYSTEM_RESET(); MODEL_RESET(); nb4RacingReset();
+  g_model.timers[0].start = 0;
+  timerSet(0, 42);
+  luaExecStr("assert(raceCommand('reset') == false)");
+  nb4RaceProcessCommands();
+  EXPECT_EQ(timersStates[0].val, 42);
+
+  luaExecStr("assert(raceCommand('reset') == true)");
+  nb4RaceProcessCommands();
+  EXPECT_EQ(nb4RacePhase(), Nb4RacePhase::Ready);
+  EXPECT_EQ(timersStates[0].val, 0);
+  nb4RacingReset();
+}
+
 TEST(Lua, PackagedLapApplicationRunsOnTheNativeApi)
 {
   EXPECT_TRUE(__luaExecStr("assert(getCarState().version==1)"));

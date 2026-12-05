@@ -181,8 +181,9 @@ announcement then show the external times.
   radio's own delay in hearing about the lap is carried into the next lap, so
   the running lap readout stays in step with the timer.
 - `raceCommand(cmd)` takes `"start"`, `"pause"`, `"resume"`, `"finish"` or
-  `"reset"` and uses the same commands as the race screen. It returns whether
-  the command was accepted.
+  `"reset"` and returns whether the command was queued. A pause or finish
+  processes external laps already queued by the script. Reset clears the
+  race and its timer.
 - `setRaceLapSource("external")` ignores the lap switch and the on-screen lap
   touch, so a stray press cannot add a lap; `"manual"` restores them. The
   radio's own lap click, vibration and lap announcement are also silent then,

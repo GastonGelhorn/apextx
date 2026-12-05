@@ -3264,7 +3264,7 @@ static int luaRaceCommand(lua_State* L)
   else if (!strcmp(cmd, "pause")) ok = running && !nb4RaceIsPaused() && nb4RaceTogglePause();
   else if (!strcmp(cmd, "resume")) ok = running && nb4RaceIsPaused() && nb4RaceTogglePause();
   else if (!strcmp(cmd, "finish")) ok = running && nb4RaceFinish();
-  else if (!strcmp(cmd, "reset")) { nb4RacingLapsReset(); ok = true; }
+  else if (!strcmp(cmd, "reset")) ok = nb4RacingLapsReset();
   else return luaL_argerror(L, 1, "unknown race command");
   lua_pushboolean(L, ok);
   return 1;

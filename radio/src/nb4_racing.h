@@ -78,8 +78,8 @@ bool nb4RaceTimerOverride();
 bool nb4RaceTimerHeld();
 void nb4RaceTimerAdvance(uint8_t tick10ms);
 
-/* Start a new race from zero. */
-void nb4RacingLapsReset();
+/* Queue an explicit reset of the race and its timer. */
+bool nb4RacingLapsReset();
 
 void nb4RacingMarkLap();
 
