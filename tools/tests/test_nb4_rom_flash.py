@@ -110,6 +110,9 @@ class Discovery(unittest.TestCase):
         with self.assertRaises(rom_flash.RomFlashError):
             self.discover(listing('A') + listing('B'))
         self.assertIsNone(self.discover(listing('A'), expected='B'))
+        self.assertEqual(self.discover(listing('A') + listing('B'), expected='B'), 'B')
+        with self.assertRaisesRegex(rom_flash.RomFlashError, 'More than one'):
+            self.discover(listing('A') + listing('A').replace('path="1-1"', 'path="1-2"'), expected='A')
 
     def test_driver_failure_is_reported_before_selection(self):
         with patch.object(rom_flash.sys, 'platform', 'win32'), \
@@ -123,6 +126,63 @@ class Discovery(unittest.TestCase):
             self.discover('Cannot open DFU device 0483:df11')
         self.assertIn('Close other software', str(caught.exception))
         self.assertNotIn('WinUSB', str(caught.exception))
+
+
+class Identity(unittest.TestCase):
+    uid = (0xffffffff, 0x1234abcd, 4)
+    serial = '000000031234'
+    refusal = 'dfu-util: SET_ADDRESS not correctly executed.\n'
+
+    def verify(self, payload, *, returncode=1, output=refusal, serial=serial, reconnected=None):
+        scans = []
+
+        def dfu(command, **_):
+            if command[-1] == '-l':
+                scans.append(command)
+                device = listing(serial) if len(scans) == 1 or reconnected is None else reconnected
+                return SimpleNamespace(returncode=0, stdout=device)
+            self.assertEqual(command[1:-1],
+                             ['-d', '0483:df11', '-S', serial, '-a', '0', '-s', '0x1fff7a10:12:force', '-U'])
+            if payload is not None:
+                pathlib.Path(command[-1]).write_bytes(payload)
+            return SimpleNamespace(returncode=returncode, stdout=output)
+
+        with patch.object(rom_flash, 'dfu_util_path', return_value='dfu-util'), \
+                patch.object(rom_flash, '_run', side_effect=dfu):
+            rom_flash.verify_rom_identity(serial, self.uid)
+        return len(scans)
+
+    def test_exact_uid_read_succeeds_without_serial_fallback(self):
+        self.assertEqual(self.verify(struct.pack('<3I', *self.uid), returncode=0, output=''), 1)
+
+    def test_refused_address_checks_live_uid_derived_serial_again(self):
+        self.assertEqual(rom_flash.rom_serial_from_uid(self.uid), self.serial)
+        for empty in (None, b''):
+            with self.subTest(empty=empty):
+                self.assertEqual(self.verify(empty), 2)
+
+    def test_incorrect_full_uid_stays_blocked_even_if_serial_is_the_same(self):
+        other_uid = (0xfffffffe, 0x12340000, 5)
+        self.assertEqual(rom_flash.rom_serial_from_uid(other_uid), self.serial)
+        for returncode in (0, 1):
+            with self.subTest(returncode=returncode), self.assertRaisesRegex(rom_flash.RomFlashError, 'does not match'):
+                self.verify(struct.pack('<3I', *other_uid), returncode=returncode)
+
+    def test_partial_read_or_unrelated_failure_cannot_use_fallback(self):
+        for payload, code, output in (
+                (b'\x00' * 4, 1, self.refusal), (None, 0, self.refusal),
+                (None, 1, 'USB transfer failed'), (None, -15, self.refusal)):
+            with self.subTest(payload=payload, code=code, output=output), \
+                    self.assertRaisesRegex(rom_flash.RomFlashError, 'could not be verified'):
+                self.verify(payload, returncode=code, output=output)
+
+    def test_refusal_cannot_use_another_or_disconnected_device(self):
+        with self.assertRaisesRegex(rom_flash.RomFlashError, 'could not be verified'):
+            self.verify(None, serial='000000041234')
+        with self.assertRaisesRegex(rom_flash.RomFlashError, 'could not be verified'):
+            self.verify(None, reconnected=listing('000000041234'))
+        with self.assertRaisesRegex(rom_flash.RomFlashError, 'More than one'):
+            self.verify(None, reconnected=listing(self.serial) * 2)
 
 
 class Backup(unittest.TestCase):

@@ -12,7 +12,8 @@ import tempfile
 import time
 
 from nb4_rom_flash import (FLASH_SIZE, RomFlashError, discover_rom_dfu, dfu_util_path, _device_args,
-                           _run, _stream_dfu, validate_full_image, backup_internal, write_backup_metadata)
+                           _run, _stream_dfu, validate_full_image, backup_internal, write_backup_metadata,
+                           rom_serial_from_uid)
 from nb4_usb_update import Selection, Transport, usb_modules
 from nb4_storage_backup import sync_directory
 from nb4_update_image import update_package, package_target, VARIANTS
@@ -168,17 +169,17 @@ def read_info(transport, serial, *, restore=False):
     if len(data) != INFO.size:
         raise RomFlashError('Invalid backup agent information.')
     magic, protocol, mcu, a, b, c, jedec, nor, internal, entry_ipsr, entry_scr = INFO.unpack(data)
-    actual_serial = f'{(a+c) & 0xffffffff:08X}{b >> 16:04X}'
+    uid = [a, b, c]
     if magic != (b'APXNOR1\0' if restore else b'APXBKP3\0') or protocol != (4 if restore else 3):
         raise RomFlashError('The RAM agent returned an unsupported information protocol.')
     if mcu & 0xfff != 0x419:
         raise RomFlashError(f'The RAM agent returned an unexpected MCU ID: 0x{mcu:08x}.')
-    if actual_serial != serial:
+    if rom_serial_from_uid(uid) != serial:
         raise RomFlashError('The RAM agent unit identity changed. No backup was accepted.')
     if nor != 8388608 or internal != 2097152 or jedec & 255 != 0x17:
         raise RomFlashError(f'The RAM agent memory information is unexpected: JEDEC=0x{jedec:06x}, '
                             f'NOR={nor}, internal={internal}. No backup was accepted.')
-    return dict(serial=serial, uid=[a,b,c], mcu=mcu, jedec=jedec,
+    return dict(serial=serial, uid=uid, mcu=mcu, jedec=jedec,
                 entry_ipsr=entry_ipsr, entry_scr=entry_scr,
                 nor_bytes=nor, internal_bytes=internal)
 
@@ -253,8 +254,7 @@ def verify(directory, *, expected_sha256=None):
             type(identity.get('jedec')) is not int or identity['jedec'] & 255 != 0x17 or
             identity.get('nor_bytes') != 8388608 or identity.get('internal_bytes') != 2097152):
         raise RomFlashError('The full-unit backup identity is incomplete or invalid.')
-    a, b, c = identity['uid']
-    if identity['serial'] != f'{(a+c) & 0xffffffff:08X}{b >> 16:04X}':
+    if identity['serial'] != rom_serial_from_uid(identity['uid']):
         raise RomFlashError('The backup serial and hardware identity disagree.')
     if not isinstance(data.get('files'), dict) or set(data['files']) != {'internal.bin', 'nor.bin'}:
         raise RomFlashError('The full-unit backup is incomplete.')

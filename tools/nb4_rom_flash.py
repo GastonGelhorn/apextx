@@ -25,6 +25,8 @@ BOOT_ADDRESS = 0x08000000
 FLASH_SIZE = 0x200000
 BOOT_SIZE = 0x20000
 ROM_START_MAGIC = b'APXROM1\x00'
+UID_ADDRESS_REFUSED = re.compile(
+    r'^(?:dfu-util(?:\.exe)?: )?SET_ADDRESS not correctly executed\.?$', re.MULTILINE)
 
 
 class RomFlashError(RuntimeError):
@@ -152,7 +154,7 @@ def discover_rom_dfu(expected_serial=None):
                             'software using the radio, reconnect USB, and retry.')
 
     saw_stm32 = False
-    serials = set()
+    serials = []
     for line in listing.splitlines():
         if f'[{USB_ID}]' not in line:
             continue
@@ -163,18 +165,18 @@ def discover_rom_dfu(expected_serial=None):
         serial_match = re.search(r'serial="([^"]+)"', line)
         if (name_match and serial_match and
                 _dfuse_capacity(name_match.group(1)) == FLASH_SIZE):
-            serials.add(serial_match.group(1))
+            serials.append(serial_match.group(1))
 
     if expected_serial is not None:
-        return expected_serial if expected_serial in serials else None
+        serials = [serial for serial in serials if serial == expected_serial]
     if len(serials) > 1:
         raise RomFlashError('More than one compatible STM32 ROM DFU device is connected. '
                             'Connect only the radio you want to flash.')
-    if saw_stm32 and not serials:
+    if expected_serial is None and saw_stm32 and not serials:
         raise RomFlashError('An STM32 ROM DFU device was found, but its internal-flash '
                             'descriptor is not the 2 MiB layout expected for the Noble. '
                             'Nothing was written.')
-    return next(iter(serials)) if serials else None
+    return serials[0] if serials else None
 
 
 def _device_args(serial):
@@ -270,17 +272,32 @@ def run_install(image, progress, serial=None):
     return _write_verified_image(image, progress, serial, start_address)
 
 
+def rom_serial_from_uid(uid):
+    a, b, c = uid
+    return f'{(a + c) & 0xffffffff:08X}{b >> 16:04X}'
+
+
 def verify_rom_identity(serial, uid):
-    """Compare the full MCU UID using a read-only STM32 ROM request."""
-    if discover_rom_dfu(serial) != serial:
+    """Compare the full MCU UID, or its ROM USB serial when the address is refused."""
+    if not serial or discover_rom_dfu(serial) != serial:
         raise RomFlashError('Reconnect this transmitter in ROM DFU before continuing.')
+    expected = struct.pack('<3I', *uid)
     with tempfile.TemporaryDirectory(prefix='apextx-restore-uid-') as directory:
         output = Path(directory) / 'uid.bin'
         result = _run([dfu_util_path(), *_device_args(serial), '-a', '0',
                        '-s', '0x1fff7a10:12:force', '-U', str(output)])
-        if (result.returncode or not output.is_file() or
-                output.read_bytes() != struct.pack('<3I', *uid)):
-            raise RomFlashError('The ROM hardware identity does not match the private backup. Nothing was written.')
+        actual = output.read_bytes() if output.is_file() else b''
+    if result.returncode == 0 and actual == expected:
+        return
+    if len(actual) == len(expected) and actual != expected:
+        raise RomFlashError('The ROM hardware identity does not match the private backup. Nothing was written.')
+    # Some STM32 ROMs reject the UID address. Only that explicit refusal with
+    # zero bytes permits checking the same UID-derived serial used by the RAM
+    # agent and recorded in the verified backup.
+    if (result.returncode > 0 and not actual and UID_ADDRESS_REFUSED.search(result.stdout)
+            and serial == rom_serial_from_uid(uid) and discover_rom_dfu(serial) == serial):
+        return
+    raise RomFlashError('The ROM hardware identity could not be verified. Nothing was written.')
 
 
 def restore_internal_backup(backup, progress, serial, *, confirmed=False, stay_in_dfu=False,
@@ -289,8 +306,7 @@ def restore_internal_backup(backup, progress, serial, *, confirmed=False, stay_i
     metadata = verify(backup, expected_sha256=backup_sha256)
     if not confirmed or metadata['identity']['serial']!=serial:
         raise RomFlashError('Confirm a complete backup belonging to this exact transmitter.')
-    # Read the hardware UID, not option bytes or OTP. Never use a shared USB
-    # PID or the selected image name as authorization to restore a unit.
+    # Verify the live ROM identity against the validated full-unit backup.
     verify_rom_identity(serial, metadata['identity']['uid'])
     image=(Path(backup)/'internal.bin').read_bytes()
     if hashlib.sha256(image).hexdigest()!=metadata['files']['internal.bin']['sha256']:

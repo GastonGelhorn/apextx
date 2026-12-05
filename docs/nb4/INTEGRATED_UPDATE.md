@@ -115,7 +115,7 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.11 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.12 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
 ApexTX 0.1.0-alpha.12. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
@@ -137,8 +137,10 @@ if the radio does not appear.
    second location.
    The backup contains private calibration, configuration and model data.
 3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
-   writing, the Flasher checks the full MCU UID and compares the installed
-   internal image with the new factory backup. The factory plan leaves the
+   writing, the Flasher checks the MCU UID. If the ROM explicitly refuses the
+   UID address, the Flasher matches the live ROM USB serial to the one derived
+   from the verified backup's UID. It also compares the installed internal
+   image with the new factory backup. The factory plan leaves the
    RF module and receiver out of the installation. If ApexTX asks to create
    its filesystem, use **Menu > System > Storage**. Run **Calibration**,
    create a car, bind its receiver and check channels and failsafe.

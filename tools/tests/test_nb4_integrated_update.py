@@ -8,6 +8,7 @@ import shutil
 import struct
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch,Mock
 import zipfile
@@ -15,7 +16,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import nb4_integrated_update as integrated
 from nb4_backup_agent import RAM,RAM_CAPACITY
 from nb4_nor_restore import RESTORE_CAPABILITIES
-from test_nb4_rom_flash import full_image
+from test_nb4_rom_flash import full_image, listing
 from test_nb4_maintenance import inventory
 
 
@@ -118,15 +119,24 @@ class IntegratedTests(unittest.TestCase):
         backup = self.factory_backup()
         self.assertFalse(self.plan.record['selected']['module'])
         self.assertFalse(self.plan.record['selected']['receiver'])
+
+        def dfu(command, **_):
+            if command[-1] == '-l':
+                return SimpleNamespace(returncode=0, stdout=listing(self.rom['serial']))
+            self.assertIn(self.rom['serial'], command)
+            self.assertIn('-U', command)
+            return SimpleNamespace(returncode=1, stdout='dfu-util: SET_ADDRESS not correctly executed\n')
+
         with patch.object(integrated, 'probe', return_value=self.rom), \
-                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as uid, \
+                patch.object(integrated.nb4_rom_flash, 'dfu_util_path', return_value='dfu-util'), \
+                patch.object(integrated.nb4_rom_flash, '_run', side_effect=dfu) as usb, \
                 patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
                 patch.object(integrated.nb4_rom_flash, 'run_install') as write:
             with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset()):
                 self.assertFalse(self.plan.snapshot()['factory_preview'])
                 with self.assertRaisesRegex(RuntimeError, 'physical validation'):
                     self.plan.application(lambda *_: None)
-            uid.assert_not_called()
+            usb.assert_not_called()
             write.assert_not_called()
             with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})):
                 self.plan.record['factory_backup_captured'] = False
@@ -139,7 +149,7 @@ class IntegratedTests(unittest.TestCase):
                 write.assert_not_called()
                 read.side_effect = lambda path, *_: path.write_bytes((backup / 'internal.bin').read_bytes())
                 self.plan.application(lambda *_: None)
-                uid.assert_called_with(self.rom['serial'], [0, 0x10000, 0])
+                self.assertEqual(sum('-U' in args[0] for args, _ in usb.call_args_list), 2)
                 write.assert_called_once()
                 self.assertEqual(self.plan.record['steps']['application']['state'], 'verifying')
 

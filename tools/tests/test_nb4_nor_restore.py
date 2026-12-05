@@ -160,4 +160,22 @@ class NorRestoreTests(unittest.TestCase):
                 rom.restore_internal_backup(self.backup,lambda *_:None,'000000031234',confirmed=True)
             write.assert_not_called()
 
+    def test_internal_restoration_accepts_live_backup_serial_after_uid_address_refusal(self):
+        import nb4_rom_flash as rom
+        from types import SimpleNamespace
+        from test_nb4_rom_flash import listing
+        serial = self.metadata['identity']['serial']
+
+        def dfu(command, **_):
+            if command[-1] == '-l':
+                return SimpleNamespace(returncode=0, stdout=listing(serial))
+            return SimpleNamespace(returncode=1, stdout='dfu-util: SET_ADDRESS not correctly executed\n')
+
+        with patch.object(rom, 'dfu_util_path', return_value='dfu-util'), \
+                patch.object(rom, '_run', side_effect=dfu), \
+                patch.object(rom, '_write_verified_image') as write:
+            rom.restore_internal_backup(self.backup, lambda *_: None, serial, confirmed=True, stay_in_dfu=True)
+            write.assert_called_once_with((self.backup/'internal.bin').read_bytes(), unittest.mock.ANY,
+                                          serial, None, stay_in_dfu=True)
+
 if __name__=='__main__': unittest.main()
