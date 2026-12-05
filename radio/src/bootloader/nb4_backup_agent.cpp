@@ -36,6 +36,13 @@ struct Info {
 };
 #if defined(NB4_NOR_RESTORE_AGENT)
 Info info{{'A','P','X','N','O','R','1',0}, 4, 0, {}, 0, 0, 2097152, 0, 0};
+// Retained in the binary so Flasher can check rollback support before installation.
+constexpr struct {
+  char magic[8];
+  uint32_t gigaDevice, winbond;
+} norRestoreChips __attribute__((used, section(".nor_restore_caps"))) {
+  {'A','P','X','N','C','A','P','1'}, 0xc84017, 0xef4017
+};
 nb4::NorRestoreCore restore;
 uint8_t restoreNonce[16]{};
 bool spiFailed = false;
@@ -97,9 +104,10 @@ uint16_t write(uint8_t* input, uint8_t* address, uint32_t count) {
 #if defined(NB4_NOR_RESTORE_AGENT)
   const auto at=uintptr_t(address);
   bool accepted=false;
+  const bool supportedChip = info.jedec == norRestoreChips.gigaDevice || info.jedec == norRestoreChips.winbond;
   if (at == 0x92000000 && count == 76 && !memcmp(input,"APXNOR1",8) &&
       !memcmp(input+8,info.uid,12) && word(input+20) == info.jedec &&
-      info.jedec == 0xc84017 && word(input+24) == info.norSize && !spiFailed) {
+      supportedChip && word(input+24) == info.norSize && !spiFailed) {
     uint8_t any=0; for (unsigned i=60;i<76;++i) any |= input[i];
     if (any && restore.arm(input+28)) { memcpy(restoreNonce,input+60,16); accepted=true; }
   } else if (at == 0x92000100 && count == 60 && !memcmp(input,"APXBLK1",8) && nonce(input+8))

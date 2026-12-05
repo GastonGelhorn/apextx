@@ -16,13 +16,28 @@ PRODUCT = 'ApexTX NOR Restore Agent'
 INTERFACE = '@ApexTX NOR Restore /0x92000000/001*016Kg'
 SECTOR = 4096
 STATUS = struct.Struct('<IIII16s')
+GIGADEVICE_GD25Q64 = 0xc84017
+WINBOND_W25Q64 = 0xef4017
+SUPPORTED_JEDEC = frozenset({GIGADEVICE_GD25Q64, WINBOND_W25Q64})
+RESTORE_CAPABILITIES = struct.pack('<8sII', b'APXNCAP1', GIGADEVICE_GD25Q64, WINBOND_W25Q64)
+
+
+def require_compatible_agent(image, expected_hash, jedec):
+    validate_agent(image, expected_hash)
+    if b'APXNOR1\0' not in image:
+        raise RomFlashError('The selected package does not contain a NOR restore agent.')
+    if jedec not in SUPPORTED_JEDEC:
+        raise RomFlashError('This NOR chip has not been enabled for restoration.')
+    # Older agents use the same protocol and can restore GigaDevice only.
+    if jedec == WINBOND_W25Q64 and image.count(RESTORE_CAPABILITIES) != 1:
+        raise RomFlashError('Winbond NOR restoration requires a newer complete ApexTX package.')
 
 
 def identity_matches(current, backup):
     if any(current.get(key) != backup.get(key) for key in
            ('serial', 'uid', 'mcu', 'jedec', 'nor_bytes', 'internal_bytes')):
         raise RomFlashError('The restore agent and backup belong to different hardware. Nothing was restored.')
-    if current['jedec'] != 0xc84017:
+    if current['jedec'] not in SUPPORTED_JEDEC:
         raise RomFlashError('This NOR chip has not been enabled for restoration.')
 
 
@@ -136,9 +151,8 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
     metadata = verify(backup, expected_sha256=backup_sha256)
     if metadata['identity']['serial'] != serial:
         raise RomFlashError('The backup belongs to another transmitter.')
-    image = Path(agent).read_bytes(); validate_agent(image,expected_hash)
-    if b'APXNOR1\0' not in image:
-        raise RomFlashError('Select the separate NOR restore agent, not the read-only backup agent.')
+    image = Path(agent).read_bytes()
+    require_compatible_agent(image, expected_hash, metadata['identity']['jedec'])
     if discover_rom_dfu(serial) != serial:
         raise RomFlashError('Connect the selected transmitter in ROM DFU for complete storage restoration.')
     # Loading SRAM does not erase either memory. The actual UID/MCU/JEDEC is

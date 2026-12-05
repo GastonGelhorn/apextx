@@ -572,6 +572,7 @@ en:{
  "wizardRestoreAudio":"Restore previous voice pack",
  "wizardDestructive":"Confirm this action on the radio:",
  "wizardQualified":"Writing this RF firmware is not supported on this radio or build.",
+ "wizardErrorWinbondPackage":"This radio has Winbond storage. Open the complete ApexTX 0.1.0-alpha.12 package or newer for your radio model.",
  "wizardBackupPending":"No verified backup selected yet.",
  "wizardApproved":"Plan confirmed",
  "wizardUnapproved":"Review and confirm the plan before installing.",
@@ -834,6 +835,7 @@ es:{
  "wizardRestoreAudio":"Restaurar el paquete de voz anterior",
  "wizardDestructive":"Confirma esta acción en la emisora:",
  "wizardQualified":"Escribir este firmware RF no está admitido en esta emisora o versión.",
+ "wizardErrorWinbondPackage":"Esta emisora tiene almacenamiento Winbond. Abre el paquete completo de ApexTX 0.1.0-alpha.12 o posterior para tu modelo.",
  "wizardBackupPending":"Todavía no hay una copia de seguridad verificada.",
  "wizardApproved":"Plan confirmado",
  "wizardUnapproved":"Revisa y confirma el plan antes de instalar.",
@@ -1096,6 +1098,7 @@ de:{
  "wizardRestoreAudio":"Vorheriges Sprachpaket wiederherstellen",
  "wizardDestructive":"Diese Aktion am Sender bestätigen:",
  "wizardQualified":"Das Schreiben dieser HF-Firmware wird auf diesem Sender oder dieser Version nicht unterstützt.",
+ "wizardErrorWinbondPackage":"Dieser Sender hat einen Winbond-Speicher. Öffne das vollständige ApexTX-Paket ab Version 0.1.0-alpha.12 für dein Modell.",
  "wizardBackupPending":"Noch keine geprüfte Sicherung ausgewählt.",
  "wizardApproved":"Plan bestätigt",
  "wizardUnapproved":"Prüfe und bestätige den Plan vor der Installation.",
@@ -1358,6 +1361,7 @@ cn:{
  "wizardRestoreAudio":"恢复之前的语音包",
  "wizardDestructive":"确认对遥控器执行此操作：",
  "wizardQualified":"此遥控器或版本不支持写入该射频固件。",
+ "wizardErrorWinbondPackage":"此遥控器使用 Winbond 存储。请打开适用于此型号的 ApexTX 0.1.0-alpha.12 或更新版本的完整安装包。",
  "wizardBackupPending":"尚未选择已校验的备份。",
  "wizardApproved":"计划已确认",
  "wizardUnapproved":"安装前请检查并确认计划。",
@@ -1803,6 +1807,7 @@ async function send(url,f,extra={}){if(!f||running)return;localError=null;reques
  catch(e){showError(e.message);running=false;}finally{requesting=false;render();}}
 function componentError(text){const d=T[lang],m=text||'';
  if(m.startsWith('The installed image does not identify supported hardware.'))return d.wizardErrorUnknownFirmware;
+ if(m.startsWith('Winbond NOR restoration requires a newer complete ApexTX package.'))return d.wizardErrorWinbondPackage;
  const mode=m.match(/transmitter in (update|rom|storage|maintenance) mode/);
  if(mode)return d.wizardErrorMode.replace('{mode}',{update:'ApexTX Update',rom:'ROM DFU',storage:'USB Storage',maintenance:d.maintenanceConnected}[mode[1]]);
  if(/not qualified|qualification/i.test(m))return d.wizardQualified;

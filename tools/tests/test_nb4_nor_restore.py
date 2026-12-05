@@ -9,13 +9,15 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import nb4_nor_restore as restore
+from nb4_backup_agent import RAM, RAM_CAPACITY
 from test_nb4_rom_flash import full_image
 
 
 class Port:
-    def __init__(self,wrong=False,lost_commit=False):
+    def __init__(self,wrong=False,lost_commit=False,*,jedec=0xc84017):
         self.commands=[]; self.nonce=bytes(16); self.completed=0; self.changed=0
         self.wrong=wrong; self.lost_commit=lost_commit
+        self.jedec=jedec
         self.nor=bytearray(b'\x33'*8388608)
         self.internal=full_image()
     def address(self,address): self.at=address
@@ -37,7 +39,7 @@ class Port:
     def read(self,address,size):
         if address==0x91000000:
             return struct.pack('<8s10I',b'APXNOR1',4,0x10016419,1,0x12340000,3 if self.wrong else 2,
-                               0xc84017,8388608,2097152,0,0)
+                               self.jedec,8388608,2097152,0,0)
         if address==0x92000200:
             return restore.STATUS.pack(7 if self.completed==2048 else 1,0,self.completed,self.changed,self.nonce)
         if address < 0x90000000:
@@ -64,6 +66,40 @@ class NorRestoreTests(unittest.TestCase):
         result=restore.restore_connected(port,self.backup,self.root/'operation',confirmed=True)
         self.assertEqual(result['state'],'complete'); self.assertTrue(result['readback_verified'])
         self.assertEqual((result['completed'],result['changed']),(2048,1))
+
+    def test_winbond_restore_with_same_unit_and_complete_readback(self):
+        self.metadata['identity']['jedec'] = 0xef4017
+        (self.backup/'backup.json').write_text(json.dumps(self.metadata))
+        with self.assertRaisesRegex(RuntimeError, 'different hardware'):
+            restore.restore_connected(Port(), self.backup, self.root/'operation', confirmed=True)
+        port = Port(jedec=0xef4017)
+        port.nor[-1] = 0x55
+        result = restore.restore_connected(port, self.backup, self.root/'operation', confirmed=True)
+        self.assertTrue(result['readback_verified'])
+        self.assertEqual((result['completed'], result['changed']), (2048, 1))
+
+    def test_legacy_agent_is_rejected_before_usb_for_winbond(self):
+        self.metadata['identity']['jedec'] = 0xef4017
+        (self.backup/'backup.json').write_text(json.dumps(self.metadata))
+        image = bytearray(512)
+        struct.pack_into('<II', image, 0, RAM + RAM_CAPACITY, RAM + 0x101)
+        image[64:72] = b'APXNOR1\0'
+        agent = self.root/'legacy-agent.bin'
+        agent.write_bytes(image)
+        with patch.object(restore, 'discover_rom_dfu') as discover, patch.object(restore, 'launch') as launch:
+            with self.assertRaisesRegex(RuntimeError, 'Winbond.*newer complete ApexTX package'):
+                restore.run(agent, hashlib.sha256(image).hexdigest(), self.backup, self.root/'operation',
+                            '000000031234', confirmed=True)
+            discover.assert_not_called()
+            launch.assert_not_called()
+
+    def test_unrecognized_nor_is_rejected_before_arming_even_with_matching_backup(self):
+        self.metadata['identity']['jedec'] = 0xc22017
+        (self.backup/'backup.json').write_text(json.dumps(self.metadata))
+        port = Port(jedec=0xc22017)
+        with self.assertRaisesRegex(RuntimeError, 'not been enabled for restoration'):
+            restore.restore_connected(port, self.backup, self.root/'operation', confirmed=True)
+        self.assertEqual(port.commands, [])
 
     def test_wrong_unit_or_changed_backup_cannot_arm(self):
         port=Port(wrong=True)

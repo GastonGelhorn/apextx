@@ -21,6 +21,17 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.11] - 2026-12-05
+
+- Retry RAM agent discovery on Windows while WinUSB binds (Semtex, PR #56).
+- Check the restore agent's NOR support before a first installation or return
+  to FlySky. Winbond radios require the full ApexTX 0.1.0-alpha.12 package.
+
+## [0.1.0-alpha.12] - 2026-12-05
+
+- Include a Winbond W25Q64 (`0xef4017`) NOR restore agent in the full
+  Noble NB4 and NB4+ packages alongside existing GigaDevice support.
+
 ## [Flasher 1.4.0-alpha.10] - 2026-12-05
 
 - Added the NB4+ FlySky 1.0.30std fingerprint, two NB4+ 1.0.31 EN
@@ -224,7 +235,9 @@ First public build for the original FlySky Noble NB4.
 - English and Spanish interface, switchable on the radio.
 - Build, validation, packaging, compatibility and installation documentation.
 
-[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.10...HEAD
+[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.12...HEAD
+[Flasher 1.4.0-alpha.11]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.11
+[0.1.0-alpha.12]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.11...v0.1.0-alpha.12
 [0.1.0-alpha.10]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.9...v0.1.0-alpha.10
 [0.1.0-alpha.9]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.8...v0.1.0-alpha.9
 [0.1.0-alpha.8]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.7...v0.1.0-alpha.8

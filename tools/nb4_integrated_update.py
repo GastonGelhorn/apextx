@@ -20,6 +20,7 @@ from nb4_rf_catalog import verify_bundle, MAX_BUNDLE, IMAGES, image_name
 from nb4_update_image import update_package, package_target, VARIANTS, HEADER, BOOT_SIZE, validate_full_image_auth
 from nb4_usb_update import probe, run_update, UpdateError
 from nb4_backup_agent import full_backup, verify as verify_backup, validate_agent, verify_restored_unit
+from nb4_nor_restore import require_compatible_agent
 from nb4_storage_backup import validate_storage_session, file_hash
 from nb4_releases import bootloader_required, image_bootloader_generation
 from flasher_app_update import app_version
@@ -32,6 +33,7 @@ FIRST_INSTALL_QUALIFIED=frozenset()
 # Public hardware trial for both radio models in these releases.
 FACTORY_PREVIEW_VERSIONS = frozenset({
     '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
+    '1.4.0-alpha.11',
 })
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
@@ -413,8 +415,10 @@ class IntegratedUpdate:
             raise UpdateError('Attach and review the complete factory backup before starting.')
         if not (self.factory_qualified() or self.factory_preview()):
             raise UpdateError('Factory installation and restoration are awaiting physical validation for this transmitter model.')
-        if metadata['identity']['jedec'] != 0xc84017:
-            raise UpdateError('Factory restoration has not been validated for this NOR chip.')
+        agent = 'recovery/nb4-nor-restore-agent.bin'
+        require_compatible_agent((self.package.root / agent).read_bytes(),
+                                 self.package.manifest['files'][agent]['sha256'],
+                                 metadata['identity']['jedec'])
         try:
             update_package((Path(self.record['backup']) / 'internal.bin').read_bytes())
         except ValueError:

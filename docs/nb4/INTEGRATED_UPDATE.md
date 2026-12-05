@@ -115,9 +115,9 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.10 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.11 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
-ApexTX 0.1.0-alpha.11. The switch uses ROM DFU and the bundled RAM agents.
+ApexTX 0.1.0-alpha.12. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
 if the radio does not appear.
 
@@ -164,7 +164,10 @@ The switch leaves the RF module and receivers alone. Information changed in thos
 components by a separate firmware update or rebind is outside these snapshots.
 Check the receiver link and failsafe after restoring, with the motor disconnected.
 A FlySky image or NOR chip the Flasher cannot identify stops the workflow before
-installation. The NOR restore agent currently supports JEDEC ID `c84017`.
+installation. The NOR restore agent supports GigaDevice `0xc84017` and
+Winbond W25Q64 `0xef4017`. For a Winbond unit with an older saved plan,
+keep its verified backup and create a plan with the complete ApexTX
+0.1.0-alpha.12 package before installing.
 
 The recognized stock applications include the NB4 versions 2.0.78, 2.0.79,
 2.0.83, 2.0.85 (STD and FCC), 2.0.93 (both official packages), and 2.0.116

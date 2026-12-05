@@ -270,17 +270,13 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - **Windows USB.** Fixed USB Serial and ApexTX Flasher mode on Noble
-            NB4 and NB4+. Use this firmware with Flasher 1.4.0-alpha.7.
-            [Serial fix](https://github.com/GastonGelhorn/apextx/pull/47) ·
-            [Flasher fix](https://github.com/GastonGelhorn/apextx/pull/48)
-          - **External lap timing.** Lua scripts can feed timing-gate results
-            into the radio's native race display and history. Pausing or
-            finishing includes laps already queued by the script.
-            [Lua timing](https://github.com/GastonGelhorn/apextx/pull/49)
-          - **FlySky hardware trial.** The Flasher continues to support first
-            installation and restoration on compatible Noble NB4 and NB4+
-            units, with separate verified backups for FlySky and ApexTX.
+          - **Windows backup and restore.** Flasher 1.4.0-alpha.11 retries
+            discovery while WinUSB binds after the switch from ROM DFU to the
+            RAM agent. [Semtex's fix](https://github.com/GastonGelhorn/apextx/pull/56)
+          - **Winbond external storage.** Both complete firmware packages
+            include a restore agent for Winbond W25Q64 (JEDEC \`0xef4017\`)
+            alongside GigaDevice support. Use Flasher 1.4.0-alpha.11 and the
+            full package for your model to try the FlySky round trip.
 
           [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
           Keep the memory images private. Record the FlySky version before and
