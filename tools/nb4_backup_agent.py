@@ -127,9 +127,10 @@ def discover(serial, *, product=PRODUCT, interface_name=INTERFACE):
                             found.append(Selection(device, config.bConfigurationValue,
                                 interface.bInterfaceNumber, interface.bAlternateSetting, serial, 0))
                             keep = True
-            except (OSError, ValueError):
+            except (OSError, ValueError, NotImplementedError):
                 # A ROM-to-agent detach can expose an incomplete descriptor
                 # briefly. Never select it; the caller has a bounded retry.
+                # On Windows libusb reports NOT_SUPPORTED until WinUSB binds.
                 continue
             finally:
                 if not keep:
