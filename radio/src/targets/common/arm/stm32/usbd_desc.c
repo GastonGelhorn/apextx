@@ -322,12 +322,11 @@ uint8_t * USBD_FS_DeviceDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
       // is split by Windows into two functions: usbser gets the communication
       // interface without its data interface and fails to start (Code 10).
       // Declaring CDC on the device, as ST's reference VCP does, lets the host
-      // bind one serial driver to the whole device. The maintenance link keeps
-      // its descriptor, so the Flasher's driver setup is unchanged.
-      if (!nb4MaintenanceUsbSelected()) {
-        devClass = 0x02;
-        devSubClass = 0x02;
-      }
+      // bind one serial driver to the whole device. The Flasher's maintenance
+      // link uses the same interfaces and needs the same declaration; only its
+      // product string differs.
+      devClass = 0x02;
+      devSubClass = 0x02;
 #endif
       break;
 

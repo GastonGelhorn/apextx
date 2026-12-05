@@ -106,6 +106,9 @@ def probe():
                 unreadable += 1
         finally:
             util.dispose_resources(device)
+    if sys.platform == 'win32':
+        known = {radio['serial'] for radio in radios}
+        radios += [radio for radio in windows_serial_radios() if radio['serial'] not in known]
     if len(radios) + len(recovery) > 1:
         return dict(state='multiple')
     if radios:
@@ -116,6 +119,88 @@ def probe():
         raise UpdateError('A USB update device could not be read. Close other USB tools; '
                           'on Windows, check its WinUSB driver.')
     return dict(state='absent')
+
+
+def serial_radio(product, serial):
+    """Describe a radio found by its serial-mode product name alone.
+
+    Without the info string there is no firmware identity. Older NB4+
+    applications used the original NB4 name, so a Serial Port name only
+    establishes NB4+. Maintenance was added after the NB4+ name, so its
+    name identifies either model.
+    """
+    for target, model in VARIANTS.items():
+        for mode, key in ((' Maintenance', 'maintenance'), (' Serial Port', 'serial')):
+            if product == f'ApexTX {model}{mode}' and serial:
+                identified = key == 'maintenance' or 'NB4+' in product
+                return dict(state='normal', serial=serial, maintenance=key == 'maintenance',
+                            mode=key, target=target if identified else None,
+                            model=VARIANTS[target] if identified else 'NB4 / NB4+',
+                            bootloader=None, **firmware_identity(''))
+    return None
+
+
+# DEVPKEY_Device_BusReportedDeviceDesc: the iProduct string the device reported.
+_BUS_REPORTED_DESC = ('{540b947e-8b40-45bc-a8a2-6a0b894cbda2}', 4)
+_SERIAL_INSTANCE = re.compile(r'USB\\VID_0483&PID_5740\\([^\\&]+)', re.IGNORECASE)
+
+
+def windows_serial_radios(devices=None):
+    """Find radios in Serial or Maintenance mode on Windows without libusb.
+
+    Windows binds these modes to its usbser driver, which libusb cannot open,
+    so probe() never sees them there. Windows keeps the product string the
+    device reported, so read it from the device node instead. Only present,
+    non-composite 0483:5740 devices are considered; nothing is opened.
+    """
+    if devices is None:
+        try:
+            devices = list(_windows_usb_products())
+        except OSError:
+            return []
+    radios = []
+    for instance, product in devices:
+        match = _SERIAL_INSTANCE.fullmatch(instance)
+        radio = match and serial_radio(product, match[1])
+        if radio:
+            radios.append(radio)
+    return radios
+
+
+def _windows_usb_products():
+    """Yield (instance id, bus-reported product) for present USB devices."""
+    import ctypes
+    import uuid
+    from ctypes import wintypes
+
+    class DEVPROPKEY(ctypes.Structure):
+        _fields_ = [('fmtid', ctypes.c_ubyte * 16), ('pid', wintypes.ULONG)]
+
+    cfgmgr = ctypes.WinDLL('cfgmgr32')
+    flags = 0x101  # CM_GETIDLIST_FILTER_ENUMERATOR | CM_GETIDLIST_FILTER_PRESENT
+    size = wintypes.ULONG()
+    if cfgmgr.CM_Get_Device_ID_List_SizeW(ctypes.byref(size), 'USB', flags):
+        raise OSError('The Windows device list is unavailable.')
+    names = ctypes.create_unicode_buffer(size.value)
+    if cfgmgr.CM_Get_Device_ID_ListW('USB', names, size, flags):
+        raise OSError('The Windows device list is unavailable.')
+    key = DEVPROPKEY()
+    key.fmtid[:] = uuid.UUID(_BUS_REPORTED_DESC[0]).bytes_le
+    key.pid = _BUS_REPORTED_DESC[1]
+    for instance in names[:size.value].split('\0'):
+        if not _SERIAL_INSTANCE.fullmatch(instance):
+            continue
+        node = wintypes.DWORD()
+        if cfgmgr.CM_Locate_DevNodeW(ctypes.byref(node), instance, 0):
+            continue
+        kind, length = wintypes.ULONG(), wintypes.ULONG(512)
+        value = ctypes.create_string_buffer(length.value)
+        if cfgmgr.CM_Get_DevNode_PropertyW(node, ctypes.byref(key), ctypes.byref(kind),
+                                           value, ctypes.byref(length), 0):
+            continue
+        if kind.value != 0x12:  # DEVPROP_TYPE_STRING
+            continue
+        yield instance, value.raw[:length.value].decode('utf-16-le').rstrip('\0')
 
 
 def connection_lost(phase, cause):
