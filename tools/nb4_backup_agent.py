@@ -11,7 +11,7 @@ import struct
 import tempfile
 import time
 
-from nb4_rom_flash import (RomFlashError, discover_rom_dfu, dfu_util_path, _device_args,
+from nb4_rom_flash import (FLASH_SIZE, RomFlashError, discover_rom_dfu, dfu_util_path, _device_args,
                            _run, _stream_dfu, validate_full_image, backup_internal, write_backup_metadata)
 from nb4_usb_update import Selection, Transport, usb_modules
 from nb4_storage_backup import sync_directory
@@ -23,18 +23,37 @@ PRODUCT = 'ApexTX Read-only Backup Agent'
 INTERFACE = '@ApexTX Backup /0x90000000/008*1024Ka'
 INFO = struct.Struct('<8s10I')
 READ_SIZE = 4096
+FLYSKY_APP_OFFSET = 0x8000
 # Exact application fingerprints recognized before loading a board-specific
 # RAM agent. Neither a shared PID nor a user's model selection is sufficient.
 APPLICATIONS = (
+    # NB4 2.0.78, 2.0.79, 2.0.83, 2.0.85 FCC/STD and 2.0.93 high-power/standard.
+    ('NB4', 428042, '47863c4516c882843db3dd3f822051d2448ceae6cb6a3a2d5e062043fa5a2b33'),
+    ('NB4', 432950, '2faf6d817faba8da8da8a9e79d2b461a7219063aa1dcc566b9ba3ca0085ae8c9'),
+    ('NB4', 452554, 'd1bba73143f2c21fa82dd0ead6c5c100482a72f7f0668aa0b41f997972dbaa2b'),
+    ('NB4', 452546, '810967a050834cd935437aee455b7e86f25f8a1ecce2b83b09658e86bf05a3ea'),
+    ('NB4', 452582, '6259538d9743ae5b9f5de2603e75a66d282bccd2a0ea1374d91ccf27b0c001d0'),
+    ('NB4', 572522, '2edb3e641feb74a41f3f8cc75c91c986a517021cc5448bf5d60f81d3bdb5dc5c'),
+    ('NB4', 572574, '88457ff3f32b7906085f6b4f8c1922ad4c38062633f97561872d460f57744d6c'),
+    # NB4 2.0.116 FCC/STD.
     ('NB4', 742066, '60129d8020ade66b5965a74fd0206c5847d819c28a58ae85f8d01bd072c72b2b'),
     ('NB4', 742122, '9bdc9775082abc4ee080bd915771e450378c5d183f1802788d7d15a6ddc303e2'),
+    # NB4+ 1.0.30std EU, from an internal flash read reported in issue #52.
+    ('NB4+', 893982, 'd0f7be633ea04fbf8749bcf6b589a0776a21115f1ac00fd72afda23a96809b10'),
+    # NB4+ 1.0.31 EU FCC/STD and EN FCC/STD.
     ('NB4+', 894566, 'd6a17790bd6da52118f9a586104dfa607af00cc5824276ed9f3ae2a70c34ce54'),
     ('NB4+', 894650, '750c9eac7689785e88910ce5ceb72bde2e07d26f019b00c54e8c6cace27e4f1c'),
+    ('NB4+', 894558, 'c9646dc26f9d342413f5886c0f5b37788d21be60468331c41d53d3b7c2c69d07'),
+    ('NB4+', 894642, '5ef71813b509e2905d3e4efe8cd3a163e845d64fd1ba529e64b201f9c158df36'),
 )
 
 
+class UnrecognizedApplication(RomFlashError):
+    """The internal flash was read, but its hardware target is unverified."""
+
+
 def identify_flash(data):
-    if not isinstance(data, bytes) or len(data) != 2097152:
+    if not isinstance(data, bytes) or len(data) != FLASH_SIZE:
         raise RomFlashError('Read the complete internal flash before loading the backup agent.')
     try:
         # A normal update intentionally preserves an older installed bootloader.
@@ -43,10 +62,11 @@ def identify_flash(data):
         return VARIANTS[package_target(update_package(data))]
     except (ValueError, KeyError):
         pass
+    application = memoryview(data)[FLYSKY_APP_OFFSET:]
     matches = {target for target, size, digest in APPLICATIONS
-               if hashlib.sha256(data[0x8000:0x8000 + size]).hexdigest() == digest}
+               if hashlib.sha256(application[:size]).hexdigest() == digest}
     if len(matches) != 1:
-        raise RomFlashError('The installed image does not identify supported hardware. No RAM agent was loaded.')
+        raise UnrecognizedApplication('The installed image does not identify supported hardware. No RAM agent was loaded.')
     return matches.pop()
 
 
@@ -328,7 +348,17 @@ def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_
     internal = preflight / 'internal.bin'
     backup_internal(internal, progress, serial)
     installed = internal.read_bytes()
-    target = identify_flash(installed)
+    try:
+        target = identify_flash(installed)
+    except UnrecognizedApplication as error:
+        write_backup_metadata(internal, None, serial)
+        candidate = installed[FLYSKY_APP_OFFSET:].rstrip(b'\xff')
+        raise UnrecognizedApplication(
+            f'{error}\nPrivate internal backup retained at {internal}\n'
+            f'Internal image SHA-256 {hashlib.sha256(installed).hexdigest()}\n'
+            f'Candidate application at 0x{FLYSKY_APP_OFFSET:x}, {len(candidate)} bytes after trimming trailing FF\n'
+            f'Candidate application SHA-256 {hashlib.sha256(candidate).hexdigest()}'
+        ) from error
     write_backup_metadata(internal, target, serial)
     if expected_target is not None and target != expected_target:
         raise RomFlashError('The installed firmware identifies a different radio model. No RAM agent was loaded.')

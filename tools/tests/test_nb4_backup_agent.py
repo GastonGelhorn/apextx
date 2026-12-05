@@ -203,6 +203,35 @@ class BackupAgentTests(unittest.TestCase):
             self.assertTrue(saved[0].with_suffix('.bin.json').is_file())
             self.assertFalse(output.exists())
 
+    def test_unknown_flysky_image_retains_internal_backup_and_reports_candidate_without_loading_agent(self):
+        serial = '000000031234'
+        application = b'Unknown FlySky application'
+        start = agent.FLYSKY_APP_OFFSET
+        image = b'\xff' * start + application + b'\xff' * (agent.FLASH_SIZE - start - len(application))
+        data = bytearray(1024)
+        struct.pack_into('<II', data, 0, agent.RAM + agent.RAM_CAPACITY, agent.RAM + 0x101)
+        with tempfile.TemporaryDirectory() as directory:
+            firmware = Path(directory) / 'agent.bin'
+            firmware.write_bytes(data)
+            output = Path(directory) / 'complete'
+            with patch.object(agent, 'discover_rom_dfu', return_value=serial), \
+                    patch.object(agent, 'backup_internal', side_effect=lambda path, *_: path.write_bytes(image)), \
+                    patch.object(agent, 'read_only_agent') as read_nor:
+                with self.assertRaises(agent.UnrecognizedApplication) as failure:
+                    agent.full_backup(firmware, hashlib.sha256(data).hexdigest(),
+                                      output, serial, expected_target='NB4+')
+                read_nor.assert_not_called()
+            message = str(failure.exception)
+            self.assertIn('No RAM agent was loaded', message)
+            self.assertIn(f'0x8000, {len(application)} bytes', message)
+            self.assertIn(f'Candidate application SHA-256 {hashlib.sha256(application).hexdigest()}', message)
+            saved, = Path(directory).glob('complete-before-agent-*/internal.bin')
+            self.assertEqual(saved.read_bytes(), image)
+            metadata = json.loads(saved.with_suffix('.bin.json').read_text())
+            self.assertIsNone(metadata['radio_variant'])
+            self.assertEqual(metadata['sha256'], hashlib.sha256(image).hexdigest())
+            self.assertFalse(output.exists())
+
     def test_discovery_skips_an_incomplete_reconnect_and_other_units(self):
         class Device:
             iProduct=1; iSerialNumber=2

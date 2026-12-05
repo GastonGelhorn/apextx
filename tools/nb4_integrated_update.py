@@ -30,7 +30,9 @@ COMPONENTS=('application','module','receiver','resources','audio')
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
 # Public hardware trial for both radio models in these releases.
-FACTORY_PREVIEW_VERSIONS = frozenset({'1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9'})
+FACTORY_PREVIEW_VERSIONS = frozenset({
+    '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
+})
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
 # a successful installation and byte-for-byte rollback on hardware.

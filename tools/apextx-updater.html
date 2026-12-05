@@ -637,6 +637,7 @@ en:{
  "wizardErrorSpace":"Not enough space on the radio. Leave out the voice pack or themes, or free up space first.",
  "wizardErrorIdentity":"The radio, a component or the backup changed. Read the versions and review the plan again.",
  "wizardErrorFirst":"A first installation is not available yet for this radio model.",
+ "wizardErrorUnknownFirmware":"The installed firmware has not been identified. See Details for the recovery check.",
  "wizardErrorResume":"Continue with the original package and backup, or restore the previous files.",
  "wizardErrorGeneric":"The step stopped. Check the connection and the component state, then try again.",
  "wizardTechnical":"Details",
@@ -898,6 +899,7 @@ es:{
  "wizardErrorSpace":"No hay espacio suficiente en la emisora. Deja fuera el paquete de voz o los temas, o libera espacio primero.",
  "wizardErrorIdentity":"La emisora, un componente o la copia han cambiado. Consulta las versiones y revisa el plan de nuevo.",
  "wizardErrorFirst":"La primera instalación todavía no está disponible para este modelo de emisora.",
+ "wizardErrorUnknownFirmware":"El firmware instalado aún no está identificado. Consulta Detalles para ver el resultado de la comprobación.",
  "wizardErrorResume":"Continúa con el paquete y la copia originales, o restaura los archivos anteriores.",
  "wizardErrorGeneric":"El paso se detuvo. Revisa la conexión y el estado del componente y vuelve a intentarlo.",
  "wizardTechnical":"Detalles",
@@ -1159,6 +1161,7 @@ de:{
  "wizardErrorSpace":"Nicht genug Platz auf dem Sender. Lass Sprachpaket oder Themen weg oder schaffe zuerst Platz.",
  "wizardErrorIdentity":"Sender, eine Komponente oder die Sicherung haben sich geändert. Lies die Versionen und prüfe den Plan erneut.",
  "wizardErrorFirst":"Eine Erstinstallation ist für dieses Sendermodell noch nicht verfügbar.",
+ "wizardErrorUnknownFirmware":"Die installierte Firmware wurde nicht erkannt. Das Prüfergebnis steht unter Details.",
  "wizardErrorResume":"Mach mit dem ursprünglichen Paket und der Sicherung weiter oder stelle die vorherigen Dateien wieder her.",
  "wizardErrorGeneric":"Der Schritt wurde angehalten. Prüfe Verbindung und Komponentenzustand und versuche es erneut.",
  "wizardTechnical":"Details",
@@ -1420,6 +1423,7 @@ cn:{
  "wizardErrorSpace":"遥控器空间不足。请不选语音包或主题，或先释放空间。",
  "wizardErrorIdentity":"遥控器、某个组件或备份已更改。请读取版本并重新检查计划。",
  "wizardErrorFirst":"此遥控器型号暂不支持首次安装。",
+ "wizardErrorUnknownFirmware":"无法识别已安装的固件。请查看详细信息中的检测结果。",
  "wizardErrorResume":"请使用原始发布包和备份继续，或恢复之前的文件。",
  "wizardErrorGeneric":"此步骤已停止。请检查连接和组件状态后重试。",
  "wizardTechnical":"详细信息",
@@ -1798,6 +1802,7 @@ async function send(url,f,extra={}){if(!f||running)return;localError=null;reques
  try{const r=await fetch(url,{method:'POST',headers:{'X-ApexTX-Token':token,...extra},body:f});const j=await r.json();if(!r.ok)throw Error(j.error);}
  catch(e){showError(e.message);running=false;}finally{requesting=false;render();}}
 function componentError(text){const d=T[lang],m=text||'';
+ if(m.startsWith('The installed image does not identify supported hardware.'))return d.wizardErrorUnknownFirmware;
  const mode=m.match(/transmitter in (update|rom|storage|maintenance) mode/);
  if(mode)return d.wizardErrorMode.replace('{mode}',{update:'ApexTX Update',rom:'ROM DFU',storage:'USB Storage',maintenance:d.maintenanceConnected}[mode[1]]);
  if(/not qualified|qualification/i.test(m))return d.wizardQualified;
