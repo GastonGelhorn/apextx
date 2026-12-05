@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Check the read-only RAM agent's link map and image before packaging it."""
+"""Check the RAM agents' link maps and images before packaging them."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,7 @@ import re
 import struct
 import subprocess
 from nb4_backup_agent import RAM, RAM_CAPACITY, validate_agent
+from nb4_nor_restore import RESTORE_CAPABILITIES, SUPPORTED_JEDEC, require_compatible_agent
 
 
 def verify_crt_returns(image, addresses):
@@ -85,11 +86,15 @@ def verify(elf, binary, nm, *, restore=False):
         raise ValueError('A storage programming driver was linked into the read-only backup agent.')
     if (b'APXNOR1\0' if restore else b'APXBKP3\0') not in image:
         raise ValueError('The backup agent must include the bounded-lifetime protocol.')
-    if not restore and 'NorRestoreCore' in symbols:
+    if restore:
+        for jedec in SUPPORTED_JEDEC:
+            require_compatible_agent(image, digest, jedec)
+    elif 'NorRestoreCore' in symbols or RESTORE_CAPABILITIES in image:
         raise ValueError('The external-storage writer must not enter the read-only agent.')
     return dict(format='apextx-nor-restore-agent-1' if restore else 'apextx-backup-agent-1', address=RAM, bytes=len(image), sha256=digest,
                 entry=entry, read_only=not restore, flash_write_driver=False, nor_write=restore, segments=loads,
                 agent_protocol=4 if restore else 3, power_key_exit=True, idle_timeout_ms=120000,
+                restore_jedec_ids=sorted(SUPPORTED_JEDEC) if restore else [],
                 complete_crt_returns=True,
                 shared_hal_time_base=True,
                 usb_callbacks_retained=True,

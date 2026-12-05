@@ -235,24 +235,25 @@ class BackupAgentTests(unittest.TestCase):
     def test_discovery_skips_an_incomplete_reconnect_and_other_units(self):
         class Device:
             iProduct=1; iSerialNumber=2
-            def __init__(self, serial, unreadable=False): self.serial=serial; self.unreadable=unreadable
+            def __init__(self, serial, error=None): self.serial=serial; self.error=error
             def __iter__(self):
                 class Config(list): bConfigurationValue=1
                 return iter([Config([SimpleNamespace(bInterfaceClass=0xfe,bInterfaceSubClass=1,
                     bInterfaceProtocol=2,iInterface=4,bInterfaceNumber=0,bAlternateSetting=0)])])
-        incomplete=Device('000000031234',True)
+        incomplete=Device('000000031234', ValueError('The device has no langid'))
+        binding=Device('000000031234', NotImplementedError('WinUSB is not bound yet'))
         other=Device('000000041234')
         selected=Device('000000031234')
         disposed=[]
         def string(dev,index):
-            if dev.unreadable: raise ValueError('The device has no langid')
+            if dev.error: raise dev.error
             return {1:agent.PRODUCT,2:dev.serial,4:agent.INTERFACE}[index]
-        core=SimpleNamespace(find=lambda **_:[incomplete,other,selected])
+        core=SimpleNamespace(find=lambda **_:[incomplete,binding,other,selected])
         util=SimpleNamespace(get_string=string,dispose_resources=disposed.append)
         with patch.object(agent,'usb_modules',return_value=(core,util,None)):
             result=agent.discover('000000031234')
         self.assertIs(result.device,selected)
-        self.assertEqual(disposed,[incomplete,other])
+        self.assertEqual(disposed,[incomplete,binding,other])
 
 
 if __name__ == '__main__': unittest.main()

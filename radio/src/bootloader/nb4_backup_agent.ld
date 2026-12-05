@@ -13,6 +13,7 @@ SECTIONS {
   .text : {
     _stext = .;
     *(.bootstrap) *(.text .text*) *(.rodata .rodata*) *(.eh_frame*)
+    KEEP(*(.nor_restore_caps))
     /* Both halves of the toolchain's startup/return sequences must survive
        --gc-sections, including the unreferenced crtn.o epilogues. */
     KEEP(*(.init)) KEEP(*(.fini))

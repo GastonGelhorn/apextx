@@ -14,14 +14,17 @@ import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import nb4_integrated_update as integrated
 from nb4_backup_agent import RAM,RAM_CAPACITY
+from nb4_nor_restore import RESTORE_CAPABILITIES
 from test_nb4_rom_flash import full_image
 from test_nb4_maintenance import inventory
 
 
-def make_package(root, hardware='nb4'):
+def make_package(root, hardware='nb4', *, winbond=False):
     root.mkdir(); files={'firmware.bin':full_image(hardware.encode()),'resources/THEMES/ApexTXDark/theme.yml':b'theme'}
     for name,kind,magic in (('backup','apextx-backup-agent-1',b'APXBKP3\0'),('nor-restore','apextx-nor-restore-agent-1',b'APXNOR1\0')):
         data=bytearray(512); struct.pack_into('<II',data,0,RAM+RAM_CAPACITY,RAM+0x101); data[64:72]=magic
+        if name == 'nor-restore' and winbond:
+            data[72:72+len(RESTORE_CAPABILITIES)] = RESTORE_CAPABILITIES
         files[f'recovery/nb4-{name}-agent.bin']=bytes(data)
         files[f'recovery/{name}-agent.json']=json.dumps(dict(format=kind,sha256=hashlib.sha256(data).hexdigest())).encode()
     model = {'nb4': 'NB4', 'nb4plus': 'NB4+'}[hardware]
@@ -88,7 +91,7 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.record['steps']['application']['state'],'recovery_required')
             write.assert_not_called()
 
-    def factory_backup(self, *, captured=True):
+    def factory_backup(self, *, captured=True, jedec=0xc84017):
         source = self.root / 'factory'
         source.mkdir()
         stock = b'STK\0' * (2097152 // 4)
@@ -104,7 +107,7 @@ class IntegratedTests(unittest.TestCase):
             files[name] = dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest())
         metadata = dict(format='apextx-full-unit-backup-1', raw_nor=True, target=model, files=files,
                         identity=dict(serial='000000000001', uid=[0, 0x10000, 0], mcu=0x10016419,
-                                      jedec=0xc84017, nor_bytes=len(nor), internal_bytes=len(stock)))
+                                      jedec=jedec, nor_bytes=len(nor), internal_bytes=len(stock)))
         (source / 'backup.json').write_text(json.dumps(metadata))
         self.plan.attach_backup(source, captured=captured)
         self.plan.approve()
@@ -140,11 +143,36 @@ class IntegratedTests(unittest.TestCase):
                 write.assert_called_once()
                 self.assertEqual(self.plan.record['steps']['application']['state'], 'verifying')
 
+    def test_winbond_factory_flow_requires_new_package_before_install_or_restore(self):
+        source = self.factory_backup(jedec=0xef4017)
+        with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})), \
+                patch.object(integrated, 'probe', return_value=self.rom), \
+                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as verify, \
+                patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
+                patch.object(integrated.nb4_rom_flash, 'run_install') as write, \
+                patch('nb4_nor_restore.run') as restore:
+            for operation in (self.plan.application, self.plan.restore_factory):
+                with self.assertRaisesRegex(RuntimeError, 'Winbond.*newer complete ApexTX package'):
+                    operation(lambda *_: None)
+            verify.assert_not_called()
+            read.assert_not_called()
+            write.assert_not_called()
+            restore.assert_not_called()
+
+            package = make_package(self.root/'winbond-package', winbond=True)
+            plan = integrated.IntegratedUpdate.create(package, self.rom['serial'], 1, self.root/'winbond-session')
+            plan.attach_backup(source, captured=True)
+            plan.approve()
+            read.side_effect = lambda path, *_: path.write_bytes((source/'internal.bin').read_bytes())
+            plan.application(lambda *_: None)
+            verify.assert_called_once_with(self.rom['serial'], [0, 0x10000, 0])
+            write.assert_called_once()
+
     def test_factory_restore_journals_nor_first_and_never_completes_on_unverified_readback(self):
         from nb4_flasher_session import FlasherSession
-        plus = make_package(self.root / 'plus-package', 'nb4plus')
+        plus = make_package(self.root / 'plus-package', 'nb4plus', winbond=True)
         self.plan = integrated.IntegratedUpdate.create(plus, '000000000001', 2, self.root / 'plus-session')
-        factory = self.factory_backup(captured=False)
+        factory = self.factory_backup(captured=False, jedec=0xef4017)
         events = []
         active = 'apextx'
         config = {'apextx': b'A', 'flysky': b'F'}
