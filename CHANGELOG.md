@@ -21,6 +21,12 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.12] - 2026-12-05
+
+- Fix installation and restoration on radios whose ROM DFU refuses the UID
+  address. When the read is explicitly refused, compare the live ROM USB serial
+  with the serial derived from the verified backup's UID.
+
 ## [Flasher 1.4.0-alpha.11] - 2026-12-05
 
 - Retry RAM agent discovery on Windows while WinUSB binds (Semtex, PR #56).
@@ -236,6 +242,7 @@ First public build for the original FlySky Noble NB4.
 - Build, validation, packaging, compatibility and installation documentation.
 
 [Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.12...HEAD
+[Flasher 1.4.0-alpha.12]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.12
 [Flasher 1.4.0-alpha.11]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.11
 [0.1.0-alpha.12]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.11...v0.1.0-alpha.12
 [0.1.0-alpha.10]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.9...v0.1.0-alpha.10

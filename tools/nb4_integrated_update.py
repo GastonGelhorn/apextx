@@ -33,7 +33,7 @@ FIRST_INSTALL_QUALIFIED=frozenset()
 # Public hardware trial for both radio models in these releases.
 FACTORY_PREVIEW_VERSIONS = frozenset({
     '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
-    '1.4.0-alpha.11',
+    '1.4.0-alpha.11', '1.4.0-alpha.12',
 })
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
