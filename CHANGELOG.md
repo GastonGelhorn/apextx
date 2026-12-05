@@ -21,6 +21,17 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [0.1.0-alpha.11] - 2026-12-05
+
+- Fixed USB Serial and ApexTX Flasher mode on Windows for Noble NB4 and
+  NB4+. Flasher 1.4.0-alpha.7 (build 14007) detects the Maintenance port
+  through the Windows device inventory and can read installed components.
+- Lua scripts can feed laps from an external timing gate into the radio's
+  native timing and history. Pause and finish include laps already queued by
+  the script. The radio suppresses its own lap feedback in external mode.
+- The FlySky first-install and restore trial remains available on compatible
+  Noble NB4 and NB4+ units.
+
 ## [0.1.0-alpha.10] - 2026-12-03
 
 - ApexTX Flasher 1.4.0-alpha.6 (build 14006) adds a hardware trial for

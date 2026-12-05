@@ -115,9 +115,9 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.6 opens **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.7 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
-ApexTX 0.1.0-alpha.10. The switch uses ROM DFU and the bundled RAM agents.
+ApexTX 0.1.0-alpha.11. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
 if the radio does not appear.
 

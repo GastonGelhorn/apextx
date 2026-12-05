@@ -270,13 +270,17 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - **Noble NB4 and NB4+ hardware trial.** Flasher 1.4.0-alpha.6 can
-            install ApexTX from supported FlySky firmware and restore it from a
-            verified backup of the same radio. Open **Install or recover >
-            Switch between FlySky and ApexTX** and use the complete package for
-            your model.
-          - When switching systems, the Flasher saves separate FlySky and
-            ApexTX snapshots and verifies both memories before startup.
+          - **Windows USB.** Fixed USB Serial and ApexTX Flasher mode on Noble
+            NB4 and NB4+. Use this firmware with Flasher 1.4.0-alpha.7.
+            [Serial fix](https://github.com/GastonGelhorn/apextx/pull/47) ·
+            [Flasher fix](https://github.com/GastonGelhorn/apextx/pull/48)
+          - **External lap timing.** Lua scripts can feed timing-gate results
+            into the radio's native race display and history. Pausing or
+            finishing includes laps already queued by the script.
+            [Lua timing](https://github.com/GastonGelhorn/apextx/pull/49)
+          - **FlySky hardware trial.** The Flasher continues to support first
+            installation and restoration on compatible Noble NB4 and NB4+
+            units, with separate verified backups for FlySky and ApexTX.
 
           [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
           Keep the memory images private. Record the FlySky version before and
