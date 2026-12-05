@@ -124,12 +124,17 @@ if the radio does not appear.
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
    it on, then connect a USB data cable. In **Install or recover**, open
-   **Switch between FlySky and ApexTX** and select your model. Download a
-   complete package or open one already on the computer.
-2. Select **Create complete backup**. The Flasher identifies supported stock
-   firmware from its application fingerprint before loading the model's RAM
-   agent. It reads and independently verifies 2 MiB of internal flash and
-   8 MiB of external NOR. Copy the entire backup folder to a second location.
+   **Switch between FlySky and ApexTX**, select your model and choose
+   **Download package and create backup**. The Flasher verifies the matching
+   release package and starts the backup. If you have the ZIP or TAR.GZ on
+   your computer, open it and choose **Create complete backup** instead.
+   Flasher 1.4.0-alpha.7 uses the separate download and backup buttons in
+   **Components**.
+2. Wait for the complete backup to be verified. The Flasher identifies
+   supported stock firmware from its application fingerprint before loading
+   the model's RAM agent. It reads and independently verifies 2 MiB of
+   internal flash and 8 MiB of external NOR. Copy the backup folder to a
+   second location.
    The backup contains private calibration, configuration and model data.
 3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
    writing, the Flasher checks the full MCU UID and compares the installed

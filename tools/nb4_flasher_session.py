@@ -228,7 +228,7 @@ class FlasherSession:
                     for step in plan.record['steps'].values())):
             raise UpdateError('Finish or recover the existing component plan before replacing it.')
 
-    def prepare_components(self,data,expected_serial=None,expected_target=None):
+    def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False):
         from pathlib import Path
         import tempfile,uuid
         from nb4_integrated_update import IntegratedUpdate,unpack_package,Package
@@ -238,6 +238,8 @@ class FlasherSession:
                 if not device.get('serial') or device.get('state') not in ('normal','ready','recovery'):
                     raise UpdateError('Connect only the transmitter you want to prepare.')
                 if device['serial']!=expected_serial: raise UpdateError('The selected transmitter changed before package preparation.')
+                if create_backup and (device['state']!='recovery' or expected_target not in (1,2)):
+                    raise UpdateError('Select the model of the radio currently in ROM DFU.')
                 self.require_replaceable_components()
                 with tempfile.TemporaryDirectory(prefix='apextx-components-') as folder:
                     package=unpack_package(data,Path(folder)/'package')
@@ -248,11 +250,16 @@ class FlasherSession:
                         Path.home()/'ApexTX-updates'/device['serial']/uuid.uuid4().hex)
                 with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
                 self.remember_components()
-                self.progress('Complete package verified and prepared offline. Review components and create the recovery backup.',100)
+                if create_backup:
+                    self.progress('Backing up both radio memories.',8)
+                    plan.backup(lambda message,percent: self.progress(message,8+percent*92//100))
+                    with self.lock: self.integrated_view=plan.snapshot()
+                else:
+                    self.progress('Complete package verified and prepared offline. Review components and create the recovery backup.',100)
         except Exception as error: self.finish(error)
         else: self.finish()
 
-    def download_components(self,device,offer,rom_target=None):
+    def download_components(self,device,offer,rom_target=None,create_backup=False):
         try:
             if rom_target is not None:
                 offer = self.client.latest(rom_target, self.preview)
@@ -266,7 +273,8 @@ class FlasherSession:
                 if ((current.get('serial'), current.get('target')) != (device['serial'], device.get('target')) or
                         (rom_target is not None and current.get('state') != 'recovery')):
                     raise UpdateError('The selected transmitter changed while downloading.')
-                self.prepare_components(data,device['serial'],rom_target or device.get('target'))
+                self.prepare_components(data,device['serial'],rom_target or device.get('target'),
+                                        create_backup=create_backup)
         except Exception as error: self.finish(error)
 
     def download_component_audio(self,device,offer,identifier,language):

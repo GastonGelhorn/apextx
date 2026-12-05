@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import shutil
 import struct
 import sys
 import tempfile
@@ -332,6 +333,64 @@ class IntegratedTests(unittest.TestCase):
         client.download_asset.reset_mock()
         session.begin('components'); session.download_component_audio(self.device,offer,'changed-plan','es')
         client.download_asset.assert_not_called()
+
+    def test_guided_rom_download_backs_up_only_the_selected_radio_and_saves_the_plan(self):
+        import nb4_flasher_session as flasher
+
+        plus = make_package(self.root / 'plus-package', 'nb4plus')
+        serial = self.plan.record['serial']
+        self.plan = integrated.IntegratedUpdate.create(plus, serial, 2, self.root / 'fixture-plan')
+        factory = self.factory_backup()
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, 'w') as archive:
+            for path in plus.rglob('*'):
+                if path.is_file():
+                    archive.write(path, path.relative_to(plus))
+        rom = dict(state='recovery', serial=serial, target=None)
+        offer = dict(package_asset={'name': 'apextx-nb4plus.zip'})
+
+        for scenario in ('complete', 'swapped', 'wrong-model', 'interrupted', 'prepare-only'):
+            with self.subTest(scenario=scenario):
+                client = Mock()
+                client.latest.return_value = offer
+                client.download_asset.return_value = output.getvalue()
+                session = flasher.FlasherSession(client)
+                session.device = rom
+                session.begin('components')
+                connected = dict(rom, serial='000000000002') if scenario == 'swapped' else rom
+                selected_model = 1 if scenario == 'wrong-model' else 2
+                has_plan = scenario not in ('swapped', 'wrong-model')
+
+                def capture(agent, digest, path, selected_serial, progress, *, expected_target):
+                    self.assertTrue(session.snapshot()['running'])
+                    self.assertEqual((selected_serial, expected_target), (serial, 'NB4+'))
+                    self.assertEqual(hashlib.sha256(agent.read_bytes()).hexdigest(), digest)
+                    if scenario == 'interrupted':
+                        raise RuntimeError('USB disconnected while reading NOR')
+                    shutil.copytree(factory, path)
+                    progress('Complete firmware and NOR backup verified.', 100)
+
+                with patch.object(flasher, 'probe', return_value=connected), \
+                        patch.object(integrated, 'probe', return_value=connected), \
+                        patch.object(Path, 'home', return_value=self.root), \
+                        patch.object(integrated, 'full_backup', side_effect=capture) as backup, \
+                        patch.object(integrated.IntegratedUpdate, 'application') as install:
+                    session.download_components(rom, None, selected_model, create_backup=scenario != 'prepare-only')
+                    if has_plan:
+                        reopened = flasher.FlasherSession()
+                        reopened.resume_components()
+                        self.assertEqual(reopened.integrated_view, session.integrated_view)
+                    install.assert_not_called()
+
+                client.latest.assert_called_once_with(selected_model, True)
+                self.assertFalse(session.status['running'])
+                self.assertEqual(session.status['error'], scenario in ('swapped', 'wrong-model', 'interrupted'))
+                if not has_plan:
+                    self.assertIsNone(session.integrated)
+                else:
+                    self.assertFalse(session.integrated_view['approved'])
+                    self.assertEqual(bool(session.integrated_view.get('factory_backup_captured')), scenario == 'complete')
+                self.assertEqual(backup.call_count, int(scenario in ('complete', 'interrupted')))
 
     def test_bootloader_is_read_in_update_mode_and_incomplete_session_blocks_app_restart(self):
         from nb4_flasher_session import FlasherSession
