@@ -160,6 +160,29 @@ if the radio does not appear.
    the last ApexTX state. The original factory backup remains available on
    the computer. Every new snapshot gets its own directory.
 
+If restoration stops after changing the NOR, keep the radio in ROM DFU and
+keep both verified backups. A normal ApexTX boot can initialize flash
+translation tables before it offers to create a filesystem. Resume the
+original plan and allow the Flasher to verify both memories before booting.
+
+For bench recovery with a newer RAM agent, close the Flasher and use the
+saved plan directory and a verified, extracted diagnostic package for the
+same model. The command keeps the original destination, backups, and
+restoration receipts. If prompted to reconnect in ROM DFU after verifying
+the NOR, reconnect without booting normally and repeat the same command.
+
+```text
+python tools/apextx-components.py --session PATH_TO_PLAN --action approve --confirm-unit ROM_SERIAL
+python tools/apextx-components.py --session PATH_TO_PLAN --action restore-factory --recovery-package PATH_TO_PACKAGE --confirm-unit ROM_SERIAL
+```
+
+Use `restore-apextx` when the saved destination is ApexTX.
+
+An extended restore agent includes `agent_reset_flags` in its new
+`restore.json` receipt. The flags describe what the MCU reported at agent
+entry and can help diagnose a reset. Keep the memory images private when
+sharing diagnostic information.
+
 Each snapshot contains the firmware, models, model IDs, calibration, themes,
 audio and other settings stored in the radio's internal flash and external NOR.
 The switch leaves the RF module and receivers alone. Information changed in those

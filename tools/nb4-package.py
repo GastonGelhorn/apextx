@@ -146,6 +146,8 @@ def create(args):
         "tools/nb4-install-audio.py": ROOT / "tools/nb4-install-audio.py",
         "tools/nb4_audio_install.py": ROOT / "tools/nb4_audio_install.py",
         "tools/nb4_storage_backup.py": ROOT / "tools/nb4_storage_backup.py",
+        "tools/flasher_app_update.py": ROOT / "tools/flasher_app_update.py",
+        "FLASHER_VERSION": ROOT / "FLASHER_VERSION",
         "VALIDATION.md": ROOT / "docs/nb4/VALIDATION.md",
         "RELEASE.md": ROOT / "docs/nb4/RELEASE.md",
         "CHANGELOG.md": ROOT / "CHANGELOG.md",

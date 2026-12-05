@@ -15,17 +15,19 @@ import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import nb4_integrated_update as integrated
 from nb4_backup_agent import RAM,RAM_CAPACITY
-from nb4_nor_restore import RESTORE_CAPABILITIES
+from nb4_nor_restore import RESTORE_CAPABILITIES, RESTORE_EXTENSION
 from test_nb4_rom_flash import full_image, listing
 from test_nb4_maintenance import inventory
 
 
-def make_package(root, hardware='nb4', *, winbond=False):
+def make_package(root, hardware='nb4', *, winbond=False, diagnostic=False):
     root.mkdir(); files={'firmware.bin':full_image(hardware.encode()),'resources/THEMES/ApexTXDark/theme.yml':b'theme'}
     for name,kind,magic in (('backup','apextx-backup-agent-1',b'APXBKP3\0'),('nor-restore','apextx-nor-restore-agent-1',b'APXNOR1\0')):
         data=bytearray(512); struct.pack_into('<II',data,0,RAM+RAM_CAPACITY,RAM+0x101); data[64:72]=magic
         if name == 'nor-restore' and winbond:
             data[72:72+len(RESTORE_CAPABILITIES)] = RESTORE_CAPABILITIES
+        if name == 'nor-restore' and diagnostic:
+            data[100:100+len(RESTORE_EXTENSION)] = RESTORE_EXTENSION
         files[f'recovery/nb4-{name}-agent.bin']=bytes(data)
         files[f'recovery/{name}-agent.json']=json.dumps(dict(format=kind,sha256=hashlib.sha256(data).hexdigest())).encode()
     model = {'nb4': 'NB4', 'nb4plus': 'NB4+'}[hardware]
@@ -182,6 +184,8 @@ class IntegratedTests(unittest.TestCase):
         from nb4_flasher_session import FlasherSession
         plus = make_package(self.root / 'plus-package', 'nb4plus', winbond=True)
         self.plan = integrated.IntegratedUpdate.create(plus, '000000000001', 2, self.root / 'plus-session')
+        replacement = integrated.Package(make_package(self.root/'new-package', 'nb4plus',
+                                                      winbond=True, diagnostic=True))
         factory = self.factory_backup(captured=False, jedec=0xef4017)
         events = []
         active = 'apextx'
@@ -224,17 +228,21 @@ class IntegratedTests(unittest.TestCase):
                 patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
                 patch.object(integrated, 'full_backup', side_effect=capture), \
-                patch('nb4_nor_restore.run', side_effect=restore_nor), \
+                patch('nb4_nor_restore.run', side_effect=restore_nor) as writer, \
                 patch.object(integrated.nb4_rom_flash, 'restore_internal_backup', side_effect=restore_internal), \
                 patch.object(integrated, 'verify_restored_unit', side_effect=OSError('disconnected')) as check:
             self.assertTrue(self.plan.snapshot()['factory_preview'])
             self.assertFalse(self.plan.snapshot()['factory_qualified'])
+            with self.assertRaisesRegex(RuntimeError, 'continue a saved restoration'):
+                self.plan.restore_factory(lambda *_: None, recovery_package=replacement)
             self.plan.restore_factory(lambda *_: None)
             self.assertEqual(events, ['backup'])
             self.assertEqual(self.plan.outcome(), 'recovery_required')
             self.assertEqual(self.plan.record['factory_restoration']['state'], 'reconnect_for_nor')
             with self.assertRaisesRegex(RuntimeError, 'in-progress restore'):
                 self.plan.restore_factory(lambda *_: None, destination='apextx')
+            with self.assertRaisesRegex(RuntimeError, 'another transmitter model'):
+                self.plan.restore_factory(lambda *_: None, recovery_package=integrated.Package(self.source))
             self.plan.restore_factory(lambda *_: None)
             self.assertEqual(events, ['backup', 'nor'])
             self.plan = integrated.IntegratedUpdate.load(self.plan.root)
@@ -250,7 +258,12 @@ class IntegratedTests(unittest.TestCase):
             self.assertFalse(self.plan.record['approved'])
             self.plan.approve()
             check.side_effect = verify
-            self.plan.restore_factory(lambda *_: None)
+            self.plan.restore_factory(lambda *_: None, recovery_package=replacement)
+            args, kwargs = writer.call_args
+            agent = 'recovery/nb4-nor-restore-agent.bin'
+            self.assertEqual(args[:2], (replacement.root/agent, replacement.manifest['files'][agent]['sha256']))
+            self.assertEqual(Path(args[2]), factory.resolve())
+            self.assertIsNone(kwargs['expected_source'])
             self.plan.restore_factory(lambda *_: None)
             self.assertEqual(events, ['backup', 'nor', 'internal', 'nor', 'internal', 'verify'])
             self.assertEqual(self.plan.outcome(), 'factory_restored')

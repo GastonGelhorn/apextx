@@ -2,6 +2,7 @@
 #include "gtests.h"
 #if defined(RADIO_NB4)
 #include "bootloader/nb4_nor_restore_core.h"
+#include <algorithm>
 #include <array>
 #include <vector>
 using namespace nb4;
@@ -14,7 +15,7 @@ struct Nor {
     [](void* p, uint32_t at, uint8_t* out, size_t n) {
       auto& m = *static_cast<Nor*>(p);
       if (at > m.bytes.size() || n > m.bytes.size() - at) return false;
-      memcpy(out, m.bytes.data() + at, n); if (m.corrupt && m.programs) out[0] ^= 1; return true;
+      memcpy(out, m.bytes.data() + at, n); if (m.corrupt && m.erases) out[0] ^= 1; return true;
     }, [](void* p, uint32_t at) {
       auto& m = *static_cast<Nor*>(p); ++m.erases;
       if (at % 4096 || at > m.bytes.size() - 4096) return false;
@@ -51,6 +52,50 @@ TEST(Nb4NorRestore, CompleteReadbackAndFullHashAreRequired) {
   for (unsigned i=0;i<2048;++i) { sector(core,i,expected.data()+i*4096); drain(core,nor); }
   EXPECT_EQ(core.phase(),NorRestorePhase::Complete); EXPECT_EQ(core.completed(),2048u);
   EXPECT_EQ(core.changed(),1u); EXPECT_EQ(nor.erases,1u); EXPECT_EQ(nor.programs,16u); EXPECT_EQ(nor.bytes,expected);
+}
+TEST(Nb4NorRestore, ErasedSectorsAndPagesNeedNoProgramCommand) {
+  Nor nor;
+  NorRestoreCore core;
+  std::array<uint8_t,4096> erased;
+  erased.fill(0xff);
+  std::array<uint8_t,4096> mixed = erased;
+  mixed[256] = 0x35;
+  const auto erasedHash = sha(erased.data(),erased.size());
+  ASSERT_TRUE(core.arm(erasedHash.data()));
+  ASSERT_TRUE(core.begin(0,erasedHash.data(),true));
+  EXPECT_FALSE(core.append(0,erased.data(),erased.size()));
+  ASSERT_TRUE(core.commit());
+  drain(core,nor);
+  EXPECT_EQ(core.completed(),1u);
+  EXPECT_EQ(nor.erases,1u);
+  EXPECT_EQ(nor.programs,0u);
+  EXPECT_TRUE(std::equal(erased.begin(),erased.end(),nor.bytes.begin()));
+  sector(core,1,mixed.data());
+  drain(core,nor);
+  EXPECT_EQ(core.completed(),2u);
+  EXPECT_EQ(nor.erases,2u);
+  EXPECT_EQ(nor.programs,1u);
+  EXPECT_TRUE(std::equal(mixed.begin(),mixed.end(),nor.bytes.begin()+4096));
+}
+TEST(Nb4NorRestore, CompactEraseStillRequiresThePayloadHashAndReadback) {
+  std::array<uint8_t,4096> erased;
+  erased.fill(0xff);
+  auto hash = sha(erased.data(),erased.size());
+  for (bool validHash : {false,true}) {
+    Nor nor;
+    NorRestoreCore core;
+    ASSERT_TRUE(core.arm(hash.data()));
+    auto incoming = hash;
+    if (!validHash) incoming[0] ^= 1;
+    ASSERT_TRUE(core.begin(0,incoming.data(),true));
+    EXPECT_EQ(core.commit(),validHash);
+    nor.corrupt = true;
+    drain(core,nor);
+    EXPECT_EQ(core.error(),validHash ? NorRestoreError::Readback : NorRestoreError::InputHash);
+    EXPECT_EQ(core.completed(),0u);
+    EXPECT_EQ(nor.erases,validHash ? 1u : 0u);
+    EXPECT_EQ(nor.programs,0u);
+  }
 }
 TEST(Nb4NorRestore, BusyTimeoutAndBadReadbackStopFurtherSectors) {
   for (bool corrupt : {false,true}) {

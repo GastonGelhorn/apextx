@@ -410,14 +410,15 @@ class IntegratedUpdate:
             self.record['steps']['application']=dict(state='recovery_required',reason='Inspect Update/ROM DFU and verify the application before retrying.'); raise
         finally: self.save()
 
-    def require_factory_backup(self, metadata):
+    def require_factory_backup(self, metadata, *, recovery_package=None):
         if not self.record.get('first_installation') or not self.record.get('backup_sha256'):
             raise UpdateError('Attach and review the complete factory backup before starting.')
         if not (self.factory_qualified() or self.factory_preview()):
             raise UpdateError('Factory installation and restoration are awaiting physical validation for this transmitter model.')
         agent = 'recovery/nb4-nor-restore-agent.bin'
-        require_compatible_agent((self.package.root / agent).read_bytes(),
-                                 self.package.manifest['files'][agent]['sha256'],
+        package = recovery_package or self.package
+        require_compatible_agent((package.root / agent).read_bytes(),
+                                 package.manifest['files'][agent]['sha256'],
                                  metadata['identity']['jedec'])
         try:
             update_package((Path(self.record['backup']) / 'internal.bin').read_bytes())
@@ -439,13 +440,19 @@ class IntegratedUpdate:
             if file_hash(current) != metadata['files']['internal.bin']['sha256']:
                 raise UpdateError('The installed FlySky firmware differs from the factory backup. Nothing was written.')
 
-    def restore_factory(self, progress, *, destination='flysky'):
+    def restore_factory(self, progress, *, destination='flysky', recovery_package=None):
         """Preserve the outgoing system before restoring the selected system."""
         from nb4_nor_restore import run, SourceChanged
         if destination not in ('flysky', 'apextx'):
             raise UpdateError('Choose FlySky or ApexTX to restore.')
+        if recovery_package is not None:
+            if not self.factory_restore_pending():
+                raise UpdateError('Use the replacement package only to continue a saved restoration.')
+            if recovery_package.target != self.package.target:
+                raise UpdateError('The replacement package is for another transmitter model.')
+        package = recovery_package or self.package
         factory = self.require_approval()
-        self.require_factory_backup(factory)
+        self.require_factory_backup(factory, recovery_package=package)
         self.device('rom')
         serial = self.record['serial']
         nb4_rom_flash.verify_rom_identity(serial, factory['identity']['uid'])
@@ -490,8 +497,8 @@ class IntegratedUpdate:
                     backup, lambda message, percent: progress(message, percent // 2),
                     serial, confirmed=True, stay_in_dfu=True, backup_sha256=original_digest)
                 verify_restored_unit(
-                    self.package.root / 'recovery/nb4-backup-agent.bin',
-                    self.package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256'],
+                    package.root / 'recovery/nb4-backup-agent.bin',
+                    package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256'],
                     backup, serial, lambda message, percent: progress(message, 50 + percent // 2),
                     backup_sha256=original_digest)
                 self.verify_system_snapshot(target_snapshot, factory, destination)
@@ -515,8 +522,8 @@ class IntegratedUpdate:
                                                    nor_may_have_changed=may_have_written)
         self.save()
         try:
-            result = run(self.package.root / 'recovery/nb4-nor-restore-agent.bin',
-                         self.package.manifest['files']['recovery/nb4-nor-restore-agent.bin']['sha256'],
+            result = run(package.root / 'recovery/nb4-nor-restore-agent.bin',
+                         package.manifest['files']['recovery/nb4-nor-restore-agent.bin']['sha256'],
                          backup, operation, serial, confirmed=True, progress=progress,
                          backup_sha256=original_digest, expected_source=preimage)
             if not result.get('readback_verified') or result['backup_sha256'] != original_digest:

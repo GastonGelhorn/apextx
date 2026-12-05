@@ -15,7 +15,10 @@ from nb4_rom_flash import RomFlashError, discover_rom_dfu
 PRODUCT = 'ApexTX NOR Restore Agent'
 INTERFACE = '@ApexTX NOR Restore /0x92000000/001*016Kg'
 SECTOR = 4096
+ERASED_SECTOR = b'\xff' * SECTOR
 STATUS = struct.Struct('<IIII16s')
+DIAGNOSTICS = struct.Struct('<8sI')
+RESTORE_EXTENSION = b'APXNRDX1'
 GIGADEVICE_GD25Q64 = 0xc84017
 WINBOND_W25Q64 = 0xef4017
 SUPPORTED_JEDEC = frozenset({GIGADEVICE_GD25Q64, WINBOND_W25Q64})
@@ -64,7 +67,7 @@ class SourceChanged(RomFlashError):
 
 def restore_connected(transport, backup, directory, *, confirmed=False,
                       progress=lambda *_: None, clock=time.monotonic, pause=time.sleep,
-                      backup_sha256=None, expected_source=None):
+                      backup_sha256=None, expected_source=None, extended=False):
     if not confirmed:
         raise RomFlashError('Confirm the exact unit and complete external-storage replacement first.')
     backup = Path(backup)
@@ -76,6 +79,12 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
     serial = metadata['identity']['serial']
     current = read_info(transport, serial, restore=True)
     identity_matches(current, metadata['identity'])
+    reset_flags = None
+    if extended:
+        raw = transport.read(0x91000030, DIAGNOSTICS.size)
+        if len(raw) != DIAGNOSTICS.size or raw[:8] != RESTORE_EXTENSION:
+            raise RomFlashError('The NOR restore agent diagnostics did not match the loaded agent.')
+        _, reset_flags = DIAGNOSTICS.unpack(raw)
     if expected_source is not None:
         identity_matches(current, expected_source['identity'])
         progress('Checking the saved state of the radio before writing', 0)
@@ -90,6 +99,8 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
                   backup=str(backup.resolve()),
                   backup_sha256=backup_sha256 or hashlib.sha256((backup/'backup.json').read_bytes()).hexdigest(),
                   nonce=nonce.hex(), state='arming', write_started=False, completed=0, changed=0)
+    if reset_flags is not None:
+        record['agent_reset_flags'] = f'0x{reset_flags:08x}'
     receipt = directory/'restore.json'
     save_json(receipt, record)
     try:
@@ -103,12 +114,15 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
                 block = stream.read(SECTOR)
                 if len(block) != SECTOR:
                     raise RomFlashError('The verified backup changed during restoration.')
-                send(transport, 0x92000100, struct.pack('<8s16sI32s', b'APXBLK1', nonce,
+                erased = block == ERASED_SECTOR
+                compact = extended and erased
+                send(transport, 0x92000100, struct.pack('<8s16sI32s', b'APXFFR1' if compact else b'APXBLK1', nonce,
                                                       index, hashlib.sha256(block).digest()))
-                send(transport, 0x92001000, block)
+                if not compact:
+                    send(transport, 0x92001000, block)
                 # A lost COMMIT response can mean an erase already began.
                 # Record that intent first; never blindly replay COMMIT.
-                record.update(state='restoring', write_started=True)
+                record.update(state='restoring', write_started=True, sector=index, target_erased=erased)
                 save_json(receipt, record)
                 send(transport, 0x92000180, struct.pack('<8s16s', b'APXCMT1', nonce))
                 deadline = clock() + 8
@@ -116,7 +130,9 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
                     phase, completed, changed = status(transport, nonce)
                     if phase in (1, 7) and completed == index + 1:
                         break
-                    if completed != index or clock() >= deadline:
+                    # The USB IRQ can read the incremented counter just before
+                    # the main loop publishes Ready or Complete for this sector.
+                    if completed not in (index, index + 1) or clock() >= deadline:
                         raise RomFlashError('The restore sector was not independently verified. Restart from ROM DFU; do not assume it completed.')
                     pause(.01)
                 record.update(completed=completed, changed=changed)
@@ -138,8 +154,9 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
         save_json(receipt,record)
         progress('Complete external storage restored and independently verified',100)
         return record
-    except Exception:
+    except Exception as error:
         record['state'] = 'recovery_required' if record['write_started'] else 'failed_before_write'
+        record['error'] = str(error)
         save_json(receipt,record)
         raise
 
@@ -168,7 +185,8 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
     transport = AgentTransport(selected)
     try:
         return restore_connected(transport, backup, directory, confirmed=True, progress=progress,
-                                 backup_sha256=backup_sha256, expected_source=expected_source)
+                                 backup_sha256=backup_sha256, expected_source=expected_source,
+                                 extended=RESTORE_EXTENSION in image)
     finally:
         try: transport.exit()
         except (OSError,RuntimeError): pass

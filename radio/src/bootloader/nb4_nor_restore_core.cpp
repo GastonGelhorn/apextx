@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "nb4_nor_restore_core.h"
+#include <algorithm>
 #include <string.h>
-#include <new>
 namespace nb4 {
 bool NorRestoreCore::arm(const uint8_t hash[32]) {
   if (phase() != NorRestorePhase::Unarmed || !hash) return false;
@@ -11,10 +11,14 @@ bool NorRestoreCore::arm(const uint8_t hash[32]) {
   phase_ = NorRestorePhase::Ready;
   return true;
 }
-bool NorRestoreCore::begin(uint32_t index, const uint8_t hash[32]) {
+bool NorRestoreCore::begin(uint32_t index, const uint8_t hash[32], bool erased) {
   if (phase() != NorRestorePhase::Ready || index != completed_ ||
       index >= capacity / sectorSize || !hash) return false;
   memcpy(blockHash_, hash, 32); received_ = 0;
+  if (erased) {
+    memset(data_, 0xff, sizeof(data_));
+    received_ = sizeof(data_);
+  }
   phase_ = NorRestorePhase::Receiving;
   return true;
 }
@@ -43,7 +47,9 @@ void NorRestoreCore::completeSector() {
 }
 void NorRestoreCore::service(uint32_t now, const NorRestoreIo& io) {
   const auto state = phase();
-  if (!working()) return;
+  // COMMIT can arrive in the USB IRQ. Use a single phase snapshot so a
+  // newly committed sector begins with Checking on the next service call.
+  if (!workingPhase(state)) return;
   const uint32_t base = completed_ * sectorSize;
   if (state == NorRestorePhase::Checking || state == NorRestorePhase::Verifying) {
     uint8_t check[512];
@@ -72,9 +78,14 @@ void NorRestoreCore::service(uint32_t now, const NorRestoreIo& io) {
     if (state == NorRestorePhase::Erasing) offset_ = 0;
     else offset_ += pageSize;
     waiting_ = false;
-    if (offset_ == sectorSize) {
-      offset_ = 0; matches_ = true; phase_ = NorRestorePhase::Verifying; return;
-    }
+  }
+  // Erasing already gives these pages their target contents. Readback below
+  // still verifies every byte, including pages that need no program command.
+  while (offset_ < sectorSize &&
+         std::all_of(data_ + offset_, data_ + offset_ + pageSize, [](uint8_t b) { return b == 0xff; }))
+    offset_ += pageSize;
+  if (offset_ == sectorSize) {
+    offset_ = 0; matches_ = true; phase_ = NorRestorePhase::Verifying; return;
   }
   if (!io.program(io.context, base + offset_, data_ + offset_, pageSize)) {
     fail(NorRestoreError::Io); return;

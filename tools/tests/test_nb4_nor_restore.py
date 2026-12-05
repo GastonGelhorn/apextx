@@ -14,10 +14,11 @@ from test_nb4_rom_flash import full_image
 
 
 class Port:
-    def __init__(self,wrong=False,lost_commit=False,*,jedec=0xc84017):
+    def __init__(self,wrong=False,lost_commit=False,*,jedec=0xc84017, transitional_status=False):
         self.commands=[]; self.nonce=bytes(16); self.completed=0; self.changed=0
         self.wrong=wrong; self.lost_commit=lost_commit
         self.jedec=jedec
+        self.transitional_status=transitional_status
         self.nor=bytearray(b'\x33'*8388608)
         self.internal=full_image()
     def address(self,address): self.at=address
@@ -28,6 +29,9 @@ class Port:
             self.nonce=data[-16:]
         elif self.at==0x92000100:
             assert struct.unpack_from('<I',data,24)[0]==self.completed
+            if data[:8] == b'APXFFR1\0':
+                self.block = restore.ERASED_SECTOR
+                assert hashlib.sha256(self.block).digest() == data[28:]
         elif self.at==0x92001000:
             self.block=data
         elif self.at==0x92000180:
@@ -40,7 +44,12 @@ class Port:
         if address==0x91000000:
             return struct.pack('<8s10I',b'APXNOR1',4,0x10016419,1,0x12340000,3 if self.wrong else 2,
                                self.jedec,8388608,2097152,0,0)
+        if address==0x91000030:
+            return restore.DIAGNOSTICS.pack(restore.RESTORE_EXTENSION, 0x20000000)
         if address==0x92000200:
+            if self.completed == 1 and self.transitional_status:
+                self.transitional_status = False
+                return restore.STATUS.pack(6,0,self.completed,self.changed,self.nonce)
             return restore.STATUS.pack(7 if self.completed==2048 else 1,0,self.completed,self.changed,self.nonce)
         if address < 0x90000000:
             offset = address - 0x08000000
@@ -66,6 +75,25 @@ class NorRestoreTests(unittest.TestCase):
         result=restore.restore_connected(port,self.backup,self.root/'operation',confirmed=True)
         self.assertEqual(result['state'],'complete'); self.assertTrue(result['readback_verified'])
         self.assertEqual((result['completed'],result['changed']),(2048,1))
+
+    def test_erased_sector_skips_the_data_transfer_and_records_reset_flags(self):
+        image = restore.ERASED_SECTOR + (self.backup/'nor.bin').read_bytes()[restore.SECTOR:]
+        (self.backup/'nor.bin').write_bytes(image)
+        self.metadata['files']['nor.bin']['sha256'] = hashlib.sha256(image).hexdigest()
+        (self.backup/'backup.json').write_text(json.dumps(self.metadata))
+
+        port = Port(transitional_status=True)
+        result = restore.restore_connected(port,self.backup,self.root/'operation',confirmed=True,extended=True)
+        self.assertEqual(port.commands[:3], [0x92000000, 0x92000100, 0x92000180])
+        self.assertEqual(port.commands.count(0x92001000), 2047)
+        self.assertEqual(bytes(port.nor), image)
+        self.assertEqual(result['agent_reset_flags'], '0x20000000')
+        self.assertTrue(result['readback_verified'])
+
+        legacy = Port()
+        result = restore.restore_connected(legacy,self.backup,self.root/'legacy',confirmed=True)
+        self.assertEqual(legacy.commands.count(0x92001000), 2048)
+        self.assertTrue(result['readback_verified'])
 
     def test_winbond_restore_with_same_unit_and_complete_readback(self):
         self.metadata['identity']['jedec'] = 0xef4017

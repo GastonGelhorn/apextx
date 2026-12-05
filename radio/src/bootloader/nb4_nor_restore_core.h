@@ -23,7 +23,7 @@ class NorRestoreCore {
  public:
   static constexpr uint32_t capacity = 8388608, sectorSize = 4096, pageSize = 256;
   bool arm(const uint8_t hash[32]);
-  bool begin(uint32_t index, const uint8_t hash[32]);
+  bool begin(uint32_t index, const uint8_t hash[32], bool erased = false);
   bool append(uint32_t offset, const uint8_t*, size_t);
   bool commit();
   void service(uint32_t now, const NorRestoreIo&);
@@ -31,8 +31,11 @@ class NorRestoreCore {
   NorRestoreError error() const { return error_; }
   uint32_t completed() const { return completed_; }
   uint32_t changed() const { return changed_; }
-  bool working() const { return phase() >= NorRestorePhase::Checking && phase() <= NorRestorePhase::Verifying; }
+  bool working() const { return workingPhase(phase()); }
  private:
+  static bool workingPhase(NorRestorePhase state) {
+    return state >= NorRestorePhase::Checking && state <= NorRestorePhase::Verifying;
+  }
   void fail(NorRestoreError);
   void completeSector();
   std::atomic<NorRestorePhase> phase_{NorRestorePhase::Unarmed};
