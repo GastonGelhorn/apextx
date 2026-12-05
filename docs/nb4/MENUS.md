@@ -185,8 +185,9 @@ announcement then show the external times.
   the command was accepted.
 - `setRaceLapSource("external")` ignores the lap switch and the on-screen lap
   touch, so a stray press cannot add a lap; `"manual"` restores them. The
-  setting is not stored: loading a car or restarting the radio returns to
-  manual laps.
+  radio's own lap click, vibration and lap announcement are also silent then,
+  because the script gives its own feedback. The setting is not stored:
+  loading a car or restarting the radio returns to manual laps.
 - `getCarState()` also reports `racePaused` and `lapSource`.
 
 ## Sound and voice assignments

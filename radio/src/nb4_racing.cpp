@@ -602,11 +602,18 @@ void nb4RacingTick(uint8_t tick10ms)
   lapElapsed.store(_nb4LapState.elapsed);
 }
 
+bool nb4RacingTakeLapFeedback()
+{
+  // With an external source, the script that feeds the laps gives its own
+  // feedback; a second click and announcement would only talk over it.
+  return _nb4LapPending.exchange(0) && !externalLaps.load();
+}
+
 void nb4RacingPerMain()
 {
   nb4PitPerMain();
 
-  if (!_nb4LapPending.exchange(0)) return;
+  if (!nb4RacingTakeLapFeedback()) return;
 
   AUDIO_KEY_PRESS();
 #if defined(HAPTIC)

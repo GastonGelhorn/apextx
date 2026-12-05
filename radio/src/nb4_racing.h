@@ -92,6 +92,11 @@ bool nb4RacingAddExternalLap(uint32_t lapCs);
 void nb4RacingSetExternalLaps(bool external);
 bool nb4RacingExternalLaps();
 
+// True once per closed lap when the radio should click, vibrate and announce
+// it. Always false while external laps are selected, because the script that
+// feeds them gives its own feedback.
+bool nb4RacingTakeLapFeedback();
+
 bool nb4RacingUndoLap();
 
 int32_t nb4RacingLapDelta();

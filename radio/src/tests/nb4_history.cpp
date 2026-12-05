@@ -96,6 +96,9 @@ TEST(Nb4RaceSession, ExternalLapsUseTheGateTimeAndOnlyWhileRunning) {
   EXPECT_TRUE(nb4RacingAddExternalLap(1210)); tick(1);
   ASSERT_EQ(nb4RacingLaps(), 1);
   EXPECT_EQ(nb4RacingLapTime(0), 1210u);
+  // The script gives the feedback; the radio must not click or announce too.
+  g_model.nb4Racing.lapAnnounce = 1;
+  EXPECT_FALSE(nb4RacingTakeLapFeedback());
 
   // External source: the on-screen lap touch must not add a lap.
   nb4RacingMarkLap(); tick(1);
@@ -129,6 +132,8 @@ TEST(Nb4RaceSession, ManualLapsStillWorkWithoutAnExternalSource) {
   ASSERT_TRUE(nb4RaceStart()); tick(1);
   tick(100); nb4RacingMarkLap(); tick(1);
   EXPECT_EQ(nb4RacingLaps(), 1);
+  EXPECT_TRUE(nb4RacingTakeLapFeedback());
+  EXPECT_FALSE(nb4RacingTakeLapFeedback());  // once per lap
   EXPECT_TRUE(nb4RacingAddExternalLap(700)); tick(1);
   EXPECT_EQ(nb4RacingLaps(), 2);
   EXPECT_EQ(nb4RacingLapTime(1), 700u);
