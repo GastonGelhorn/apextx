@@ -51,7 +51,10 @@ def probe():
                             custom_match=lambda d: (d.idVendor, d.idProduct) in ids):
         try:
             product = util.get_string(device, device.iProduct)
-            if product == 'STM32 BOOTLOADER':
+            # The STM32F4 ROM reports 'STM32  BOOTLOADER' (two spaces) on
+            # some units, so compare with whitespace normalised.
+            if ((device.idVendor, device.idProduct) == (0x0483, 0xdf11) and
+                    ' '.join((product or '').split()) == 'STM32 BOOTLOADER'):
                 serial = util.get_string(device, device.iSerialNumber)
                 if not serial:
                     raise UpdateError('The DFU device did not provide its USB serial number.')

@@ -312,6 +312,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   <label class="file"><div class="file-text"><strong id="componentPackageLabel" data-k="wizardPackage"></strong><span id="componentPackageName"></span></div><input id="componentPackage" type="file" accept=".zip,.gz,.tgz"></label>
   </details>
   <details class="manual"><summary data-k="wizardResume"></summary>
+    <p class="device-help" id="componentSavedPlanNotice" data-k="wizardSavedOtherRadio" hidden></p>
     <label for="componentSessionPath" data-k="wizardSessionFolder"></label><input id="componentSessionPath" type="text">
     <div class="actions" style="margin-top:0;margin-bottom:12px"><button class="quiet" id="componentSessionBrowse" data-k="wizardBrowse"></button><button class="quiet" id="componentOpen" data-k="wizardOpen"></button></div>
   </details>
@@ -541,6 +542,7 @@ en:{
  "wizardPackage":"Release package (.zip or .tar.gz)",
  "wizardDownload":"Download the release package",
  "wizardResume":"Continue a saved plan",
+ "wizardSavedOtherRadio":"The saved plan belongs to a different or disconnected radio. Reconnect that radio to continue its plan.",
  "wizardBrowse":"Browse…",
  "wizardOpen":"Open plan",
  "wizardBackup":"1 · Back up the radio",
@@ -801,6 +803,7 @@ es:{
  "wizardPackage":"Paquete de la versión (.zip o .tar.gz)",
  "wizardDownload":"Descargar el paquete de la versión",
  "wizardResume":"Continuar un plan guardado",
+ "wizardSavedOtherRadio":"El plan guardado pertenece a otra emisora o a una que está desconectada. Conecta esa emisora para continuar su plan.",
  "wizardBrowse":"Examinar…",
  "wizardOpen":"Abrir plan",
  "wizardBackup":"1 · Respaldar la emisora",
@@ -1061,6 +1064,7 @@ de:{
  "wizardPackage":"Veröffentlichungspaket (.zip oder .tar.gz)",
  "wizardDownload":"Veröffentlichungspaket herunterladen",
  "wizardResume":"Gespeicherten Plan fortsetzen",
+ "wizardSavedOtherRadio":"Der gespeicherte Plan gehört zu einem anderen oder getrennten Sender. Verbinde diesen Sender, um seinen Plan fortzusetzen.",
  "wizardBrowse":"Durchsuchen…",
  "wizardOpen":"Plan öffnen",
  "wizardBackup":"1 · Sender sichern",
@@ -1321,6 +1325,7 @@ cn:{
  "wizardPackage":"发布包（.zip 或 .tar.gz）",
  "wizardDownload":"下载发布包",
  "wizardResume":"继续已保存的计划",
+ "wizardSavedOtherRadio":"已保存的计划属于另一台遥控器或尚未连接的遥控器。重新连接该遥控器以继续其计划。",
  "wizardBrowse":"浏览…",
  "wizardOpen":"打开计划",
  "wizardBackup":"1 · 备份遥控器",
@@ -1485,7 +1490,7 @@ function setMode(m){
  $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory'].includes(m));
  renderNavigation();
  renderComponents();
- if(m==='factory'&&(!snapshot?.integrated||snapshot.integrated.serial!==snapshot.device?.serial))$('#componentPackageDetails').open=true;
+ if(m==='factory'&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
 }
 function applyLang(l){lang=l;const d=T[l];document.documentElement.lang=l==='cn'?'zh-CN':l;
  document.querySelectorAll('[data-k]').forEach(el=>{if(d[el.dataset.k]!=null)el.textContent=d[el.dataset.k];});
@@ -1544,7 +1549,11 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#firmwareNav').disabled=$('#editorTab').disabled=running||requesting||!!plan;
 }
 function renderComponents(){
- const p=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
+ const saved=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
+ const connected=!!saved&&device.serial===saved.serial&&(device.target==null||device.target===saved.target);
+ // Keep reconnect instructions for an operation started on this radio in this session.
+ const reconnecting=!!saved&&device.state==='absent'&&snapshot.operation==='components'&&snapshot.serial===saved.serial;
+ const p=connected||reconnecting?saved:null;
  const guided=mode==='factory';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
@@ -1553,14 +1562,14 @@ function renderComponents(){
  const restored=restoration==='complete';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
- const differentRadio=guided&&!!device.serial&&p?.serial!==device.serial;
- $('#componentPlan').hidden=!p||differentRadio;
+ $('#componentPlan').hidden=!p;
+ $('#componentSavedPlanNotice').hidden=!saved||!!p;
  $('#factoryComponents').disabled=busy;
  $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
  $('#componentPackageSummary').textContent=d[guided?'wizardFactoryPrepare':'wizardPackage'];
  $('#componentPackageLabel').textContent=d[guided?'wizardFactoryLocalPackage':'wizardPackage'];
  $('#componentRomChoice').hidden=!guided&&!rom&&!(device.state==='absent'&&!p);
- $('#componentRomInstructions').textContent=guided&&rom?d.recovery:guided&&device.state==='multiple'?d.multipleHelp:d.wizardFactoryConnect;
+ $('#componentRomInstructions').textContent=guided&&rom?d.recovery:device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
  $('#componentRomModelRow').hidden=!rom;
  $('#componentRomModel').disabled=busy||!rom;
  if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;$('#componentConfirm').checked=false;displayedComponentPlan=p?.id;}
@@ -1568,11 +1577,11 @@ function renderComponents(){
  if(rom&&device.serial&&device.serial!==displayedRomSerial){
   displayedRomSerial=device.serial;
   $('#componentRomModel').value='';
-  if(differentRadio)$('#componentPackageDetails').open=true;
+  if(!p)$('#componentPackageDetails').open=true;
  }
  if(storage)$('#componentStorageDetails').open=true;
  $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial||(guided&&!rom);
- $('#componentAudio').disabled=busy||!p;
+ $('#componentAudio').disabled=busy||!connected;
  const download=$('#componentDownload');
  download.textContent=d[guided?'wizardFactoryDownloadBackup':'wizardDownload'];
  download.classList.toggle('cta',guided);
@@ -1619,12 +1628,12 @@ function renderComponents(){
  $('#componentRestoreApex').disabled=restoreDisabled;
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
  $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
- $('#componentAttachBackup').disabled=busy||factoryBackupLocked||!($('#componentBackupPath').value||'').trim();
+ $('#componentAttachBackup').disabled=busy||!connected||factoryBackupLocked||!($('#componentBackupPath').value||'').trim();
  $('#componentRead').disabled=busy||restoring||restored||!(maintenance||device.state==='ready')||device.serial!==p.serial;
  const boot=p.bootloader||{state:'pending'};
  $('#componentBootloader').hidden=factory&&boot.state==='pending';
  $('#componentBootloader').textContent=d.wizardBootloader+' · '+(d['wizardState_'+boot.state]||d.wizardState_unknown)+(Number.isInteger(boot.current)?` · ${boot.current} → ${boot.proposed}`:'')+(boot.state==='pending'?' · '+d.wizardBootRead:boot.state==='available'?' · '+d.wizardBootRom:'');
- $('#componentApprove').disabled=busy||!p.backup||!$('#componentConfirm').checked;
+ $('#componentApprove').disabled=busy||!connected||!p.backup||!$('#componentConfirm').checked;
  $('#componentApprove').textContent=d[p.approved?'wizardApproved':'wizardApprove'];
  $('#componentStorage').disabled=busy||restoring||restored||!maintenance||!p.approved||!p.backup;
  $('#componentRestoreAudio').disabled=busy||restoring||restored||!storage||!p.approved||!p.backup||device.serial!==p.serial;
@@ -1634,7 +1643,7 @@ function renderComponents(){
  for(const key of componentKeys){
   const step=p.steps[key],selected=p.selected[key],status=selected?step.state:'unselected';
   const rf=key==='module'||key==='receiver';
-  $('#select_'+key).checked=selected;$('#select_'+key).disabled=busy||active||restoring||restored||(factory&&rf)||(key==='audio'&&!step.sha256);
+  $('#select_'+key).checked=selected;$('#select_'+key).disabled=busy||!connected||active||restoring||restored||(factory&&rf)||(key==='audio'&&!step.sha256);
   const audioInfo=key==='audio'?` · ${p.installed_audio?.state==='installed'?[(p.installed_audio.language||'').toUpperCase(),p.installed_audio.release].filter(Boolean).join(' '):d.wizardState_unknown}`+(step.sha256?` → ${(step.language||'').toUpperCase()} ${step.release||''}`:''):'';
   const versions=Number.isInteger(step.current)&&Number.isInteger(step.proposed)?` · 0x${step.current.toString(16).toUpperCase()} → 0x${step.proposed.toString(16).toUpperCase()}`:'';
   $('#state_'+key).textContent=(key==='audio'&&!selected?d.wizardKeepAudio:d['wizardState_'+status]||d.wizardState_unknown)+versions+audioInfo+(step.write_supported===false?' · '+d.wizardQualified:'');
@@ -1655,7 +1664,8 @@ function renderComponents(){
  $('#componentInstallFactory').disabled=$('#install_application').disabled;
 }
 async function componentAction(action,component,path){
- const p=snapshot?.integrated;if(!p||running||requesting)return;
+ const p=snapshot?.integrated,device=snapshot?.device;
+ if(!p||running||requesting||device?.serial!==p.serial||(device?.target!=null&&device.target!==p.target))return;
  const destructive=['install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio'].includes(action);
  const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-apextx':'wizardRestoreApex','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
  if(destructive&&!confirm(d.wizardDestructive+'\nNoble '+(p.target===1?'NB4':'NB4+')+' · '+p.serial+'\n'+label+(path?'\n'+path:'')))return;

@@ -347,6 +347,7 @@ class FlasherSession:
                 plan=IntegratedUpdate.load(path)
                 with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
                 self.remember_components()
+                self.progress('Saved component plan opened.',100)
         except Exception as error: self.finish(error)
         else: self.finish()
 

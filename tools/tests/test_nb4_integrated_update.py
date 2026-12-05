@@ -406,6 +406,20 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.integrated_view['outcome'],'recovery_required')
             with self.assertRaises(RuntimeError): reopened.reserve_app_update()
 
+    def test_open_saved_plan_finishes_at_100_percent_without_usb(self):
+        from nb4_flasher_session import FlasherSession
+
+        with patch.object(Path, 'home', return_value=self.root), \
+                patch.object(integrated, 'probe') as probe:
+            session = FlasherSession()
+            session.begin('components')
+            session.open_components(str(self.plan.root))
+            probe.assert_not_called()
+        self.assertFalse(session.status['running'])
+        self.assertFalse(session.status['error'])
+        self.assertEqual(session.status['progress'], 100)
+        self.assertEqual(session.integrated_view, self.plan.snapshot())
+
     def test_archive_paths_links_and_multiple_packages_are_rejected(self):
         for name,mode in (('../outside',0o100644),('link',0o120777)):
             data=io.BytesIO()
