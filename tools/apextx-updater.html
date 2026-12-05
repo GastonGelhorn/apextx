@@ -299,16 +299,18 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 
 <!-- COMPONENTS -->
 <section class="panel hide" id="componentPanel">
-  <h2 data-k="wizardTitle"></h2><p class="device-help" data-k="wizardHelp" style="margin-top:0"></p><div id="componentTransferSlot"></div><details class="manual" id="componentErrorDetails" hidden><summary data-k="wizardTechnical"></summary><pre id="componentErrorTechnical"></pre></details>
-  <details class="wizard-step" id="componentPackageDetails" open><summary data-k="wizardPackage"></summary><label class="file"><div class="file-text"><strong data-k="wizardPackage"></strong><span id="componentPackageName"></span></div><input id="componentPackage" type="file" accept=".zip,.gz,.tgz"></label>
+  <h2 id="componentTitle" data-k="wizardTitle"></h2><p id="componentHelp" class="device-help" data-k="wizardHelp" style="margin-top:0"></p><div id="componentTransferSlot"></div><details class="manual" id="componentErrorDetails" hidden><summary data-k="wizardTechnical"></summary><pre id="componentErrorTechnical"></pre></details>
+  <details class="wizard-step" id="componentPackageDetails" open><summary id="componentPackageSummary" data-k="wizardPackage"></summary>
   <div id="componentRomChoice" hidden>
-    <p class="device-help" data-k="wizardFactoryConnect"></p>
+    <p class="device-help" id="componentRomInstructions"></p>
     <div id="componentRomModelRow" hidden>
       <label for="componentRomModel" data-k="radioPrompt"></label>
       <select id="componentRomModel"><option value="" data-k="wizardFactoryPick"></option><option value="1">Noble NB4</option><option value="2">Noble NB4+</option></select>
     </div>
   </div>
-  <div class="actions"><button class="quiet" id="componentDownload" data-k="wizardDownload"></button></div></details>
+  <div class="actions"><button class="quiet" id="componentDownload" data-k="wizardDownload"></button></div>
+  <label class="file"><div class="file-text"><strong id="componentPackageLabel" data-k="wizardPackage"></strong><span id="componentPackageName"></span></div><input id="componentPackage" type="file" accept=".zip,.gz,.tgz"></label>
+  </details>
   <details class="manual"><summary data-k="wizardResume"></summary>
     <label for="componentSessionPath" data-k="wizardSessionFolder"></label><input id="componentSessionPath" type="text">
     <div class="actions" style="margin-top:0;margin-bottom:12px"><button class="quiet" id="componentSessionBrowse" data-k="wizardBrowse"></button><button class="quiet" id="componentOpen" data-k="wizardOpen"></button></div>
@@ -575,6 +577,10 @@ en:{
  "wizardOutcome_partial":"Some components are still pending.",
  "wizardOutcome_recovery_required":"A component needs recovery before you continue.",
  "wizardFactoryTitle":"Switch between FlySky and ApexTX",
+ "wizardFactoryIntro":"Connect in ROM DFU and choose your model to download the matching package and verify a complete backup. You can review the installation after the backup.",
+ "wizardFactoryPrepare":"Prepare the radio backup",
+ "wizardFactoryDownloadBackup":"Download package and create backup",
+ "wizardFactoryLocalPackage":"Use a package from this computer (.zip or .tar.gz)",
  "wizardFactoryInstall":"Install ApexTX",
  "wizardFactoryPick":"Choose your radio",
  "wizardFactoryConnect":"Switch the radio off. Hold the recessed grip button while switching it on, then connect a USB data cable.",
@@ -831,6 +837,10 @@ es:{
  "wizardOutcome_partial":"Quedan componentes pendientes.",
  "wizardOutcome_recovery_required":"Un componente necesita recuperación antes de continuar.",
  "wizardFactoryTitle":"Cambiar entre FlySky y ApexTX",
+ "wizardFactoryIntro":"Conecta la emisora en DFU ROM y elige su modelo para descargar el paquete correspondiente y verificar una copia completa. Después podrás revisar la instalación.",
+ "wizardFactoryPrepare":"Preparar la copia de la emisora",
+ "wizardFactoryDownloadBackup":"Descargar paquete y crear copia de seguridad",
+ "wizardFactoryLocalPackage":"Usar un paquete de este ordenador (.zip o .tar.gz)",
  "wizardFactoryInstall":"Instalar ApexTX",
  "wizardFactoryPick":"Elige tu emisora",
  "wizardFactoryConnect":"Apaga la emisora. Mantén pulsado el botón hundido de la empuñadura al encenderla y conecta un cable USB de datos.",
@@ -1087,6 +1097,10 @@ de:{
  "wizardOutcome_partial":"Einige Komponenten stehen noch aus.",
  "wizardOutcome_recovery_required":"Eine Komponente braucht eine Wiederherstellung, bevor es weitergeht.",
  "wizardFactoryTitle":"Zwischen FlySky und ApexTX wechseln",
+ "wizardFactoryIntro":"Verbinde den Sender im ROM-DFU-Modus und wähle das Modell aus, um das passende Paket herunterzuladen und eine vollständige Sicherung zu prüfen. Anschließend kannst du die Installation überprüfen.",
+ "wizardFactoryPrepare":"Sendersicherung vorbereiten",
+ "wizardFactoryDownloadBackup":"Paket herunterladen und Sicherung erstellen",
+ "wizardFactoryLocalPackage":"Paket von diesem Computer verwenden (.zip oder .tar.gz)",
  "wizardFactoryInstall":"ApexTX installieren",
  "wizardFactoryPick":"Sender wählen",
  "wizardFactoryConnect":"Sender ausschalten. Beim Einschalten die versenkte Taste am Griff gedrückt halten und ein USB-Datenkabel anschließen.",
@@ -1343,6 +1357,10 @@ cn:{
  "wizardOutcome_partial":"仍有组件待处理。",
  "wizardOutcome_recovery_required":"继续前有组件需要恢复。",
  "wizardFactoryTitle":"在 FlySky 与 ApexTX 之间切换",
+ "wizardFactoryIntro":"以 ROM DFU 模式连接遥控器并选择型号，即可下载匹配的发布包并验证完整备份。备份后可以检查安装计划。",
+ "wizardFactoryPrepare":"准备遥控器备份",
+ "wizardFactoryDownloadBackup":"下载发布包并创建备份",
+ "wizardFactoryLocalPackage":"使用此电脑上的发布包（.zip 或 .tar.gz）",
  "wizardFactoryInstall":"安装 ApexTX",
  "wizardFactoryPick":"选择遥控器",
  "wizardFactoryConnect":"关闭遥控器，按住手柄上的凹入按键并开机，然后连接 USB 数据线。",
@@ -1441,7 +1459,7 @@ cn:{
 }
 };
 const $=s=>document.querySelector(s);
-let displayedComponentPlan=null,displayedComponentBackup=null;
+let displayedComponentPlan=null,displayedComponentBackup=null,displayedRomSerial=null;
 const componentKeys=['application','module','receiver','resources','audio'];
 const token='__SESSION_TOKEN__';
 const file=$('#file'),start=$('#start'),message=$('#message'),bar=$('#bar'),percent=$('#percent'),fileinfo=$('#fileinfo');
@@ -1451,21 +1469,23 @@ const IMG=2097152;
 function pick(){try{const s=localStorage.getItem('apextxLang');if(s&&T[s])return s;}catch(e){}const raw=(navigator.language||'en').slice(0,2).toLowerCase(),n=raw==='zh'?'cn':raw;return T[n]?n:'en';}
 let lastFirmwareMode='update';
 function renderNavigation(){
- const editor=mode==='editor',d=T[lang];
+ const editor=mode==='editor',factory=mode==='factory',d=T[lang];
  document.documentElement.dataset.workspace=editor?'editor':'firmware';
  $('#firmwareNav').classList.toggle('on',!editor);$('#editorTab').classList.toggle('on',editor);
  $('#firmwareNav').setAttribute('aria-pressed',String(!editor));$('#editorTab').setAttribute('aria-pressed',String(editor));
- $('#workspaceTitle').textContent=d[editor?'editorTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
- $('#workspaceIntro').textContent=d[editor?'editorIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
+ $('#workspaceTitle').textContent=d[editor?'editorTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
+ $('#workspaceIntro').textContent=d[editor?'editorIntro':factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
 }
 function setMode(m){
- if(running||requesting||snapshot?.bootloader_install||!['editor','update','components','recover'].includes(m))return;
+ if(running||requesting||snapshot?.bootloader_install||!['editor','update','components','recover','factory'].includes(m))return;
  mode=m;if(m!=='editor')lastFirmwareMode=m;
  $('#editorPanel').classList.toggle('hide',m!=='editor');
  if(m==='editor'&&!$('#editorFrame').src)$('#editorFrame').src='/editor?embedded=1&token='+encodeURIComponent('__SESSION_TOKEN__');
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
- $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',m!=='components');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(m==='factory'?'recover':m)));
+ $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory'].includes(m));
  renderNavigation();
+ renderComponents();
+ if(m==='factory'&&(!snapshot?.integrated||snapshot.integrated.serial!==snapshot.device?.serial))$('#componentPackageDetails').open=true;
 }
 function applyLang(l){lang=l;const d=T[l];document.documentElement.lang=l==='cn'?'zh-CN':l;
  document.querySelectorAll('[data-k]').forEach(el=>{if(d[el.dataset.k]!=null)el.textContent=d[el.dataset.k];});
@@ -1493,7 +1513,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#componentsStatus').textContent=components?(s.components_fresh?d.componentsDone:d.componentsStale):'';
  $('#componentModule').textContent=components?.module?.valid?'0x'+components.module.firmware.toString(16).toUpperCase():d.unknown;
  $('#componentReceiver').textContent=components&&!components.connected?d.componentPending:components?.receiver?.valid?'0x'+components.receiver.firmware.toString(16).toUpperCase():d.unknown;
- const slot=$('#'+(s.operation==='components'||mode==='components'&&(localError||requesting)?'component':s.operation==='recover'?'recover':s.operation==='manual'?'manual':'update')+'TransferSlot');if($('#transfer').parentElement!==slot)slot.appendChild($('#transfer'));
+ const slot=$('#'+(s.operation==='components'||['components','factory'].includes(mode)&&(localError||requesting)?'component':s.operation==='recover'?'recover':s.operation==='manual'?'manual':'update')+'TransferSlot');if($('#transfer').parentElement!==slot)slot.appendChild($('#transfer'));
  renderAppUpdate();
  const decision=offer?.decision;
  $('#releaseHelp').textContent=plan?'':s.checking?d.checking:s.release_error?d.offline:offer?(decision==='unknown'||decision==='bootloader'?'':d[decision+'Help']||'')+(offer.prerelease?' '+d.previewHelp:''):device.target?d.noRelease:'';
@@ -1525,6 +1545,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
 }
 function renderComponents(){
  const p=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
+ const guided=mode==='factory';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
  const factoryEnabled=p?.factory_qualified||p?.factory_preview;
@@ -1532,17 +1553,31 @@ function renderComponents(){
  const restored=restoration==='complete';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
- $('#componentPlan').hidden=!p;
+ const differentRadio=guided&&!!device.serial&&p?.serial!==device.serial;
+ $('#componentPlan').hidden=!p||differentRadio;
  $('#factoryComponents').disabled=busy;
- $('#componentRomChoice').hidden=!rom&&!(device.state==='absent'&&!p);
+ $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
+ $('#componentPackageSummary').textContent=d[guided?'wizardFactoryPrepare':'wizardPackage'];
+ $('#componentPackageLabel').textContent=d[guided?'wizardFactoryLocalPackage':'wizardPackage'];
+ $('#componentRomChoice').hidden=!guided&&!rom&&!(device.state==='absent'&&!p);
+ $('#componentRomInstructions').textContent=guided&&rom?d.recovery:guided&&device.state==='multiple'?d.multipleHelp:d.wizardFactoryConnect;
  $('#componentRomModelRow').hidden=!rom;
  $('#componentRomModel').disabled=busy||!rom;
  if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;$('#componentConfirm').checked=false;displayedComponentPlan=p?.id;}
  if(p?.backup&&p.backup!==displayedComponentBackup){$('#componentBackupDetails').open=false;displayedComponentBackup=p.backup;}
+ if(rom&&device.serial&&device.serial!==displayedRomSerial){
+  displayedRomSerial=device.serial;
+  $('#componentRomModel').value='';
+  if(differentRadio)$('#componentPackageDetails').open=true;
+ }
  if(storage)$('#componentStorageDetails').open=true;
- $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial;
+ $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial||(guided&&!rom);
  $('#componentAudio').disabled=busy||!p;
- $('#componentDownload').disabled=busy||restoring||(rom?!$('#componentRomModel').value:!snapshot?.release||!device.target);
+ const download=$('#componentDownload');
+ download.textContent=d[guided?'wizardFactoryDownloadBackup':'wizardDownload'];
+ download.classList.toggle('cta',guided);
+ download.classList.toggle('quiet',!guided);
+ download.disabled=busy||restoring||!device.serial||(guided&&!rom)||(rom?!$('#componentRomModel').value:!snapshot?.release||!device.target);
  $('#componentOpen').disabled=busy||!($('#componentSessionPath').value||'').trim();
  for(const id of ['componentSessionBrowse','componentVolumeBrowse','componentBackupBrowse'])$('#'+id).disabled=busy;
  if(snapshot?.operation==='components'&&!localError){$('#componentErrorDetails').hidden=!snapshot.error;$('#componentErrorTechnical').textContent=snapshot.error?snapshot.message||'':'';}
@@ -1555,8 +1590,8 @@ function renderComponents(){
  $('#componentDownloadAudio').disabled=busy||!voiceLanguages.includes($('#componentOnlineAudio').value||'');
  $('#componentDirectory').textContent=p.directory;
  $('#componentOutcome').textContent=d['wizardOutcome_'+p.outcome]+' '+d[p.approved?'wizardApproved':'wizardUnapproved'];
- const mode=device.state==='recovery'?'recovery':device.mode;
- $('#componentMode').textContent=(d['wizardMode_'+mode]||d.wizardMode_other);
+ const connectionMode=device.state==='recovery'?'recovery':device.mode;
+ $('#componentMode').textContent=d['wizardMode_'+connectionMode]||d.wizardMode_other;
  $('#componentFactory').hidden=!factory;
  $('#componentFactoryPreview').hidden=!p.factory_preview;
  $('#componentFactoryBackup').textContent='FlySky · '+(p.system_backups?.flysky?.path||p.backup||'');
@@ -1565,9 +1600,10 @@ function renderComponents(){
  $('#componentApexBackup').textContent=apexBackup?'ApexTX · '+apexBackup:'';
  const approvalSlot=$('#'+(factory?'componentFactoryReview':'componentNormalReview'));
  if($('#componentApproval').parentElement!==approvalSlot)approvalSlot.appendChild($('#componentApproval'));
- $('#componentAdvancedReview').hidden=!!(initialFactory||restoring||restored);
- $('#componentStorageDetails').hidden=!!(initialFactory||restoring||restored);
- $('#componentRecoveryDetails').hidden=!!(initialFactory||restoring||restored);
+ const awaitingBackup=guided&&!p.backup;
+ $('#componentNormalReview').hidden=awaitingBackup;
+ const hideAdvanced=!!(awaitingBackup||initialFactory||restoring||restored);
+ $('#componentAdvancedReview').hidden=$('#componentStorageDetails').hidden=$('#componentRecoveryDetails').hidden=hideAdvanced;
  $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
   restoring?(restoration==='reconnect_for_nor'?d.wizardRestoreBackupReady:restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
@@ -1642,7 +1678,13 @@ $('#componentOnlineAudio').onchange=renderComponents;
 $('#componentDownloadAudio').onclick=()=>{const p=snapshot?.integrated,o=snapshot?.release;if(!p||!o||$('#componentDownloadAudio').disabled)return;return request('/api/components/download-audio',{id:p.id,language:$('#componentOnlineAudio').value,serial:p.serial,target:p.target,release_id:o.id});};
 $('#componentAudio').onchange=()=>{const f=$('#componentAudio').files[0];$('#componentAudioName').textContent=f?.name||'';return send('/api/components/audio',f,{'X-ApexTX-Serial':snapshot?.device?.serial,'X-ApexTX-Plan':snapshot?.integrated?.id});};
 $('#componentRomModel').onchange=renderComponents;
-$('#componentDownload').onclick=()=>request('/api/components/download',{serial:snapshot?.device?.serial,target:snapshot?.device?.state==='recovery'?Number($('#componentRomModel').value):snapshot?.device?.target,release_id:snapshot?.release?.id});
+$('#componentDownload').onclick=()=>{
+ if($('#componentDownload').disabled)return;
+ const device=snapshot.device,rom=device.state==='recovery';
+ const data={serial:device.serial,target:rom?Number($('#componentRomModel').value):device.target,release_id:snapshot.release?.id};
+ if(mode==='factory')data.create_backup=true;
+ return request('/api/components/download',data);
+};
 $('#componentBackup').onclick=()=>componentAction('backup');
 $('#componentAttachBackup').onclick=()=>componentAction('attach-backup',null,$('#componentBackupPath').value);
 $('#componentRead').onclick=()=>componentAction('read');
@@ -1654,7 +1696,7 @@ $('#componentRestoreApp').onclick=()=>componentAction('restore-application');
 $('#componentRestoreFactory').onclick=()=>componentAction('restore-factory');
 $('#componentRestoreApex').onclick=()=>componentAction('restore-apextx');
 $('#componentInstallFactory').onclick=()=>componentAction('install','application');
-$('#factoryStart').onclick=$('#factoryComponents').onclick=()=>setMode('components');
+$('#factoryStart').onclick=$('#factoryComponents').onclick=()=>setMode('factory');
 for(const key of componentKeys){
  $('#select_'+key).onchange=()=>{const selected={...snapshot.integrated.selected,[key]:$('#select_'+key).checked};return request('/api/components/action',{id:snapshot.integrated.id,action:'select',selected});};
  $('#install_'+key).onclick=()=>componentAction('install',key,['resources','audio'].includes(key)?$('#componentVolume').value:undefined);
@@ -1673,7 +1715,7 @@ rfile.onchange=async()=>{clearError();const d=T[lang],f=rfile.files[0];rfileinfo
 rconfirm.onchange=render;
 rstart.onclick=()=>send('/api/recover',rfile.files[0],{'X-ApexTX-Radio-Variant':selectedRadio()});
 function clearError(){localError=null;if(!snapshot?.operation){$('#transfer').hidden=true;message.textContent='';message.className='';}}
-function showError(text){if(mode==='components'){$('#componentTransferSlot').appendChild($('#transfer'));$('#componentErrorDetails').hidden=false;$('#componentErrorTechnical').textContent=text;text=componentError(text);}localError=text;message.textContent=text;message.className='error';$('#transfer').hidden=false;}
+function showError(text){if(['components','factory'].includes(mode)){$('#componentTransferSlot').appendChild($('#transfer'));$('#componentErrorDetails').hidden=false;$('#componentErrorTechnical').textContent=text;text=componentError(text);}localError=text;message.textContent=text;message.className='error';$('#transfer').hidden=false;}
 async function request(path,data={}){localError=null;requesting=true;render();try{const r=await fetch(path,{method:'POST',headers:{'X-ApexTX-Token':token,'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);if(path.startsWith('/api/components/')&&r.status===202)running=true;return true;}catch(e){showError(e.message);return false;}finally{requesting=false;render();}}
 const appDialog=$('#appDialog');let dialogShown=null,dialogPinned=false,manualCheck=null;
 function openDialog(){if(appDialog.open)return;if(appDialog.showModal)appDialog.showModal();else appDialog.open=true;}

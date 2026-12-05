@@ -474,9 +474,12 @@ def serve(port=0, open_browser=True, startup_health=None):
                                 if (type(target) is not int or target not in (1, 2) or not data.get('serial') or
                                         data['serial'] != session.device.get('serial')):
                                     raise ValueError('Select the model of the radio currently in ROM DFU.')
+                                create_backup = data.get('create_backup', False)
+                                if type(create_backup) is not bool:
+                                    raise ValueError('Invalid complete backup choice.')
                                 session.require_replaceable_components()
                                 worker = session.download_components
-                                args = (dict(session.device), None, target)
+                                args = (dict(session.device), None, target, create_backup)
                             else:
                                 device=dict(session.device); offer=session.offer
                                 if (not offer or data.get('release_id')!=offer['id'] or
@@ -488,7 +491,10 @@ def serve(port=0, open_browser=True, startup_health=None):
                                             plan.package.manifest['release']!=offer['version']):
                                         raise ValueError('Select a voice pack from the same release as this component plan.')
                                     worker=session.download_component_audio; args=(device,dict(offer),data['id'],language)
-                                else: worker=session.download_components; args=(device,dict(offer))
+                                else:
+                                    if data.get('create_backup', False) is not False:
+                                        raise ValueError('Connect the radio in ROM DFU to create a complete backup.')
+                                    worker=session.download_components; args=(device,dict(offer))
                             session.begin('components')
                             threading.Thread(target=worker,args=args,daemon=False).start()
                         elif request_path == '/api/components/read':

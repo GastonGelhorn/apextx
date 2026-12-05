@@ -199,6 +199,48 @@ for(const language of ['en','es','de']) {
  }
 }
 (async()=>{
+ run("setMode('recover')");
+ state({state:'absent'},null);
+ get('factoryComponents').onclick();
+ assert.equal(run('mode'),'factory');
+ assert.equal(get('workspaceTitle').textContent,run('T[lang].wizardFactoryTitle'));
+ assert.equal(get('componentDownload').disabled,true,'Wait for an identified radio in ROM DFU');
+ assert.equal(get('componentPlan').hidden,true);
+
+ state(rom,null);
+ get('componentRomModel').value='';
+ get('componentRomModel').onchange();
+ assert.equal(get('componentDownload').disabled,true,'ROM DFU requires an explicit model');
+ assert.equal(get('componentPackage').disabled,false,'An existing package can be selected offline');
+ get('componentRomModel').value='2';
+ get('componentRomModel').onchange();
+ assert.equal(get('componentDownload').textContent,run('T[lang].wizardFactoryDownloadBackup'));
+ assert.equal(calls.length,0,'Entering the wizard and selecting a model do not start a backup');
+ await get('componentDownload').onclick();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url,'/api/components/download');
+ assert.deepEqual(JSON.parse(calls[0].options.body),{serial:'A',target:2,create_backup:true});
+
+ state(rom,null,{integrated:{...factory,backup:null,approved:false,factory_backup_captured:false}});
+ assert.equal(get('componentBackupDetails').open,true,'An interrupted backup can be retried from the saved plan');
+ assert.equal(get('componentAdvancedReview').hidden,true,'Show the backup first in the guided flow');
+ assert.equal(get('componentInstallFactory').disabled,true,'An incomplete backup cannot enable installation');
+ state(rom,null,{integrated:{...factory,approved:false}});
+ assert.equal(get('componentInstallFactory').disabled,true,'A completed backup still requires explicit approval');
+ assert.equal(calls.length,1,'Preparing the backup never requests an install');
+
+ state({...rom,serial:'B'},null,{integrated:factory});
+ assert.equal(get('componentDownload').disabled,true,'Choose the model again for a different radio');
+ assert.equal(get('componentPlan').hidden,true,'Hide the other radio’s plan when preparing a backup');
+ assert.equal(get('componentPackageDetails').open,true);
+ run("setMode('components')");
+ state(rom,null);
+ get('componentRomModel').value='2';
+ get('componentRomModel').onchange();
+ await get('componentDownload').onclick();
+ assert.deepEqual(JSON.parse(calls[1].options.body),{serial:'A',target:2},'Regular Components downloads remain prepare-only');
+ run("setMode('update')");
+ state(device);
  get('preview').checked=false;
  await get('preview').onchange();
  assert.equal(get('preview').checked,false,'Channel choice must not flash back during its request');

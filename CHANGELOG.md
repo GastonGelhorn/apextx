@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.8] - 2026-12-05
+
+- The FlySky switch wizard now downloads the matching release package and
+  verifies a complete backup in one step after you choose your radio model.
+  Installation still requires separate confirmation. You can also load a
+  package from your computer and create the backup offline.
+
 ## [0.1.0-alpha.11] - 2026-12-05
 
 - Fixed USB Serial and ApexTX Flasher mode on Windows for Noble NB4 and
