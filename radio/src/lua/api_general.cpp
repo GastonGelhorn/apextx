@@ -3226,6 +3226,8 @@ static int luaGetCarState(lua_State* L)
   const char* phases[] = {"ready", "running", "finished"};
   lua_pushstring(L, phases[unsigned(state.racePhase)]); lua_setfield(L, -2, "racePhase");
   pushCarReading(L, state.raceElapsed); lua_setfield(L, -2, "raceElapsed");
+  lua_pushboolean(L, nb4RaceIsPaused()); lua_setfield(L, -2, "racePaused");
+  lua_pushstring(L, nb4RacingExternalLaps() ? "external" : "manual"); lua_setfield(L, -2, "lapSource");
   return 1;
 }
 
@@ -3241,6 +3243,44 @@ static int luaGetRaceLaps(lua_State* L)
   for (unsigned i = 0; i < count; ++i) { lua_pushinteger(L, laps[i]); lua_rawseti(L, -2, i + 1); }
   return 1;
 }
+
+// addRaceLap(cs): adds one lap timed by an external source (e.g. a timing
+// gate), in centiseconds. Returns true if the running race accepted it.
+static int luaAddRaceLap(lua_State* L)
+{
+  lua_Integer cs = luaL_checkinteger(L, 1);
+  lua_pushboolean(L, cs > 0 && cs <= 0x7fffffff && nb4RacingAddExternalLap(uint32_t(cs)));
+  return 1;
+}
+
+// raceCommand(cmd): "start", "pause", "resume", "finish" or "reset", using the
+// same commands as the race screen. Returns true if the command was queued.
+static int luaRaceCommand(lua_State* L)
+{
+  const char* cmd = luaL_checkstring(L, 1);
+  bool ok = false;
+  bool running = nb4RacePhase() == Nb4RacePhase::Running;
+  if (!strcmp(cmd, "start")) ok = nb4RaceStart();
+  else if (!strcmp(cmd, "pause")) ok = running && !nb4RaceIsPaused() && nb4RaceTogglePause();
+  else if (!strcmp(cmd, "resume")) ok = running && nb4RaceIsPaused() && nb4RaceTogglePause();
+  else if (!strcmp(cmd, "finish")) ok = running && nb4RaceFinish();
+  else if (!strcmp(cmd, "reset")) { nb4RacingLapsReset(); ok = true; }
+  else return luaL_argerror(L, 1, "unknown race command");
+  lua_pushboolean(L, ok);
+  return 1;
+}
+
+// setRaceLapSource("external" | "manual"): with "external" the lap switch and
+// the on-screen lap touch are ignored. Falls back to "manual" when the car is
+// changed or the radio restarts.
+static int luaSetRaceLapSource(lua_State* L)
+{
+  const char* source = luaL_checkstring(L, 1);
+  if (!strcmp(source, "external")) nb4RacingSetExternalLaps(true);
+  else if (!strcmp(source, "manual")) nb4RacingSetExternalLaps(false);
+  else return luaL_argerror(L, 1, "expected \"external\" or \"manual\"");
+  return 0;
+}
 #endif
 
 #define KEY_EVENTS(xxx, yyy)                                    \
@@ -3254,6 +3294,9 @@ LROT_BEGIN(etxlib, NULL, 0)
 #if defined(RADIO_NB4_FAMILY)
   LROT_FUNCENTRY( getCarState, luaGetCarState )
   LROT_FUNCENTRY( getRaceLaps, luaGetRaceLaps )
+  LROT_FUNCENTRY( addRaceLap, luaAddRaceLap )
+  LROT_FUNCENTRY( raceCommand, luaRaceCommand )
+  LROT_FUNCENTRY( setRaceLapSource, luaSetRaceLapSource )
 #endif
   LROT_FUNCENTRY( getTime, luaGetTime )
   LROT_FUNCENTRY( getDateTime, luaGetDateTime )

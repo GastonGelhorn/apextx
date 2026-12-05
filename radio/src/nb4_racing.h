@@ -45,6 +45,12 @@ struct Nb4LapState {
 bool nb4RacingLapTick(Nb4LapState& st, bool pressed, uint8_t tick10ms,
                       uint8_t lapLimit = 0);
 
+// Closes the running lap with a duration measured by an external timer
+// (centiseconds). The part of the running lap that the radio has already
+// counted beyond that duration stays in the next lap.
+bool nb4RacingExternalLap(Nb4LapState& st, uint32_t lapCs,
+                          uint8_t lapLimit = 0);
+
 uint8_t nb4RacingLaps();
 uint32_t nb4RacingLastLap();
 uint32_t nb4RacingBestLap();
@@ -76,6 +82,15 @@ void nb4RaceTimerAdvance(uint8_t tick10ms);
 void nb4RacingLapsReset();
 
 void nb4RacingMarkLap();
+
+// Queues a lap timed by an external source, e.g. a timing gate read by a Lua
+// script. Accepted only while a race is running and not paused.
+bool nb4RacingAddExternalLap(uint32_t lapCs);
+
+// While external laps are selected, the lap switch and the on-screen lap touch
+// are ignored, so a stray press cannot add a lap. Not stored in the model.
+void nb4RacingSetExternalLaps(bool external);
+bool nb4RacingExternalLaps();
 
 bool nb4RacingUndoLap();
 

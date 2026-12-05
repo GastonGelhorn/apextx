@@ -84,6 +84,56 @@ TEST(Nb4RaceSession, WaitsForNativeStartAndFreezesAtLapLimit) {
   EXPECT_EQ(view.records[0].times[0], 101u);
 }
 
+TEST(Nb4RaceSession, ExternalLapsUseTheGateTimeAndOnlyWhileRunning) {
+  StorageFixture fixture;
+  g_model.nb4Racing.lapCount = 3;
+  EXPECT_FALSE(nb4RacingAddExternalLap(1000));  // no race yet
+
+  nb4RacingSetExternalLaps(true);
+  ASSERT_TRUE(nb4RaceStart()); tick(1);
+  ASSERT_EQ(nb4RacePhase(), Nb4RacePhase::Running);
+  tick(1234);
+  EXPECT_TRUE(nb4RacingAddExternalLap(1210)); tick(1);
+  ASSERT_EQ(nb4RacingLaps(), 1);
+  EXPECT_EQ(nb4RacingLapTime(0), 1210u);
+
+  // External source: the on-screen lap touch must not add a lap.
+  nb4RacingMarkLap(); tick(1);
+  EXPECT_EQ(nb4RacingLaps(), 1);
+
+  // Paused races reject laps; resuming accepts them again.
+  ASSERT_TRUE(nb4RaceTogglePause()); tick(1);
+  EXPECT_FALSE(nb4RacingAddExternalLap(900));
+  ASSERT_TRUE(nb4RaceTogglePause()); tick(1);
+  EXPECT_TRUE(nb4RacingAddExternalLap(900));
+  EXPECT_TRUE(nb4RacingAddExternalLap(1500)); tick(1);
+  EXPECT_EQ(nb4RacingLaps(), 3);
+  EXPECT_EQ(nb4RacingBestLap(), 900u);
+
+  // The lap limit finishes the race exactly as with the lap switch.
+  EXPECT_EQ(nb4RacePhase(), Nb4RacePhase::Finished);
+  EXPECT_FALSE(nb4RacingAddExternalLap(800));
+  nb4StorageProcess();
+  auto view = readHistory(); ASSERT_EQ(view.count, 1);
+  EXPECT_EQ(view.records[0].laps, 3);
+  EXPECT_EQ(view.records[0].times[0], 1210u);
+  EXPECT_EQ(view.records[0].best, 900u);
+
+  // Loading a car falls back to manual laps.
+  nb4RacingReset();
+  EXPECT_FALSE(nb4RacingExternalLaps());
+}
+
+TEST(Nb4RaceSession, ManualLapsStillWorkWithoutAnExternalSource) {
+  StorageFixture fixture;
+  ASSERT_TRUE(nb4RaceStart()); tick(1);
+  tick(100); nb4RacingMarkLap(); tick(1);
+  EXPECT_EQ(nb4RacingLaps(), 1);
+  EXPECT_TRUE(nb4RacingAddExternalLap(700)); tick(1);
+  EXPECT_EQ(nb4RacingLaps(), 2);
+  EXPECT_EQ(nb4RacingLapTime(1), 700u);
+}
+
 TEST(Nb4History, ResultReceiptNeverPointsToAnEarlierRunOnSaveFailure) {
   StorageFixture fixture;
   finishOneRun();

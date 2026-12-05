@@ -26,6 +26,7 @@
 
 #include "edgetx.h"
 #include "lua/lua_states.h"
+#include "nb4_racing.h"
 
 #include <filesystem>
 #include <fstream>
@@ -74,6 +75,16 @@ TEST(Lua, NativeCarApiUsesExplicitValidityAndCannotAlterTheModel)
   luaExecStr("local s=getCarState(); assert(s.version==1 and #s.channels==8); assert(s.channels[1].value==-50 and s.channels[1].command.value==50); assert(s.channels[1].unit=='percent'); assert(s.channels[2].validity=='absent' and s.channels[2].value==nil); assert(s.timer.value==nil); assert(s.steeringChannel==1 and s.throttleChannel==2); s.channels[1].value=99; s.model='changed'; assert(getCarState().channels[1].value==-50); assert(type(getRaceLaps())=='table'); assert(getFlightMode==nil and getTrainerStatus==nil)");
   EXPECT_EQ(channelOutputs[0], -RESX / 2);
   EXPECT_EQ(ex_chans[0], RESX / 2);
+}
+
+TEST(Lua, ExternalLapTimingApi)
+{
+  SYSTEM_RESET(); MODEL_RESET(); nb4RacingReset();
+  luaExecStr("local s=getCarState(); assert(s.lapSource=='manual' and s.racePaused==false); assert(addRaceLap(1000)==false); assert(raceCommand('pause')==false and raceCommand('finish')==false); setRaceLapSource('external'); assert(getCarState().lapSource=='external'); setRaceLapSource('manual'); assert(getCarState().lapSource=='manual')");
+  EXPECT_FALSE(__luaExecStr("raceCommand('jump')"));
+  EXPECT_FALSE(__luaExecStr("setRaceLapSource('gate')"));
+  EXPECT_FALSE(__luaExecStr("addRaceLap('fast')"));
+  nb4RacingReset();
 }
 
 TEST(Lua, PackagedLapApplicationRunsOnTheNativeApi)

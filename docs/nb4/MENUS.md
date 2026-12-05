@@ -168,6 +168,27 @@ session resets ask for confirmation. Statistics explains its mixed radio/session
 usage counters, three car timers and throttle trace. Its counter reset now asks
 for confirmation and does not delete race history. Pit uses Timer 2.
 
+### External lap timing
+
+A Lua script can feed laps from an external timer, such as a timing gate on
+the USB serial port, into the same race timing that the lap switch uses. Race
+history, Statistics, best lap, delta, the Home lap readouts and the lap
+announcement then show the external times.
+
+- `addRaceLap(cs)` adds one lap with the duration measured by the external
+  timer, in centiseconds. It returns `false` unless a race is running and not
+  paused. The lap limit and the finish behave as with the lap switch. The
+  radio's own delay in hearing about the lap is carried into the next lap, so
+  the running lap readout stays in step with the timer.
+- `raceCommand(cmd)` takes `"start"`, `"pause"`, `"resume"`, `"finish"` or
+  `"reset"` and uses the same commands as the race screen. It returns whether
+  the command was accepted.
+- `setRaceLapSource("external")` ignores the lap switch and the on-screen lap
+  touch, so a stray press cannot add a lap; `"manual"` restores them. The
+  setting is not stored: loading a car or restarting the radio returns to
+  manual laps.
+- `getCarState()` also reports `racePaused` and `lapSource`.
+
 ## Sound and voice assignments
 
 Sound & alerts > Voice assignments is radio-wide. It assigns one of the

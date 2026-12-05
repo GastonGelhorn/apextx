@@ -45,6 +45,12 @@ static void publishLaps() {
   lapElapsed.store(st.elapsed); lapCount.store(st.laps);
 }
 static std::atomic<uint8_t> _nb4LapTouch{0};
+// External laps: single producer (Lua), single consumer (mixer).
+#define NB4_EXT_LAP_QUEUE 4
+static std::atomic<uint32_t> extLapQueue[NB4_EXT_LAP_QUEUE];
+static std::atomic<uint8_t> extLapHead{0}, extLapTail{0};
+static std::atomic<bool> externalLaps{false};
+static void dropExternalLaps() { extLapTail.store(extLapHead.load()); }
 static std::atomic<uint8_t> raceCommand{0};
 static std::atomic<Nb4RacePhase> racePhase{Nb4RacePhase::Ready};
 static std::atomic<uint32_t> raceElapsed{0};
@@ -91,6 +97,7 @@ static void beginRace() {
 #endif
   memset(&_nb4LapState, 0, sizeof(_nb4LapState));
   publishLaps();
+  dropExternalLaps();
   raceElapsed.store(0);
   racePhase.store(Nb4RacePhase::Running);
 }
@@ -282,6 +289,20 @@ bool nb4RacingLapTick(Nb4LapState& st, bool pressed, uint8_t tick10ms,
   return closed;
 }
 
+bool nb4RacingExternalLap(Nb4LapState& st, uint32_t lapCs, uint8_t lapLimit)
+{
+  bool finished = st.laps >= NB4_MAX_LAPS ||
+                  (lapLimit > 0 && st.laps >= lapLimit);
+  if (finished || lapCs == 0) return false;
+  st.last = lapCs;
+  if (st.best == 0 || st.last < st.best) st.best = st.last;
+  st.times[st.laps++] = st.last;
+  // The radio learns about the lap a little after the gate saw it; that
+  // delay already belongs to the next lap.
+  st.elapsed = st.elapsed > lapCs ? st.elapsed - lapCs : 0;
+  return true;
+}
+
 uint8_t nb4RacingLaps() { return lapCount.load(); }
 uint32_t nb4RacingLastLap() { return lastLap.load(); }
 uint32_t nb4RacingBestLap() { return bestLap.load(); }
@@ -321,6 +342,20 @@ void nb4RacingLapsReset()
 }
 
 void nb4RacingMarkLap() { _nb4LapTouch.store(1); }
+
+bool nb4RacingAddExternalLap(uint32_t lapCs)
+{
+  if (lapCs == 0 || nb4RacePhase() != Nb4RacePhase::Running || nb4RaceIsPaused())
+    return false;
+  uint8_t head = extLapHead.load();
+  if (uint8_t(head - extLapTail.load()) >= NB4_EXT_LAP_QUEUE) return false;
+  extLapQueue[head % NB4_EXT_LAP_QUEUE].store(lapCs, std::memory_order_relaxed);
+  extLapHead.store(uint8_t(head + 1));
+  return true;
+}
+
+void nb4RacingSetExternalLaps(bool external) { externalLaps.store(external); }
+bool nb4RacingExternalLaps() { return externalLaps.load(); }
 
 bool nb4RacingUndoLap() { return nb4RacePhase() == Nb4RacePhase::Running && nb4RacingLaps() && queueCommand(4); }
 
@@ -364,6 +399,8 @@ void nb4RacingReset()
   raceElapsed.store(0);
   raceCommand.store(0);
   _nb4LapTouch.store(0);
+  dropExternalLaps();
+  externalLaps.store(false);
   _nb4LapPending = 0;
   nativeAdvance = 0;
   manualTimer = false;
@@ -541,14 +578,22 @@ void nb4RacingTick(uint8_t tick10ms)
   const uint8_t advance = nativeAdvance;
   nativeAdvance = 0;
   bool touch = _nb4LapTouch.exchange(0) != 0;
-  bool pressed = (cfg.lapSw != 0 && getSwitch(cfg.lapSw)) || touch;
+  bool pressed = !externalLaps.load() &&
+                 ((cfg.lapSw != 0 && getSwitch(cfg.lapSw)) || touch);
   if (nb4RacePhase() == Nb4RacePhase::Ready && advance) beginRace();
   if (nb4RacePhase() != Nb4RacePhase::Running || nb4RaceIsPaused()) {
     _nb4LapState.pressed = pressed;
+    dropExternalLaps();
     return;
   }
   raceElapsed.store(min<uint64_t>(UINT32_MAX, uint64_t(nb4RaceElapsed()) + advance));
-  if (nb4RacingLapTick(_nb4LapState, pressed, advance, cfg.lapCount)) {
+  bool closed = nb4RacingLapTick(_nb4LapState, pressed, advance, cfg.lapCount);
+  for (uint8_t tail = extLapTail.load(); tail != extLapHead.load(); ++tail) {
+    uint32_t lap = extLapQueue[tail % NB4_EXT_LAP_QUEUE].load(std::memory_order_relaxed);
+    extLapTail.store(uint8_t(tail + 1));
+    closed |= nb4RacingExternalLap(_nb4LapState, lap, cfg.lapCount);
+  }
+  if (closed) {
     publishLaps();
     _nb4LapPending.store(1);
     if (_nb4LapState.laps >= NB4_MAX_LAPS ||
