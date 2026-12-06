@@ -5,6 +5,9 @@
 #include "gtests.h"
 #include "location.h"
 #if defined(RADIO_NB4_FAMILY)
+#include "crc.h"
+#include "layer.h"
+#include "model_init.h"
 #include "nb4_model_compat.h"
 #include "nb4_car_state.h"
 #include "nb4_racing.h"
@@ -13,6 +16,8 @@
 #include "storage/sdcard_yaml.h"
 #include "storage/sdcard_common.h"
 #include "storage/modelslist.h"
+#include "storage/yaml/yaml_datastructs.h"
+#include "storage/yaml/yaml_tree_walker.h"
 #include <filesystem>
 #include <fstream>
 #include <unistd.h>
@@ -43,6 +48,118 @@ struct ScopedFatfsRoot {
   std::filesystem::path root;
   std::string path;
 };
+
+// The storage reader waits for acknowledgements on the firmware UI thread.
+// A synthetic input device acknowledges each alert during that same loop.
+struct ScopedStorageAlertInput {
+  ScopedStorageAlertInput() : previousLayer(Layer::back())
+  {
+    lv_indev_drv_init(&driver);
+    driver.type = LV_INDEV_TYPE_KEYPAD;
+    driver.user_data = this;
+    driver.read_cb = [](lv_indev_drv_t* drv, lv_indev_data_t*) {
+      auto& input = *static_cast<ScopedStorageAlertInput*>(drv->user_data);
+      auto layer = Layer::back();
+      if (layer && layer != input.previousLayer) {
+        layer->onEvent(EVT_KEY_BREAK(KEY_ENTER));
+      }
+    };
+    dev = lv_indev_drv_register(&driver);
+  }
+
+  ~ScopedStorageAlertInput() { lv_indev_delete(dev); }
+
+  Window* previousLayer;
+  lv_indev_drv_t driver;
+  lv_indev_t* dev;
+};
+
+void expectCleanRadioYaml()
+{
+  RadioData data{};
+  YamlTreeWalker tree;
+  tree.reset(get_radiodata_nodes(), reinterpret_cast<uint8_t*>(&data));
+  ChecksumResult checksum = ChecksumResult::None;
+  EXPECT_EQ(readYamlFile(RADIO_SETTINGS_YAML_PATH,
+                        YamlTreeWalker::get_parser_calls(), &tree, &checksum), nullptr);
+  EXPECT_EQ(checksum, ChecksumResult::Success);
+  EXPECT_FALSE(data.manuallyEdited);
+}
+}
+
+TEST(Nb4Compatibility, MissingOrCorruptRadioSettingsPreserveCars)
+{
+  for (bool corrupt : {false, true}) {
+    SCOPED_TRACE(corrupt ? "corrupt radio.yml" : "missing radio.yml");
+    ScopedFatfsRoot fatfs("nb4-missing-radio-settings");
+    std::filesystem::create_directories(fatfs.root / "RADIO");
+    std::filesystem::create_directories(fatfs.root / "MODELS");
+    SYSTEM_RESET(); MODEL_RESET(); nb4AcceptNewCarModel();
+
+    setModelDefaults(1);
+    memset(g_model.header.name, 0, sizeof(g_model.header.name));
+    memcpy(g_model.header.name, "Touring", 7);
+    ASSERT_EQ(writeModelYaml(DEFAULT_MODEL_FILENAME), nullptr);
+    setModelDefaults(2);
+    ASSERT_EQ(writeModelYaml("spare.yml"), nullptr);
+    const auto touring = (fatfs.root / "MODELS" / DEFAULT_MODEL_FILENAME).string();
+    const auto spare = (fatfs.root / "MODELS/spare.yml").string();
+    const auto originalTouring = readRaw(touring);
+    const auto originalSpare = readRaw(spare);
+    ASSERT_FALSE(originalTouring.empty());
+    ASSERT_FALSE(originalSpare.empty());
+    if (corrupt) {
+      std::ofstream(fatfs.root / "RADIO/radio.yml") << "checksum: 1234\nbacklightBright: 43\n";
+    }
+
+    ScopedStorageAlertInput input;
+    storageReadAll();
+
+    EXPECT_EQ(readRaw(touring), originalTouring);
+    EXPECT_EQ(readRaw(spare), originalSpare);
+    EXPECT_STREQ(g_model.header.name, "Touring");
+    expectCleanRadioYaml();
+  }
+}
+
+TEST(Nb4Compatibility, EmptyStorageCreatesDefaultCarAndRadioSettings)
+{
+  ScopedFatfsRoot fatfs("nb4-blank-settings");
+  SYSTEM_RESET(); MODEL_RESET();
+  ScopedStorageAlertInput input;
+  storageReadAll();
+  EXPECT_FALSE(readRaw((fatfs.root / "MODELS" / DEFAULT_MODEL_FILENAME).string()).empty());
+  expectCleanRadioYaml();
+}
+
+TEST(Nb4Compatibility, ManualRadioEditFlagClearsAndBothSavePathsValidate)
+{
+  ScopedFatfsRoot fatfs("nb4-manual-radio-settings");
+  std::filesystem::create_directories(fatfs.root / "RADIO");
+  SYSTEM_RESET();
+  const std::string body = "nb4UiVersion: " + std::to_string(NB4_UI_VERSION) +
+                           "\r\nmanuallyEdited: 1\r\n";
+  const auto checksum = crc16(0, reinterpret_cast<const uint8_t*>(body.data()),
+                              body.size(), 0xffff);
+  ASSERT_NE(checksum, 0);
+  std::ofstream(fatfs.root / "RADIO/radio.yml", std::ios::binary)
+      << "checksum: " << checksum << "\r\n" << body;
+
+  g_eeGeneral.manuallyEdited = false;
+  storageDirtyMsk = 0;
+  ASSERT_EQ(loadRadioSettingsYaml(false), nullptr);
+  ASSERT_TRUE(g_eeGeneral.manuallyEdited);
+  ASSERT_EQ(loadRadioSettingsYaml(true), nullptr);
+  EXPECT_FALSE(g_eeGeneral.manuallyEdited);
+  EXPECT_NE(storageDirtyMsk & EE_GENERAL, 0);
+
+  g_eeGeneral.manuallyEdited = true;
+  ASSERT_EQ(writeGeneralSettings(), nullptr);
+  expectCleanRadioYaml();
+  g_eeGeneral.manuallyEdited = true;
+  ASSERT_EQ(nb4QueueSettings(EE_GENERAL), EE_GENERAL);
+  nb4FlushSettings();
+  expectCleanRadioYaml();
 }
 
 TEST(Nb4Compatibility, RadioMigrationBacksUpRawYamlAndPreservesCalibration)
