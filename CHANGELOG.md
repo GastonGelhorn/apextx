@@ -6,6 +6,8 @@ on top of a separately identified EdgeTX base release.
 
 ## [Unreleased]
 
+- Added the NB4+ FlySky 1.0.22 EU FCC fingerprint, so full-unit backups of
+  radios still on 1.0.22 are recognized.
 - ApexTX Flasher 1.4.0-alpha.4 (build 14004): **Check for updates** opens the
   update dialog immediately and shows the check in progress, then the new
   version, "You're up to date" or a failure with **Try again**. The footer
