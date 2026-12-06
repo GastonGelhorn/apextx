@@ -215,9 +215,10 @@ keep its verified backup and create a plan with the complete ApexTX
 
 The recognized stock applications include the NB4 versions 2.0.78, 2.0.79,
 2.0.83, 2.0.85 (STD and FCC), 2.0.93 (both official packages), and 2.0.116
-(STD and FCC). For NB4+, they include the reported EU 1.0.30std and the
-four 1.0.31 packages (EU/EN, STD/FCC). The official updater fingerprints
-cover PE resource 10/900 at internal flash offset `0x8000`. [NB4 early
+(STD and FCC). For NB4+, they include EU 1.0.22 FCC, the reported EU
+1.0.30std and the four 1.0.31 packages (EU/EN, STD/FCC). The official
+updater fingerprints cover PE resource 10/900 at internal flash offset
+`0x8000`. [NB4 early
 downloads](https://www.flysky-cn.com/nb4) · [FlySky's firmware archive](https://github.com/flysky-rc/FLYSKY-ProductInformationDownload/tree/4cc6be1680063431d86864397c72ce06ab0fea1b/Transmitter/NB4) ·
 [NB4 downloads](https://www.flysky-cn.com/nb4-xiazai) ·
 [NB4+ downloads](https://www.flysky-cn.com/noble-nb4plus-downloads) ·

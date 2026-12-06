@@ -39,6 +39,8 @@ APPLICATIONS = (
     # NB4 2.0.116 FCC/STD.
     ('NB4', 742066, '60129d8020ade66b5965a74fd0206c5847d819c28a58ae85f8d01bd072c72b2b'),
     ('NB4', 742122, '9bdc9775082abc4ee080bd915771e450378c5d183f1802788d7d15a6ddc303e2'),
+    # NB4+ 1.0.22 EU FCC, matching the internal flash read of a 1.0.22 unit.
+    ('NB4+', 891634, 'b457d183a27d732cc742f96cbbafe515bfc1ae98867b6931b8c82830da4c77bf'),
     # NB4+ 1.0.30std EU, from an internal flash read reported in issue #52.
     ('NB4+', 893982, 'd0f7be633ea04fbf8749bcf6b589a0776a21115f1ac00fd72afda23a96809b10'),
     # NB4+ 1.0.31 EU FCC/STD and EN FCC/STD.
