@@ -52,12 +52,14 @@ void getModelPath(char * path, const char * filename, const char* pathName)
   strcpy(&path[len + 1], filename);
 }
 
+#if defined(STORAGE_MODELSLIST)
 static void forceSave()
 {
   storageDirty(EE_GENERAL);
   storageDirty(EE_MODEL);
   storageCheck(true);
 }
+#endif
 
 static void storageFormat()
 {
@@ -87,7 +89,25 @@ static void storageEraseAll()
   RAISE_ALERT(STR_STORAGE_WARNING, STR_STORAGE_FORMAT, STR_PRESS_ANY_KEY_TO_SKIP, AU_NONE);
 
   storageFormat();
-  forceSave();
+  // setModelDefaults() marks the model dirty. Only write it to a new file.
+#if defined(STORAGE_MODELSLIST)
+  char path[sizeof(MODELS_PATH) + LEN_MODEL_FILENAME + 1];
+  getModelPath(path, g_eeGeneral.currModelFilename, MODELS_PATH);
+  FILINFO info;
+  const bool modelMissing = f_stat(path, &info) == FR_NO_FILE;
+#else
+  const bool modelMissing = !modelExists(g_eeGeneral.currModel);
+#endif
+  if (modelMissing) {
+#if defined(RADIO_NB4_FAMILY)
+    nb4AcceptNewCarModel();
+#endif
+    storageDirty(EE_MODEL);
+  } else {
+    storageDirtyMsk &= ~EE_MODEL;
+  }
+  storageDirty(EE_GENERAL);
+  storageCheck(true);
 }
 
 void storageCheck(bool immediately)
@@ -258,9 +278,7 @@ void storageReadAll()
     storageEraseAll();
   }
 #if !defined(STORAGE_MODELSLIST)
-  else {
-    loadModelHeaders();
-  }
+  loadModelHeaders();
 #endif
 
   if (g_eeGeneral.uiLanguage[0] == 0)

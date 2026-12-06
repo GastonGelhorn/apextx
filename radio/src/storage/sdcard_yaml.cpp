@@ -206,6 +206,7 @@ uint8_t nb4QueueSettings(uint8_t mask)
       save.state.store(SavePending, std::memory_order_release);
       continue;
     }
+    if (!i) g_eeGeneral.manuallyEdited = false;
     YamlTreeWalker tree;
     tree.reset(i ? get_modeldata_nodes() : get_radiodata_nodes(),
                i ? (uint8_t*)&g_model : (uint8_t*)&g_eeGeneral);
@@ -216,7 +217,6 @@ uint8_t nb4QueueSettings(uint8_t mask)
       save.bytes.insert(0, header);
       save.path = RADIO_SETTINGS_YAML_PATH;
       save.temporary = RADIO_SETTINGS_TMPFILE_YAML_PATH;
-      g_eeGeneral.manuallyEdited = false;
     } else {
       save.path = std::string(MODELS_PATH) + "/" + g_eeGeneral.currModelFilename;
       save.temporary = save.path + ".tmp";
@@ -295,8 +295,6 @@ const char * loadRadioSettingsYaml(bool checks)
       if ( (p == NULL) && g_eeGeneral.manuallyEdited) {
         // Read sussessfull, checksum failed, manuallyEdited set
         TRACE("File has been manually edited - ignoring checksum mismatch");
-        g_eeGeneral.manuallyEdited = 0;
-        storageDirty(EE_GENERAL);   // Trigger a save on sucessfull recovery
       } else {
         TRACE("File is corrupted, attempting alternative file");
         f_unlink(RADIO_SETTINGS_ERRORFILE_YAML_PATH);
@@ -324,7 +322,11 @@ const char * loadRadioSettingsYaml(bool checks)
         ALERT(STR_STORAGE_WARNING, p == NULL ? STR_RADIO_DATA_RECOVERED : STR_RADIO_DATA_UNRECOVERABLE, AU_BAD_RADIODATA);
       }
     }
-    #if defined(RADIO_NB4_FAMILY)
+    if (!p && g_eeGeneral.manuallyEdited) {
+      g_eeGeneral.manuallyEdited = false;
+      storageDirty(EE_GENERAL);
+    }
+#if defined(RADIO_NB4_FAMILY)
     if (!p && g_eeGeneral.nb4UiVersion == 0) {
       // Retain a byte-for-byte copy before the first writer sees new fields.
       // The primary model screen is never rewritten by this migration.
@@ -516,8 +518,8 @@ const char * writeGeneralSettings()
     TRACE("YAML radio settings writer");
     uint16_t file_checksum = 0;
 
-    YamlFileChecksum(get_radiodata_nodes(), (uint8_t*)&g_eeGeneral, &file_checksum);
     g_eeGeneral.manuallyEdited = false;
+    YamlFileChecksum(get_radiodata_nodes(), (uint8_t*)&g_eeGeneral, &file_checksum);
 
     const char *p = writeFileYaml(RADIO_SETTINGS_TMPFILE_YAML_PATH, get_radiodata_nodes(),
                          (uint8_t*)&g_eeGeneral, file_checksum);
