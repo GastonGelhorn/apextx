@@ -9,7 +9,7 @@ import re
 import struct
 import subprocess
 from nb4_backup_agent import RAM, RAM_CAPACITY, validate_agent
-from nb4_nor_restore import RESTORE_CAPABILITIES, SUPPORTED_JEDEC, require_compatible_agent
+from nb4_nor_restore import RESTORE_CAPABILITIES, RESTORE_EXTENSION, SUPPORTED_JEDEC, require_compatible_agent
 
 
 def verify_crt_returns(image, addresses):
@@ -78,7 +78,10 @@ def verify(elf, binary, nm, *, restore=False):
         at = addresses.get(name, 0) - RAM
         if at < 0 or image[at:at + 2] in (b'', b'\x70\x47'):
             raise ValueError(f'The agent USB callback {name} was removed or replaced by a no-op.')
-    for name in ('nb4BackupEntryIpsr','nb4BackupEntryScr'):
+    diagnostics = ('nb4BackupEntryIpsr', 'nb4BackupEntryScr')
+    if restore:
+        diagnostics += ('nb4RestoreResetFlags',)
+    for name in diagnostics:
         at = addresses.get(name,0)
         if not RAM <= at < RAM+RAM_CAPACITY or addresses['_sbss'] <= at < addresses['_ebss']:
             raise ValueError('Entry diagnostics must survive startup BSS initialization.')
@@ -89,12 +92,15 @@ def verify(elf, binary, nm, *, restore=False):
     if restore:
         for jedec in SUPPORTED_JEDEC:
             require_compatible_agent(image, digest, jedec)
-    elif 'NorRestoreCore' in symbols or RESTORE_CAPABILITIES in image:
+        if RESTORE_EXTENSION not in image:
+            raise ValueError('The NOR agent is missing its erased-sector and reset diagnostics extension.')
+    elif 'NorRestoreCore' in symbols or RESTORE_CAPABILITIES in image or RESTORE_EXTENSION in image:
         raise ValueError('The external-storage writer must not enter the read-only agent.')
     return dict(format='apextx-nor-restore-agent-1' if restore else 'apextx-backup-agent-1', address=RAM, bytes=len(image), sha256=digest,
                 entry=entry, read_only=not restore, flash_write_driver=False, nor_write=restore, segments=loads,
                 agent_protocol=4 if restore else 3, power_key_exit=True, idle_timeout_ms=120000,
                 restore_jedec_ids=sorted(SUPPORTED_JEDEC) if restore else [],
+                erased_sector_transfer=restore, reset_flags=restore,
                 complete_crt_returns=True,
                 shared_hal_time_base=True,
                 usb_callbacks_retained=True,

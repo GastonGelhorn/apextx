@@ -270,13 +270,13 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new
 
-          - **Windows backup and restore.** Flasher 1.4.0-alpha.11 retries
-            discovery while WinUSB binds after the switch from ROM DFU to the
-            RAM agent. [Semtex's fix](https://github.com/GastonGelhorn/apextx/pull/56)
-          - **Winbond external storage.** Both complete firmware packages
-            include a restore agent for Winbond W25Q64 (JEDEC \`0xef4017\`)
-            alongside GigaDevice support. Use Flasher 1.4.0-alpha.11 and the
-            full package for your model to try the FlySky round trip.
+          - **FlySky restoration.** Both complete packages include the
+            updated NOR agent with verified erase-only handling and reset
+            diagnostics. Semtex verified the round trip on a Winbond NB4+.
+            [Hardware report](https://github.com/GastonGelhorn/apextx/issues/60)
+          - **Flasher 1.4.0-alpha.13.** See which memory is being restored,
+            follow the ROM DFU reconnect instructions and continue a saved
+            restore with updated agents from the full package for your model.
 
           [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
           Keep the memory images private. Record the FlySky version before and

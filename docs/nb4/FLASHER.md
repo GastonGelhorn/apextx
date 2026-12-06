@@ -299,8 +299,8 @@ to prepare and verify a complete backup. The single-image recovery path only
 backs up internal flash.
 The internal-flash write is separate from the first ApexTX boot, which can
 program mapping tables in NOR before the user chooses **Create filesystem**.
-Flasher 1.4.0-alpha.12 offers first installation and rollback as a hardware
-trial on the Noble NB4 and NB4+. With the complete ApexTX 0.1.0-alpha.12
+Flasher 1.4.0-alpha.13 offers first installation and rollback as a hardware
+trial on the Noble NB4 and NB4+. With the complete ApexTX 0.1.0-alpha.13
 package, rollback supports GigaDevice and Winbond 8 MiB NOR. Ordinary ApexTX
 application updates preserve storage on both models.
 

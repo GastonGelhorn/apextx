@@ -73,6 +73,14 @@ int main() {
   BackupLifetime wrap;
   wrap.activity(0xffffff00u);
   assert(wrap.poll(100,false)==BackupAction::None);
+  assert(wrap.poll(119744,false)==BackupAction::PowerOff);
+  BackupLifetime interrupted;
+  interrupted.activity(101);
+  assert(interrupted.poll(100,false)==BackupAction::None);
+  assert(interrupted.poll(120100,false)==BackupAction::None);
+  assert(interrupted.poll(120101,false)==BackupAction::PowerOff);
+  assert(!backupTimeElapsed(100,101,500));
+  assert(backupTimeElapsed(244,0xffffff00u,500));
 }
 ''')
 

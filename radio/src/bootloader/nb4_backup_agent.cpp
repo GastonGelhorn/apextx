@@ -18,6 +18,9 @@ extern "C" {
 extern PCD_HandleTypeDef hpcd_USB_OTG;
 __attribute__((section(".agent_entry"))) volatile uint32_t nb4BackupEntryIpsr;
 __attribute__((section(".agent_entry"))) volatile uint32_t nb4BackupEntryScr;
+#if defined(NB4_NOR_RESTORE_AGENT)
+__attribute__((section(".agent_entry"))) volatile uint32_t nb4RestoreResetFlags;
+#endif
 }
 
 // Both programs execute entirely in SRAM. The backup build has no storage
@@ -36,6 +39,10 @@ struct Info {
 };
 #if defined(NB4_NOR_RESTORE_AGENT)
 Info info{{'A','P','X','N','O','R','1',0}, 4, 0, {}, 0, 0, 2097152, 0, 0};
+struct RestoreDiagnostics {
+  char magic[8];
+  uint32_t resetFlags;
+} diagnostics{{'A','P','X','N','R','D','X','1'}, 0};
 // Retained in the binary so Flasher can check rollback support before installation.
 constexpr struct {
   char magic[8];
@@ -112,6 +119,8 @@ uint16_t write(uint8_t* input, uint8_t* address, uint32_t count) {
     if (any && restore.arm(input+28)) { memcpy(restoreNonce,input+60,16); accepted=true; }
   } else if (at == 0x92000100 && count == 60 && !memcmp(input,"APXBLK1",8) && nonce(input+8))
     accepted=restore.begin(word(input+24),input+28);
+  else if (at == 0x92000100 && count == 60 && !memcmp(input,"APXFFR1",8) && nonce(input+8))
+    accepted=restore.begin(word(input+24),input+28,true);
   else if (at >= 0x92001000 && at <= 0x92002000 && count && count <= 4096 &&
            count <= 0x92002000-at)
     accepted=restore.append(at-0x92001000,input,count);
@@ -132,6 +141,8 @@ uint8_t* read(uint8_t* address, uint8_t* output, uint32_t count) {
   if (span(at, count, 0x91000000, sizeof(info))) {
     memcpy(output, reinterpret_cast<uint8_t*>(&info) + at - 0x91000000, count);
 #if defined(NB4_NOR_RESTORE_AGENT)
+  } else if (span(at,count,0x91000030,sizeof(diagnostics))) {
+    memcpy(output,reinterpret_cast<const uint8_t*>(&diagnostics)+at-0x91000030,count);
   } else if (span(at,count,0x92000200,32)) {
     uint32_t state[8] = {uint32_t(restore.phase()),uint32_t(restore.error()),restore.completed(),restore.changed()};
     memcpy(state+4,restoreNonce,16); memcpy(output,reinterpret_cast<uint8_t*>(state)+at-0x92000200,count);
@@ -205,6 +216,10 @@ extern "C" __attribute__((used,section(".bootstrap"))) void nb4BackupAgentEarlyI
   GPIOI->OTYPER &= ~(1u << 14);
   GPIOI->MODER = (GPIOI->MODER & ~(3u << 28)) | (1u << 28);
   __DSB();
+#if defined(NB4_NOR_RESTORE_AGENT)
+  nb4RestoreResetFlags = RCC->CSR;
+  RCC->CSR |= RCC_CSR_RMVF;
+#endif
   // A stalled clock/SPI/USB initialization must not hold the power latch
   // indefinitely. Only the working main loop reloads this watchdog.
   IWDG->KR = 0xcccc;
@@ -236,6 +251,9 @@ int main() {
   memcpy(info.uid,reinterpret_cast<const void*>(UID_BASE),sizeof(info.uid));
   info.mcu=DBGMCU->IDCODE;
   info.entryIpsr = nb4BackupEntryIpsr; info.entryScr = nb4BackupEntryScr;
+#if defined(NB4_NOR_RESTORE_AGENT)
+  diagnostics.resetFlags = nb4RestoreResetFlags;
+#endif
   stm32_spi_init(&flashBus, LL_SPI_DATAWIDTH_8BIT);
   stm32_spi_unselect(&flashBus);
   LL_SPI_Disable(FLASH_SPI);
@@ -266,12 +284,20 @@ int main() {
   bool pendingPowerOff = false;
 #endif
   for (;;) {
+#if defined(NB4_NOR_RESTORE_AGENT)
+    restore.service(HAL_GetTick(),restoreIo);
+#endif
+    // Sample the IRQ-owned timestamps before reading the clock used to
+    // evaluate them. A sector in progress is activity in its own right.
+    const uint32_t usbActivity = lastRead;
+    const bool hostExit = exitRequested;
+    const uint32_t hostExitAt = exitAt;
     const uint32_t now = HAL_GetTick();
 #if defined(NB4_NOR_RESTORE_AGENT)
-    restore.service(now,restoreIo);
-    if (restore.working()) lastRead=now;
+    lifetime.activity(restore.working() ? now : usbActivity);
+#else
+    lifetime.activity(usbActivity);
 #endif
-    lifetime.activity(lastRead);
     auto action = lifetime.poll(now, !gpio_read(PWR_SWITCH_GPIO));
 #if defined(NB4_NOR_RESTORE_AGENT)
     if (action == nb4::BackupAction::PowerOff) pendingPowerOff=true;
@@ -281,7 +307,7 @@ int main() {
     }
 #endif
     // Allow the last DFU status transaction to complete before detaching.
-    if (!poweredOff && exitRequested && uint32_t(now - exitAt) >= 500) {
+    if (!poweredOff && hostExit && nb4::backupTimeElapsed(now, hostExitAt, 500)) {
       lifetime.powerOff(); action = nb4::BackupAction::PowerOff;
     }
     if (!poweredOff && action == nb4::BackupAction::PowerOff) {

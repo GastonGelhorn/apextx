@@ -228,7 +228,8 @@ class FlasherSession:
                     for step in plan.record['steps'].values())):
             raise UpdateError('Finish or recover the existing component plan before replacing it.')
 
-    def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False):
+    def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False, *,
+                           recovery_plan=None):
         from pathlib import Path
         import tempfile,uuid
         from nb4_integrated_update import IntegratedUpdate,unpack_package,Package
@@ -240,6 +241,18 @@ class FlasherSession:
                 if device['serial']!=expected_serial: raise UpdateError('The selected transmitter changed before package preparation.')
                 if create_backup and (device['state']!='recovery' or expected_target not in (1,2)):
                     raise UpdateError('Select the model of the radio currently in ROM DFU.')
+                if recovery_plan is not None:
+                    plan = self.integrated
+                    if (not plan or plan.record['id'] != recovery_plan or plan.record['serial'] != expected_serial
+                            or device['state'] != 'recovery' or device.get('target') not in (None, plan.package.target)):
+                        raise UpdateError('Reconnect the original transmitter in rom mode to prepare the recovery package.')
+                    with tempfile.TemporaryDirectory(prefix='apextx-recovery-package-') as folder:
+                        package = unpack_package(data, Path(folder)/'package')
+                        plan.set_recovery_package(Package(package))
+                    with self.lock: self.integrated_view = plan.snapshot()
+                    self.progress('Recovery package verified. Confirm the saved plan to continue.', 100)
+                    self.finish()
+                    return
                 self.require_replaceable_components()
                 with tempfile.TemporaryDirectory(prefix='apextx-components-') as folder:
                     package=unpack_package(data,Path(folder)/'package')
