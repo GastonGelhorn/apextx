@@ -50,28 +50,38 @@ struct ScopedFatfsRoot {
 };
 
 // The storage reader waits for acknowledgements on the firmware UI thread.
-// A synthetic input device acknowledges each alert during that same loop.
-struct ScopedStorageAlertInput {
-  ScopedStorageAlertInput() : previousLayer(Layer::back())
+// Supply input and acknowledge LCD transfers without a simulator frontend.
+struct ScopedStorageAlertDisplay {
+  ScopedStorageAlertDisplay() : previousLayer(Layer::back()),
+                                driver(lv_disp_get_default()->driver), flush(driver->flush_cb)
   {
-    lv_indev_drv_init(&driver);
-    driver.type = LV_INDEV_TYPE_KEYPAD;
-    driver.user_data = this;
-    driver.read_cb = [](lv_indev_drv_t* drv, lv_indev_data_t*) {
-      auto& input = *static_cast<ScopedStorageAlertInput*>(drv->user_data);
-      auto layer = Layer::back();
-      if (layer && layer != input.previousLayer) {
+    driver->flush_cb = [](lv_disp_drv_t* drv, const lv_area_t*, lv_color_t*) {
+      lv_disp_flush_ready(drv);
+    };
+    lv_disp_flush_ready(driver);
+    lv_indev_drv_init(&input);
+    input.type = LV_INDEV_TYPE_KEYPAD;
+    input.user_data = this;
+    input.read_cb = [](lv_indev_drv_t* drv, lv_indev_data_t*) {
+      auto& display = *static_cast<ScopedStorageAlertDisplay*>(drv->user_data);
+      if (auto layer = Layer::back(); layer && layer != display.previousLayer) {
         layer->onEvent(EVT_KEY_BREAK(KEY_ENTER));
       }
     };
-    dev = lv_indev_drv_register(&driver);
+    device = lv_indev_drv_register(&input);
   }
 
-  ~ScopedStorageAlertInput() { lv_indev_delete(dev); }
+  ~ScopedStorageAlertDisplay()
+  {
+    lv_indev_delete(device);
+    driver->flush_cb = flush;
+  }
 
   Window* previousLayer;
-  lv_indev_drv_t driver;
-  lv_indev_t* dev;
+  lv_disp_drv_t* driver;
+  decltype(lv_disp_drv_t::flush_cb) flush;
+  lv_indev_drv_t input;
+  lv_indev_t* device;
 };
 
 void expectCleanRadioYaml()
@@ -112,7 +122,7 @@ TEST(Nb4Compatibility, MissingOrCorruptRadioSettingsPreserveCars)
       std::ofstream(fatfs.root / "RADIO/radio.yml") << "checksum: 1234\nbacklightBright: 43\n";
     }
 
-    ScopedStorageAlertInput input;
+    ScopedStorageAlertDisplay display;
     storageReadAll();
 
     EXPECT_EQ(readRaw(touring), originalTouring);
@@ -126,7 +136,7 @@ TEST(Nb4Compatibility, EmptyStorageCreatesDefaultCarAndRadioSettings)
 {
   ScopedFatfsRoot fatfs("nb4-blank-settings");
   SYSTEM_RESET(); MODEL_RESET();
-  ScopedStorageAlertInput input;
+  ScopedStorageAlertDisplay display;
   storageReadAll();
   EXPECT_FALSE(readRaw((fatfs.root / "MODELS" / DEFAULT_MODEL_FILENAME).string()).empty());
   expectCleanRadioYaml();
