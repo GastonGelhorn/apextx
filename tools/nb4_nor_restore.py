@@ -65,6 +65,29 @@ class SourceChanged(RomFlashError):
     """The live transmitter changed after its outgoing snapshot."""
 
 
+class RestoreConnectionError(RomFlashError):
+    """The USB transport failed while communicating with the NOR agent."""
+
+    def __init__(self, cause):
+        super().__init__('USB communication with the NOR restore agent was interrupted. '
+                         'Try a short USB data cable and a direct USB port, then reconnect in ROM DFU. '
+                         f'USB error: {cause}')
+
+
+class RestoreTransport(AgentTransport):
+    def out(self, request, value=0, data=b''):
+        try:
+            return super().out(request, value, data)
+        except OSError as error:
+            raise RestoreConnectionError(error) from error
+
+    def incoming(self, request, size, value=0):
+        try:
+            return super().incoming(request, size, value)
+        except OSError as error:
+            raise RestoreConnectionError(error) from error
+
+
 def restore_connected(transport, backup, directory, *, confirmed=False,
                       progress=lambda *_: None, clock=time.monotonic, pause=time.sleep,
                       backup_sha256=None, expected_source=None, extended=False):
@@ -126,8 +149,18 @@ def restore_connected(transport, backup, directory, *, confirmed=False,
                 save_json(receipt, record)
                 send(transport, 0x92000180, struct.pack('<8s16s', b'APXCMT1', nonce))
                 deadline = clock() + 8
+                retry_available = True
                 while True:
-                    phase, completed, changed = status(transport, nonce)
+                    try:
+                        phase, completed, changed = status(transport, nonce)
+                    except RestoreConnectionError:
+                        if not retry_available or clock() >= deadline:
+                            raise
+                        # Query the same live operation once more. Never
+                        # resend the write or accept a different nonce.
+                        retry_available = False
+                        pause(.1)
+                        continue
                     if phase in (1, 7) and completed == index + 1:
                         break
                     # The USB IRQ can read the incremented counter just before
@@ -182,7 +215,10 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
         if selected: break
         time.sleep(.25)
     if not selected: raise RomFlashError('The NOR restore agent did not enumerate; no NOR write was requested.')
-    transport = AgentTransport(selected)
+    try:
+        transport = RestoreTransport(selected)
+    except OSError as error:
+        raise RestoreConnectionError(error) from error
     try:
         return restore_connected(transport, backup, directory, confirmed=True, progress=progress,
                                  backup_sha256=backup_sha256, expected_source=expected_source,
@@ -190,4 +226,5 @@ def run(agent, expected_hash, backup, directory, serial, *, confirmed=False,
     finally:
         try: transport.exit()
         except (OSError,RuntimeError): pass
-        transport.close()
+        try: transport.close()
+        except (OSError,RuntimeError): pass

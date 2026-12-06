@@ -34,6 +34,7 @@ FIRST_INSTALL_QUALIFIED=frozenset()
 FACTORY_PREVIEW_VERSIONS = frozenset({
     '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
     '1.4.0-alpha.11', '1.4.0-alpha.12',
+    '1.4.0-alpha.13',
 })
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
@@ -162,6 +163,7 @@ class IntegratedUpdate:
         directory=Path(directory); directory.mkdir(mode=0o700,parents=True,exist_ok=False)
         source.copy(directory/'assets')
         value=cls.__new__(cls); value.root=directory; value.package=Package(directory/'assets')
+        value.recovery_package = None
         value.record=dict(format='apextx-integrated-update-1',id=uuid.uuid4().hex,serial=serial,target=target,
             approved=False,backup=None,storage_nonce=None,inventory=None,experimental=True,rf_assets=bool(value.package.catalog),
             bootloader=dict(state='pending',proposed=image_bootloader_generation(value.package.image)),
@@ -186,6 +188,14 @@ class IntegratedUpdate:
             raise UpdateError('The component session is incomplete or invalid.')
         value.package=Package(value.root/'assets')
         if value.package.target!=r['target']: raise UpdateError('The prepared session targets another transmitter.')
+        value.recovery_package = None
+        if 'recovery_assets' in r:
+            name = r['recovery_assets']
+            if not isinstance(name, str) or not re.fullmatch(r'recovery-assets-[0-9a-f]{32}', name):
+                raise UpdateError('The recovery package path is invalid.')
+            value.recovery_package = Package(safe_path(value.root, name))
+            if value.recovery_package.target != r['target']:
+                raise UpdateError('The recovery package targets another transmitter.')
         # An interrupted invocation is never treated as a reason to replay a
         # destructive request. Reconnect and verify or use explicit recovery.
         for key,step in r['steps'].items():
@@ -198,7 +208,7 @@ class IntegratedUpdate:
                 step.update(state=state,reason='Interrupted operation; inspect before continuing.')
         restoration = r.get('factory_restoration', {})
         if restoration.get('state') in ('restoring_nor', 'restoring_internal'):
-            restoration.update(state='recovery_required')
+            restoration.update(interrupted_phase=restoration['state'], state='recovery_required')
             r['approved'] = False
         value.save(); return value
 
@@ -208,6 +218,8 @@ class IntegratedUpdate:
         result.update(directory=str(self.root.resolve()),package_version=self.package.manifest.get('release'),
                       outcome=self.outcome(), factory_qualified=self.factory_qualified(),
                       factory_preview=self.factory_preview())
+        if self.recovery_package:
+            result['recovery_package_version'] = self.recovery_package.manifest.get('release')
         return result
     def factory_qualified(self):
         return (self.record['target'] in FIRST_INSTALL_QUALIFIED or
@@ -426,6 +438,24 @@ class IntegratedUpdate:
             return
         raise UpdateError('The backup contains ApexTX firmware. Attach the original FlySky backup.')
 
+    def set_recovery_package(self, package):
+        if not self.factory_restore_pending():
+            raise UpdateError('Use the replacement package only to continue a saved restoration.')
+        if package.target != self.package.target:
+            raise UpdateError('The replacement package is for another transmitter model.')
+        if not self.record.get('backup') or not self.record.get('backup_sha256'):
+            raise UpdateError('Attach and review the complete factory backup before starting.')
+        backup = verify_backup(self.record['backup'], expected_sha256=self.record['backup_sha256'])
+        if backup['identity']['serial'] != self.record['serial'] or backup['target'] != VARIANTS[package.target]:
+            raise UpdateError('The recovery backup belongs to another transmitter.')
+        self.require_factory_backup(backup, recovery_package=package)
+        name = 'recovery-assets-' + uuid.uuid4().hex
+        replacement = package.copy(self.root / name)
+        updated = dict(self.record, recovery_assets=name, approved=False)
+        save_json(self.root/'session.json', updated)
+        self.record = updated
+        self.recovery_package = replacement
+
     def verify_factory_source(self, metadata, progress):
         serial = self.record['serial']
         nb4_rom_flash.verify_rom_identity(serial, metadata['identity']['uid'])
@@ -450,7 +480,7 @@ class IntegratedUpdate:
                 raise UpdateError('Use the replacement package only to continue a saved restoration.')
             if recovery_package.target != self.package.target:
                 raise UpdateError('The replacement package is for another transmitter model.')
-        package = recovery_package or self.package
+        package = recovery_package or self.recovery_package or self.package
         factory = self.require_approval()
         self.require_factory_backup(factory, recovery_package=package)
         self.device('rom')
@@ -486,7 +516,7 @@ class IntegratedUpdate:
             try:
                 self.verify_factory_restore_receipt(previous)
             except Exception:
-                previous.update(state='recovery_required')
+                previous.update(state='recovery_required', interrupted_phase='restoring_nor')
                 self.record['approved'] = False
                 self.save()
                 raise
@@ -503,7 +533,7 @@ class IntegratedUpdate:
                     backup_sha256=original_digest)
                 self.verify_system_snapshot(target_snapshot, factory, destination)
             except Exception:
-                self.record['factory_restoration'].update(state='recovery_required')
+                self.record['factory_restoration'].update(state='recovery_required', interrupted_phase='restoring_internal')
                 self.record['approved'] = False
                 self.save()
                 raise
@@ -535,7 +565,7 @@ class IntegratedUpdate:
             self.save()
             raise
         except Exception:
-            self.record['factory_restoration'].update(state='recovery_required')
+            self.record['factory_restoration'].update(state='recovery_required', interrupted_phase='restoring_nor')
             self.record['approved'] = False
             self.save()
             raise

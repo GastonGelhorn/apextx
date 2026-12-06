@@ -115,11 +115,17 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.12 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.13 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
-ApexTX 0.1.0-alpha.12. The switch uses ROM DFU and the bundled RAM agents.
+ApexTX 0.1.0-alpha.13. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
 if the radio does not appear.
+
+Use a short USB data cable connected directly to the computer. On the tested
+Winbond NB4+, a short USB-A to USB-C cable on a motherboard port completed the
+restore. The previous USB-C cable and port combination disconnected during
+NOR erases. Both the cable and port changed in the successful test, so the
+individual cause remains undetermined. [Winbond hardware test](https://github.com/GastonGelhorn/apextx/issues/60#issuecomment-7454698029)
 
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
@@ -164,6 +170,19 @@ If restoration stops after changing the NOR, keep the radio in ROM DFU and
 keep both verified backups. A normal ApexTX boot can initialize flash
 translation tables before it offers to create a filesystem. Resume the
 original plan and allow the Flasher to verify both memories before booting.
+The Flasher shows **Step 1 of 2** for external storage and **Step 2 of 2**
+for internal flash. If USB communication stops, try a short cable and
+another direct port, reconnect in ROM DFU, confirm the saved plan, and
+continue. The agent checks previously processed sectors before skipping
+their writes. If the internal-flash step was interrupted, the Flasher
+verifies external storage again before retrying internal flash.
+
+To use the updated agents with a restore started from an older package,
+open the saved plan in Flasher 1.4.0-alpha.13 with the same radio in ROM DFU.
+Expand the package selector and choose the complete alpha.13 package for
+that model as the recovery package. Review and confirm the saved plan
+again to continue. The selected destination and both backup snapshots
+remain part of that plan.
 
 For bench recovery with a newer RAM agent, close the Flasher and use the
 saved plan directory and a verified, extracted diagnostic package for the
@@ -192,7 +211,7 @@ A FlySky image or NOR chip the Flasher cannot identify stops the workflow before
 installation. The NOR restore agent supports GigaDevice `0xc84017` and
 Winbond W25Q64 `0xef4017`. For a Winbond unit with an older saved plan,
 keep its verified backup and create a plan with the complete ApexTX
-0.1.0-alpha.12 package before installing.
+0.1.0-alpha.13 package before installing.
 
 The recognized stock applications include the NB4 versions 2.0.78, 2.0.79,
 2.0.83, 2.0.85 (STD and FCC), 2.0.93 (both official packages), and 2.0.116

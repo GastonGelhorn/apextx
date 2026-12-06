@@ -322,7 +322,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
     <div id="componentFactory" hidden>
       <h3 data-k="wizardFactoryTitle"></h3>
       <p class="device-help" id="componentFactoryPreview" data-k="wizardFactoryPreview" hidden></p>
+      <p class="note" id="componentFactoryStep" hidden></p>
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
+      <p class="note" id="componentRestoreUsb" data-k="wizardRestoreUsbHint" hidden></p>
+      <p class="note" id="componentRecoveryPackage" hidden></p>
       <p class="note" id="componentFactoryBackup"></p>
       <p class="note" id="componentApexBackup" hidden></p>
       <div id="componentFactoryReview"></div>
@@ -598,7 +601,17 @@ en:{
  "wizardRestoreBackupReady":"Current firmware and settings backed up. Reconnect in ROM DFU without starting normally, then continue.",
  "wizardOutcome_apextx_restored":"Both memories match your saved ApexTX state. Switch the radio off completely, then start ApexTX normally.",
  "wizardRestoreReconnect":"External storage verified. Reconnect in ROM DFU without starting normally. Then continue the restoration.",
- "wizardRestoreRecovery":"Reconnect in ROM DFU. Confirm the plan and retry with the same backup.",
+ "wizardRestoreRecovery":"The external-storage step was interrupted. Reconnect in ROM DFU, confirm this plan, and continue with the same backup.",
+ "wizardRestoreRecoveryInternal":"The internal-flash step was interrupted. Reconnect in ROM DFU and confirm this plan. Flasher will verify external storage again before retrying internal flash.",
+ "wizardRestoreStepNor":"Step 1 of 2 · External storage",
+ "wizardRestoreStepInternal":"Step 2 of 2 · Internal flash",
+ "wizardRestoreWritingNor":"Restoring external storage and verifying its contents…",
+ "wizardRestoreWritingInternal":"Restoring internal flash and checking both memories…",
+ "wizardRestoreBetweenSteps":"Continue the saved restoration.",
+ "wizardRestoreUsbHint":"Use a short USB data cable connected directly to the computer. A short USB-A to USB-C cable on a motherboard port worked on the tested NB4+.",
+ "wizardRestoreUsbInterrupted":"USB communication with the restore agent was interrupted. Try another port and a short data cable, then reconnect in ROM DFU and continue the saved plan.",
+ "wizardRecoveryPackage":"Choose a recovery package for this saved plan",
+ "wizardRecoveryPackageVersion":"Recovery package",
  "wizardOutcome_factory_restored":"Both memories match your factory backup. Switch the radio off completely, then start FlySky normally to check it.",
  "wizardMode_maintenance":"ApexTX Flasher mode connected · read versions, prepare RF updates or storage.",
  "wizardMode_update":"Update mode connected · the radio firmware can be installed.",
@@ -861,7 +874,17 @@ es:{
  "wizardRestoreBackupReady":"Firmware y ajustes actuales guardados. Reconecta en DFU ROM sin arrancar normalmente y continúa.",
  "wizardOutcome_apextx_restored":"Las dos memorias coinciden con la copia de ApexTX. Apaga la emisora por completo y arranca ApexTX normalmente.",
  "wizardRestoreReconnect":"Almacenamiento externo verificado. Reconecta en DFU ROM sin arrancar normalmente y continúa la restauración.",
- "wizardRestoreRecovery":"Reconecta en DFU ROM. Confirma el plan y reintenta con la misma copia.",
+ "wizardRestoreRecovery":"Se interrumpió la restauración del almacenamiento externo. Reconecta en DFU ROM, confirma el plan y continúa con la misma copia.",
+ "wizardRestoreRecoveryInternal":"Se interrumpió la restauración de la memoria interna. Reconecta en DFU ROM y confirma el plan. Flasher volverá a verificar el almacenamiento externo antes de reintentar la memoria interna.",
+ "wizardRestoreStepNor":"Paso 1 de 2 · Almacenamiento externo",
+ "wizardRestoreStepInternal":"Paso 2 de 2 · Memoria interna",
+ "wizardRestoreWritingNor":"Restaurando y verificando el almacenamiento externo…",
+ "wizardRestoreWritingInternal":"Restaurando la memoria interna y verificando ambas memorias…",
+ "wizardRestoreBetweenSteps":"Continúa la restauración guardada.",
+ "wizardRestoreUsbHint":"Conecta un cable USB de datos corto directamente al ordenador. En la NB4+ probada funcionó un cable corto USB-A a USB-C en un puerto de la placa base.",
+ "wizardRestoreUsbInterrupted":"Se interrumpió la comunicación USB con el agente. Prueba otro puerto y un cable de datos corto. Reconecta en DFU ROM y continúa el plan guardado.",
+ "wizardRecoveryPackage":"Elegir un paquete de recuperación para el plan guardado",
+ "wizardRecoveryPackageVersion":"Paquete de recuperación",
  "wizardOutcome_factory_restored":"Las dos memorias coinciden con la copia de fábrica. Apaga la emisora por completo y arranca FlySky para comprobarlo.",
  "wizardMode_maintenance":"Modo ApexTX Flasher conectado · consultar versiones, preparar actualizaciones RF o el almacenamiento.",
  "wizardMode_update":"Modo actualización conectado · se puede instalar el firmware de la emisora.",
@@ -1124,7 +1147,17 @@ de:{
  "wizardRestoreBackupReady":"Aktuelle Firmware und Einstellungen gesichert. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten, und fortfahren.",
  "wizardOutcome_apextx_restored":"Beide Speicher stimmen mit der ApexTX-Sicherung überein. Sender ganz ausschalten und ApexTX normal starten.",
  "wizardRestoreReconnect":"Externer Speicher geprüft. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten. Dann die Wiederherstellung fortsetzen.",
- "wizardRestoreRecovery":"Im ROM-DFU-Modus verbinden. Plan bestätigen und die Wiederherstellung mit derselben Sicherung wiederholen.",
+ "wizardRestoreRecovery":"Die Wiederherstellung des externen Speichers wurde unterbrochen. Im ROM-DFU-Modus erneut verbinden, den Plan bestätigen und mit derselben Sicherung fortfahren.",
+ "wizardRestoreRecoveryInternal":"Die Wiederherstellung des internen Speichers wurde unterbrochen. Im ROM-DFU-Modus erneut verbinden und den Plan bestätigen. Der Flasher prüft zuerst den externen Speicher erneut.",
+ "wizardRestoreStepNor":"Schritt 1 von 2 · Externer Speicher",
+ "wizardRestoreStepInternal":"Schritt 2 von 2 · Interner Flash",
+ "wizardRestoreWritingNor":"Externer Speicher wird wiederhergestellt und geprüft…",
+ "wizardRestoreWritingInternal":"Interner Flash wird wiederhergestellt. Beide Speicher werden geprüft…",
+ "wizardRestoreBetweenSteps":"Gespeicherte Wiederherstellung fortsetzen.",
+ "wizardRestoreUsbHint":"Ein kurzes USB-Datenkabel direkt am Computer anschließen. Beim getesteten NB4+ funktionierte ein kurzes USB-A-auf-USB-C-Kabel an einem Mainboard-Anschluss.",
+ "wizardRestoreUsbInterrupted":"Die USB-Verbindung zum Wiederherstellungsagenten wurde unterbrochen. Anderen Anschluss und ein kurzes Datenkabel verwenden. Im ROM-DFU-Modus erneut verbinden und den gespeicherten Plan fortsetzen.",
+ "wizardRecoveryPackage":"Wiederherstellungspaket für den gespeicherten Plan wählen",
+ "wizardRecoveryPackageVersion":"Wiederherstellungspaket",
  "wizardOutcome_factory_restored":"Beide Speicher stimmen mit der Werkssicherung überein. Sender ganz ausschalten und FlySky zur Kontrolle normal starten.",
  "wizardMode_maintenance":"ApexTX-Flasher-Modus verbunden · Versionen lesen, HF-Updates oder Speicher vorbereiten.",
  "wizardMode_update":"Update-Modus verbunden · die Sender-Firmware kann installiert werden.",
@@ -1387,7 +1420,17 @@ cn:{
  "wizardRestoreBackupReady":"当前固件和设置已备份。请重新进入 ROM DFU，避免正常开机，然后继续。",
  "wizardOutcome_apextx_restored":"两块存储器均与 ApexTX 备份匹配。请彻底关机，再正常启动 ApexTX。",
  "wizardRestoreReconnect":"外部存储已验证。请重新进入 ROM DFU，避免正常开机，然后继续恢复。",
- "wizardRestoreRecovery":"重新进入 ROM DFU。确认方案后使用同一份备份重试。",
+ "wizardRestoreRecovery":"外部存储恢复已中断。请重新连接 ROM DFU，确认方案并使用同一份备份继续。",
+ "wizardRestoreRecoveryInternal":"内部闪存恢复已中断。请重新连接 ROM DFU 并确认方案。Flasher 将先重新校验外部存储，再重试内部闪存恢复。",
+ "wizardRestoreStepNor":"第 1 步（共 2 步）· 外部存储",
+ "wizardRestoreStepInternal":"第 2 步（共 2 步）· 内部闪存",
+ "wizardRestoreWritingNor":"正在恢复并校验外部存储…",
+ "wizardRestoreWritingInternal":"正在恢复内部闪存并校验两块存储器…",
+ "wizardRestoreBetweenSteps":"继续已保存的恢复方案。",
+ "wizardRestoreUsbHint":"请使用较短的 USB 数据线直接连接电脑。实测 NB4+ 使用较短的 USB-A 转 USB-C 数据线连接主板接口可完成恢复。",
+ "wizardRestoreUsbInterrupted":"与恢复程序的 USB 通信已中断。请尝试其他接口和较短的数据线，重新连接 ROM DFU 后继续已保存的方案。",
+ "wizardRecoveryPackage":"为已保存的方案选择恢复包",
+ "wizardRecoveryPackageVersion":"恢复包",
  "wizardOutcome_factory_restored":"两块存储器均与出厂备份匹配。请彻底关机，再正常启动 FlySky 并检查。",
  "wizardMode_maintenance":"ApexTX Flasher 模式已连接 · 读取版本、准备射频更新或存储。",
  "wizardMode_update":"更新模式已连接 · 可安装遥控器固件。",
@@ -1559,14 +1602,17 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
 function renderComponents(){
  const saved=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
  const connected=!!saved&&device.serial===saved.serial&&(device.target==null||device.target===saved.target);
- // Keep reconnect instructions for an operation started on this radio in this session.
- const reconnecting=!!saved&&device.state==='absent'&&snapshot.operation==='components'&&snapshot.serial===saved.serial;
+ const restoreStates=['reconnect_for_nor','restoring_nor','reconnect_rom','restoring_internal','recovery_required'];
+ // An interrupted plan needs its reconnect instructions after an app restart.
+ const reconnecting=!!saved&&device.state==='absent'&&(restoreStates.includes(saved.factory_restoration?.state)||
+  (snapshot.operation==='components'&&snapshot.serial===saved.serial));
  const p=connected||reconnecting?saved:null;
  const guided=mode==='factory';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
  const factoryEnabled=p?.factory_qualified||p?.factory_preview;
- const restoring=['reconnect_for_nor','restoring_nor','reconnect_rom','restoring_internal','recovery_required'].includes(restoration);
+ const restoring=restoreStates.includes(restoration);
+ const replaceAgent=restoring&&connected&&rom;
  const restored=restoration==='complete';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
@@ -1574,8 +1620,8 @@ function renderComponents(){
  $('#componentSavedPlanNotice').hidden=!saved||!!p;
  $('#factoryComponents').disabled=busy;
  $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
- $('#componentPackageSummary').textContent=d[guided?'wizardFactoryPrepare':'wizardPackage'];
- $('#componentPackageLabel').textContent=d[guided?'wizardFactoryLocalPackage':'wizardPackage'];
+ $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryPrepare':'wizardPackage'];
+ $('#componentPackageLabel').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryLocalPackage':'wizardPackage'];
  $('#componentRomChoice').hidden=!guided&&!rom&&!(device.state==='absent'&&!p);
  $('#componentRomInstructions').textContent=guided&&rom?d.recovery:device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
  $('#componentRomModelRow').hidden=!rom;
@@ -1588,7 +1634,7 @@ function renderComponents(){
   if(!p)$('#componentPackageDetails').open=true;
  }
  if(storage)$('#componentStorageDetails').open=true;
- $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial||(guided&&!rom);
+ $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial||(restoring?!replaceAgent:guided&&!rom);
  $('#componentAudio').disabled=busy||!connected;
  const download=$('#componentDownload');
  download.textContent=d[guided?'wizardFactoryDownloadBackup':'wizardDownload'];
@@ -1606,12 +1652,20 @@ function renderComponents(){
  for(const language of ['en','es','de','cn'])$('#audioLanguage_'+language).disabled=!voiceLanguages.includes(language);
  $('#componentDownloadAudio').disabled=busy||!voiceLanguages.includes($('#componentOnlineAudio').value||'');
  $('#componentDirectory').textContent=p.directory;
- $('#componentOutcome').textContent=d['wizardOutcome_'+p.outcome]+' '+d[p.approved?'wizardApproved':'wizardUnapproved'];
+ const expectedReconnect=['reconnect_for_nor','reconnect_rom'].includes(restoration);
+ $('#componentOutcome').textContent=d[expectedReconnect?'wizardRestoreBetweenSteps':'wizardOutcome_'+p.outcome]+' '+d[p.approved?'wizardApproved':'wizardUnapproved'];
  const connectionMode=device.state==='recovery'?'recovery':device.mode;
  $('#componentMode').textContent=d['wizardMode_'+connectionMode]||d.wizardMode_other;
  $('#componentFactory').hidden=!factory;
  $('#componentFactoryPreview').hidden=!p.factory_preview;
  $('#componentFactoryBackup').textContent='FlySky · '+(p.system_backups?.flysky?.path||p.backup||'');
+ const internalStep=['reconnect_rom','restoring_internal'].includes(restoration)||
+  (restoration==='recovery_required'&&p.factory_restoration.interrupted_phase==='restoring_internal');
+ $('#componentFactoryStep').hidden=!restoring;
+ $('#componentFactoryStep').textContent=d[internalStep?'wizardRestoreStepInternal':'wizardRestoreStepNor'];
+ $('#componentRestoreUsb').hidden=restored;
+ $('#componentRecoveryPackage').hidden=!p.recovery_package_version;
+ $('#componentRecoveryPackage').textContent=p.recovery_package_version?d.wizardRecoveryPackageVersion+' · '+p.recovery_package_version:'';
  const apexBackup=p.system_backups?.apextx?.path;
  $('#componentApexBackup').hidden=!apexBackup;
  $('#componentApexBackup').textContent=apexBackup?'ApexTX · '+apexBackup:'';
@@ -1622,8 +1676,11 @@ function renderComponents(){
  const hideAdvanced=!!(awaitingBackup||initialFactory||restoring||restored);
  $('#componentAdvancedReview').hidden=$('#componentStorageDetails').hidden=$('#componentRecoveryDetails').hidden=hideAdvanced;
  $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
+ const restoreMessage={reconnect_for_nor:'wizardRestoreBackupReady',restoring_nor:'wizardRestoreWritingNor',
+  reconnect_rom:'wizardRestoreReconnect',restoring_internal:'wizardRestoreWritingInternal',
+  recovery_required:internalStep?'wizardRestoreRecoveryInternal':'wizardRestoreRecovery'};
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
-  restoring?(restoration==='reconnect_for_nor'?d.wizardRestoreBackupReady:restoration==='reconnect_rom'?d.wizardRestoreReconnect:d.wizardRestoreRecovery):
+  restoring?d[restoreMessage[restoration]]:
   !factoryEnabled?d.wizardFactoryUnavailable:
   ['verifying','complete'].includes(p.steps.application.state)?d.wizardFirstSetup:
   p.factory_backup_captured?d.wizardFactoryCopied:d.wizardFactoryReady;
@@ -1691,7 +1748,15 @@ $('#componentVolumeBrowse').onclick=()=>pickComponentPath('componentVolume');
 for(const id of ['componentSessionPath','componentBackupPath'])$('#'+id).oninput=render;
 $('#componentConfirm').onchange=$('#componentReinstall').onchange=render;
 $('#componentOpen').onclick=()=>request('/api/components/open',{path:$('#componentSessionPath').value});
-$('#componentPackage').onchange=()=>{const f=$('#componentPackage').files[0];$('#componentPackageName').textContent=f?.name||'';return send('/api/components/package',f,{'X-ApexTX-Serial':snapshot?.device?.serial});};
+$('#componentPackage').onchange=()=>{
+ const input=$('#componentPackage'),f=input.files[0],p=snapshot?.integrated,serial=snapshot?.device?.serial;
+ const headers={'X-ApexTX-Serial':serial};
+ if(p?.serial===serial&&['reconnect_for_nor','reconnect_rom','recovery_required'].includes(p.factory_restoration?.state))
+  headers['X-ApexTX-Recovery-Plan']=p.id;
+ $('#componentPackageName').textContent=f?.name||'';
+ input.value='';
+ return send('/api/components/package',f,headers);
+};
 $('#componentOnlineAudio').onchange=renderComponents;
 $('#componentDownloadAudio').onclick=()=>{const p=snapshot?.integrated,o=snapshot?.release;if(!p||!o||$('#componentDownloadAudio').disabled)return;return request('/api/components/download-audio',{id:p.id,language:$('#componentOnlineAudio').value,serial:p.serial,target:p.target,release_id:o.id});};
 $('#componentAudio').onchange=()=>{const f=$('#componentAudio').files[0];$('#componentAudioName').textContent=f?.name||'';return send('/api/components/audio',f,{'X-ApexTX-Serial':snapshot?.device?.serial,'X-ApexTX-Plan':snapshot?.integrated?.id});};
@@ -1806,6 +1871,7 @@ async function send(url,f,extra={}){if(!f||running)return;localError=null;reques
  try{const r=await fetch(url,{method:'POST',headers:{'X-ApexTX-Token':token,...extra},body:f});const j=await r.json();if(!r.ok)throw Error(j.error);}
  catch(e){showError(e.message);running=false;}finally{requesting=false;render();}}
 function componentError(text){const d=T[lang],m=text||'';
+ if(m.startsWith('USB communication with the NOR restore agent was interrupted.'))return d.wizardRestoreUsbInterrupted;
  if(m.startsWith('The installed image does not identify supported hardware.'))return d.wizardErrorUnknownFirmware;
  if(m.startsWith('Winbond NOR restoration requires a newer complete ApexTX package.'))return d.wizardErrorWinbondPackage;
  const mode=m.match(/transmitter in (update|rom|storage|maintenance) mode/);

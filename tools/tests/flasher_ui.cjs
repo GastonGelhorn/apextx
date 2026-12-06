@@ -169,6 +169,8 @@ assert.equal(get('select_module').disabled,true,'Factory installation preserves 
 state(rom,null,{integrated:{...factory,factory_restoration:{state:'reconnect_rom'}}});
 assert.equal(get('componentRestoreFactory').disabled,false);
 assert.equal(get('componentRestoreFactory').textContent,run('T[lang].wizardRestoreContinue'));
+assert.equal(get('componentFactoryStep').textContent,run('T[lang].wizardRestoreStepInternal'));
+assert.equal(get('componentOutcome').textContent.includes(run('T[lang].wizardRestoreBetweenSteps')),true);
 assert.equal(get('install_application').disabled,true,'Never install while factory restoration is pending');
 const savedApex={...factory,system_backups:{apextx:{path:'/private/apextx'}}};
 state(rom,null,{integrated:{...savedApex,outcome:'factory_restored',
@@ -180,6 +182,16 @@ state(rom,null,{integrated:{...savedApex,outcome:'recovery_required',
 assert.equal(get('componentRestoreFactory').hidden,true);
 assert.equal(get('componentRestoreApex').textContent,run('T[lang].wizardRestoreApexContinue'));
 assert.equal(get('componentFactoryStatus').textContent,run('T[lang].wizardRestoreBackupReady'));
+assert.equal(get('componentFactoryStep').textContent,run('T[lang].wizardRestoreStepNor'));
+const interrupted={...factory,approved:false,outcome:'recovery_required',
+ factory_restoration:{state:'recovery_required',destination:'flysky',interrupted_phase:'restoring_internal'}};
+state({state:'absent'},null,{integrated:interrupted});
+assert.equal(get('componentPlan').hidden,false,'An interrupted plan explains how to reconnect after restarting Flasher');
+assert.equal(get('componentRestoreFactory').disabled,true);
+assert.equal(get('componentFactoryStatus').textContent,run('T[lang].wizardRestoreRecoveryInternal'));
+state(rom,null,{integrated:interrupted});
+assert.equal(get('componentPackageLabel').textContent,run('T[lang].wizardRecoveryPackage'));
+assert.equal(get('componentPackage').disabled,false);
 state({...rom,serial:'B'},null,{integrated:factory});
 assert.equal(get('componentPlan').hidden,true,'The restore plan is only shown for the backed-up radio');
 state(device);
@@ -188,6 +200,7 @@ for(const language of ['en','es','de']) {
  assert.equal(get('upgrade').textContent.includes('0.1.0-alpha.4'),true);
  assert.equal(translations.every(e=>e.textContent.length>0),true,'Every visible translation has text');
  assert.equal(run("componentError('The installed image does not identify supported hardware. No RAM agent was loaded.')===T[lang].wizardErrorUnknownFirmware"),true);
+ assert.equal(run("componentError('USB communication with the NOR restore agent was interrupted.')===T[lang].wizardRestoreUsbInterrupted"),true);
  assert.equal(run("operationMessage({message:'Waiting for the radio to finish writing flash...',progress:65})===T[lang].flashBusy"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Installation complete and verified. The radio is starting automatically.',progress:100})===T[lang].rautoDone"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Erasing flash 25%',progress:30})===T[lang].rerase"),true);

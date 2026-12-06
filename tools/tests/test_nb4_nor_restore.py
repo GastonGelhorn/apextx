@@ -76,6 +76,37 @@ class NorRestoreTests(unittest.TestCase):
         self.assertEqual(result['state'],'complete'); self.assertTrue(result['readback_verified'])
         self.assertEqual((result['completed'],result['changed']),(2048,1))
 
+    def test_interrupted_status_query_is_retried_without_replaying_commit(self):
+        for persistent in (False, True):
+            with self.subTest(persistent=persistent):
+                port = Port()
+                read = port.read
+                interruptions = 0
+
+                def flaky_status(address, size):
+                    nonlocal interruptions
+                    if address == 0x92000200 and port.completed == 1 and (persistent or not interruptions):
+                        interruptions += 1
+                        raise restore.RestoreConnectionError(OSError('connection interrupted'))
+                    return read(address, size)
+
+                port.read = flaky_status
+                operation = self.root/f'usb-error-{persistent}'
+                if persistent:
+                    with self.assertRaisesRegex(restore.RestoreConnectionError, 'short USB data cable'):
+                        restore.restore_connected(port,self.backup,operation,confirmed=True,pause=lambda _: None)
+                    receipt = json.loads((operation/'restore.json').read_text())
+                    self.assertEqual(receipt['state'], 'recovery_required')
+                    self.assertEqual(receipt['sector'], 0)
+                    self.assertTrue(receipt['write_started'])
+                    self.assertEqual(port.commands.count(0x92000180), 1)
+                    self.assertEqual(interruptions, 2)
+                else:
+                    receipt = restore.restore_connected(port,self.backup,operation,confirmed=True,pause=lambda _: None)
+                    self.assertTrue(receipt['readback_verified'])
+                    self.assertEqual(port.commands.count(0x92000180), 2048)
+                    self.assertEqual(interruptions, 1)
+
     def test_erased_sector_skips_the_data_transfer_and_records_reset_flags(self):
         image = restore.ERASED_SECTOR + (self.backup/'nor.bin').read_bytes()[restore.SECTOR:]
         (self.backup/'nor.bin').write_bytes(image)

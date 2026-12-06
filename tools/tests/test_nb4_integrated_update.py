@@ -255,13 +255,20 @@ class IntegratedTests(unittest.TestCase):
                 self.plan.restore_factory(lambda *_: None)
             self.assertEqual(events, ['backup', 'nor', 'internal'])
             self.assertEqual(self.plan.outcome(), 'recovery_required')
+            self.assertEqual(self.plan.record['factory_restoration']['interrupted_phase'], 'restoring_internal')
+            self.assertFalse(self.plan.record['approved'])
+            saved_restore = copy.deepcopy(self.plan.record['factory_restoration'])
+            self.plan.set_recovery_package(replacement)
+            self.plan = integrated.IntegratedUpdate.load(self.plan.root)
+            self.assertEqual(self.plan.record['factory_restoration'], saved_restore)
+            self.assertEqual(self.plan.snapshot()['recovery_package_version'], replacement.manifest['release'])
             self.assertFalse(self.plan.record['approved'])
             self.plan.approve()
             check.side_effect = verify
-            self.plan.restore_factory(lambda *_: None, recovery_package=replacement)
+            self.plan.restore_factory(lambda *_: None)
             args, kwargs = writer.call_args
             agent = 'recovery/nb4-nor-restore-agent.bin'
-            self.assertEqual(args[:2], (replacement.root/agent, replacement.manifest['files'][agent]['sha256']))
+            self.assertEqual(args[:2], (self.plan.recovery_package.root/agent, replacement.manifest['files'][agent]['sha256']))
             self.assertEqual(Path(args[2]), factory.resolve())
             self.assertIsNone(kwargs['expected_source'])
             self.plan.restore_factory(lambda *_: None)

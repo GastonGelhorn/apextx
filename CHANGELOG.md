@@ -21,6 +21,18 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.13] - 2026-12-06
+
+- Show restore stages and ROM DFU reconnect instructions, including help
+  for interrupted USB transfers. Continue a saved restore with updated
+  recovery agents from a matching package.
+
+## [0.1.0-alpha.13] - 2026-12-06
+
+- Include the NOR restore improvements tested on a Winbond NB4+ in #60.
+  Correct agent timing races, skip redundant programming of erased pages
+  and record reset flags in the recovery receipt.
+
 ## [Flasher 1.4.0-alpha.12] - 2026-12-05
 
 - Fix installation and restoration on radios whose ROM DFU refuses the UID
@@ -241,7 +253,9 @@ First public build for the original FlySky Noble NB4.
 - English and Spanish interface, switchable on the radio.
 - Build, validation, packaging, compatibility and installation documentation.
 
-[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.12...HEAD
+[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.13...HEAD
+[Flasher 1.4.0-alpha.13]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.13
+[0.1.0-alpha.13]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.12...v0.1.0-alpha.13
 [Flasher 1.4.0-alpha.12]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.12
 [Flasher 1.4.0-alpha.11]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.11
 [0.1.0-alpha.12]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.11...v0.1.0-alpha.12

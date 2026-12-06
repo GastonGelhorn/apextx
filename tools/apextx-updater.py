@@ -432,8 +432,10 @@ def serve(port=0, open_browser=True, startup_health=None):
                         if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                         session.begin('components')
                         audio=request_path.endswith('/audio')
+                        recovery_plan=self.headers.get('X-ApexTX-Recovery-Plan')
                         threading.Thread(target=session.component_audio if audio else session.prepare_components,
-                            args=(data,self.headers.get('X-ApexTX-Plan') if audio else serial),daemon=False).start()
+                            args=(data,self.headers.get('X-ApexTX-Plan') if audio else serial),
+                            kwargs={} if audio else {'recovery_plan': recovery_plan},daemon=False).start()
                     self.reply(202,{'ok':True})
                 except (ValueError,OSError,RuntimeError) as error: self.reply(409,{'error':str(error)})
                 return
