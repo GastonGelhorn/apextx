@@ -227,7 +227,7 @@ class IntegratedTests(unittest.TestCase):
         with patch.object(integrated, 'FACTORY_PREVIEW_MODELS', frozenset({1, 2})), \
                 patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity'), \
-                patch.object(integrated, 'full_backup', side_effect=capture), \
+                patch.object(integrated, 'full_backup', side_effect=capture) as backup_agent, \
                 patch('nb4_nor_restore.run', side_effect=restore_nor) as writer, \
                 patch.object(integrated.nb4_rom_flash, 'restore_internal_backup', side_effect=restore_internal), \
                 patch.object(integrated, 'verify_restored_unit', side_effect=OSError('disconnected')) as check:
@@ -278,6 +278,8 @@ class IntegratedTests(unittest.TestCase):
             self.plan.approve()
             for _ in range(3):
                 self.plan.restore_factory(lambda *_: None, destination='apextx')
+            self.assertEqual(backup_agent.call_args.args[0],
+                             self.plan.recovery_package.root/'recovery/nb4-backup-agent.bin')
             self.assertEqual(events[-4:], ['backup', 'nor', 'internal', 'verify'])
             self.assertEqual(self.plan.outcome(), 'apextx_restored')
             self.assertEqual(self.plan.record['system_backups']['flysky']['path'], str(snapshots['flysky'].resolve()))

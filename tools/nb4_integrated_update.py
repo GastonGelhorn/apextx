@@ -505,7 +505,7 @@ class IntegratedUpdate:
         original_digest = target_snapshot['sha256']
         self.verify_system_snapshot(target_snapshot, factory, destination)
         if not self.factory_restore_pending():
-            self.save_outgoing_system(destination, target_snapshot, factory, progress)
+            self.save_outgoing_system(destination, target_snapshot, factory, progress, package=package)
             return
 
         source = None
@@ -573,11 +573,11 @@ class IntegratedUpdate:
         self.save()
         progress('External storage verified. Reconnect in ROM DFU without starting the radio normally, then continue restoration.', 100)
 
-    def save_outgoing_system(self, destination, target_snapshot, factory, progress):
+    def save_outgoing_system(self, destination, target_snapshot, factory, progress, *, package):
         serial = self.record['serial']
         name = 'recovery/nb4-backup-agent.bin'
         output = self.root / ('before-system-switch-' + uuid.uuid4().hex)
-        full_backup(self.package.root / name, self.package.manifest['files'][name]['sha256'],
+        full_backup(package.root / name, package.manifest['files'][name]['sha256'],
                     output, serial, progress, expected_target=factory['target'])
         snapshot = dict(path=str(output.resolve()), sha256=file_hash(output / 'backup.json'))
         outgoing = 'flysky' if destination == 'apextx' else 'apextx'
