@@ -329,9 +329,8 @@ jobs:
           See [audio installation instructions](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/AUDIO.md).
 
           The NB4+ build is experimental. Installation and update have been
-          verified on real NB4+ hardware. Status-LED flicker or incorrect
-          colours remain under investigation (issues #19 and #20). An intermittent
-          UI stall warning was reported while saving a new car on an NB4+;
+          verified on real NB4+ hardware. An intermittent UI stall warning
+          was reported while saving a new car on an NB4+;
           the reporter confirmed that the model was saved (PR #41).
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
