@@ -288,7 +288,7 @@ for(const language of ['en','es','de']) {
  assert.equal(calls[2].url,'/api/components/open');
  assert.deepEqual(JSON.parse(calls[2].options.body),{path:pickedPath,serial:'A'});
  assert.equal(calls.some(c=>c.url==='/api/components/action'),false);
- state(rom,null,{integrated:{...factory,exported_backup:'/private/export'},saved_backup:'found',native_picker:true});
+ state({state:'absent'},null,{integrated:{...factory,exported_backup:'/private/export'},operation:'components',serial:'A',native_picker:true});
  assert.equal(get('componentExportResult').textContent.includes('/private/export'),true);
  assert.equal(get('componentExportResult').hidden,false);
  calls=[];

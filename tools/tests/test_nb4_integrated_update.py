@@ -575,6 +575,8 @@ class IntegratedTests(unittest.TestCase):
             session.begin('components')
             session.export_factory_backup(self.plan.record['id'])
             self.assertFalse(session.status['error'])
+            self.assertEqual(session.status['serial'], self.rom['serial'])
+            self.assertEqual(session.device['state'], 'searching')
             exported = Path(session.integrated_view['exported_backup'])
             self.assertEqual(exported.parent, destination)
             with zipfile.ZipFile(exported) as archive:

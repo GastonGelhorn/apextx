@@ -606,6 +606,8 @@ class FlasherSession:
             plan = self.integrated
             if not plan or plan.record['id'] != identifier or not plan.record.get('first_installation'):
                 raise UpdateError('Open the original FlySky backup first.')
+            with self.lock:
+                self.status.update(serial=plan.record['serial'], target=plan.record['target'])
             plan.checked_backup()
             folder = downloads_directory()
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
