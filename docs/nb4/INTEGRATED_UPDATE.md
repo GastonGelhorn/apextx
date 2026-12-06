@@ -115,7 +115,7 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.13 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.14 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
 ApexTX 0.1.0-alpha.13. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
@@ -185,7 +185,7 @@ their writes. If the internal-flash step was interrupted, the Flasher
 verifies external storage again before retrying internal flash.
 
 To use the updated agents with a restore started from an older package,
-open the saved plan in Flasher 1.4.0-alpha.13 with the same radio in ROM DFU.
+open the saved plan in Flasher 1.4.0-alpha.13 or later with the same radio in ROM DFU.
 Expand the package selector and choose the complete alpha.13 package for
 that model as the recovery package. Review and confirm the saved plan
 again to continue. The selected destination and both backup snapshots

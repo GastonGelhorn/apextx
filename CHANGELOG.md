@@ -21,6 +21,12 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-alpha.14] - 2026-12-06
+
+- Find the connected radio's verified backup automatically. Offer a one-click
+  FlySky backup ZIP and let users restore from that file if the local copy
+  is missing. Keep confirmation separate from backup and download.
+
 ## [Flasher 1.4.0-alpha.13] - 2026-12-06
 
 - Show restore stages and ROM DFU reconnect instructions, including help
