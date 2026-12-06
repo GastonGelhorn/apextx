@@ -25,8 +25,8 @@ jobs:
         # One package per radio, named after it, so each owner downloads the
         # one that matches. An image for the wrong radio is refused by the
         # updater and by the bootloader, but the name should get it right
-        # first. NB4+ remains an experimental alpha target, but its update and
-        # recovery paths have been exercised successfully on real hardware.
+        # first. The update and recovery paths have been tested on hardware
+        # for both radio models.
         include:
           - model: nb4
             name: Noble NB4
@@ -263,20 +263,22 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           # A semantic pre-release version carries a hyphen. Mark those as
-          # pre-releases so an alpha is never presented as the latest build
-          # someone should install.
+          # pre-releases so preview builds stay in the preview channel.
           prerelease=()
           case "$version" in *-*) prerelease=(--prerelease);; esac
           cat > release-notes.md <<EOF
           ## What's new
 
-          - **FlySky restoration.** Both complete packages include the
-            updated NOR agent with verified erase-only handling and reset
-            diagnostics. Semtex verified the round trip on a Winbond NB4+.
-            [Hardware report](https://github.com/GastonGelhorn/apextx/issues/60)
-          - **Flasher 1.4.0-alpha.13.** See which memory is being restored,
-            follow the ROM DFU reconnect instructions and continue a saved
-            restore with updated agents from the full package for your model.
+          - **Car storage.** Keep existing cars when radio.yml is missing or
+            damaged. Recalculate the checksum after manual edits. (#65)
+          - **USB and widgets.** Preserve serial data while the host is busy
+            and recompute widget geometry before the first frame. (#66)
+          - **SDRAM.** Adjust memory timings for both Noble models. Cold and
+            warm boot checks with these timings are still pending. (#67)
+          - **FlySky restoration.** The Flasher finds your radio's local
+            backup and offers to export it as a ZIP. The complete packages
+            include GigaDevice and Winbond recovery tools.
+            [NB4+ hardware report](https://github.com/GastonGelhorn/apextx/issues/60)
 
           [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
           Keep the memory images private. Record the FlySky version before and
@@ -328,8 +330,9 @@ jobs:
           The interface language and installed voice language are independent.
           See [audio installation instructions](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/AUDIO.md).
 
-          The NB4+ build is experimental. Installation and update have been
-          verified on real NB4+ hardware. An intermittent UI stall warning
+          NB4+ installation and update have been verified on hardware.
+          Charging, RF/failsafe under load, and the complete peripheral
+          checklist are still under validation. An intermittent UI stall warning
           was reported while saving a new car on an NB4+;
           the reporter confirmed that the model was saved (PR #41).
           EOF

@@ -9,7 +9,7 @@ target named by its release.
 | Transmitter | Repository target | Status | What remains |
 | --- | --- | --- | --- |
 | Noble NB4 | `PCB=PL18`, `PCBREV=NB4` | Supported and tested on hardware | Continue release validation on the original NB4 |
-| Noble NB4+ | `PCB=PL18`, `PCBREV=NB4`, `NB4_PLUS_HW=ON` | Hardware-tested experimental alpha | Charging, RF/failsafe under load and the complete peripheral checklist |
+| Noble NB4+ | `PCB=PL18`, `PCBREV=NB4`, `NB4_PLUS_HW=ON` | Hardware-tested public beta | Charging, RF/failsafe under load and the complete peripheral checklist |
 | Noble NB4 Pro | None | Not supported | New board target, hardware map, drivers, and device validation |
 | Noble NB4 Pro+ | None | Not supported | New board target, hardware map, drivers, charge-controller handling, and device validation |
 
@@ -40,7 +40,7 @@ cmake --build build/nb4plus-check --target firmware-size -j8
 ```
 
 The tagged workflow publishes this image in a separate `apextx-nb4plus-*`
-package. It remains an experimental alpha while the checklist below is open.
+package. The hardware checklist below tracks eligibility for a stable release.
 
 ## Why the NB4+ is the closest candidate
 

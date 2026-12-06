@@ -1,19 +1,16 @@
-ApexTX Flasher identifies a Noble NB4 or NB4+ from the installed FlySky USB
-product during first installation. Connect in ROM DFU, open **Install or
-recover**, then choose **Detect radio and create backup**. Flasher downloads
-the matching package and verifies the 2 MiB internal flash and 8 MiB external
-NOR backup before asking you to confirm installation.
+This is the first public beta of ApexTX Flasher. It includes the ApexTX
+0.1.0-beta.1 firmware preview and the guided FlySky workflow for the Noble
+NB4 and NB4+.
 
-- The radio model and MCU UID are checked before firmware writes. If the
-  model cannot be verified, Flasher keeps the internal read on your computer
-  and stops before loading the backup agent.
-- FlySky 1.0.22 EU FCC for NB4+ is recognized for full-unit backups.
-- **Download FlySky backup (.zip)** saves the verified backup to Downloads.
-  To return to FlySky, use **Restore FlySky from backup**, or open the ZIP
-  with **Restore from file** if the local copy is missing.
+- **Install or recover** identifies your radio, downloads the matching
+  package and verifies a full backup before asking you to install ApexTX.
+- **Download FlySky backup (.zip)** saves a portable copy of that backup.
+  To switch back, choose **Restore FlySky from backup**, or open the ZIP
+  with **Restore from file** when the local copy is missing.
+- The radio model and MCU UID are checked before writing. Use the complete
+  ApexTX 0.1.0-beta.1 package for first installation and recovery.
 
-Use the complete ApexTX 0.1.0-alpha.13 firmware package. See the
-[installation and restoration guide](https://github.com/GastonGelhorn/apextx/blob/flasher-v1.4.0-alpha.15/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
+See the [installation and restoration guide](https://github.com/GastonGelhorn/apextx/blob/flasher-v1.4.0-beta.1/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
 
 This signed update is available on macOS 15 or later and 64-bit Windows 10
-build 17763 or later. This release also includes a portable Linux x64 build.
+build 17763 or later. A portable Linux x64 package is also available.

@@ -21,6 +21,20 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## [Flasher 1.4.0-beta.1] - 2026-12-07
+
+- First public beta. Includes the ApexTX 0.1.0-beta.1 firmware preview and the
+  guided FlySky backup, installation and restoration flow for both Noble models.
+
+## [0.1.0-beta.1] - 2026-12-07
+
+- Keep existing cars when `radio.yml` is missing or unreadable and write a
+  valid checksum after a manual edit (#65).
+- Preserve in-flight USB serial data and lay out widgets before their first
+  frame (#66).
+- Use CAS latency 2 and remove one read pipe cycle in the SDRAM controller on
+  the NB4 and NB4+ (#67).
+
 ## [Flasher 1.4.0-alpha.15] - 2026-12-06
 
 - Detect the Noble NB4 or NB4+ by its FlySky USB product during first
@@ -265,7 +279,9 @@ First public build for the original FlySky Noble NB4.
 - English and Spanish interface, switchable on the radio.
 - Build, validation, packaging, compatibility and installation documentation.
 
-[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.13...HEAD
+[Unreleased]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-beta.1...HEAD
+[Flasher 1.4.0-beta.1]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-beta.1
+[0.1.0-beta.1]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.13...v0.1.0-beta.1
 [Flasher 1.4.0-alpha.13]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.13
 [0.1.0-alpha.13]: https://github.com/GastonGelhorn/apextx/compare/v0.1.0-alpha.12...v0.1.0-alpha.13
 [Flasher 1.4.0-alpha.12]: https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.4.0-alpha.12
