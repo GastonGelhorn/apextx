@@ -141,9 +141,9 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
    the model's RAM agent. It reads and independently verifies 2 MiB of
    internal flash and 8 MiB of external NOR. Flasher saves the verified
    backup under `~/ApexTX-updates`, in a separate folder for each radio.
-   Use **Save another copy** to export a verified ZIP to an external
-   drive or a private cloud folder. It contains private calibration,
-   configuration and model data.
+   Click **Download FlySky backup (.zip)** to save that backup in your
+   Downloads folder. The ZIP contains private calibration, configuration
+   and model data.
 3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
    writing, the Flasher checks the MCU UID. If the ROM explicitly refuses the
    UID address, the Flasher matches the live ROM USB serial to the one derived

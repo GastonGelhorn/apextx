@@ -480,9 +480,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                             elif request_path=='/api/components/open':
                                 worker=session.open_components; args=(data.get('path'),data.get('serial'))
                             elif request_path=='/api/components/export-backup':
-                                if not isinstance(data.get('path'), str) or not Path(data['path']).is_absolute():
-                                    raise ValueError('Choose a folder for the extra backup.')
-                                worker=session.export_factory_backup; args=(data.get('id'),data['path'])
+                                worker=session.export_factory_backup; args=(data.get('id'),)
                             elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
                                 target = data.get('target')
                                 if (type(target) is not int or target not in (1, 2) or not data.get('serial') or

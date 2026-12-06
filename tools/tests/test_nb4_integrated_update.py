@@ -557,8 +557,7 @@ class IntegratedTests(unittest.TestCase):
         import nb4_flasher_session as flasher
 
         backup = self.factory_backup()
-        destination = self.root / 'private backup'
-        destination.mkdir()
+        destination = self.root / 'Downloads'
         output = io.BytesIO()
         with zipfile.ZipFile(output, 'w') as archive:
             for path in self.source.rglob('*'):
@@ -568,12 +567,13 @@ class IntegratedTests(unittest.TestCase):
         client.latest.return_value = {'package_asset': {'name':'complete.zip'}}
         client.download_asset.return_value = output.getvalue()
         with patch.object(Path, 'home', return_value=self.root), \
+                patch.object(flasher, 'downloads_directory', return_value=destination), \
                 patch.object(flasher, 'probe', return_value=self.rom), \
                 patch.object(integrated.IntegratedUpdate, 'restore_factory') as restore:
             session = flasher.FlasherSession(client)
             session.integrated = self.plan
             session.begin('components')
-            session.export_factory_backup(self.plan.record['id'], str(destination))
+            session.export_factory_backup(self.plan.record['id'])
             self.assertFalse(session.status['error'])
             exported = Path(session.integrated_view['exported_backup'])
             self.assertEqual(exported.parent, destination)

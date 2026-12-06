@@ -337,20 +337,15 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
       <p class="note" id="componentRestoreUsb" data-k="wizardRestoreUsbHint" hidden></p>
       <p class="note" id="componentRecoveryPackage" hidden></p>
+      <div id="componentExportBackup" hidden>
+        <button class="quiet" id="componentDownloadBackup" data-k="wizardExport"></button>
+        <p class="note" id="componentExportResult" role="status" hidden></p>
+      </div>
       <div id="componentFactoryReview"></div>
       <div class="actions">
         <button class="cta" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
         <button class="quiet" id="componentRestoreFactory" data-k="wizardRestoreFactory"></button>
         <button class="quiet" id="componentRestoreApex" data-k="wizardRestoreApex" hidden></button>
-      </div>
-      <div id="componentExportBackup" hidden>
-        <p class="note" data-k="wizardExportHelp"></p>
-        <button class="quiet" id="componentExportBrowse" data-k="wizardExport"></button>
-        <div id="componentExportManual" hidden>
-          <label for="componentExportPath" data-k="wizardExportFolder"></label><input id="componentExportPath" type="text">
-          <button class="quiet" id="componentExportSave" data-k="wizardExport"></button>
-        </div>
-        <p class="note" id="componentExportResult" role="status" hidden></p>
       </div>
     </div>
     <details class="wizard-step" id="componentBackupDetails" open><summary data-k="wizardBackup"></summary><p class="device-help" data-k="wizardBackupHelp" style="margin-top:0"></p>
@@ -574,10 +569,8 @@ en:{
  "wizardSessionFile":"Path to the backup file",
  "wizardVerifyBackup":"Verify backup",
  "wizardBackupLocation":"Backup location",
- "wizardExport":"Save another copy…",
- "wizardExportHelp":"The original FlySky backup includes your settings and models. Keep a second copy on an external drive or in a private cloud folder.",
- "wizardExportFolder":"Folder for the extra copy",
- "wizardExported":"Verified copy saved in {path}",
+ "wizardExport":"Download FlySky backup (.zip)",
+ "wizardExported":"ZIP saved in {path}",
  "wizardRestoreRom":"Reconnect in ROM DFU to restore FlySky. ApexTX stays installed until you confirm the restoration.",
  "wizardImportedBackup":"FlySky backup verified. Select Restore FlySky from backup to go back to your original firmware and settings.",
  "wizardOtherPending":"Another radio has an unfinished operation. Reconnect that radio to continue.",
@@ -863,10 +856,8 @@ es:{
  "wizardSessionFile":"Ruta del archivo de copia",
  "wizardVerifyBackup":"Verificar copia",
  "wizardBackupLocation":"Ubicación de la copia",
- "wizardExport":"Guardar otra copia…",
- "wizardExportHelp":"La copia original de FlySky incluye tus ajustes y modelos. Guarda una segunda copia en un disco externo o en una carpeta privada en la nube.",
- "wizardExportFolder":"Carpeta para la segunda copia",
- "wizardExported":"Copia verificada y guardada en {path}",
+ "wizardExport":"Descargar copia de FlySky (.zip)",
+ "wizardExported":"ZIP guardado en {path}",
  "wizardRestoreRom":"Reconecta en modo de recuperación (ROM DFU) para restaurar FlySky. ApexTX seguirá instalado hasta que confirmes la restauración.",
  "wizardImportedBackup":"Copia de FlySky verificada. Pulsa «Restaurar FlySky desde la copia» para volver al firmware y los ajustes originales.",
  "wizardOtherPending":"Hay una operación pendiente en otra emisora. Reconecta esa emisora para continuar.",
@@ -1152,10 +1143,8 @@ de:{
  "wizardSessionFile":"Pfad zur Sicherungsdatei",
  "wizardVerifyBackup":"Sicherung prüfen",
  "wizardBackupLocation":"Speicherort der Sicherung",
- "wizardExport":"Weitere Kopie speichern…",
- "wizardExportHelp":"Die ursprüngliche FlySky-Sicherung enthält deine Einstellungen und Modelle. Bewahre eine zweite Kopie auf einem externen Laufwerk oder in einem privaten Cloud-Ordner auf.",
- "wizardExportFolder":"Ordner für die zweite Kopie",
- "wizardExported":"Geprüfte Kopie gespeichert in {path}",
+ "wizardExport":"FlySky-Sicherung herunterladen (.zip)",
+ "wizardExported":"ZIP gespeichert in {path}",
  "wizardRestoreRom":"Verbinde den Sender zur Wiederherstellung von FlySky im ROM-DFU-Modus. ApexTX bleibt bis zur Bestätigung installiert.",
  "wizardImportedBackup":"FlySky-Sicherung geprüft. Wähle „FlySky aus Sicherung wiederherstellen“, um zur ursprünglichen Firmware und den Einstellungen zurückzukehren.",
  "wizardOtherPending":"Bei einem anderen Sender ist ein Vorgang offen. Verbinde diesen Sender, um fortzufahren.",
@@ -1441,10 +1430,8 @@ cn:{
  "wizardSessionFile":"备份文件路径",
  "wizardVerifyBackup":"验证备份",
  "wizardBackupLocation":"备份位置",
- "wizardExport":"另存一份备份…",
- "wizardExportHelp":"原始 FlySky 备份包含你的设置和模型。请将第二份备份保存在外部驱动器或私有云文件夹中。",
- "wizardExportFolder":"第二份备份的文件夹",
- "wizardExported":"已验证的备份已保存至 {path}",
+ "wizardExport":"下载 FlySky 备份（.zip）",
+ "wizardExported":"ZIP 已保存至 {path}",
  "wizardRestoreRom":"重新连接到 ROM DFU 模式以恢复 FlySky。确认恢复之前，ApexTX 将保持安装状态。",
  "wizardImportedBackup":"FlySky 备份已验证。选择“从备份恢复 FlySky”，即可恢复原始固件和设置。",
  "wizardOtherPending":"另一台遥控器有未完成的操作。重新连接该遥控器以继续。",
@@ -1796,10 +1783,7 @@ function renderComponents(){
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
  $('#componentBackupDetails').hidden=guided&&!!p.backup;
  $('#componentExportBackup').hidden=!factory||!p.backup;
- $('#componentExportBrowse').hidden=!nativePicker;
- $('#componentExportBrowse').disabled=busy;
- $('#componentExportManual').hidden=nativePicker;
- $('#componentExportSave').disabled=busy||!($('#componentExportPath').value||'').trim();
+ $('#componentDownloadBackup').disabled=busy;
  $('#componentExportResult').hidden=!p.exported_backup;
  $('#componentExportResult').textContent=p.exported_backup?d.wizardExported.replace('{path}',p.exported_backup):'';
  $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
@@ -1864,15 +1848,10 @@ $('#componentSessionBrowse').onclick=async()=>{
 };
 $('#componentBackupBrowse').onclick=()=>fillComponentPath('componentBackupPath');
 $('#componentVolumeBrowse').onclick=()=>fillComponentPath('componentVolume');
-$('#componentExportBrowse').onclick=async()=>{
- if($('#componentExportBrowse').disabled)return;
- const id=snapshot.integrated.id,path=await pickComponentPath('folder');
- if(path)return request('/api/components/export-backup',{path,id});
+$('#componentDownloadBackup').onclick=()=>{
+ if(!$('#componentDownloadBackup').disabled)return request('/api/components/export-backup',{id:snapshot.integrated.id});
 };
-$('#componentExportSave').onclick=()=>{
- if(!$('#componentExportSave').disabled)return request('/api/components/export-backup',{path:$('#componentExportPath').value,id:snapshot.integrated.id});
-};
-for(const id of ['componentSessionPath','componentBackupPath','componentExportPath'])$('#'+id).oninput=render;
+for(const id of ['componentSessionPath','componentBackupPath'])$('#'+id).oninput=render;
 $('#componentConfirm').onchange=$('#componentReinstall').onchange=render;
 $('#componentOpen').onclick=()=>{
  if(!$('#componentOpen').disabled)return request('/api/components/open',{path:$('#componentSessionPath').value,serial:snapshot.device.serial});

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import threading
 import time
 import uuid
@@ -35,6 +36,29 @@ def recovery_pending(record):
             any(step['state'] in ('staged', 'running', 'recovery_required') for step in record['steps'].values()) or
             any(record.get(key, {}).get('state') in ('running', 'recovery_required')
                 for key in ('nor_restoration', 'internal_restoration'))))
+
+
+def downloads_directory():
+    home = Path.home()
+    directory = None
+    try:
+        if sys.platform == 'win32':
+            import winreg
+
+            key = r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as folders:
+                value, _ = winreg.QueryValueEx(folders, '{374DE290-123F-4565-9164-39C4925E467B}')
+                directory = Path(winreg.ExpandEnvironmentStrings(value))
+        elif sys.platform == 'linux':
+            config = Path(os.environ.get('XDG_CONFIG_HOME') or home / '.config')
+            with (config / 'user-dirs.dirs').open(encoding='utf-8') as stream:
+                value = re.search(r'^XDG_DOWNLOAD_DIR="([^"\n]+)"$', stream.read(16384), re.MULTILINE)
+            if value:
+                path = value[1]
+                directory = Path(str(home) + path[5:] if path == '$HOME' or path.startswith('$HOME/') else path)
+    except (OSError, ValueError, TypeError):
+        pass
+    return directory if directory and directory.is_absolute() else home / 'Downloads'
 
 
 class FlasherSession:
@@ -575,7 +599,7 @@ class FlasherSession:
         sync_directory(destination.parent)
         return destination
 
-    def export_factory_backup(self, identifier, directory):
+    def export_factory_backup(self, identifier):
         from nb4_backup_agent import export_backup_archive
 
         try:
@@ -583,10 +607,12 @@ class FlasherSession:
             if not plan or plan.record['id'] != identifier or not plan.record.get('first_installation'):
                 raise UpdateError('Open the original FlySky backup first.')
             plan.checked_backup()
-            destination = Path(directory) / ('FlySky-' + plan.record['serial'] + '-' + uuid.uuid4().hex[:8] + '.zip')
+            folder = downloads_directory()
+            folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            destination = folder / ('FlySky-' + plan.record['serial'] + '-' + uuid.uuid4().hex[:8] + '.zip')
             export_backup_archive(plan.record['backup'], destination, plan.record['backup_sha256'])
             with self.lock: self.integrated_view = dict(plan.snapshot(), exported_backup=str(destination))
-            self.progress('Extra FlySky backup verified and saved.', 100)
+            self.progress('FlySky backup ZIP verified and saved.', 100)
         except Exception as error: self.finish(error)
         else: self.finish()
 
