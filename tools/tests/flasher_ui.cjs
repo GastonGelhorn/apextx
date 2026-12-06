@@ -232,7 +232,8 @@ for(const language of ['en','es','de']) {
  state(rom,null);
  get('componentRomModel').value='';
  get('componentRomModel').onchange();
- assert.equal(get('componentDownload').disabled,true,'ROM DFU requires an explicit model');
+ assert.equal(get('componentRomModelRow').hidden,true,'The first-install assistant detects the actual model');
+ assert.equal(get('componentDownload').disabled,false,'One ROM DFU radio is enough to start model detection');
  assert.equal(get('componentPackage').disabled,false,'An existing package can be selected offline');
  get('componentRomModel').value='2';
  get('componentRomModel').onchange();
@@ -241,7 +242,7 @@ for(const language of ['en','es','de']) {
  await get('componentDownload').onclick();
  assert.equal(calls.length,1);
  assert.equal(calls[0].url,'/api/components/download');
- assert.deepEqual(JSON.parse(calls[0].options.body),{serial:'A',target:2,create_backup:true});
+ assert.deepEqual(JSON.parse(calls[0].options.body),{serial:'A',create_backup:true});
 
  state(rom,null,{integrated:{...factory,backup:null,approved:false,factory_backup_captured:false}});
  assert.equal(get('componentBackupDetails').open,true,'An interrupted backup can be retried from the saved plan');
@@ -259,7 +260,7 @@ for(const language of ['en','es','de']) {
  assert.equal(calls.length,1,'Nothing starts while waiting for the original radio');
 
  state({...rom,serial:'B'},null,{integrated:factory});
- assert.equal(get('componentDownload').disabled,true,'Choose the model again for a different radio');
+ assert.equal(get('componentDownload').disabled,false,'The guided flow can read the model of the newly connected radio');
  assert.equal(get('componentPlan').hidden,true,'Hide the other radio’s plan when preparing a backup');
  assert.equal(get('componentSavedPlanNotice').hidden,false);
  assert.equal(get('componentPackageDetails').open,true);

@@ -115,7 +115,7 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.14 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.15 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
 ApexTX 0.1.0-alpha.13. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
@@ -130,15 +130,14 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
 1. Charge the radio, unplug any receiver or powered vehicle and enter **ROM
    DFU**. With the radio off, hold the recessed grip button while switching
    it on, then connect a USB data cable. In **Install or recover**, open
-   **Switch between FlySky and ApexTX**, select your model and choose
-   **Download package and create backup**. The Flasher verifies the matching
-   release package and starts the backup. If you have the ZIP or TAR.GZ on
-   your computer, open it and choose **Create complete backup** instead.
-   Flasher 1.4.0-alpha.7 uses the separate download and backup buttons in
-   **Components**.
-2. Wait for the complete backup to be verified. The Flasher identifies
-   supported stock firmware from its application fingerprint before loading
-   the model's RAM agent. It reads and independently verifies 2 MiB of
+   **Switch between FlySky and ApexTX** and choose **Detect radio and create
+   backup**. Flasher identifies the model through a read-only ROM DFU
+   preflight and downloads its matching package. You can also open a local
+   ZIP or TAR.GZ. In Flasher 1.4.0-alpha.14, select the model before choosing
+   **Download package and create backup**.
+2. Wait for the complete backup to be verified. Flasher compares the
+   package's model with the detected model before loading the read-only RAM
+   agent. It reads and independently verifies 2 MiB of
    internal flash and 8 MiB of external NOR. Flasher saves the verified
    backup under `~/ApexTX-updates`, in a separate folder for each radio.
    Click **Download FlySky backup (.zip)** to save that backup in your
@@ -220,7 +219,15 @@ Winbond W25Q64 `0xef4017`. For a Winbond unit with an older saved plan,
 keep its verified backup and create a plan with the complete ApexTX
 0.1.0-alpha.13 package before installing.
 
-The recognized stock applications include the NB4 versions 2.0.78, 2.0.79,
+In ROM DFU, the STM32 USB descriptor identifies the MCU, while the
+installed application's FlySky USB product identifies the radio model.
+Flasher checks the flash vectors and the paired manufacturer and product
+descriptors. Both descriptors must use the same USB string builder and
+buffer. The guided flow uses this model to select a package. It compares
+the live flash with the preserved read and verifies the MCU UID before
+allowing a firmware write.
+
+The fallback application fingerprints include the NB4 versions 2.0.78, 2.0.79,
 2.0.83, 2.0.85 (STD and FCC), 2.0.93 (both official packages), and 2.0.116
 (STD and FCC). For NB4+, they include EU 1.0.22 FCC, the reported EU
 1.0.30std and the four 1.0.31 packages (EU/EN, STD/FCC). The official
@@ -231,12 +238,13 @@ downloads](https://www.flysky-cn.com/nb4) · [FlySky's firmware archive](https:/
 [NB4+ downloads](https://www.flysky-cn.com/noble-nb4plus-downloads) ·
 [NB4+ 1.0.30std hardware report](https://github.com/GastonGelhorn/apextx/issues/52#issuecomment-7439730692)
 
-For an unrecognized image, the Flasher preserves the private 2 MiB internal
-read in the plan's backup folder and stops before loading the RAM agent.
+When the image provides no recognized model, Flasher preserves the private
+2 MiB internal read in the radio's backup directory and stops before loading
+the RAM agent.
 **Details** includes a candidate application length and SHA-256. Report
 those values and the exact model and version from FlySky About. Keep the
-firmware image on your computer. An unknown image needs confirmation before
-its fingerprint can be accepted.
+firmware image on your computer. These details help diagnose a different
+descriptor layout or an unsupported radio.
 
 For bench qualification, use a private build with the intended
 `(target, USB serial)` in `FACTORY_BENCH_UNITS`; target 1 is NB4 and target 2

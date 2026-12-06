@@ -16,6 +16,23 @@ import nb4_backup_agent as agent
 from test_nb4_rom_flash import full_image
 
 
+def stock_image(*products):
+    """Build a synthetic flash image with relocatable USB descriptor getters."""
+    data = bytearray(b'\xff' * agent.FLASH_SIZE)
+    for base in (0, agent.FLYSKY_APP_OFFSET):
+        struct.pack_into('<II', data, base, 0x20010000, 0x08000101 + base)
+        data[base + 0x100:base + 0x102] = b'\x70\x47'
+    prefix = bytes.fromhex('70b505460c462246024903a0')
+    suffix = bytes.fromhex('004870bd00200020')
+    for index, product in enumerate(products):
+        start = agent.FLYSKY_APP_OFFSET + 0x3000 + index * 0x2000
+        data[start - 0xde0:start - 0xde0 + 2] = b'\x70\x47'
+        block = prefix + bytes.fromhex('fff708f9') + suffix + b'Flysky\x00\x00'
+        block += prefix + bytes.fromhex('fff7f8f8') + suffix + product + b'\x00'
+        data[start:start + len(block)] = block
+    return bytes(data)
+
+
 class SyntheticAgent:
     def __init__(self, corrupt=False):
         self.internal = full_image()
@@ -91,6 +108,34 @@ class BackupAgentTests(unittest.TestCase):
             agent.identify_flash(bytes(corrupt))
         for invalid in (b'', b'\0' * 2097152):
             with self.assertRaises(agent.RomFlashError): agent.identify_flash(invalid)
+
+    def test_factory_model_uses_the_usb_product_without_application_hashes(self):
+        models = {'NB4': b'Flysky Noble NB4', 'NB4+': b'Flysky Noble+ EU'}
+        with patch.object(agent, 'APPLICATIONS', ()):
+            for expected, product in models.items():
+                with self.subTest(model=expected):
+                    raw = stock_image(product)
+                    self.assertEqual(agent.identify_flash(raw), expected)
+                    shifted = bytearray(raw)
+                    shifted[-512:-504] = b'changed!'
+                    self.assertEqual(agent.identify_flash(bytes(shifted)), expected)
+            self.assertEqual(agent.identify_flash(stock_image(b'Flysky Noble+ EN')), 'NB4+')
+
+    def test_bare_names_disagreeing_models_and_damaged_getters_are_rejected(self):
+        nb4, plus = b'Flysky Noble NB4', b'Flysky Noble+ EN'
+        bare = bytearray(stock_image())
+        start = agent.FLYSKY_APP_OFFSET + 0x3000
+        bare[start:start + len(nb4) + 1] = nb4 + b'\x00'
+        broken = bytearray(stock_image(nb4))
+        broken[start + 12] ^= 1  # only one getter would call the USB string builder
+        invalid_boot = bytearray(stock_image(nb4))
+        invalid_boot[:8] = b'\xff' * 8
+        with patch.object(agent, 'APPLICATIONS', ()):
+            for data in (bytes(bare), bytes(broken), bytes(invalid_boot), stock_image(nb4, plus),
+                         stock_image(b'Flysky Noble Pro EN'), stock_image(b'Flysky Noble Pro+ EU'),
+                         stock_image(b'Flysky Noble NB4 Lite')):
+                with self.assertRaises(agent.UnrecognizedApplication):
+                    agent.identify_flash(data)
 
     def test_only_exact_checksummed_sram_images_are_executed(self):
         data = bytearray(1024)

@@ -6,8 +6,6 @@ on top of a separately identified EdgeTX base release.
 
 ## [Unreleased]
 
-- Added the NB4+ FlySky 1.0.22 EU FCC fingerprint, so full-unit backups of
-  radios still on 1.0.22 are recognized.
 - ApexTX Flasher 1.4.0-alpha.4 (build 14004): **Check for updates** opens the
   update dialog immediately and shows the check in progress, then the new
   version, "You're up to date" or a failure with **Try again**. The footer
@@ -22,6 +20,12 @@ on top of a separately identified EdgeTX base release.
   app cannot replace itself in place (disk image, Downloads or a read-only
   folder) it installs the update in the user folder automatically and reports
   the new location.
+
+## [Flasher 1.4.0-alpha.15] - 2026-12-06
+
+- Detect the Noble NB4 or NB4+ by its FlySky USB product during first
+  installation, then download the matching package and verify the backup.
+- Recognize the NB4+ FlySky 1.0.22 EU FCC factory image for full-unit backups.
 
 ## [Flasher 1.4.0-alpha.14] - 2026-12-06
 

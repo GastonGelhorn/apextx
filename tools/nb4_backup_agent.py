@@ -26,8 +26,8 @@ INTERFACE = '@ApexTX Backup /0x90000000/008*1024Ka'
 INFO = struct.Struct('<8s10I')
 READ_SIZE = 4096
 FLYSKY_APP_OFFSET = 0x8000
-# Exact application fingerprints recognized before loading a board-specific
-# RAM agent. Neither a shared PID nor a user's model selection is sufficient.
+# Compatibility fallback for factory images whose USB descriptor layout is
+# unavailable. Recognize current stock images by product rather than version.
 APPLICATIONS = (
     # NB4 2.0.78, 2.0.79, 2.0.83, 2.0.85 FCC/STD and 2.0.93 high-power/standard.
     ('NB4', 428042, '47863c4516c882843db3dd3f822051d2448ceae6cb6a3a2d5e062043fa5a2b33'),
@@ -56,6 +56,78 @@ class UnrecognizedApplication(RomFlashError):
     """The internal flash was read, but its hardware target is unverified."""
 
 
+def _has_vectors(data, offset, end):
+    stack, reset = struct.unpack_from('<II', data, offset)
+    if stack % 4 or not (0x20000000 < stack <= 0x20030000 or 0x10000000 < stack <= 0x10010000):
+        return False
+    address = (reset & ~1) - 0x08000000
+    return reset & 1 and offset + 8 <= address <= end - 2 and data[address:address + 2] not in (
+        b'\x00\x00', b'\xff\xff')
+
+
+def _thumb_call(data, offset):
+    first, second = struct.unpack_from('<HH', data, offset)
+    if first & 0xf800 != 0xf000 or second & 0xd000 != 0xd000:
+        return None
+    sign = (first >> 10) & 1
+    high = ((second >> 13) & 1) ^ sign ^ 1
+    low = ((second >> 11) & 1) ^ sign ^ 1
+    displacement = (high << 23) | (low << 22) | ((first & 0x3ff) << 12) | ((second & 0x7ff) << 1)
+    return offset + 4 + displacement - (sign << 24)
+
+
+# FlySky emits adjacent Thumb getters for the USB manufacturer and product
+# strings. Both load their inline ASCII literal (ADR r0), call the same USB
+# string builder and return the same SRAM buffer. Only the BL displacement and
+# the RAM buffer address vary between the checked releases. The shorter
+# prologue also occurs in the Noble Pro+; parse it to reject competing models.
+_USB_GETTERS = (
+    (bytes.fromhex('70b505460c462246024903a0'), bytes.fromhex('004870bd')),
+    (bytes.fromhex('10b50a46024903a0'), bytes.fromhex('004810bd')),
+)
+_USB_MANUFACTURER = b'Flysky\x00\x00'
+_STOCK_MODELS = {
+    b'Flysky Noble NB4': 'NB4',
+    b'Flysky Noble+': 'NB4+',
+    b'Flysky Noble+ EU': 'NB4+',
+    b'Flysky Noble+ EN': 'NB4+',
+    b'Flysky Noble+ CN': 'NB4+',
+}
+
+
+def _flysky_usb_products(application):
+    products = set()
+    for match in re.finditer(rb'Flysky [ -~]{1,39}\x00', application):
+        product = match.start()
+        if product % 4:
+            continue
+        for prefix, suffix in _USB_GETTERS:
+            length = len(prefix) + 12  # BL, return sequence and SRAM address
+            product_getter = product - length
+            vendor = product_getter - len(_USB_MANUFACTURER)
+            vendor_getter = vendor - length
+            if vendor_getter < 8 or application[vendor:product_getter] != _USB_MANUFACTURER:
+                continue
+            # The manufacturer's getter ends right before its inline string;
+            # the product getter starts right after that string.
+            if any(application[start:start + len(prefix)] != prefix or
+                   application[end - 8:end - 4] != suffix
+                   for start, end in ((product_getter, product), (vendor_getter, vendor))):
+                continue
+            buffer, = struct.unpack_from('<I', application, product - 4)
+            if not (0x20000000 <= buffer < 0x20030000 and buffer % 4 == 0 and
+                    application[product - 4:product] == application[vendor - 4:vendor]):
+                continue
+            builder = _thumb_call(application, product_getter + len(prefix))
+            if (builder is None or not 8 <= builder < vendor_getter or
+                    builder != _thumb_call(application, vendor_getter + len(prefix)) or
+                    application[builder:builder + 2] in (b'\x00\x00', b'\xff\xff')):
+                continue
+            products.add(match.group()[:-1])
+            break
+    return products
+
+
 def identify_flash(data):
     if not isinstance(data, bytes) or len(data) != FLASH_SIZE:
         raise RomFlashError('Read the complete internal flash before loading the backup agent.')
@@ -66,7 +138,13 @@ def identify_flash(data):
         return VARIANTS[package_target(update_package(data))]
     except (ValueError, KeyError):
         pass
-    application = memoryview(data)[FLYSKY_APP_OFFSET:]
+    application = data[FLYSKY_APP_OFFSET:]
+    if _has_vectors(data, 0, FLYSKY_APP_OFFSET) and _has_vectors(data, FLYSKY_APP_OFFSET, len(data)):
+        products = _flysky_usb_products(application)
+        if len(products) == 1:
+            model = _STOCK_MODELS.get(next(iter(products)))
+            if model:
+                return model
     matches = {target for target, size, digest in APPLICATIONS
                if hashlib.sha256(application[:size]).hexdigest() == digest}
     if len(matches) != 1:
@@ -379,17 +457,9 @@ def verify_restored_unit(agent, expected_hash, backup, serial, progress, *, back
             raise RomFlashError('The radio identity changed during the final restore readback.')
 
 
-def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_: None, *,
-                expected_target=None):
-    serial = discover_rom_dfu(serial)
-    if not serial:
-        raise RomFlashError('Connect the radio in STM32 ROM DFU. ApexTX Update cannot launch a RAM agent.')
-    image = Path(agent).read_bytes()
-    # Validate the package hash before even reading the selected radio.
-    validate_agent(image, expected_hash)
+def read_identified_flash(directory, serial, progress):
+    """Keep the live ROM DFU read even if model identification fails."""
     directory = Path(directory)
-    if directory.exists() or directory.is_symlink():
-        raise RomFlashError('Choose a new backup directory. Existing backups are preserved.')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
     preflight = directory.with_name(directory.name + '-before-agent-' + stamp)
     preflight.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -408,15 +478,34 @@ def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_
             f'Candidate application SHA-256 {hashlib.sha256(candidate).hexdigest()}'
         ) from error
     write_backup_metadata(internal, target, serial)
+    progress(f'Internal firmware backup retained at {preflight}', 22)
+    return target, installed
+
+
+def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_: None, *,
+                expected_target=None, installed_flash=None):
+    serial = discover_rom_dfu(serial)
+    if not serial:
+        raise RomFlashError('Connect the radio in STM32 ROM DFU. ApexTX Update cannot launch a RAM agent.')
+    image = Path(agent).read_bytes()
+    validate_agent(image, expected_hash)
+    directory = Path(directory)
+    if directory.exists() or directory.is_symlink():
+        raise RomFlashError('Choose a new backup directory. Existing backups are preserved.')
+    if installed_flash is None:
+        target, installed_flash = read_identified_flash(directory, serial, progress)
+    else:
+        # A first-install session can pass its live ROM DFU preflight from
+        # before the package download. Capture compares the attached radio's
+        # complete internal flash with this read before accepting a backup.
+        target = identify_flash(installed_flash)
     if expected_target is not None and target != expected_target:
         raise RomFlashError('The installed firmware identifies a different radio model. No RAM agent was loaded.')
-    # Keep the first read even if USB transfer, execution or the NOR read fails.
-    progress(f'Internal firmware backup retained at {preflight}', 22)
     def report_launch(message, percent):
         progress(message, 22 + percent if percent else 0)
 
-    with read_only_agent(image, expected_hash, installed, serial, report_launch) as transport:
-        result = capture(transport, installed, serial, directory,
+    with read_only_agent(image, expected_hash, installed_flash, serial, report_launch) as transport:
+        result = capture(transport, installed_flash, serial, directory,
                          lambda message, percent: progress(message, 25 + percent * 74 // 100))
     progress('Complete firmware and NOR backup verified. Keep it private. Reconnect in ROM DFU to continue.', 100)
     return result
