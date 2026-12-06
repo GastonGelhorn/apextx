@@ -59,8 +59,7 @@ PCBREV=NB4
 The NB4+ has a separate **experimental alpha** package. Its full-image recovery,
 wrong-model refusal, normal update and boot have been tested on real hardware;
 charging, RF/failsafe under load and the complete peripheral checklist are not
-yet qualified. NB4+ status LEDs can still flicker or show incorrect colours
-(issues #19 and #20).
+yet qualified.
 NB4 Pro and NB4 Pro+ require separate board ports and are not supported. See
 the [Noble compatibility and feature matrix](docs/nb4/COMPATIBILITY.md).
 

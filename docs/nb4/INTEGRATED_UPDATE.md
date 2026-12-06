@@ -115,7 +115,7 @@ does not establish RF recovery or complete raw-NOR restoration.
 
 ### Switch between FlySky and ApexTX
 
-Flasher 1.4.0-alpha.13 offers **Switch between FlySky and ApexTX** as a hardware
+Flasher 1.4.0-alpha.14 offers **Switch between FlySky and ApexTX** as a hardware
 trial on the Noble NB4 and NB4+. Use the complete package for your model from
 ApexTX 0.1.0-alpha.13. The switch uses ROM DFU and the bundled RAM agents.
 On Windows, see [the ROM DFU driver instructions](FLASHER.md#install--recovery-new)
@@ -139,9 +139,11 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
 2. Wait for the complete backup to be verified. The Flasher identifies
    supported stock firmware from its application fingerprint before loading
    the model's RAM agent. It reads and independently verifies 2 MiB of
-   internal flash and 8 MiB of external NOR. Copy the backup folder to a
-   second location.
-   The backup contains private calibration, configuration and model data.
+   internal flash and 8 MiB of external NOR. Flasher saves the verified
+   backup under `~/ApexTX-updates`, in a separate folder for each radio.
+   Click **Download FlySky backup (.zip)** to save that backup in your
+   Downloads folder. The ZIP contains private calibration, configuration
+   and model data.
 3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
    writing, the Flasher checks the MCU UID. If the ROM explicitly refuses the
    UID address, the Flasher matches the live ROM USB serial to the one derived
@@ -150,8 +152,13 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
    RF module and receiver out of the installation. If ApexTX asks to create
    its filesystem, use **Menu > System > Storage**. Run **Calibration**,
    create a car, bind its receiver and check channels and failsafe.
-4. To switch back to FlySky, open the saved plan in the Flasher, connect in
+4. To switch back to FlySky, open **Install or recover** and connect the
+   original radio. Flasher finds its local backup automatically. Connect in
    **ROM DFU**, review the backup and select **Restore FlySky from backup**.
+   If the local copy is missing, choose **Restore from file** and open the
+   backup ZIP. Flasher downloads the recovery tools for that model if
+   needed. Existing `backup.json` and `session.json` files also work when
+   kept with the files in their original folder.
    The Flasher first verifies and saves the current ApexTX firmware and NOR.
    Reconnect in **ROM DFU** without starting normally and continue. The
    Flasher compares both live memories with the outgoing backup before it
@@ -178,7 +185,7 @@ their writes. If the internal-flash step was interrupted, the Flasher
 verifies external storage again before retrying internal flash.
 
 To use the updated agents with a restore started from an older package,
-open the saved plan in Flasher 1.4.0-alpha.13 with the same radio in ROM DFU.
+open the saved plan in Flasher 1.4.0-alpha.13 or later with the same radio in ROM DFU.
 Expand the package selector and choose the complete alpha.13 package for
 that model as the recovery package. Review and confirm the saved plan
 again to continue. The selected destination and both backup snapshots

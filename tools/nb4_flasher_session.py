@@ -1,9 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """One device/release session shared by the Windows and macOS front ends."""
 import copy
+import json
+import os
 from pathlib import Path
+import re
+import shutil
+import sys
 import threading
 import time
+import uuid
 
 from nb4_releases import ReleaseClient, bootloader_required, image_bootloader_generation, update_decision
 from nb4_usb_update import UpdateError, discover, probe, release, run_update
@@ -15,6 +21,44 @@ REPLUG = 'Unplug USB, plug it again and choose ApexTX Flasher on the radio.'
 
 def maintenance_mode(device):
     return device.get('state') == 'normal' and device.get('maintenance') is True
+
+
+def matches_radio(record, device):
+    return (record['serial'] == device.get('serial') and
+            device.get('target') in (None, record['target']))
+
+
+def recovery_pending(record):
+    restoration = record.get('factory_restoration', {}).get('state')
+    return restoration in ('reconnect_for_nor', 'restoring_nor', 'reconnect_rom',
+                           'restoring_internal', 'recovery_required') or (
+        restoration != 'complete' and (
+            any(step['state'] in ('staged', 'running', 'recovery_required') for step in record['steps'].values()) or
+            any(record.get(key, {}).get('state') in ('running', 'recovery_required')
+                for key in ('nor_restoration', 'internal_restoration'))))
+
+
+def downloads_directory():
+    home = Path.home()
+    directory = None
+    try:
+        if sys.platform == 'win32':
+            import winreg
+
+            key = r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as folders:
+                value, _ = winreg.QueryValueEx(folders, '{374DE290-123F-4565-9164-39C4925E467B}')
+                directory = Path(winreg.ExpandEnvironmentStrings(value))
+        elif sys.platform == 'linux':
+            config = Path(os.environ.get('XDG_CONFIG_HOME') or home / '.config')
+            with (config / 'user-dirs.dirs').open(encoding='utf-8') as stream:
+                value = re.search(r'^XDG_DOWNLOAD_DIR="([^"\n]+)"$', stream.read(16384), re.MULTILINE)
+            if value:
+                path = value[1]
+                directory = Path(str(home) + path[5:] if path == '$HOME' or path.startswith('$HOME/') else path)
+    except (OSError, ValueError, TypeError):
+        pass
+    return directory if directory and directory.is_absolute() else home / 'Downloads'
 
 
 class FlasherSession:
@@ -30,6 +74,9 @@ class FlasherSession:
         self.inventory_time = 0
         self.integrated = None
         self.integrated_view = None
+        self.backup_lookup_key = None
+        self.saved_backup = None
+        self.unavailable_recovery = None
         self.bootloader_install = None
         self.app_updating = False
         self.editor_dirty = False
@@ -62,6 +109,7 @@ class FlasherSession:
                 preview=self.preview, checking=self.checking, release_error=self.release_error,
                 app_updating=self.app_updating, components=self.inventory,
                 integrated=self.integrated_view,
+                saved_backup=self.saved_backup,
                 components_fresh=bool(self.inventory and time.monotonic() - self.inventory_time < 10)))
 
     def refresh(self, preview=None):
@@ -76,6 +124,7 @@ class FlasherSession:
                 self.release_error = None
                 self.checking = bool(self.device.get('target'))
             self.next_check = 0
+            self.backup_lookup_key = None
             self.wake.set()
 
     def scan(self):
@@ -107,6 +156,8 @@ class FlasherSession:
                     # merely because a DFU device has appeared.
                     self.checking = False
                     return
+            self.find_saved_components(device)
+            with self.lock:
                 key = (device.get('target'), self.preview)
                 if device.get('state') not in ('ready', 'normal') or not device.get('target'):
                     self.offer = None
@@ -154,7 +205,8 @@ class FlasherSession:
         if self.integrated_view and self.integrated_view.get('outcome')=='recovery_required': unfinished=True
         if self.integrated_view and self.integrated_view.get('outcome') in ('factory_restored', 'apextx_restored'):
             unfinished = False
-        return bool(self.status['running'] or self.bootloader_install or self.radio_unconfirmed or unfinished)
+        return bool(self.status['running'] or self.bootloader_install or self.radio_unconfirmed or
+                    self.unavailable_recovery or unfinished)
 
     def reserve_app_update(self):
         with self.lock:
@@ -174,8 +226,8 @@ class FlasherSession:
         with self.lock:
             if self.status['running'] or self.app_updating:
                 raise UpdateError('An operation is already in progress.')
-            if (self.integrated and self.integrated.factory_restore_pending() and
-                    operation not in ('components', 'inventory')):
+            if (operation not in ('components', 'inventory') and
+                    (self.unavailable_recovery or (self.integrated and self.integrated.factory_restore_pending()))):
                 raise UpdateError('Finish restoring the factory backup before starting another radio operation.')
             self.status.update(running=True, error=False, progress=0, message='',
                                operation=operation, serial=self.device.get('serial'),
@@ -220,13 +272,102 @@ class FlasherSession:
         else:
             self.finish()
 
-    def require_replaceable_components(self):
-        plan = self.integrated
-        if plan and plan.outcome() not in ('factory_restored', 'apextx_restored') and (
-                plan.factory_restore_pending() or any(
-                    step['state'] in ('staged', 'running', 'recovery_required')
-                    for step in plan.record['steps'].values())):
-            raise UpdateError('Finish or recover the existing component plan before replacing it.')
+    def require_replaceable_components(self, identifier=None):
+        if self.unavailable_recovery and self.unavailable_recovery != identifier:
+            raise UpdateError('Open the original saved recovery before starting another installation.')
+        if self.integrated and recovery_pending(self.integrated.record) and self.integrated.record['id'] != identifier:
+            raise UpdateError('Finish the existing installation or restoration before starting another.')
+
+    @staticmethod
+    def backup_root():
+        return Path.home() / 'ApexTX-updates'
+
+    def select_components(self, plan):
+        self.remember_components(plan)
+        with self.lock:
+            self.integrated, self.integrated_view = plan, plan.snapshot()
+            self.saved_backup = 'found' if plan.record.get('backup') else 'missing'
+            self.backup_lookup_key = (self.device.get('serial'), self.device.get('target'))
+            self.unavailable_recovery = None
+
+    def find_saved_components(self, device):
+        from nb4_integrated_update import IntegratedUpdate
+
+        serial, target = device.get('serial'), device.get('target')
+        with self.lock:
+            if self.status['running'] or self.app_updating:
+                return
+            if not isinstance(serial, str) or not re.fullmatch('[0-9A-F]{12}', serial):
+                self.backup_lookup_key = None
+                self.saved_backup = None
+                return
+            key = (serial, target)
+            if self.backup_lookup_key == key:
+                return
+            current = self.integrated
+            if current and recovery_pending(current.record) and not matches_radio(current.record, device):
+                self.backup_lookup_key, self.saved_backup = key, 'other'
+                return
+            self.saved_backup = 'searching'
+
+        root = self.backup_root() / serial
+        folders = set()
+        if not root.is_symlink():
+            folders.update(path.parent for path in root.glob('*/session.json'))
+        try:
+            folders.add(self.read_components_marker(root / 'active.json'))
+        except (OSError, ValueError, RuntimeError):
+            pass
+        if current and matches_radio(current.record, device):
+            if recovery_pending(current.record):
+                folders = {current.root}
+            else:
+                folders.add(current.root)
+
+        candidates = []
+        for folder in folders:
+            try:
+                record = IntegratedUpdate.read_record(folder)
+                if matches_radio(record, device):
+                    date = (folder / 'session.json').stat().st_mtime_ns
+                    keep_current = bool(current and folder == current.root and recovery_pending(record))
+                    candidates.append((keep_current, recovery_pending(record), bool(record.get('backup')),
+                                       bool(record.get('first_installation')), date, str(folder), record['id']))
+            except (OSError, ValueError, RuntimeError, TypeError, AttributeError):
+                continue
+
+        blocked = current.record['id'] if current and recovery_pending(current.record) else None
+        state, found = ('unavailable' if blocked else 'missing'), None
+        for _, pending, backed_up, _, _, folder, identifier in sorted(candidates, reverse=True):
+            if not (pending or backed_up) and state == 'unavailable':
+                break
+            try:
+                plan = IntegratedUpdate.load(folder)
+                if plan.record['id'] != identifier or not matches_radio(plan.record, device):
+                    raise UpdateError('The saved backup changed while it was being opened.')
+                if pending or backed_up:
+                    plan.checked_backup()
+                found = plan
+                break
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError):
+                state = 'unavailable'
+                if pending:
+                    blocked = identifier
+                    break
+
+        with self.lock:
+            if self.status['running'] or self.app_updating:
+                return
+            if found:
+                try:
+                    self.select_components(found)
+                    return
+                except OSError:
+                    state = 'unavailable'
+                    if recovery_pending(found.record):
+                        blocked = found.record['id']
+            self.backup_lookup_key, self.saved_backup = key, state
+            self.unavailable_recovery = blocked
 
     def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False, *,
                            recovery_plan=None):
@@ -239,8 +380,8 @@ class FlasherSession:
                 if not device.get('serial') or device.get('state') not in ('normal','ready','recovery'):
                     raise UpdateError('Connect only the transmitter you want to prepare.')
                 if device['serial']!=expected_serial: raise UpdateError('The selected transmitter changed before package preparation.')
-                if create_backup and (device['state']!='recovery' or expected_target not in (1,2)):
-                    raise UpdateError('Select the model of the radio currently in ROM DFU.')
+                if create_backup and device['state']!='recovery':
+                    raise UpdateError('Reconnect the original transmitter in rom mode to create a complete backup.')
                 if recovery_plan is not None:
                     plan = self.integrated
                     if (not plan or plan.record['id'] != recovery_plan or plan.record['serial'] != expected_serial
@@ -260,13 +401,14 @@ class FlasherSession:
                     if device.get('target') not in (None,target) or expected_target not in (None,target):
                         raise UpdateError('This complete package is for another transmitter.')
                     plan=IntegratedUpdate.create(package,device['serial'],target,
-                        Path.home()/'ApexTX-updates'/device['serial']/uuid.uuid4().hex)
-                with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
-                self.remember_components()
+                        self.backup_root()/device['serial']/uuid.uuid4().hex)
+                self.select_components(plan)
                 if create_backup:
                     self.progress('Backing up both radio memories.',8)
                     plan.backup(lambda message,percent: self.progress(message,8+percent*92//100))
-                    with self.lock: self.integrated_view=plan.snapshot()
+                    with self.lock:
+                        self.integrated_view=plan.snapshot()
+                        self.saved_backup='found'
                 else:
                     self.progress('Complete package verified and prepared offline. Review components and create the recovery backup.',100)
         except Exception as error: self.finish(error)
@@ -317,7 +459,9 @@ class FlasherSession:
         def progress(message,percent):
             self.progress(message,percent)
             if plan:
-                with self.lock: self.integrated_view=plan.snapshot()
+                with self.lock:
+                    self.integrated_view=plan.snapshot()
+                    if plan.record.get('backup'): self.saved_backup = 'found'
         try:
             with self.usb_lock:
                 plan=self.integrated
@@ -352,36 +496,156 @@ class FlasherSession:
             self.finish(error)
         else: self.finish()
 
-    def open_components(self,path):
+    def open_components(self, path, serial):
+        import tempfile
+        from nb4_backup_agent import extract_backup_archive
         from nb4_integrated_update import IntegratedUpdate
         try:
+            if not isinstance(path, str) or not path.strip():
+                raise UpdateError('Select a complete ApexTX Flasher backup.')
+            chosen = Path(path.strip()).expanduser()
             with self.usb_lock:
-                self.require_replaceable_components()
-                plan=IntegratedUpdate.load(path)
-                with self.lock: self.integrated=plan; self.integrated_view=plan.snapshot()
-                self.remember_components()
-                self.progress('Saved component plan opened.',100)
+                device = probe()
+                if not serial or serial != device.get('serial'):
+                    raise UpdateError('The selected transmitter changed. Reconnect it and try again.')
+            if chosen.suffix.lower() == '.zip':
+                with tempfile.TemporaryDirectory(prefix='apextx-backup-open-') as folder:
+                    extract_backup_archive(chosen, folder)
+                    plan = self.import_factory_backup(Path(folder), device)
+            elif chosen.name == 'backup.json':
+                plan = self.import_factory_backup(chosen.parent, device)
+            else:
+                if chosen.name == 'session.json':
+                    if chosen.is_symlink():
+                        raise UpdateError('Select the original saved backup file.')
+                    chosen = chosen.parent
+                record = IntegratedUpdate.read_record(chosen)
+                if not matches_radio(record, device):
+                    raise UpdateError('The saved backup belongs to another radio.')
+                self.require_replaceable_components(record['id'])
+                if self.integrated and recovery_pending(self.integrated.record) and (
+                        self.integrated.record.get('backup_sha256') != record.get('backup_sha256') or
+                        not recovery_pending(record)):
+                    raise UpdateError('Open the original saved recovery before starting another installation.')
+                plan = IntegratedUpdate.load(chosen)
+                plan.checked_backup()
+            with self.usb_lock:
+                if not matches_radio(plan.record, probe()):
+                    raise UpdateError('The selected transmitter changed. Reconnect it and try again.')
+                self.select_components(plan)
+            self.progress('Backup verified. Review the installation or restoration before continuing.', 100)
         except Exception as error: self.finish(error)
         else: self.finish()
 
-    def remember_components(self):
-        from pathlib import Path
+    def import_factory_backup(self, backup, device):
+        import tempfile
+        from nb4_integrated_update import IntegratedUpdate, unpack_package
+        from nb4_backup_agent import verify
+        from nb4_storage_backup import file_hash
+        from nb4_update_image import VARIANTS, update_package
+
+        self.require_replaceable_components()
+        if device['state'] != 'recovery':
+            raise UpdateError('Reconnect the original transmitter in rom mode to open a factory backup.')
+        manifest = backup / 'backup.json'
+        if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4096:
+            raise UpdateError('Select a complete ApexTX Flasher backup.')
+        digest = file_hash(manifest)
+        metadata = verify(backup, expected_sha256=digest)
+        target = next(key for key, model in VARIANTS.items() if model == metadata['target'])
+        serial = metadata['identity']['serial']
+        if not matches_radio({'serial': serial, 'target': target}, device):
+            raise UpdateError('The saved backup belongs to another radio.')
+        try:
+            update_package((backup / 'internal.bin').read_bytes())
+        except ValueError:
+            pass
+        else:
+            raise UpdateError('Choose the original FlySky backup or the complete saved session to restore ApexTX.')
+        offer = self.client.latest(target, self.preview)
+        if not offer or not offer.get('package_asset'):
+            raise UpdateError('Connect to the internet once to download the recovery tools for this backup.')
+        data = self.client.download_asset(offer, offer['package_asset'], self.progress)
+        with tempfile.TemporaryDirectory(prefix='apextx-backup-import-') as folder:
+            package = unpack_package(data, Path(folder) / 'package')
+            with self.usb_lock:
+                if not matches_radio({'serial': serial, 'target': target}, probe()):
+                    raise UpdateError('The selected transmitter changed. Reconnect it and try again.')
+            plan = IntegratedUpdate.create(package, serial, target, self.backup_root() / serial / uuid.uuid4().hex)
+        copy_path = self.copy_verified_backup(backup, plan.root / 'factory-backup', digest)
+        plan.attach_backup(copy_path)
+        return plan
+
+    @staticmethod
+    def copy_verified_backup(source, destination, digest):
+        import tempfile
+        from nb4_backup_agent import BACKUP_FILES, verify
+        from nb4_storage_backup import sync_directory
+
+        verify(source, expected_sha256=digest)
+        temporary = Path(tempfile.mkdtemp(prefix='.apextx-backup-', dir=destination.parent))
+        try:
+            for name in BACKUP_FILES:
+                with (Path(source) / name).open('rb') as original, (temporary / name).open('xb') as copy_file:
+                    shutil.copyfileobj(original, copy_file)
+                    copy_file.flush()
+                    os.fsync(copy_file.fileno())
+            verify(temporary, expected_sha256=digest)
+            sync_directory(temporary)
+            temporary.rename(destination)
+        finally:
+            if temporary.exists():
+                shutil.rmtree(temporary)
+        sync_directory(destination.parent)
+        return destination
+
+    def export_factory_backup(self, identifier):
+        from nb4_backup_agent import export_backup_archive
+
+        try:
+            plan = self.integrated
+            if not plan or plan.record['id'] != identifier or not plan.record.get('first_installation'):
+                raise UpdateError('Open the original FlySky backup first.')
+            with self.lock:
+                self.status.update(serial=plan.record['serial'], target=plan.record['target'])
+            plan.checked_backup()
+            folder = downloads_directory()
+            folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            destination = folder / ('FlySky-' + plan.record['serial'] + '-' + uuid.uuid4().hex[:8] + '.zip')
+            export_backup_archive(plan.record['backup'], destination, plan.record['backup_sha256'])
+            with self.lock: self.integrated_view = dict(plan.snapshot(), exported_backup=str(destination))
+            self.progress('FlySky backup ZIP verified and saved.', 100)
+        except Exception as error: self.finish(error)
+        else: self.finish()
+
+    def remember_components(self, plan=None):
         from nb4_rf_transfer import save_json
-        if not self.integrated: return
-        root=Path.home()/'ApexTX-updates'; root.mkdir(mode=0o700,parents=True,exist_ok=True)
-        save_json(root/'active.json',dict(format='apextx-active-components-1',directory=str(self.integrated.root.resolve())))
+        plan = plan or self.integrated
+        if not plan: return
+        root = self.backup_root()
+        radio = root / plan.record['serial']
+        radio.mkdir(mode=0o700, parents=True, exist_ok=True)
+        marker = dict(format='apextx-active-components-1', directory=str(plan.root.resolve()))
+        save_json(radio / 'active.json', marker)
+        save_json(root / 'active.json', marker)
+
+    @staticmethod
+    def read_components_marker(marker):
+        if marker.is_symlink() or marker.stat().st_size > 4096:
+            raise UpdateError('Invalid active component-session record.')
+        value = json.loads(marker.read_text(encoding='utf-8'))
+        if (not isinstance(value, dict) or value.get('format') != 'apextx-active-components-1' or
+                not isinstance(value.get('directory'), str) or not Path(value['directory']).is_absolute()):
+            raise UpdateError('Invalid active component-session record.')
+        return Path(value['directory'])
 
     def resume_components(self):
-        from pathlib import Path
-        import json
         from nb4_integrated_update import IntegratedUpdate
-        marker=Path.home()/'ApexTX-updates/active.json'
+
+        marker = self.backup_root() / 'active.json'
         if not marker.exists(): return
         try:
-            if marker.is_symlink() or marker.stat().st_size>4096: raise UpdateError('Invalid active component-session record.')
-            value=json.loads(marker.read_text(encoding='utf-8'))
-            if value.get('format')!='apextx-active-components-1': raise UpdateError('Unsupported active component-session record.')
-            plan=IntegratedUpdate.load(value['directory'])
+            plan = IntegratedUpdate.load(self.read_components_marker(marker))
             self.integrated=plan; self.integrated_view=plan.snapshot()
         except Exception as error:
             self.radio_unconfirmed=True; self.status.update(error=True,operation='components',message=str(error))

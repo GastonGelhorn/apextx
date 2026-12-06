@@ -366,6 +366,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                 result = session.snapshot()
                 result['app_update'] = app_updates.snapshot()
                 result['radio_unconfirmed'] = session.radio_unconfirmed
+                result['native_picker'] = window is not None
                 self.reply(200, result)
             else:
                 self.reply(404, {'error': 'Not found.'})
@@ -430,18 +431,22 @@ def serve(port=0, open_browser=True, startup_health=None):
                     with lock:
                         if not serial or serial!=session.device.get('serial'): raise ValueError('The selected transmitter changed.')
                         if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
-                        session.begin('components')
                         audio=request_path.endswith('/audio')
                         recovery_plan=self.headers.get('X-ApexTX-Recovery-Plan')
+                        create_backup=self.headers.get('X-ApexTX-Create-Backup') == '1'
+                        if create_backup and (audio or recovery_plan or session.device.get('state') != 'recovery'):
+                            raise ValueError('Connect the radio in ROM DFU to create a complete backup.')
+                        session.begin('components')
                         threading.Thread(target=session.component_audio if audio else session.prepare_components,
                             args=(data,self.headers.get('X-ApexTX-Plan') if audio else serial),
-                            kwargs={} if audio else {'recovery_plan': recovery_plan},daemon=False).start()
+                            kwargs={} if audio else {'recovery_plan': recovery_plan, 'create_backup': create_backup},
+                            daemon=False).start()
                     self.reply(202,{'ok':True})
                 except (ValueError,OSError,RuntimeError) as error: self.reply(409,{'error':str(error)})
                 return
             if request_path in ('/api/refresh', '/api/channel', '/api/upgrade',
                                 '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel',
-                                '/api/components/read','/api/components/action','/api/components/open',
+                                '/api/components/read','/api/components/action','/api/components/open','/api/components/export-backup',
                                 '/api/components/pick','/api/components/download','/api/components/download-audio'):
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
@@ -456,11 +461,14 @@ def serve(port=0, open_browser=True, startup_health=None):
                         import webview
                         with lock: session.begin('components')
                         try:
-                            paths=window.create_file_dialog(webview.FileDialog.OPEN if data.get('kind')=='audio' else webview.FileDialog.FOLDER)
+                            kind = data.get('kind')
+                            paths = window.create_file_dialog(
+                                webview.FileDialog.OPEN if kind in ('audio','backup') else webview.FileDialog.FOLDER,
+                                **({'file_types': ('ApexTX backup (*.zip;*.json)',)} if kind == 'backup' else {}))
                         finally: session.finish()
                         self.reply(200,{'path':paths[0] if paths else None}); return
                     with lock:
-                        if request_path in ('/api/components/action','/api/components/open','/api/components/download','/api/components/download-audio'):
+                        if request_path in ('/api/components/action','/api/components/open','/api/components/export-backup','/api/components/download','/api/components/download-audio'):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
@@ -470,7 +478,9 @@ def serve(port=0, open_browser=True, startup_health=None):
                                 worker=session.component_action
                                 args=(data.get('id'),action,data.get('component'),data.get('path'),data.get('selected'),data.get('reinstall',False))
                             elif request_path=='/api/components/open':
-                                worker=session.open_components; args=(data.get('path'),)
+                                worker=session.open_components; args=(data.get('path'),data.get('serial'))
+                            elif request_path=='/api/components/export-backup':
+                                worker=session.export_factory_backup; args=(data.get('id'),)
                             elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
                                 target = data.get('target')
                                 if (type(target) is not int or target not in (1, 2) or not data.get('serial') or

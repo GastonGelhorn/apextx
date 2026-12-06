@@ -19,9 +19,9 @@ const document = {documentElement:{dataset:{platform:'darwin'}},
   return selector==='[data-k]'?translations:selector==='#lang button'?langs:selector==='#tabs button'?modes:
    selector==='input[name="radioVariant"]'?radios:[...modes,...radios,elements.get('#rconfirm')];
  }};
-let calls=[];
+let calls=[],pickedPath=null;
 const context=vm.createContext({document,navigator:{language:'es'},localStorage:{getItem(){return null;},setItem(){}},
- TextDecoder,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({})};}});
+ TextDecoder,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url==='/api/components/pick'?{path:pickedPath}:{}};}});
 const script=html.split('<script>')[1].split('</script>')[0].replace('applyLang(pick());poll();','applyLang(pick());');
 vm.runInContext(script,context);
 const run=code=>vm.runInContext(code,context);
@@ -249,6 +249,7 @@ for(const language of ['en','es','de']) {
  assert.equal(get('componentInstallFactory').disabled,true,'An incomplete backup cannot enable installation');
  state(rom,null,{integrated:{...factory,approved:false}});
  assert.equal(get('componentInstallFactory').disabled,true,'A completed backup still requires explicit approval');
+ assert.equal(get('componentRestoreFactory').hidden,true,'The first install does not offer a rollback before it has written anything');
  assert.equal(calls.length,1,'Preparing the backup never requests an install');
 
  state({state:'absent'},null,{integrated:factory,operation:'components',serial:'A',progress:100});
@@ -268,6 +269,33 @@ for(const language of ['en','es','de']) {
  get('componentRomModel').onchange();
  await get('componentDownload').onclick();
  assert.deepEqual(JSON.parse(calls[1].options.body),{serial:'A',target:2},'Regular Components downloads remain prepare-only');
+ calls=[];
+ run("setMode('factory')");
+ const installedFactory={...factory,steps:{...factory.steps,application:{state:'complete'}}};
+ state(rom,null,{integrated:installedFactory,saved_backup:'found',native_picker:true});
+ assert.equal(get('componentSavedPlanNotice').textContent,run('T[lang].wizardFindFound'));
+ assert.equal(get('componentFileFallback').hidden,true);
+ assert.equal(get('componentRestoreFactory').disabled,false);
+ assert.equal(get('componentDownloadBackup').disabled,false);
+ assert.equal(calls.length,0,'Finding a backup does not restore anything');
+ state(rom,null,{saved_backup:'missing',native_picker:true});
+ assert.equal(get('componentFileFallback').hidden,false);
+ assert.equal(get('componentSessionManual').hidden,true);
+ await get('componentSessionBrowse').onclick();
+ assert.equal(calls.length,1,'Canceling the file dialog does not open a backup');
+ pickedPath='/private/copy/backup.json';
+ await get('componentSessionBrowse').onclick();
+ assert.equal(calls[2].url,'/api/components/open');
+ assert.deepEqual(JSON.parse(calls[2].options.body),{path:pickedPath,serial:'A'});
+ assert.equal(calls.some(c=>c.url==='/api/components/action'),false);
+ state({state:'absent'},null,{integrated:{...factory,exported_backup:'/private/export'},operation:'components',serial:'A',native_picker:true});
+ assert.equal(get('componentExportResult').textContent.includes('/private/export'),true);
+ assert.equal(get('componentExportResult').hidden,false);
+ calls=[];
+ await get('componentDownloadBackup').onclick();
+ assert.equal(calls.length,1,'Download the saved backup without opening a folder picker');
+ assert.equal(calls[0].url,'/api/components/export-backup');
+ assert.deepEqual(JSON.parse(calls[0].options.body),{id:factory.id});
  run("setMode('update')");
  state(device);
  get('preview').checked=false;

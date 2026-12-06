@@ -34,7 +34,7 @@ FIRST_INSTALL_QUALIFIED=frozenset()
 FACTORY_PREVIEW_VERSIONS = frozenset({
     '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
     '1.4.0-alpha.11', '1.4.0-alpha.12',
-    '1.4.0-alpha.13',
+    '1.4.0-alpha.13', '1.4.0-alpha.14',
 })
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after
@@ -174,18 +174,31 @@ class IntegratedUpdate:
         value.save(); return value
 
     @classmethod
-    def load(cls,directory):
-        value=cls.__new__(cls); value.root=Path(directory)
-        path=value.root/'session.json'
-        if path.is_symlink() or not path.is_file() or path.stat().st_size>131072:
+    def read_record(cls, directory):
+        root = Path(directory)
+        path = root / 'session.json'
+        if root.is_symlink() or path.is_symlink() or not path.is_file() or path.stat().st_size > 131072:
             raise UpdateError('Invalid component-session record.')
-        value.record=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=unique_object)
-        r=value.record
-        if (r.get('format')!='apextx-integrated-update-1' or not re.fullmatch('[0-9a-f]{32}',r.get('id','')) or
-                not re.fullmatch('[0-9A-F]{12}',r.get('serial','')) or r.get('target') not in (1,2) or
+        r = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+        if (not isinstance(r, dict) or r.get('format') != 'apextx-integrated-update-1' or
+                not isinstance(r.get('id'), str) or not re.fullmatch('[0-9a-f]{32}', r['id']) or
+                not isinstance(r.get('serial'), str) or not re.fullmatch('[0-9A-F]{12}', r['serial']) or
+                type(r.get('target')) is not int or r['target'] not in (1,2) or
+                not isinstance(r.get('selected'), dict) or not isinstance(r.get('steps'), dict) or
                 set(r.get('selected',{}))!=set(COMPONENTS) or set(r.get('steps',{}))!=set(COMPONENTS) or
-                any(type(r['selected'][key]) is not bool for key in COMPONENTS) or type(r.get('approved')) is not bool):
+                any(type(r['selected'][key]) is not bool for key in COMPONENTS) or
+                any(not isinstance(step, dict) or not isinstance(step.get('state'), str)
+                    for step in r['steps'].values()) or
+                type(r.get('approved')) is not bool or not isinstance(r.get('factory_restoration', {}), dict)):
             raise UpdateError('The component session is incomplete or invalid.')
+        return r
+
+    @classmethod
+    def load(cls, directory):
+        value = cls.__new__(cls)
+        value.root = Path(directory)
+        value.record = r = cls.read_record(value.root)
+        original = copy.deepcopy(r)
         value.package=Package(value.root/'assets')
         if value.package.target!=r['target']: raise UpdateError('The prepared session targets another transmitter.')
         value.recovery_package = None
@@ -210,7 +223,26 @@ class IntegratedUpdate:
         if restoration.get('state') in ('restoring_nor', 'restoring_internal'):
             restoration.update(interrupted_phase=restoration['state'], state='recovery_required')
             r['approved'] = False
-        value.save(); return value
+        if isinstance(r.get('backup'), str):
+            r['backup'] = value.backup_location(r['backup'], r.get('backup_sha256'))
+        snapshots = r.get('system_backups', {})
+        for snapshot in (*snapshots.values(), restoration.get('target_snapshot'), restoration.get('source_snapshot')):
+            if snapshot:
+                snapshot['path'] = value.backup_location(snapshot['path'], snapshot['sha256'])
+        if r != original:
+            value.save()
+        return value
+
+    def backup_location(self, saved, digest):
+        """Recover the location of a backup moved together with its saved session."""
+        previous = Path(saved)
+        if previous.is_dir() or not digest or not previous.name:
+            return saved
+        nearby = safe_path(self.root, previous.name)
+        manifest = safe_path(nearby, 'backup.json')
+        if manifest.is_file() and manifest.stat().st_size <= 4096 and file_hash(manifest) == digest:
+            return str(nearby.resolve())
+        return saved
 
     def save(self): save_json(self.root/'session.json',self.record)
     def snapshot(self):
@@ -310,6 +342,9 @@ class IntegratedUpdate:
         self.record['approved']=True; self.record['error']=None; self.save()
     def require_approval(self):
         if not self.record['approved']: raise UpdateError('Review and confirm this component plan first.')
+        return self.checked_backup()
+
+    def checked_backup(self):
         if not self.record.get('backup'): raise UpdateError('Create or attach the complete recovery backup before installing a component.')
         metadata=verify_backup(self.record['backup'], expected_sha256=self.record.get('backup_sha256'))
         if metadata['identity']['serial']!=self.record['serial'] or metadata['target']!=VARIANTS[self.record['target']]:
