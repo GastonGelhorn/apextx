@@ -572,11 +572,12 @@ class IntegratedTests(unittest.TestCase):
                 patch.object(integrated.IntegratedUpdate, 'restore_factory') as restore:
             session = flasher.FlasherSession(client)
             session.integrated = self.plan
+            session.device = {'state': 'absent'}
             session.begin('components')
             session.export_factory_backup(self.plan.record['id'])
             self.assertFalse(session.status['error'])
             self.assertEqual(session.status['serial'], self.rom['serial'])
-            self.assertEqual(session.device['state'], 'searching')
+            self.assertEqual(session.device['state'], 'absent')
             exported = Path(session.integrated_view['exported_backup'])
             self.assertEqual(exported.parent, destination)
             with zipfile.ZipFile(exported) as archive:
