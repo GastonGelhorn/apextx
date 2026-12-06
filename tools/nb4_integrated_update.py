@@ -35,6 +35,7 @@ FACTORY_PREVIEW_VERSIONS = frozenset({
     '1.4.0-alpha.6', '1.4.0-alpha.7', '1.4.0-alpha.8', '1.4.0-alpha.9', '1.4.0-alpha.10',
     '1.4.0-alpha.11', '1.4.0-alpha.12',
     '1.4.0-alpha.13', '1.4.0-alpha.14', '1.4.0-alpha.15',
+    '1.4.0-beta.1',
 })
 FACTORY_PREVIEW_MODELS = frozenset({1, 2}) if app_version() in FACTORY_PREVIEW_VERSIONS else frozenset()
 # Fill only in a local bench checkout. Public builds qualify by model after

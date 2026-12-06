@@ -12,7 +12,7 @@ It adds a car-focused interface, responsive steering and
 throttle controls, configurable hardware assignments, AFHDS3 receiver support,
 race timing, telemetry, audio, and an expanded on-device filesystem.
 
-ApexTX **0.1.0-alpha.13** is based on EdgeTX **2.12.5**.
+ApexTX **0.1.0-beta.1** is based on EdgeTX **2.12.5**.
 
 ## Features
 
@@ -56,10 +56,10 @@ PCB=PL18
 PCBREV=NB4
 ```
 
-The NB4+ has a separate **experimental alpha** package. Its full-image recovery,
-wrong-model refusal, normal update and boot have been tested on real hardware;
-charging, RF/failsafe under load and the complete peripheral checklist are not
-yet qualified.
+The NB4+ has a separate **public beta** package. Full-image recovery,
+wrong-model refusal, normal update and boot have been tested on real hardware.
+Charging, RF/failsafe under load and the full peripheral checklist are still
+under validation.
 NB4 Pro and NB4 Pro+ require separate board ports and are not supported. See
 the [Noble compatibility and feature matrix](docs/nb4/COMPATIBILITY.md).
 
