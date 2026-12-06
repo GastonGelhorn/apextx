@@ -145,6 +145,37 @@ void cliSetSerialDriver(void* ctx, const etx_serial_driver_t* drv)
   }
 }
 
+#if defined(USB_SERIAL)
+extern bool cdcConnected;
+
+static void cliUsbWaitTx()
+{
+  static bool stalled = false;
+  if (usbSerialFreeSpace() > 0) {
+    stalled = false;
+    return;
+  }
+  // Passthrough suspends the scheduler and already has its own TX pacing.
+  if (stalled || xTaskGetSchedulerState() != taskSCHEDULER_RUNNING) return;
+  for (int waitMs = 0; cdcConnected && waitMs < 200; ++waitMs) {
+    sleep_ms(1);
+    if (usbSerialFreeSpace() > 0) return;
+  }
+  stalled = true;
+}
+#endif
+
+static void cliSerialPutc(uint8_t c)
+{
+  const auto send = cliSendCb;
+  if (!send) return;
+  const auto context = cliSendCtx;
+#if defined(USB_SERIAL)
+  if (send == usbSerialPutc) cliUsbWaitTx();
+#endif
+  if (send == cliSendCb && context == cliSendCtx) send(context, c);
+}
+
 static void cliSerialPrintf(const char * format, ...)
 {
   va_list arglist;
@@ -160,17 +191,12 @@ static void cliSerialPrintf(const char * format, ...)
 
   const char *t = tmp;
   while (*t && cliSendCb) {
-    cliSendCb(cliSendCtx, *t++);
+    cliSerialPutc(*t++);
   }
 }
 
 #define cliSerialPrint(...) \
   do { cliSerialPrintf(__VA_ARGS__); cliSerialCrlf(); } while(0)
-
-static void cliSerialPutc(uint8_t c)
-{
-  if (cliSendCb) cliSendCb(cliSendCtx, c);
-}
 
 static void cliSerialCrlf()
 {
@@ -1299,7 +1325,6 @@ static void spGimbalDeInit(int port_n)
 #endif
 
 // TODO: use proper method instead
-extern bool cdcConnected;
 extern uint32_t usbSerialBaudRate(void*);
 
 int cliSerialPassthrough(const char **argv)
