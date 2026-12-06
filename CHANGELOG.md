@@ -6,6 +6,8 @@ on top of a separately identified EdgeTX base release.
 
 ## [Unreleased]
 
+- Detect the Noble NB4 or NB4+ by its FlySky USB product during first
+  installation, then download the matching package and verify the backup.
 - Added the NB4+ FlySky 1.0.22 EU FCC fingerprint, so full-unit backups of
   radios still on 1.0.22 are recognized.
 - ApexTX Flasher 1.4.0-alpha.4 (build 14004): **Check for updates** opens the

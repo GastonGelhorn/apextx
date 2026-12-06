@@ -16,6 +16,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import nb4_integrated_update as integrated
 from nb4_backup_agent import RAM,RAM_CAPACITY
 from nb4_nor_restore import RESTORE_CAPABILITIES, RESTORE_EXTENSION
+from test_nb4_backup_agent import stock_image
 from test_nb4_rom_flash import full_image, listing
 from test_nb4_maintenance import inventory
 
@@ -94,16 +95,17 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.record['steps']['application']['state'],'recovery_required')
             write.assert_not_called()
 
-    def factory_backup(self, *, captured=True, jedec=0xc84017):
+    def factory_backup(self, *, captured=True, jedec=0xc84017, stock=None):
         source = self.root / 'factory'
         source.mkdir()
-        stock = b'STK\0' * (2097152 // 4)
         nor = b'\x47' * 8388608
         model = self.plan.package.manifest['target']
-        fingerprint = (model, 512, hashlib.sha256(stock[0x8000:0x8200]).hexdigest())
-        patcher = patch('nb4_backup_agent.APPLICATIONS', (fingerprint,))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        if stock is None:
+            stock = b'STK\0' * (2097152 // 4)
+            fingerprint = (model, 512, hashlib.sha256(stock[0x8000:0x8200]).hexdigest())
+            patcher = patch('nb4_backup_agent.APPLICATIONS', (fingerprint,))
+            patcher.start()
+            self.addCleanup(patcher.stop)
         files = {}
         for name, image in (('internal.bin', stock), ('nor.bin', nor)):
             (source / name).write_bytes(image)
@@ -116,6 +118,33 @@ class IntegratedTests(unittest.TestCase):
         self.plan.approve()
         self.rom = dict(state='recovery', serial=self.plan.record['serial'])
         return source
+
+    def test_detected_stock_image_still_checks_the_live_uid_and_model_before_install(self):
+        stock = stock_image(b'Flysky Noble NB4')
+        other_model = stock_image(b'Flysky Noble+ EU')
+        with patch('nb4_backup_agent.APPLICATIONS', ()):
+            self.factory_backup(stock=stock)
+            with patch.object(integrated, 'probe', return_value=self.rom), \
+                    patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as verify_uid, \
+                    patch.object(integrated.nb4_rom_flash, 'backup_internal') as read, \
+                    patch.object(integrated.nb4_rom_flash, 'run_install') as write:
+                verify_uid.side_effect = integrated.nb4_rom_flash.RomFlashError('The UID does not match')
+                with self.assertRaisesRegex(RuntimeError, 'UID does not match'):
+                    self.plan.application(lambda *_: None)
+                verify_uid.assert_called_once_with(self.rom['serial'], [0, 0x10000, 0])
+                read.assert_not_called()
+                write.assert_not_called()
+
+                verify_uid.side_effect = None
+                read.side_effect = lambda path, *_: path.write_bytes(other_model)
+                with self.assertRaisesRegex(RuntimeError, 'differs from the factory backup'):
+                    self.plan.application(lambda *_: None)
+                write.assert_not_called()
+
+                read.side_effect = lambda path, *_: path.write_bytes(stock)
+                self.plan.application(lambda *_: None)
+                self.assertEqual(write.call_args.args[0], self.plan.package.image)
+                self.assertEqual(write.call_args.args[2], self.rom['serial'])
 
     def test_factory_install_requires_qualification_fresh_backup_and_matching_rom_image(self):
         backup = self.factory_backup()
@@ -409,7 +438,9 @@ class IntegratedTests(unittest.TestCase):
         rom = dict(state='recovery', serial=serial, target=None)
         offer = dict(package_asset={'name': 'apextx-nb4plus.zip'})
 
-        for scenario in ('complete', 'local-package', 'swapped', 'wrong-model', 'interrupted', 'prepare-only'):
+        scenarios = ('complete', 'detected', 'unknown', 'local-package', 'swapped', 'swapped-after-detection',
+                     'wrong-model', 'interrupted', 'prepare-only')
+        for scenario in scenarios:
             with self.subTest(scenario=scenario):
                 client = Mock()
                 client.latest.return_value = offer
@@ -419,45 +450,56 @@ class IntegratedTests(unittest.TestCase):
                 session.begin('components')
                 connected = dict(rom, serial='000000000002') if scenario == 'swapped' else rom
                 selected_model = 1 if scenario == 'wrong-model' else 2
-                has_plan = scenario not in ('swapped', 'wrong-model')
+                automatic = scenario in ('detected', 'unknown', 'swapped-after-detection')
+                internal = stock_image() if scenario == 'unknown' else stock_image(b'Flysky Noble+ EU')
+                has_plan = scenario not in ('swapped', 'wrong-model', 'swapped-after-detection', 'unknown')
+                after_detection = dict(rom, serial='000000000002')
+                connection_changes = [rom, after_detection] if scenario == 'swapped-after-detection' else None
 
-                def capture(agent, digest, path, selected_serial, progress, *, expected_target):
+                def capture(agent, digest, path, selected_serial, progress, *, expected_target, installed_flash):
                     self.assertTrue(session.snapshot()['running'])
                     self.assertEqual((selected_serial, expected_target), (serial, 'NB4+'))
                     self.assertEqual(hashlib.sha256(agent.read_bytes()).hexdigest(), digest)
+                    self.assertEqual(installed_flash, internal if automatic else None)
                     if scenario == 'interrupted':
                         raise RuntimeError('USB disconnected while reading NOR')
                     shutil.copytree(factory, path)
                     progress('Complete firmware and NOR backup verified.', 100)
 
-                with patch.object(flasher, 'probe', return_value=connected), \
+                with patch.object(flasher, 'probe', return_value=connected, side_effect=connection_changes), \
                         patch.object(integrated, 'probe', return_value=connected), \
                         patch.object(Path, 'home', return_value=self.root), \
+                        patch('nb4_backup_agent.backup_internal',
+                              side_effect=lambda path, *_: path.write_bytes(internal)) as rom_read, \
                         patch.object(integrated, 'full_backup', side_effect=capture) as backup, \
                         patch.object(integrated.IntegratedUpdate, 'application') as install:
                     if scenario == 'local-package':
                         session.prepare_components(output.getvalue(), rom['serial'], create_backup=True)
                     else:
-                        session.download_components(rom, None, selected_model, create_backup=scenario != 'prepare-only')
+                        session.download_components(rom, None, None if automatic else selected_model,
+                                                    create_backup=scenario != 'prepare-only')
                     if has_plan:
                         reopened = flasher.FlasherSession()
                         reopened.resume_components()
                         self.assertEqual(reopened.integrated_view, session.integrated_view)
                     install.assert_not_called()
+                    self.assertEqual(rom_read.call_count, int(automatic))
 
-                if scenario == 'local-package':
+                if scenario in ('local-package', 'unknown'):
                     client.latest.assert_not_called()
+                    client.download_asset.assert_not_called()
                 else:
                     client.latest.assert_called_once_with(selected_model, True)
                 self.assertFalse(session.status['running'])
-                self.assertEqual(session.status['error'], scenario in ('swapped', 'wrong-model', 'interrupted'))
+                self.assertEqual(session.status['error'], scenario in ('swapped', 'wrong-model', 'interrupted',
+                                                                       'swapped-after-detection', 'unknown'))
                 if not has_plan:
                     self.assertIsNone(session.integrated)
                 else:
                     self.assertFalse(session.integrated_view['approved'])
                     self.assertEqual(bool(session.integrated_view.get('factory_backup_captured')),
-                                     scenario in ('complete', 'local-package'))
-                self.assertEqual(backup.call_count, int(scenario in ('complete', 'local-package', 'interrupted')))
+                                     scenario in ('complete', 'detected', 'local-package'))
+                self.assertEqual(backup.call_count, int(scenario in ('complete', 'detected', 'local-package', 'interrupted')))
 
     def test_bootloader_is_read_in_update_mode_and_incomplete_session_blocks_app_restart(self):
         from nb4_flasher_session import FlasherSession

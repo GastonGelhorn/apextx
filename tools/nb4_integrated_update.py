@@ -371,14 +371,14 @@ class IntegratedUpdate:
         if first:
             self.record['selected'].update(module=False, receiver=False)
         self.save()
-    def backup(self,progress):
+    def backup(self, progress, *, installed_flash=None):
         self.require_replaceable_backup()
         self.device('rom')
         path=self.package.root/'recovery/nb4-backup-agent.bin'
         digest=self.package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256']
         output=self.root/('backup-'+uuid.uuid4().hex[:8])
         full_backup(path, digest, output, self.record['serial'], progress,
-                    expected_target=VARIANTS[self.record['target']])
+                    expected_target=VARIANTS[self.record['target']], installed_flash=installed_flash)
         self.attach_backup(output, captured=True)
     def add_audio(self,path):
         from nb4_audio_install import safe_extract,read_and_verify_pack,MAX_ARCHIVE_BYTES

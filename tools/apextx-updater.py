@@ -483,12 +483,13 @@ def serve(port=0, open_browser=True, startup_health=None):
                                 worker=session.export_factory_backup; args=(data.get('id'),)
                             elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
                                 target = data.get('target')
-                                if (type(target) is not int or target not in (1, 2) or not data.get('serial') or
-                                        data['serial'] != session.device.get('serial')):
-                                    raise ValueError('Select the model of the radio currently in ROM DFU.')
                                 create_backup = data.get('create_backup', False)
                                 if type(create_backup) is not bool:
                                     raise ValueError('Invalid complete backup choice.')
+                                if not data.get('serial') or data['serial'] != session.device.get('serial'):
+                                    raise ValueError('The selected transmitter changed during ROM DFU detection.')
+                                if (target is not None or not create_backup) and (type(target) is not int or target not in (1, 2)):
+                                    raise ValueError('Select the model of the radio currently in ROM DFU.')
                                 session.require_replaceable_components()
                                 worker = session.download_components
                                 args = (dict(session.device), None, target, create_backup)

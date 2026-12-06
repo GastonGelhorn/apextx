@@ -370,7 +370,7 @@ class FlasherSession:
             self.unavailable_recovery = blocked
 
     def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False, *,
-                           recovery_plan=None):
+                           recovery_plan=None, installed_flash=None):
         from pathlib import Path
         import tempfile,uuid
         from nb4_integrated_update import IntegratedUpdate,unpack_package,Package
@@ -405,7 +405,8 @@ class FlasherSession:
                 self.select_components(plan)
                 if create_backup:
                     self.progress('Backing up both radio memories.',8)
-                    plan.backup(lambda message,percent: self.progress(message,8+percent*92//100))
+                    plan.backup(lambda message,percent: self.progress(message,8+percent*92//100),
+                                installed_flash=installed_flash)
                     with self.lock:
                         self.integrated_view=plan.snapshot()
                         self.saved_backup='found'
@@ -415,7 +416,24 @@ class FlasherSession:
         else: self.finish()
 
     def download_components(self,device,offer,rom_target=None,create_backup=False):
+        from nb4_backup_agent import read_identified_flash
+        from nb4_update_image import VARIANTS
+
         try:
+            installed_flash = None
+            if create_backup and rom_target is None:
+                serial = device['serial']
+                if not isinstance(serial, str) or not re.fullmatch('[0-9A-F]{12}', serial):
+                    raise UpdateError('The selected transmitter did not report a valid ROM DFU serial.')
+                with self.usb_lock:
+                    current = probe()
+                    if current.get('serial') != serial or current.get('state') != 'recovery':
+                        raise UpdateError('The selected transmitter changed before model detection.')
+                    self.require_replaceable_components()
+                    model, installed_flash = read_identified_flash(
+                        self.backup_root() / serial / 'first-install', serial,
+                        lambda message, percent: self.progress(message, min(5, percent * 5 // 22)))
+                rom_target = next(target for target, name in VARIANTS.items() if name == model)
             if rom_target is not None:
                 offer = self.client.latest(rom_target, self.preview)
             if not offer:
@@ -429,7 +447,7 @@ class FlasherSession:
                         (rom_target is not None and current.get('state') != 'recovery')):
                     raise UpdateError('The selected transmitter changed while downloading.')
                 self.prepare_components(data,device['serial'],rom_target or device.get('target'),
-                                        create_backup=create_backup)
+                                        create_backup=create_backup, installed_flash=installed_flash)
         except Exception as error: self.finish(error)
 
     def download_component_audio(self,device,offer,identifier,language):
