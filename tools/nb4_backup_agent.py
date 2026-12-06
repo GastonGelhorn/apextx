@@ -10,6 +10,7 @@ import re
 import struct
 import tempfile
 import time
+import zipfile
 
 from nb4_rom_flash import (FLASH_SIZE, RomFlashError, discover_rom_dfu, dfu_util_path, _device_args,
                            _run, _stream_dfu, validate_full_image, backup_internal, write_backup_metadata,
@@ -268,6 +269,50 @@ def verify(directory, *, expected_sha256=None):
     if identify_flash((root / 'internal.bin').read_bytes()) != data.get('target'):
         raise RomFlashError('Full-unit backup target identification failed.')
     return data
+
+
+BACKUP_FILES = {'backup.json': 4096, 'internal.bin': 2097152, 'nor.bin': 8388608}
+
+
+def extract_backup_archive(path, directory):
+    """Unpack the three backup files, with no arbitrary paths or expanded data."""
+    path, directory = Path(path), Path(directory)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 11 * 1024 * 1024:
+        raise RomFlashError('Select a complete ApexTX Flasher backup.')
+    try:
+        with zipfile.ZipFile(path) as archive:
+            entries = archive.infolist()
+            if len(entries) != len(BACKUP_FILES) or {item.filename for item in entries} != set(BACKUP_FILES):
+                raise RomFlashError('The ZIP must contain one complete ApexTX Flasher backup.')
+            for item in entries:
+                limit = BACKUP_FILES[item.filename]
+                if (item.flag_bits & 1 or item.external_attr >> 16 & 0o170000 not in (0, 0o100000) or
+                        not 0 < item.file_size <= limit or (item.filename != 'backup.json' and item.file_size != limit)):
+                    raise RomFlashError('The ZIP must contain one complete ApexTX Flasher backup.')
+                with archive.open(item) as source, (directory / item.filename).open('xb') as destination:
+                    data = source.read(limit + 1)
+                    if len(data) != item.file_size:
+                        raise RomFlashError('The ZIP backup is incomplete.')
+                    destination.write(data)
+    except (zipfile.BadZipFile, NotImplementedError) as error:
+        raise RomFlashError('The ZIP must contain one complete ApexTX Flasher backup.') from error
+
+
+def export_backup_archive(source, path, digest):
+    """Publish a verified, portable backup without leaving a partial ZIP."""
+    source, path = Path(source), Path(path)
+    verify(source, expected_sha256=digest)
+    with tempfile.TemporaryDirectory(prefix='.apextx-backup-', dir=path.parent) as work:
+        staged = Path(work) / path.name
+        with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            for name in BACKUP_FILES:
+                archive.write(source / name, name)
+        extract_backup_archive(staged, work)
+        verify(work, expected_sha256=digest)
+        with staged.open('rb+') as backup:
+            os.fsync(backup.fileno())
+        staged.rename(path)
+    sync_directory(path.parent)
 
 
 @contextmanager

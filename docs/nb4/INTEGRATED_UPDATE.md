@@ -139,9 +139,11 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
 2. Wait for the complete backup to be verified. The Flasher identifies
    supported stock firmware from its application fingerprint before loading
    the model's RAM agent. It reads and independently verifies 2 MiB of
-   internal flash and 8 MiB of external NOR. Copy the backup folder to a
-   second location.
-   The backup contains private calibration, configuration and model data.
+   internal flash and 8 MiB of external NOR. Flasher saves the verified
+   backup under `~/ApexTX-updates`, in a separate folder for each radio.
+   Use **Save another copy** to export a verified ZIP to an external
+   drive or a private cloud folder. It contains private calibration,
+   configuration and model data.
 3. Reconnect in **ROM DFU**. Confirm the plan and install ApexTX. Before
    writing, the Flasher checks the MCU UID. If the ROM explicitly refuses the
    UID address, the Flasher matches the live ROM USB serial to the one derived
@@ -150,8 +152,13 @@ individual cause remains undetermined. [Winbond hardware test](https://github.co
    RF module and receiver out of the installation. If ApexTX asks to create
    its filesystem, use **Menu > System > Storage**. Run **Calibration**,
    create a car, bind its receiver and check channels and failsafe.
-4. To switch back to FlySky, open the saved plan in the Flasher, connect in
+4. To switch back to FlySky, open **Install or recover** and connect the
+   original radio. Flasher finds its local backup automatically. Connect in
    **ROM DFU**, review the backup and select **Restore FlySky from backup**.
+   If the local copy is missing, choose **Restore from file** and open the
+   backup ZIP. Flasher downloads the recovery tools for that model if
+   needed. Existing `backup.json` and `session.json` files also work when
+   kept with the files in their original folder.
    The Flasher first verifies and saves the current ApexTX firmware and NOR.
    Reconnect in **ROM DFU** without starting normally and continue. The
    Flasher compares both live memories with the outgoing backup before it

@@ -311,14 +311,25 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   <div class="actions"><button class="quiet" id="componentDownload" data-k="wizardDownload"></button></div>
   <label class="file"><div class="file-text"><strong id="componentPackageLabel" data-k="wizardPackage"></strong><span id="componentPackageName"></span></div><input id="componentPackage" type="file" accept=".zip,.gz,.tgz"></label>
   </details>
-  <details class="manual"><summary data-k="wizardResume"></summary>
-    <p class="device-help" id="componentSavedPlanNotice" data-k="wizardSavedOtherRadio" hidden></p>
-    <label for="componentSessionPath" data-k="wizardSessionFolder"></label><input id="componentSessionPath" type="text">
-    <div class="actions" style="margin-top:0;margin-bottom:12px"><button class="quiet" id="componentSessionBrowse" data-k="wizardBrowse"></button><button class="quiet" id="componentOpen" data-k="wizardOpen"></button></div>
-  </details>
+  <div id="componentContinuation">
+    <h3 data-k="wizardResume"></h3>
+    <p class="device-help" id="componentSavedPlanNotice" role="status"></p>
+    <div id="componentFileFallback">
+      <button class="quiet" id="componentSessionBrowse" data-k="wizardOpen"></button>
+      <div id="componentSessionManual" hidden>
+        <label for="componentSessionPath" data-k="wizardSessionFile"></label><input id="componentSessionPath" type="text">
+        <button class="quiet" id="componentOpen" data-k="wizardVerifyBackup"></button>
+      </div>
+      <p class="note" data-k="wizardOpenHelp"></p>
+    </div>
+  </div>
   <div id="componentPlan" hidden>
     <h3 id="componentUnit"></h3><p class="device-help" id="componentOutcome" role="status"></p><p class="device-help" id="componentMode"></p>
-    <p class="note" id="componentDirectory"></p>
+    <details class="manual" id="componentPaths"><summary data-k="wizardBackupLocation"></summary>
+      <p class="note" id="componentDirectory"></p>
+      <p class="note" id="componentFactoryBackup"></p>
+      <p class="note" id="componentApexBackup" hidden></p>
+    </details>
     <div id="componentFactory" hidden>
       <h3 data-k="wizardFactoryTitle"></h3>
       <p class="device-help" id="componentFactoryPreview" data-k="wizardFactoryPreview" hidden></p>
@@ -326,13 +337,20 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
       <p class="note" id="componentRestoreUsb" data-k="wizardRestoreUsbHint" hidden></p>
       <p class="note" id="componentRecoveryPackage" hidden></p>
-      <p class="note" id="componentFactoryBackup"></p>
-      <p class="note" id="componentApexBackup" hidden></p>
       <div id="componentFactoryReview"></div>
       <div class="actions">
-        <button class="quiet" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
+        <button class="cta" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
         <button class="quiet" id="componentRestoreFactory" data-k="wizardRestoreFactory"></button>
         <button class="quiet" id="componentRestoreApex" data-k="wizardRestoreApex" hidden></button>
+      </div>
+      <div id="componentExportBackup" hidden>
+        <p class="note" data-k="wizardExportHelp"></p>
+        <button class="quiet" id="componentExportBrowse" data-k="wizardExport"></button>
+        <div id="componentExportManual" hidden>
+          <label for="componentExportPath" data-k="wizardExportFolder"></label><input id="componentExportPath" type="text">
+          <button class="quiet" id="componentExportSave" data-k="wizardExport"></button>
+        </div>
+        <p class="note" id="componentExportResult" role="status" hidden></p>
       </div>
     </div>
     <details class="wizard-step" id="componentBackupDetails" open><summary data-k="wizardBackup"></summary><p class="device-help" data-k="wizardBackupHelp" style="margin-top:0"></p>
@@ -544,10 +562,27 @@ en:{
  "wizardHelp":"Advanced, step-by-step update of the radio firmware, RF module, receiver, themes and voice pack from a complete release package. Nothing is installed until you confirm each step.",
  "wizardPackage":"Release package (.zip or .tar.gz)",
  "wizardDownload":"Download the release package",
- "wizardResume":"Continue a saved plan",
- "wizardSavedOtherRadio":"The saved plan belongs to a different or disconnected radio. Reconnect that radio to continue its plan.",
+ "wizardResume":"Continue installation or restoration",
+ "wizardSavedOtherRadio":"Connect the original radio to find its backup.",
+ "wizardOpen":"Restore from file…",
+ "wizardFindConnect":"Connect only the radio you want to restore. The Flasher looks for its backup on this computer.",
+ "wizardFindSearching":"Looking for this radio’s backup…",
+ "wizardFindFound":"Backup found for this radio.",
+ "wizardFindMissing":"No backup for this radio was found on this computer.",
+ "wizardFindUnavailable":"A saved backup could not be verified. Open an intact copy to continue.",
+ "wizardOpenHelp":"Open the backup ZIP. The first time you open it, Flasher downloads the recovery tools for your radio.",
+ "wizardSessionFile":"Path to the backup file",
+ "wizardVerifyBackup":"Verify backup",
+ "wizardBackupLocation":"Backup location",
+ "wizardExport":"Save another copy…",
+ "wizardExportHelp":"The original FlySky backup includes your settings and models. Keep a second copy on an external drive or in a private cloud folder.",
+ "wizardExportFolder":"Folder for the extra copy",
+ "wizardExported":"Verified copy saved in {path}",
+ "wizardRestoreRom":"Reconnect in ROM DFU to restore FlySky. ApexTX stays installed until you confirm the restoration.",
+ "wizardImportedBackup":"FlySky backup verified. Select Restore FlySky from backup to go back to your original firmware and settings.",
+ "wizardOtherPending":"Another radio has an unfinished operation. Reconnect that radio to continue.",
+ "wizardInvalidBackupFile":"Select a Flasher backup with both memory files in the same folder.",
  "wizardBrowse":"Browse…",
- "wizardOpen":"Open plan",
  "wizardBackup":"1 · Back up the radio",
  "wizardBackupHelp":"A complete backup needs the radio in recovery mode (black screen). It copies the internal firmware and the storage card so the radio can always be restored. Keep it on this computer. Normal updates keep your cars and calibration.",
  "wizardBackupCreate":"Create complete backup",
@@ -563,7 +598,7 @@ en:{
  "wizardAudioChoose":"Optional: a voice pack from this computer",
  "wizardReinstall":"Reinstall the current RF firmware even if it is up to date",
  "wizardConfirm":"I checked the radio, the selected components and the backup. The motor is disconnected.",
- "wizardApprove":"Confirm this plan",
+ "wizardApprove":"Confirm selection",
  "wizardStorage":"3 · Themes and voice pack over USB storage",
  "wizardStorageHelp":"Themes and voice packs are copied through the radio's storage. Prepare the connection here, then reconnect the USB cable, choose USB Storage on the radio and select the drive that appears.",
  "wizardStoragePrepare":"Prepare storage connection",
@@ -577,23 +612,23 @@ en:{
  "wizardQualified":"Writing this RF firmware is not supported on this radio or build.",
  "wizardErrorWinbondPackage":"This radio has Winbond storage. Open the complete ApexTX 0.1.0-alpha.12 package or newer for your radio model.",
  "wizardBackupPending":"No verified backup selected yet.",
- "wizardApproved":"Plan confirmed",
- "wizardUnapproved":"Review and confirm the plan before installing.",
+ "wizardApproved":"Selection confirmed",
+ "wizardUnapproved":"Review and confirm before continuing.",
  "wizardOutcome_complete":"All selected components are up to date and verified.",
  "wizardOutcome_partial":"Some components are still pending.",
  "wizardOutcome_recovery_required":"A component needs recovery before you continue.",
  "wizardFactoryTitle":"Switch between FlySky and ApexTX",
- "wizardFactoryIntro":"Connect in ROM DFU and choose your model to download the matching package and verify a complete backup. You can review the installation after the backup.",
+ "wizardFactoryIntro":"Connect in ROM DFU. For a first installation, Flasher downloads the package and verifies a complete backup before you can install ApexTX.",
  "wizardFactoryPrepare":"Prepare the radio backup",
  "wizardFactoryDownloadBackup":"Download package and create backup",
- "wizardFactoryLocalPackage":"Use a package from this computer (.zip or .tar.gz)",
+ "wizardFactoryLocalPackage":"Use a local package and create backup (.zip or .tar.gz)",
  "wizardFactoryInstall":"Install ApexTX",
  "wizardFactoryPick":"Choose your radio",
  "wizardFactoryConnect":"Switch the radio off. Hold the recessed grip button while switching it on, then connect a USB data cable.",
  "wizardFactoryUnavailable":"FlySky installation and restore are awaiting hardware validation for this model.",
  "wizardFactoryPreview":"Hardware trial. Keep the verified FlySky and ApexTX backups on your computer.",
  "wizardFactoryReady":"Before installing ApexTX, create a fresh backup of both factory memories. Keep a second copy on your computer or a separate drive.",
- "wizardFactoryCopied":"Factory backup verified. Reconnect in ROM DFU, review the plan and install ApexTX. Keep a second copy of the backup.",
+ "wizardFactoryCopied":"Factory backup verified. Reconnect in ROM DFU to install ApexTX.",
  "wizardRestoreFactory":"Restore FlySky from backup",
  "wizardRestoreContinue":"Continue restoring FlySky",
  "wizardRestoreApex":"Restore saved ApexTX",
@@ -601,16 +636,16 @@ en:{
  "wizardRestoreBackupReady":"Current firmware and settings backed up. Reconnect in ROM DFU without starting normally, then continue.",
  "wizardOutcome_apextx_restored":"Both memories match your saved ApexTX state. Switch the radio off completely, then start ApexTX normally.",
  "wizardRestoreReconnect":"External storage verified. Reconnect in ROM DFU without starting normally. Then continue the restoration.",
- "wizardRestoreRecovery":"The external-storage step was interrupted. Reconnect in ROM DFU, confirm this plan, and continue with the same backup.",
- "wizardRestoreRecoveryInternal":"The internal-flash step was interrupted. Reconnect in ROM DFU and confirm this plan. Flasher will verify external storage again before retrying internal flash.",
+ "wizardRestoreRecovery":"External storage restoration was interrupted. Reconnect in ROM DFU and confirm to continue with the same backup.",
+ "wizardRestoreRecoveryInternal":"Internal flash restoration was interrupted. Reconnect in ROM DFU and confirm. Flasher will verify external storage before retrying.",
  "wizardRestoreStepNor":"Step 1 of 2 · External storage",
  "wizardRestoreStepInternal":"Step 2 of 2 · Internal flash",
  "wizardRestoreWritingNor":"Restoring external storage and verifying its contents…",
  "wizardRestoreWritingInternal":"Restoring internal flash and checking both memories…",
  "wizardRestoreBetweenSteps":"Continue the saved restoration.",
  "wizardRestoreUsbHint":"Use a short USB data cable connected directly to the computer. A short USB-A to USB-C cable on a motherboard port worked on the tested NB4+.",
- "wizardRestoreUsbInterrupted":"USB communication with the restore agent was interrupted. Try another port and a short data cable, then reconnect in ROM DFU and continue the saved plan.",
- "wizardRecoveryPackage":"Choose a recovery package for this saved plan",
+ "wizardRestoreUsbInterrupted":"The USB connection was interrupted. Try another port and a short data cable, then reconnect in ROM DFU to continue restoring.",
+ "wizardRecoveryPackage":"Choose a recovery package for this restoration",
  "wizardRecoveryPackageVersion":"Recovery package",
  "wizardOutcome_factory_restored":"Both memories match your factory backup. Switch the radio off completely, then start FlySky normally to check it.",
  "wizardMode_maintenance":"ApexTX Flasher mode connected · read versions, prepare RF updates or storage.",
@@ -635,9 +670,8 @@ en:{
  "wizardState_available":"Update available",
  "wizardBackupFolder":"Backup folder on this computer",
  "wizardKeepAudio":"Keep the installed voice pack",
- "wizardSessionFolder":"Saved plan folder",
  "wizardFirstSetup":"If ApexTX asks to create its filesystem, use Menu > System > Storage. Then run Calibration, create a car and bind the receiver. Keep the factory backup.",
- "wizardPhaseSaved":"Plan saved. Check each component before the next step.",
+ "wizardPhaseSaved":"Progress saved. Check each component before the next step.",
  "wizardPhaseWorking":"Working on the selected component…",
  "wizardPhasePreparing":"Preparing and checking the release package…",
  "wizardPhaseBackup":"Creating and verifying the backup…",
@@ -649,7 +683,7 @@ en:{
  "wizardPhaseVerify":"Verifying the component…",
  "wizardErrorMode":"Reconnect the same radio in this mode: {mode}.",
  "wizardErrorSpace":"Not enough space on the radio. Leave out the voice pack or themes, or free up space first.",
- "wizardErrorIdentity":"The radio, a component or the backup changed. Read the versions and review the plan again.",
+ "wizardErrorIdentity":"The radio, a component or the backup changed. Review the connection and the backup before continuing.",
  "wizardErrorFirst":"A first installation is not available yet for this radio model.",
  "wizardErrorUnknownFirmware":"The installed firmware has not been identified. See Details for the recovery check.",
  "wizardErrorResume":"Continue with the original package and backup, or restore the previous files.",
@@ -817,10 +851,27 @@ es:{
  "wizardHelp":"Actualización avanzada, paso a paso, del firmware de la emisora, el módulo RF, el receptor, los temas y el paquete de voz a partir de un paquete completo de la versión. No se instala nada hasta que confirmes cada paso.",
  "wizardPackage":"Paquete de la versión (.zip o .tar.gz)",
  "wizardDownload":"Descargar el paquete de la versión",
- "wizardResume":"Continuar un plan guardado",
- "wizardSavedOtherRadio":"El plan guardado pertenece a otra emisora o a una que está desconectada. Conecta esa emisora para continuar su plan.",
+ "wizardResume":"Continuar instalación o restauración",
+ "wizardSavedOtherRadio":"Conecta la emisora original para encontrar su copia.",
+ "wizardOpen":"Restaurar desde archivo…",
+ "wizardFindConnect":"Conecta solo la emisora que quieres restaurar. Flasher buscará su copia en este ordenador.",
+ "wizardFindSearching":"Buscando la copia de esta emisora…",
+ "wizardFindFound":"Copia encontrada para esta emisora.",
+ "wizardFindMissing":"No se encontró una copia de esta emisora en este ordenador.",
+ "wizardFindUnavailable":"No se pudo verificar una copia guardada. Abre otra copia intacta para continuar.",
+ "wizardOpenHelp":"Abre el ZIP de la copia. La primera vez, Flasher descargará las herramientas de recuperación de tu emisora.",
+ "wizardSessionFile":"Ruta del archivo de copia",
+ "wizardVerifyBackup":"Verificar copia",
+ "wizardBackupLocation":"Ubicación de la copia",
+ "wizardExport":"Guardar otra copia…",
+ "wizardExportHelp":"La copia original de FlySky incluye tus ajustes y modelos. Guarda una segunda copia en un disco externo o en una carpeta privada en la nube.",
+ "wizardExportFolder":"Carpeta para la segunda copia",
+ "wizardExported":"Copia verificada y guardada en {path}",
+ "wizardRestoreRom":"Reconecta en modo de recuperación (ROM DFU) para restaurar FlySky. ApexTX seguirá instalado hasta que confirmes la restauración.",
+ "wizardImportedBackup":"Copia de FlySky verificada. Pulsa «Restaurar FlySky desde la copia» para volver al firmware y los ajustes originales.",
+ "wizardOtherPending":"Hay una operación pendiente en otra emisora. Reconecta esa emisora para continuar.",
+ "wizardInvalidBackupFile":"Selecciona una copia de Flasher con los dos archivos de memoria en la misma carpeta.",
  "wizardBrowse":"Examinar…",
- "wizardOpen":"Abrir plan",
  "wizardBackup":"1 · Respaldar la emisora",
  "wizardBackupHelp":"Una copia completa necesita la emisora en modo recuperación (pantalla negra). Copia el firmware interno y la tarjeta de almacenamiento para que la emisora siempre se pueda restaurar. Guárdala en este ordenador. Las actualizaciones normales conservan tus coches y la calibración.",
  "wizardBackupCreate":"Crear copia completa",
@@ -836,7 +887,7 @@ es:{
  "wizardAudioChoose":"Opcional: un paquete de voz de este ordenador",
  "wizardReinstall":"Reinstalar el firmware RF actual aunque esté al día",
  "wizardConfirm":"He revisado la emisora, los componentes elegidos y la copia de seguridad. El motor está desconectado.",
- "wizardApprove":"Confirmar este plan",
+ "wizardApprove":"Confirmar selección",
  "wizardStorage":"3 · Temas y paquete de voz por almacenamiento USB",
  "wizardStorageHelp":"Los temas y los paquetes de voz se copian a través del almacenamiento de la emisora. Prepara la conexión aquí, vuelve a conectar el cable USB, elige Almacenamiento USB en la emisora y selecciona la unidad que aparece.",
  "wizardStoragePrepare":"Preparar conexión de almacenamiento",
@@ -850,23 +901,23 @@ es:{
  "wizardQualified":"Escribir este firmware RF no está admitido en esta emisora o versión.",
  "wizardErrorWinbondPackage":"Esta emisora tiene almacenamiento Winbond. Abre el paquete completo de ApexTX 0.1.0-alpha.12 o posterior para tu modelo.",
  "wizardBackupPending":"Todavía no hay una copia de seguridad verificada.",
- "wizardApproved":"Plan confirmado",
- "wizardUnapproved":"Revisa y confirma el plan antes de instalar.",
+ "wizardApproved":"Selección confirmada",
+ "wizardUnapproved":"Revisa y confirma antes de continuar.",
  "wizardOutcome_complete":"Todos los componentes elegidos están al día y verificados.",
  "wizardOutcome_partial":"Quedan componentes pendientes.",
  "wizardOutcome_recovery_required":"Un componente necesita recuperación antes de continuar.",
  "wizardFactoryTitle":"Cambiar entre FlySky y ApexTX",
- "wizardFactoryIntro":"Conecta la emisora en DFU ROM y elige su modelo para descargar el paquete correspondiente y verificar una copia completa. Después podrás revisar la instalación.",
+ "wizardFactoryIntro":"Conecta la emisora en modo de recuperación (ROM DFU). En la primera instalación, Flasher descarga el paquete y verifica una copia completa antes de instalar ApexTX.",
  "wizardFactoryPrepare":"Preparar la copia de la emisora",
  "wizardFactoryDownloadBackup":"Descargar paquete y crear copia de seguridad",
- "wizardFactoryLocalPackage":"Usar un paquete de este ordenador (.zip o .tar.gz)",
+ "wizardFactoryLocalPackage":"Usar un paquete local y crear la copia (.zip o .tar.gz)",
  "wizardFactoryInstall":"Instalar ApexTX",
  "wizardFactoryPick":"Elige tu emisora",
  "wizardFactoryConnect":"Apaga la emisora. Mantén pulsado el botón hundido de la empuñadura al encenderla y conecta un cable USB de datos.",
  "wizardFactoryUnavailable":"La instalación desde FlySky y la restauración aún requieren una prueba física para este modelo.",
  "wizardFactoryPreview":"Prueba en hardware. Conserva en el ordenador las copias verificadas de FlySky y ApexTX.",
  "wizardFactoryReady":"Antes de instalar ApexTX, crea una copia nueva de ambas memorias de fábrica. Guarda otra copia en el ordenador o en otra unidad.",
- "wizardFactoryCopied":"Copia de fábrica verificada. Reconecta en DFU ROM, revisa el plan e instala ApexTX. Conserva una segunda copia.",
+ "wizardFactoryCopied":"Copia de fábrica verificada. Reconecta en ROM DFU para instalar ApexTX.",
  "wizardRestoreFactory":"Restaurar FlySky desde la copia",
  "wizardRestoreContinue":"Continuar la restauración de FlySky",
  "wizardRestoreApex":"Restaurar la copia de ApexTX",
@@ -874,16 +925,16 @@ es:{
  "wizardRestoreBackupReady":"Firmware y ajustes actuales guardados. Reconecta en DFU ROM sin arrancar normalmente y continúa.",
  "wizardOutcome_apextx_restored":"Las dos memorias coinciden con la copia de ApexTX. Apaga la emisora por completo y arranca ApexTX normalmente.",
  "wizardRestoreReconnect":"Almacenamiento externo verificado. Reconecta en DFU ROM sin arrancar normalmente y continúa la restauración.",
- "wizardRestoreRecovery":"Se interrumpió la restauración del almacenamiento externo. Reconecta en DFU ROM, confirma el plan y continúa con la misma copia.",
- "wizardRestoreRecoveryInternal":"Se interrumpió la restauración de la memoria interna. Reconecta en DFU ROM y confirma el plan. Flasher volverá a verificar el almacenamiento externo antes de reintentar la memoria interna.",
+ "wizardRestoreRecovery":"Se interrumpió la restauración del almacenamiento externo. Reconecta en ROM DFU y confirma para continuar con la misma copia.",
+ "wizardRestoreRecoveryInternal":"Se interrumpió la restauración de la memoria interna. Reconecta en ROM DFU y confirma. Flasher comprobará el almacenamiento externo antes de reintentar.",
  "wizardRestoreStepNor":"Paso 1 de 2 · Almacenamiento externo",
  "wizardRestoreStepInternal":"Paso 2 de 2 · Memoria interna",
  "wizardRestoreWritingNor":"Restaurando y verificando el almacenamiento externo…",
  "wizardRestoreWritingInternal":"Restaurando la memoria interna y verificando ambas memorias…",
  "wizardRestoreBetweenSteps":"Continúa la restauración guardada.",
  "wizardRestoreUsbHint":"Conecta un cable USB de datos corto directamente al ordenador. En la NB4+ probada funcionó un cable corto USB-A a USB-C en un puerto de la placa base.",
- "wizardRestoreUsbInterrupted":"Se interrumpió la comunicación USB con el agente. Prueba otro puerto y un cable de datos corto. Reconecta en DFU ROM y continúa el plan guardado.",
- "wizardRecoveryPackage":"Elegir un paquete de recuperación para el plan guardado",
+ "wizardRestoreUsbInterrupted":"Se interrumpió el USB. Prueba otro puerto y un cable de datos corto, y reconecta en ROM DFU para continuar la restauración.",
+ "wizardRecoveryPackage":"Elegir un paquete de recuperación para esta restauración",
  "wizardRecoveryPackageVersion":"Paquete de recuperación",
  "wizardOutcome_factory_restored":"Las dos memorias coinciden con la copia de fábrica. Apaga la emisora por completo y arranca FlySky para comprobarlo.",
  "wizardMode_maintenance":"Modo ApexTX Flasher conectado · consultar versiones, preparar actualizaciones RF o el almacenamiento.",
@@ -908,9 +959,8 @@ es:{
  "wizardState_available":"Actualización disponible",
  "wizardBackupFolder":"Carpeta de la copia en este ordenador",
  "wizardKeepAudio":"Conservar el paquete de voz instalado",
- "wizardSessionFolder":"Carpeta del plan guardado",
  "wizardFirstSetup":"Si ApexTX pide crear el sistema de archivos, usa Menú > Sistema > Almacenamiento. Calibra la emisora, crea un coche y enlaza su receptor. Conserva la copia de fábrica.",
- "wizardPhaseSaved":"Plan guardado. Revisa cada componente antes del siguiente paso.",
+ "wizardPhaseSaved":"Progreso guardado. Revisa cada componente antes del siguiente paso.",
  "wizardPhaseWorking":"Trabajando en el componente elegido…",
  "wizardPhasePreparing":"Preparando y comprobando el paquete de la versión…",
  "wizardPhaseBackup":"Creando y verificando la copia de seguridad…",
@@ -922,7 +972,7 @@ es:{
  "wizardPhaseVerify":"Verificando el componente…",
  "wizardErrorMode":"Vuelve a conectar la misma emisora en este modo: {mode}.",
  "wizardErrorSpace":"No hay espacio suficiente en la emisora. Deja fuera el paquete de voz o los temas, o libera espacio primero.",
- "wizardErrorIdentity":"La emisora, un componente o la copia han cambiado. Consulta las versiones y revisa el plan de nuevo.",
+ "wizardErrorIdentity":"La emisora, un componente o la copia han cambiado. Revisa la conexión y la copia antes de continuar.",
  "wizardErrorFirst":"La primera instalación todavía no está disponible para este modelo de emisora.",
  "wizardErrorUnknownFirmware":"El firmware instalado aún no está identificado. Consulta Detalles para ver el resultado de la comprobación.",
  "wizardErrorResume":"Continúa con el paquete y la copia originales, o restaura los archivos anteriores.",
@@ -1090,10 +1140,27 @@ de:{
  "wizardHelp":"Erweitertes, schrittweises Update von Sender-Firmware, HF-Modul, Empfänger, Themen und Sprachpaket aus einem vollständigen Veröffentlichungspaket. Es wird nichts installiert, bis du jeden Schritt bestätigst.",
  "wizardPackage":"Veröffentlichungspaket (.zip oder .tar.gz)",
  "wizardDownload":"Veröffentlichungspaket herunterladen",
- "wizardResume":"Gespeicherten Plan fortsetzen",
- "wizardSavedOtherRadio":"Der gespeicherte Plan gehört zu einem anderen oder getrennten Sender. Verbinde diesen Sender, um seinen Plan fortzusetzen.",
+ "wizardResume":"Installation oder Wiederherstellung fortsetzen",
+ "wizardSavedOtherRadio":"Verbinde den ursprünglichen Sender, um seine Sicherung zu finden.",
+ "wizardOpen":"Aus Datei wiederherstellen…",
+ "wizardFindConnect":"Verbinde nur den Sender, den du wiederherstellen möchtest. Der Flasher sucht auf diesem Computer nach seiner Sicherung.",
+ "wizardFindSearching":"Die Sicherung für diesen Sender wird gesucht…",
+ "wizardFindFound":"Sicherung für diesen Sender gefunden.",
+ "wizardFindMissing":"Auf diesem Computer wurde keine Sicherung für diesen Sender gefunden.",
+ "wizardFindUnavailable":"Eine gespeicherte Sicherung konnte nicht geprüft werden. Öffne eine intakte Sicherung, um fortzufahren.",
+ "wizardOpenHelp":"Öffne die Sicherungs-ZIP. Beim ersten Öffnen lädt Flasher die Wiederherstellungswerkzeuge für deinen Sender herunter.",
+ "wizardSessionFile":"Pfad zur Sicherungsdatei",
+ "wizardVerifyBackup":"Sicherung prüfen",
+ "wizardBackupLocation":"Speicherort der Sicherung",
+ "wizardExport":"Weitere Kopie speichern…",
+ "wizardExportHelp":"Die ursprüngliche FlySky-Sicherung enthält deine Einstellungen und Modelle. Bewahre eine zweite Kopie auf einem externen Laufwerk oder in einem privaten Cloud-Ordner auf.",
+ "wizardExportFolder":"Ordner für die zweite Kopie",
+ "wizardExported":"Geprüfte Kopie gespeichert in {path}",
+ "wizardRestoreRom":"Verbinde den Sender zur Wiederherstellung von FlySky im ROM-DFU-Modus. ApexTX bleibt bis zur Bestätigung installiert.",
+ "wizardImportedBackup":"FlySky-Sicherung geprüft. Wähle „FlySky aus Sicherung wiederherstellen“, um zur ursprünglichen Firmware und den Einstellungen zurückzukehren.",
+ "wizardOtherPending":"Bei einem anderen Sender ist ein Vorgang offen. Verbinde diesen Sender, um fortzufahren.",
+ "wizardInvalidBackupFile":"Wähle eine Flasher-Sicherung, deren beide Speicherdateien im selben Ordner liegen.",
  "wizardBrowse":"Durchsuchen…",
- "wizardOpen":"Plan öffnen",
  "wizardBackup":"1 · Sender sichern",
  "wizardBackupHelp":"Eine vollständige Sicherung braucht den Sender im Wiederherstellungsmodus (schwarzer Bildschirm). Sie kopiert die interne Firmware und die Speicherkarte, damit der Sender immer wiederhergestellt werden kann. Bewahre sie auf diesem Computer auf. Normale Updates behalten deine Autos und die Kalibrierung.",
  "wizardBackupCreate":"Vollständige Sicherung erstellen",
@@ -1109,7 +1176,7 @@ de:{
  "wizardAudioChoose":"Optional: ein Sprachpaket von diesem Computer",
  "wizardReinstall":"Aktuelle HF-Firmware erneut installieren, auch wenn sie aktuell ist",
  "wizardConfirm":"Ich habe Sender, gewählte Komponenten und Sicherung geprüft. Der Motor ist abgeklemmt.",
- "wizardApprove":"Diesen Plan bestätigen",
+ "wizardApprove":"Auswahl bestätigen",
  "wizardStorage":"3 · Themen und Sprachpaket über USB-Speicher",
  "wizardStorageHelp":"Themen und Sprachpakete werden über den Speicher des Senders kopiert. Bereite die Verbindung hier vor, steck dann das USB-Kabel neu ein, wähle am Sender USB-Speicher und wähle das Laufwerk, das erscheint.",
  "wizardStoragePrepare":"Speicherverbindung vorbereiten",
@@ -1123,23 +1190,23 @@ de:{
  "wizardQualified":"Das Schreiben dieser HF-Firmware wird auf diesem Sender oder dieser Version nicht unterstützt.",
  "wizardErrorWinbondPackage":"Dieser Sender hat einen Winbond-Speicher. Öffne das vollständige ApexTX-Paket ab Version 0.1.0-alpha.12 für dein Modell.",
  "wizardBackupPending":"Noch keine geprüfte Sicherung ausgewählt.",
- "wizardApproved":"Plan bestätigt",
- "wizardUnapproved":"Prüfe und bestätige den Plan vor der Installation.",
+ "wizardApproved":"Auswahl bestätigt",
+ "wizardUnapproved":"Prüfe und bestätige die Auswahl, um fortzufahren.",
  "wizardOutcome_complete":"Alle gewählten Komponenten sind aktuell und geprüft.",
  "wizardOutcome_partial":"Einige Komponenten stehen noch aus.",
  "wizardOutcome_recovery_required":"Eine Komponente braucht eine Wiederherstellung, bevor es weitergeht.",
  "wizardFactoryTitle":"Zwischen FlySky und ApexTX wechseln",
- "wizardFactoryIntro":"Verbinde den Sender im ROM-DFU-Modus und wähle das Modell aus, um das passende Paket herunterzuladen und eine vollständige Sicherung zu prüfen. Anschließend kannst du die Installation überprüfen.",
+ "wizardFactoryIntro":"Verbinde den Sender im ROM-DFU-Modus. Bei der Erstinstallation lädt Flasher das Paket herunter und prüft eine vollständige Sicherung vor der Installation.",
  "wizardFactoryPrepare":"Sendersicherung vorbereiten",
  "wizardFactoryDownloadBackup":"Paket herunterladen und Sicherung erstellen",
- "wizardFactoryLocalPackage":"Paket von diesem Computer verwenden (.zip oder .tar.gz)",
+ "wizardFactoryLocalPackage":"Lokales Paket verwenden und Sicherung erstellen (.zip oder .tar.gz)",
  "wizardFactoryInstall":"ApexTX installieren",
  "wizardFactoryPick":"Sender wählen",
  "wizardFactoryConnect":"Sender ausschalten. Beim Einschalten die versenkte Taste am Griff gedrückt halten und ein USB-Datenkabel anschließen.",
  "wizardFactoryUnavailable":"Für die Installation von FlySky und die Wiederherstellung steht bei diesem Modell noch der Hardwaretest aus.",
  "wizardFactoryPreview":"Hardwaretest. Die geprüften FlySky- und ApexTX-Sicherungen auf dem Computer aufbewahren.",
  "wizardFactoryReady":"Vor der ApexTX-Installation beide Werksspeicher neu sichern. Eine zweite Kopie auf dem Computer oder einem separaten Laufwerk aufbewahren.",
- "wizardFactoryCopied":"Werkssicherung geprüft. Erneut im ROM-DFU-Modus verbinden, den Plan prüfen und ApexTX installieren. Eine zweite Sicherung aufbewahren.",
+ "wizardFactoryCopied":"Werkssicherung geprüft. Verbinde den Sender im ROM-DFU-Modus, um ApexTX zu installieren.",
  "wizardRestoreFactory":"FlySky aus Sicherung wiederherstellen",
  "wizardRestoreContinue":"FlySky-Wiederherstellung fortsetzen",
  "wizardRestoreApex":"Gesichertes ApexTX wiederherstellen",
@@ -1147,16 +1214,16 @@ de:{
  "wizardRestoreBackupReady":"Aktuelle Firmware und Einstellungen gesichert. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten, und fortfahren.",
  "wizardOutcome_apextx_restored":"Beide Speicher stimmen mit der ApexTX-Sicherung überein. Sender ganz ausschalten und ApexTX normal starten.",
  "wizardRestoreReconnect":"Externer Speicher geprüft. Erneut im ROM-DFU-Modus verbinden, ohne den Sender normal zu starten. Dann die Wiederherstellung fortsetzen.",
- "wizardRestoreRecovery":"Die Wiederherstellung des externen Speichers wurde unterbrochen. Im ROM-DFU-Modus erneut verbinden, den Plan bestätigen und mit derselben Sicherung fortfahren.",
- "wizardRestoreRecoveryInternal":"Die Wiederherstellung des internen Speichers wurde unterbrochen. Im ROM-DFU-Modus erneut verbinden und den Plan bestätigen. Der Flasher prüft zuerst den externen Speicher erneut.",
+ "wizardRestoreRecovery":"Die Wiederherstellung des externen Speichers wurde unterbrochen. Verbinde den Sender im ROM-DFU-Modus und bestätige, um mit derselben Sicherung fortzufahren.",
+ "wizardRestoreRecoveryInternal":"Die Wiederherstellung des internen Flash wurde unterbrochen. Verbinde den Sender im ROM-DFU-Modus und bestätige. Flasher prüft vor dem erneuten Versuch den externen Speicher.",
  "wizardRestoreStepNor":"Schritt 1 von 2 · Externer Speicher",
  "wizardRestoreStepInternal":"Schritt 2 von 2 · Interner Flash",
  "wizardRestoreWritingNor":"Externer Speicher wird wiederhergestellt und geprüft…",
  "wizardRestoreWritingInternal":"Interner Flash wird wiederhergestellt. Beide Speicher werden geprüft…",
  "wizardRestoreBetweenSteps":"Gespeicherte Wiederherstellung fortsetzen.",
  "wizardRestoreUsbHint":"Ein kurzes USB-Datenkabel direkt am Computer anschließen. Beim getesteten NB4+ funktionierte ein kurzes USB-A-auf-USB-C-Kabel an einem Mainboard-Anschluss.",
- "wizardRestoreUsbInterrupted":"Die USB-Verbindung zum Wiederherstellungsagenten wurde unterbrochen. Anderen Anschluss und ein kurzes Datenkabel verwenden. Im ROM-DFU-Modus erneut verbinden und den gespeicherten Plan fortsetzen.",
- "wizardRecoveryPackage":"Wiederherstellungspaket für den gespeicherten Plan wählen",
+ "wizardRestoreUsbInterrupted":"Die USB-Verbindung wurde unterbrochen. Verwende einen anderen Anschluss und ein kurzes Datenkabel. Verbinde den Sender im ROM-DFU-Modus, um fortzufahren.",
+ "wizardRecoveryPackage":"Wiederherstellungspaket für diesen Vorgang wählen",
  "wizardRecoveryPackageVersion":"Wiederherstellungspaket",
  "wizardOutcome_factory_restored":"Beide Speicher stimmen mit der Werkssicherung überein. Sender ganz ausschalten und FlySky zur Kontrolle normal starten.",
  "wizardMode_maintenance":"ApexTX-Flasher-Modus verbunden · Versionen lesen, HF-Updates oder Speicher vorbereiten.",
@@ -1181,9 +1248,8 @@ de:{
  "wizardState_available":"Update verfügbar",
  "wizardBackupFolder":"Sicherungsordner auf diesem Computer",
  "wizardKeepAudio":"Installiertes Sprachpaket behalten",
- "wizardSessionFolder":"Ordner des gespeicherten Plans",
  "wizardFirstSetup":"Falls ApexTX ein Dateisystem anfordert, Menü > System > Speicher öffnen. Anschließend Sender kalibrieren, ein Auto anlegen und den Empfänger binden. Werkssicherung aufbewahren.",
- "wizardPhaseSaved":"Plan gespeichert. Prüfe jede Komponente vor dem nächsten Schritt.",
+ "wizardPhaseSaved":"Fortschritt gespeichert. Prüfe jede Komponente vor dem nächsten Schritt.",
  "wizardPhaseWorking":"Gewählte Komponente wird bearbeitet…",
  "wizardPhasePreparing":"Veröffentlichungspaket wird vorbereitet und geprüft…",
  "wizardPhaseBackup":"Sicherung wird erstellt und geprüft…",
@@ -1195,7 +1261,7 @@ de:{
  "wizardPhaseVerify":"Komponente wird geprüft…",
  "wizardErrorMode":"Verbinde denselben Sender erneut in diesem Modus: {mode}.",
  "wizardErrorSpace":"Nicht genug Platz auf dem Sender. Lass Sprachpaket oder Themen weg oder schaffe zuerst Platz.",
- "wizardErrorIdentity":"Sender, eine Komponente oder die Sicherung haben sich geändert. Lies die Versionen und prüfe den Plan erneut.",
+ "wizardErrorIdentity":"Sender, eine Komponente oder die Sicherung haben sich geändert. Prüfe Verbindung und Sicherung, um fortzufahren.",
  "wizardErrorFirst":"Eine Erstinstallation ist für dieses Sendermodell noch nicht verfügbar.",
  "wizardErrorUnknownFirmware":"Die installierte Firmware wurde nicht erkannt. Das Prüfergebnis steht unter Details.",
  "wizardErrorResume":"Mach mit dem ursprünglichen Paket und der Sicherung weiter oder stelle die vorherigen Dateien wieder her.",
@@ -1363,10 +1429,27 @@ cn:{
  "wizardHelp":"从完整发布包逐步更新遥控器固件、射频模块、接收机、主题和语音包的高级流程。在你确认每一步之前不会安装任何内容。",
  "wizardPackage":"发布包（.zip 或 .tar.gz）",
  "wizardDownload":"下载发布包",
- "wizardResume":"继续已保存的计划",
- "wizardSavedOtherRadio":"已保存的计划属于另一台遥控器或尚未连接的遥控器。重新连接该遥控器以继续其计划。",
+ "wizardResume":"继续安装或恢复",
+ "wizardSavedOtherRadio":"连接原来的遥控器以查找其备份。",
+ "wizardOpen":"从文件恢复…",
+ "wizardFindConnect":"仅连接需要恢复的遥控器。Flasher 会在此电脑上查找该遥控器的备份。",
+ "wizardFindSearching":"正在查找此遥控器的备份…",
+ "wizardFindFound":"已找到此遥控器的备份。",
+ "wizardFindMissing":"此电脑上未找到此遥控器的备份。",
+ "wizardFindUnavailable":"无法验证已保存的备份。请选择完好的副本以继续。",
+ "wizardOpenHelp":"打开备份 ZIP。首次打开时，Flasher 会下载适用于此遥控器的恢复工具。",
+ "wizardSessionFile":"备份文件路径",
+ "wizardVerifyBackup":"验证备份",
+ "wizardBackupLocation":"备份位置",
+ "wizardExport":"另存一份备份…",
+ "wizardExportHelp":"原始 FlySky 备份包含你的设置和模型。请将第二份备份保存在外部驱动器或私有云文件夹中。",
+ "wizardExportFolder":"第二份备份的文件夹",
+ "wizardExported":"已验证的备份已保存至 {path}",
+ "wizardRestoreRom":"重新连接到 ROM DFU 模式以恢复 FlySky。确认恢复之前，ApexTX 将保持安装状态。",
+ "wizardImportedBackup":"FlySky 备份已验证。选择“从备份恢复 FlySky”，即可恢复原始固件和设置。",
+ "wizardOtherPending":"另一台遥控器有未完成的操作。重新连接该遥控器以继续。",
+ "wizardInvalidBackupFile":"请选择包含两个存储镜像文件的 Flasher 备份，并确保文件都在同一文件夹中。",
  "wizardBrowse":"浏览…",
- "wizardOpen":"打开计划",
  "wizardBackup":"1 · 备份遥控器",
  "wizardBackupHelp":"完整备份需要遥控器处于恢复模式（黑屏）。它会复制内部固件和存储卡，以便随时恢复遥控器。请保存在本机上。普通更新会保留你的车辆和校准。",
  "wizardBackupCreate":"创建完整备份",
@@ -1382,7 +1465,7 @@ cn:{
  "wizardAudioChoose":"可选：本机上的语音包",
  "wizardReinstall":"即使已是最新也重新安装当前射频固件",
  "wizardConfirm":"我已检查遥控器、所选组件和备份。电机已断开。",
- "wizardApprove":"确认此计划",
+ "wizardApprove":"确认选择",
  "wizardStorage":"3 · 通过 USB 存储安装主题和语音包",
  "wizardStorageHelp":"主题和语音包通过遥控器的存储复制。先在此准备连接，然后重新插入 USB 线，在遥控器上选择 USB 存储，并选择出现的磁盘。",
  "wizardStoragePrepare":"准备存储连接",
@@ -1396,23 +1479,23 @@ cn:{
  "wizardQualified":"此遥控器或版本不支持写入该射频固件。",
  "wizardErrorWinbondPackage":"此遥控器使用 Winbond 存储。请打开适用于此型号的 ApexTX 0.1.0-alpha.12 或更新版本的完整安装包。",
  "wizardBackupPending":"尚未选择已校验的备份。",
- "wizardApproved":"计划已确认",
- "wizardUnapproved":"安装前请检查并确认计划。",
+ "wizardApproved":"已确认选择",
+ "wizardUnapproved":"请核对并确认后继续。",
  "wizardOutcome_complete":"所选组件均已是最新并已校验。",
  "wizardOutcome_partial":"仍有组件待处理。",
  "wizardOutcome_recovery_required":"继续前有组件需要恢复。",
  "wizardFactoryTitle":"在 FlySky 与 ApexTX 之间切换",
- "wizardFactoryIntro":"以 ROM DFU 模式连接遥控器并选择型号，即可下载匹配的发布包并验证完整备份。备份后可以检查安装计划。",
+ "wizardFactoryIntro":"以 ROM DFU 模式连接遥控器。首次安装前，Flasher 会下载发布包并验证完整备份。",
  "wizardFactoryPrepare":"准备遥控器备份",
  "wizardFactoryDownloadBackup":"下载发布包并创建备份",
- "wizardFactoryLocalPackage":"使用此电脑上的发布包（.zip 或 .tar.gz）",
+ "wizardFactoryLocalPackage":"使用本地发布包并创建备份（.zip 或 .tar.gz）",
  "wizardFactoryInstall":"安装 ApexTX",
  "wizardFactoryPick":"选择遥控器",
  "wizardFactoryConnect":"关闭遥控器，按住手柄上的凹入按键并开机，然后连接 USB 数据线。",
  "wizardFactoryUnavailable":"此型号的 FlySky 安装和恢复尚待实机验证。",
  "wizardFactoryPreview":"实机测试。请在电脑上保留已验证的 FlySky 和 ApexTX 备份。",
  "wizardFactoryReady":"安装 ApexTX 前，请重新备份两块出厂存储器，并将第二份副本保存在电脑或其他磁盘中。",
- "wizardFactoryCopied":"出厂备份已验证。重新进入 ROM DFU，检查方案后安装 ApexTX。请保留第二份备份。",
+ "wizardFactoryCopied":"出厂备份已验证。重新连接到 ROM DFU 模式以安装 ApexTX。",
  "wizardRestoreFactory":"从备份恢复 FlySky",
  "wizardRestoreContinue":"继续恢复 FlySky",
  "wizardRestoreApex":"恢复已备份的 ApexTX",
@@ -1420,16 +1503,16 @@ cn:{
  "wizardRestoreBackupReady":"当前固件和设置已备份。请重新进入 ROM DFU，避免正常开机，然后继续。",
  "wizardOutcome_apextx_restored":"两块存储器均与 ApexTX 备份匹配。请彻底关机，再正常启动 ApexTX。",
  "wizardRestoreReconnect":"外部存储已验证。请重新进入 ROM DFU，避免正常开机，然后继续恢复。",
- "wizardRestoreRecovery":"外部存储恢复已中断。请重新连接 ROM DFU，确认方案并使用同一份备份继续。",
- "wizardRestoreRecoveryInternal":"内部闪存恢复已中断。请重新连接 ROM DFU 并确认方案。Flasher 将先重新校验外部存储，再重试内部闪存恢复。",
+ "wizardRestoreRecovery":"外部存储恢复已中断。请重新连接 ROM DFU 并确认，以使用同一份备份继续。",
+ "wizardRestoreRecoveryInternal":"内部闪存恢复已中断。请重新连接 ROM DFU 并确认。Flasher 重试前会验证外部存储。",
  "wizardRestoreStepNor":"第 1 步（共 2 步）· 外部存储",
  "wizardRestoreStepInternal":"第 2 步（共 2 步）· 内部闪存",
  "wizardRestoreWritingNor":"正在恢复并校验外部存储…",
  "wizardRestoreWritingInternal":"正在恢复内部闪存并校验两块存储器…",
  "wizardRestoreBetweenSteps":"继续已保存的恢复方案。",
  "wizardRestoreUsbHint":"请使用较短的 USB 数据线直接连接电脑。实测 NB4+ 使用较短的 USB-A 转 USB-C 数据线连接主板接口可完成恢复。",
- "wizardRestoreUsbInterrupted":"与恢复程序的 USB 通信已中断。请尝试其他接口和较短的数据线，重新连接 ROM DFU 后继续已保存的方案。",
- "wizardRecoveryPackage":"为已保存的方案选择恢复包",
+ "wizardRestoreUsbInterrupted":"USB 连接已中断。请更换接口及较短的数据线，重新连接 ROM DFU 后继续恢复。",
+ "wizardRecoveryPackage":"为此次恢复选择恢复包",
  "wizardRecoveryPackageVersion":"恢复包",
  "wizardOutcome_factory_restored":"两块存储器均与出厂备份匹配。请彻底关机，再正常启动 FlySky 并检查。",
  "wizardMode_maintenance":"ApexTX Flasher 模式已连接 · 读取版本、准备射频更新或存储。",
@@ -1454,9 +1537,8 @@ cn:{
  "wizardState_available":"有可用更新",
  "wizardBackupFolder":"本机上的备份文件夹",
  "wizardKeepAudio":"保留已安装的语音包",
- "wizardSessionFolder":"已保存计划的文件夹",
  "wizardFirstSetup":"若 ApexTX 要求创建文件系统，请打开菜单 > 系统 > 存储。然后进行校准，创建车辆并绑定接收机。请保留出厂备份。",
- "wizardPhaseSaved":"计划已保存。进入下一步前请检查各组件。",
+ "wizardPhaseSaved":"进度已保存。下一步前请核对各组件。",
  "wizardPhaseWorking":"正在处理所选组件…",
  "wizardPhasePreparing":"正在准备并检查发布包…",
  "wizardPhaseBackup":"正在创建并校验备份…",
@@ -1468,7 +1550,7 @@ cn:{
  "wizardPhaseVerify":"正在校验组件…",
  "wizardErrorMode":"请以此模式重新连接同一台遥控器：{mode}。",
  "wizardErrorSpace":"遥控器空间不足。请不选语音包或主题，或先释放空间。",
- "wizardErrorIdentity":"遥控器、某个组件或备份已更改。请读取版本并重新检查计划。",
+ "wizardErrorIdentity":"遥控器、某个组件或备份已更改。请核对连接和备份后继续。",
  "wizardErrorFirst":"此遥控器型号暂不支持首次安装。",
  "wizardErrorUnknownFirmware":"无法识别已安装的固件。请查看详细信息中的检测结果。",
  "wizardErrorResume":"请使用原始发布包和备份继续，或恢复之前的文件。",
@@ -1564,6 +1646,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#deviceHelp').textContent=plan?'':maintenance?d.maintenanceHelp:state==='ready'?d.readyHelp:state==='normal'?d.normalHelp:state==='recovery'?d.recoveryHelp:state==='multiple'?d.multipleHelp:state==='error'?device.message:d.connectHelp;
  $('#factoryQuickStart').hidden=!!plan||!['absent','recovery'].includes(state);
  $('#factoryStart').disabled=running||requesting;
+ $('#factoryStart').textContent=d[s.saved_backup==='found'?'wizardResume':'wizardFactoryTitle'];
  const components=s.components;
  $('#readComponents').disabled=running||requesting||!!plan||state!=='normal'||!device.maintenance||!device.target||!device.serial;
  $('#componentsStatus').textContent=components?(s.components_fresh?d.componentsDone:d.componentsStale):'';
@@ -1606,7 +1689,8 @@ function renderComponents(){
  // An interrupted plan needs its reconnect instructions after an app restart.
  const reconnecting=!!saved&&device.state==='absent'&&(restoreStates.includes(saved.factory_restoration?.state)||
   (snapshot.operation==='components'&&snapshot.serial===saved.serial));
- const p=connected||reconnecting?saved:null;
+ const lookup=snapshot?.saved_backup;
+ const p=(connected&&!['searching','unavailable'].includes(lookup)||reconnecting)?saved:null;
  const guided=mode==='factory';
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
@@ -1617,8 +1701,22 @@ function renderComponents(){
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
  $('#componentPlan').hidden=!p;
- $('#componentSavedPlanNotice').hidden=!saved||!!p;
+ $('#componentContinuation').hidden=!!p&&!p.backup&&busy;
+ $('#componentSavedPlanNotice').textContent=d[lookup==='other'?'wizardOtherPending':
+  connected&&p?.backup?'wizardFindFound':reconnecting?'wizardSavedOtherRadio':
+  device.state==='multiple'?'multipleHelp':!device.serial?'wizardFindConnect':
+  lookup==='unavailable'?'wizardFindUnavailable':lookup==='missing'||lookup==='found'?'wizardFindMissing':'wizardFindSearching'];
+ $('#componentFileFallback').hidden=!!p?.backup||!!reconnecting||lookup==='other';
+ const canOpen=!busy&&!snapshot?.bootloader_install&&!!device.serial;
+ const nativePicker=snapshot?.native_picker!==false;
+ $('#componentSessionBrowse').hidden=!nativePicker;
+ $('#componentSessionManual').hidden=nativePicker;
+ $('#componentSessionBrowse').disabled=!canOpen;
+ $('#componentOpen').disabled=!canOpen||!($('#componentSessionPath').value||'').trim();
  $('#factoryComponents').disabled=busy;
+ $('#factoryComponents').textContent=d[p?.backup&&factory&&connected&&!rom&&!restoring&&
+  ['verifying','complete','current'].includes(p.steps.application.state)?'wizardRestoreFactory':
+  p?.backup||reconnecting?'wizardResume':'wizardFactoryTitle'];
  $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
  $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryPrepare':'wizardPackage'];
  $('#componentPackageLabel').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryLocalPackage':'wizardPackage'];
@@ -1641,8 +1739,7 @@ function renderComponents(){
  download.classList.toggle('cta',guided);
  download.classList.toggle('quiet',!guided);
  download.disabled=busy||restoring||!device.serial||(guided&&!rom)||(rom?!$('#componentRomModel').value:!snapshot?.release||!device.target);
- $('#componentOpen').disabled=busy||!($('#componentSessionPath').value||'').trim();
- for(const id of ['componentSessionBrowse','componentVolumeBrowse','componentBackupBrowse'])$('#'+id).disabled=busy;
+ for(const id of ['componentVolumeBrowse','componentBackupBrowse'])$('#'+id).disabled=busy;
  if(snapshot?.operation==='components'&&!localError){$('#componentErrorDetails').hidden=!snapshot.error;$('#componentErrorTechnical').textContent=snapshot.error?snapshot.message||'':'';}
  if(!p)return;
  $('#componentUnit').textContent=`Noble ${p.target===1?'NB4':'NB4+'} · ${p.serial} · ${p.package_version}`;
@@ -1658,7 +1755,8 @@ function renderComponents(){
  $('#componentMode').textContent=d['wizardMode_'+connectionMode]||d.wizardMode_other;
  $('#componentFactory').hidden=!factory;
  $('#componentFactoryPreview').hidden=!p.factory_preview;
- $('#componentFactoryBackup').textContent='FlySky · '+(p.system_backups?.flysky?.path||p.backup||'');
+ $('#componentFactoryBackup').hidden=!factory||!p.backup;
+ $('#componentFactoryBackup').textContent='FlySky · '+(p.backup||'');
  const internalStep=['reconnect_rom','restoring_internal'].includes(restoration)||
   (restoration==='recovery_required'&&p.factory_restoration.interrupted_phase==='restoring_internal');
  $('#componentFactoryStep').hidden=!restoring;
@@ -1682,16 +1780,28 @@ function renderComponents(){
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
   restoring?d[restoreMessage[restoration]]:
   !factoryEnabled?d.wizardFactoryUnavailable:
-  ['verifying','complete'].includes(p.steps.application.state)?d.wizardFirstSetup:
-  p.factory_backup_captured?d.wizardFactoryCopied:d.wizardFactoryReady;
+  p.steps.application.state==='verifying'?d.wizardFirstSetup:
+  p.backup&&!rom&&['current','complete'].includes(p.steps.application.state)?d.wizardRestoreRom:
+  p.factory_backup_captured?d.wizardFactoryCopied:
+  p.backup?(rom?d.wizardImportedBackup:d.wizardRestoreRom):d.wizardFactoryReady;
  const restoreDisabled=busy||!rom||!p.approved||!p.backup||!factoryEnabled||device.serial!==p.serial;
  $('#componentRestoreFactory').textContent=restoring?d.wizardRestoreContinue:d.wizardRestoreFactory;
- $('#componentRestoreFactory').hidden=(restored&&destination==='flysky')||(restoring&&destination==='apextx');
+ const beforeInstall=p.factory_backup_captured&&['pending','ready'].includes(p.steps.application.state);
+ $('#componentRestoreFactory').hidden=(restored&&destination==='flysky')||(restoring&&destination==='apextx')||
+  (guided&&beforeInstall&&!restoring&&!restored);
  $('#componentRestoreFactory').disabled=restoreDisabled;
  $('#componentRestoreApex').textContent=restoring?d.wizardRestoreApexContinue:d.wizardRestoreApex;
  $('#componentRestoreApex').hidden=!apexBackup||(restored&&destination==='apextx')||(restoring&&destination==='flysky');
  $('#componentRestoreApex').disabled=restoreDisabled;
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
+ $('#componentBackupDetails').hidden=guided&&!!p.backup;
+ $('#componentExportBackup').hidden=!factory||!p.backup;
+ $('#componentExportBrowse').hidden=!nativePicker;
+ $('#componentExportBrowse').disabled=busy;
+ $('#componentExportManual').hidden=nativePicker;
+ $('#componentExportSave').disabled=busy||!($('#componentExportPath').value||'').trim();
+ $('#componentExportResult').hidden=!p.exported_backup;
+ $('#componentExportResult').textContent=p.exported_backup?d.wizardExported.replace('{path}',p.exported_backup):'';
  $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
  $('#componentAttachBackup').disabled=busy||!connected||factoryBackupLocked||!($('#componentBackupPath').value||'').trim();
  $('#componentRead').disabled=busy||restoring||restored||!(maintenance||device.state==='ready')||device.serial!==p.serial;
@@ -1725,7 +1835,7 @@ function renderComponents(){
    $('#recover_'+key).hidden=step.state!=='recovery_required';$('#recover_'+key).disabled=busy||!ready||!maintenance;
   }
  }
- $('#componentInstallFactory').hidden=!initialFactory||!!restoring||!!restored;
+ $('#componentInstallFactory').hidden=!initialFactory||!p.factory_backup_captured||!!restoring||!!restored;
  $('#componentInstallFactory').disabled=$('#install_application').disabled;
 }
 async function componentAction(action,component,path){
@@ -1736,23 +1846,43 @@ async function componentAction(action,component,path){
  if(destructive&&!confirm(d.wizardDestructive+'\nNoble '+(p.target===1?'NB4':'NB4+')+' · '+p.serial+'\n'+label+(path?'\n'+path:'')))return;
  return request('/api/components/action',{id:p.id,action,component,path,confirmed:destructive||action==='approve',reinstall:$('#componentReinstall').checked});
 }
-async function pickComponentPath(id){
+async function pickComponentPath(kind){
  if(running||requesting)return;
+ localError=null;
  requesting=true;render();
- try{const r=await fetch('/api/components/pick',{method:'POST',headers:{'X-ApexTX-Token':token,'Content-Type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw Error(j.error);if(j.path)$('#'+id).value=j.path;}
+ try{const r=await fetch('/api/components/pick',{method:'POST',headers:{'X-ApexTX-Token':token,'Content-Type':'application/json'},body:JSON.stringify({kind})});const j=await r.json();if(!r.ok)throw Error(j.error);return j.path;}
  catch(e){showError(e.message);}finally{requesting=false;render();}
 }
-$('#componentSessionBrowse').onclick=()=>pickComponentPath('componentSessionPath');
-$('#componentBackupBrowse').onclick=()=>pickComponentPath('componentBackupPath');
-$('#componentVolumeBrowse').onclick=()=>pickComponentPath('componentVolume');
-for(const id of ['componentSessionPath','componentBackupPath'])$('#'+id).oninput=render;
+async function fillComponentPath(id){
+ const path=await pickComponentPath('folder');
+ if(path){$('#'+id).value=path;render();}
+}
+$('#componentSessionBrowse').onclick=async()=>{
+ if($('#componentSessionBrowse').disabled)return;
+ const serial=snapshot.device.serial,path=await pickComponentPath('backup');
+ if(path)return request('/api/components/open',{path,serial});
+};
+$('#componentBackupBrowse').onclick=()=>fillComponentPath('componentBackupPath');
+$('#componentVolumeBrowse').onclick=()=>fillComponentPath('componentVolume');
+$('#componentExportBrowse').onclick=async()=>{
+ if($('#componentExportBrowse').disabled)return;
+ const id=snapshot.integrated.id,path=await pickComponentPath('folder');
+ if(path)return request('/api/components/export-backup',{path,id});
+};
+$('#componentExportSave').onclick=()=>{
+ if(!$('#componentExportSave').disabled)return request('/api/components/export-backup',{path:$('#componentExportPath').value,id:snapshot.integrated.id});
+};
+for(const id of ['componentSessionPath','componentBackupPath','componentExportPath'])$('#'+id).oninput=render;
 $('#componentConfirm').onchange=$('#componentReinstall').onchange=render;
-$('#componentOpen').onclick=()=>request('/api/components/open',{path:$('#componentSessionPath').value});
+$('#componentOpen').onclick=()=>{
+ if(!$('#componentOpen').disabled)return request('/api/components/open',{path:$('#componentSessionPath').value,serial:snapshot.device.serial});
+};
 $('#componentPackage').onchange=()=>{
  const input=$('#componentPackage'),f=input.files[0],p=snapshot?.integrated,serial=snapshot?.device?.serial;
  const headers={'X-ApexTX-Serial':serial};
  if(p?.serial===serial&&['reconnect_for_nor','reconnect_rom','recovery_required'].includes(p.factory_restoration?.state))
   headers['X-ApexTX-Recovery-Plan']=p.id;
+ else if(mode==='factory'&&snapshot?.device?.state==='recovery')headers['X-ApexTX-Create-Backup']='1';
  $('#componentPackageName').textContent=f?.name||'';
  input.value='';
  return send('/api/components/package',f,headers);
@@ -1871,6 +2001,7 @@ async function send(url,f,extra={}){if(!f||running)return;localError=null;reques
  try{const r=await fetch(url,{method:'POST',headers:{'X-ApexTX-Token':token,...extra},body:f});const j=await r.json();if(!r.ok)throw Error(j.error);}
  catch(e){showError(e.message);running=false;}finally{requesting=false;render();}}
 function componentError(text){const d=T[lang],m=text||'';
+ if(/Select a complete ApexTX Flasher backup|Invalid full-unit backup manifest|complete internal-flash and NOR backup|Full-unit backup checksum/i.test(m))return d.wizardInvalidBackupFile;
  if(m.startsWith('USB communication with the NOR restore agent was interrupted.'))return d.wizardRestoreUsbInterrupted;
  if(m.startsWith('The installed image does not identify supported hardware.'))return d.wizardErrorUnknownFirmware;
  if(m.startsWith('Winbond NOR restoration requires a newer complete ApexTX package.'))return d.wizardErrorWinbondPackage;

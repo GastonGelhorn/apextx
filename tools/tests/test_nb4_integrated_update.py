@@ -409,7 +409,7 @@ class IntegratedTests(unittest.TestCase):
         rom = dict(state='recovery', serial=serial, target=None)
         offer = dict(package_asset={'name': 'apextx-nb4plus.zip'})
 
-        for scenario in ('complete', 'swapped', 'wrong-model', 'interrupted', 'prepare-only'):
+        for scenario in ('complete', 'local-package', 'swapped', 'wrong-model', 'interrupted', 'prepare-only'):
             with self.subTest(scenario=scenario):
                 client = Mock()
                 client.latest.return_value = offer
@@ -435,22 +435,29 @@ class IntegratedTests(unittest.TestCase):
                         patch.object(Path, 'home', return_value=self.root), \
                         patch.object(integrated, 'full_backup', side_effect=capture) as backup, \
                         patch.object(integrated.IntegratedUpdate, 'application') as install:
-                    session.download_components(rom, None, selected_model, create_backup=scenario != 'prepare-only')
+                    if scenario == 'local-package':
+                        session.prepare_components(output.getvalue(), rom['serial'], create_backup=True)
+                    else:
+                        session.download_components(rom, None, selected_model, create_backup=scenario != 'prepare-only')
                     if has_plan:
                         reopened = flasher.FlasherSession()
                         reopened.resume_components()
                         self.assertEqual(reopened.integrated_view, session.integrated_view)
                     install.assert_not_called()
 
-                client.latest.assert_called_once_with(selected_model, True)
+                if scenario == 'local-package':
+                    client.latest.assert_not_called()
+                else:
+                    client.latest.assert_called_once_with(selected_model, True)
                 self.assertFalse(session.status['running'])
                 self.assertEqual(session.status['error'], scenario in ('swapped', 'wrong-model', 'interrupted'))
                 if not has_plan:
                     self.assertIsNone(session.integrated)
                 else:
                     self.assertFalse(session.integrated_view['approved'])
-                    self.assertEqual(bool(session.integrated_view.get('factory_backup_captured')), scenario == 'complete')
-                self.assertEqual(backup.call_count, int(scenario in ('complete', 'interrupted')))
+                    self.assertEqual(bool(session.integrated_view.get('factory_backup_captured')),
+                                     scenario in ('complete', 'local-package'))
+                self.assertEqual(backup.call_count, int(scenario in ('complete', 'local-package', 'interrupted')))
 
     def test_bootloader_is_read_in_update_mode_and_incomplete_session_blocks_app_restart(self):
         from nb4_flasher_session import FlasherSession
@@ -466,19 +473,150 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.integrated_view['outcome'],'recovery_required')
             with self.assertRaises(RuntimeError): reopened.reserve_app_update()
 
-    def test_open_saved_plan_finishes_at_100_percent_without_usb(self):
+    def test_open_saved_session_file_checks_the_connected_radio_and_does_not_restore(self):
+        import nb4_flasher_session as flasher
+
+        self.factory_backup()
+        with patch.object(Path, 'home', return_value=self.root), \
+                patch.object(flasher, 'probe', return_value=self.rom), \
+                patch.object(integrated.IntegratedUpdate, 'restore_factory') as restore:
+            session = flasher.FlasherSession()
+            session.device = self.rom
+            session.begin('components')
+            session.open_components(str(self.plan.root / 'session.json'), self.rom['serial'])
+            self.assertFalse(session.status['error'])
+            self.assertEqual(session.status['progress'], 100)
+            self.assertEqual(session.integrated_view, self.plan.snapshot())
+            session.begin('components')
+            session.open_components(str(self.plan.root / 'session.json'), '000000000002')
+            self.assertTrue(session.status['error'])
+            self.assertEqual(session.integrated_view, self.plan.snapshot())
+            restore.assert_not_called()
+        self.assertFalse(session.status['running'])
+
+    def test_find_verified_backup_for_each_radio_without_an_active_record(self):
+        import nb4_flasher_session as flasher
+
+        self.factory_backup()
+        serial = self.rom['serial']
+        root = self.root / 'ApexTX-updates'
+        local = root / serial / 'old'
+        local.parent.mkdir(parents=True)
+        self.plan.root.rename(local)
+        draft = integrated.IntegratedUpdate.create(self.source, serial, 1, root / serial / 'newer')
+        other = integrated.IntegratedUpdate.create(self.source, '000000000002', 1, root / '000000000002' / 'different')
+        wrong_model = integrated.IntegratedUpdate.create(make_package(self.root / 'plus', 'nb4plus'),
+                                                         serial, 2, root / serial / 'other-target')
+        session = flasher.FlasherSession(client=Mock())
+        with patch.object(Path, 'home', return_value=self.root), \
+                patch.object(flasher, 'probe', return_value=self.rom) as probe, \
+                patch.object(integrated.IntegratedUpdate, 'restore_factory') as restore:
+            session.scan()
+            self.assertEqual(session.saved_backup, 'found')
+            self.assertEqual(session.integrated.record['id'], self.plan.record['id'])
+            probe.return_value = dict(self.rom, serial='000000000002')
+            session.scan()
+            self.assertEqual(session.saved_backup, 'missing')
+            self.assertEqual(session.integrated.record['id'], other.record['id'])
+            probe.return_value = dict(self.rom, target=2)
+            session.scan()
+            self.assertEqual(session.integrated.record['id'], wrong_model.record['id'])
+            self.assertEqual(session.saved_backup, 'missing')
+            probe.return_value = self.rom
+            session.scan()
+            self.assertEqual(session.integrated.record['id'], self.plan.record['id'])
+            self.assertNotEqual(session.integrated.record['id'], draft.record['id'])
+            restore.assert_not_called()
+            session.client.latest.assert_not_called()
+
+    def test_missing_interrupted_backup_does_not_switch_to_another_session(self):
         from nb4_flasher_session import FlasherSession
 
-        with patch.object(Path, 'home', return_value=self.root), \
-                patch.object(integrated, 'probe') as probe:
+        backup = self.factory_backup()
+        root = self.root / 'ApexTX-updates' / self.rom['serial']
+        local = root / 'interrupted'
+        local.parent.mkdir(parents=True)
+        self.plan.record['factory_restoration'] = {'state': 'reconnect_rom'}
+        self.plan.save()
+        self.plan.root.rename(local)
+        other = integrated.IntegratedUpdate.create(self.source, self.rom['serial'], 1, root / 'other')
+        intact = self.root / 'intact'
+        shutil.copytree(backup, intact)
+        other.attach_backup(intact)
+        (backup / 'nor.bin').write_bytes(b'damaged')
+        with patch.object(Path, 'home', return_value=self.root):
             session = FlasherSession()
+            session.device = self.rom
+            session.find_saved_components(self.rom)
+            self.assertEqual(session.saved_backup, 'unavailable')
+            self.assertIsNone(session.integrated)
+            with self.assertRaisesRegex(RuntimeError, 'original saved recovery'):
+                session.require_replaceable_components()
+
+    def test_export_and_import_verified_factory_backup_from_another_location(self):
+        import nb4_flasher_session as flasher
+
+        backup = self.factory_backup()
+        destination = self.root / 'private backup'
+        destination.mkdir()
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, 'w') as archive:
+            for path in self.source.rglob('*'):
+                if path.is_file():
+                    archive.write(path, path.relative_to(self.source))
+        client = Mock()
+        client.latest.return_value = {'package_asset': {'name':'complete.zip'}}
+        client.download_asset.return_value = output.getvalue()
+        with patch.object(Path, 'home', return_value=self.root), \
+                patch.object(flasher, 'probe', return_value=self.rom), \
+                patch.object(integrated.IntegratedUpdate, 'restore_factory') as restore:
+            session = flasher.FlasherSession(client)
+            session.integrated = self.plan
             session.begin('components')
-            session.open_components(str(self.plan.root))
-            probe.assert_not_called()
-        self.assertFalse(session.status['running'])
-        self.assertFalse(session.status['error'])
-        self.assertEqual(session.status['progress'], 100)
-        self.assertEqual(session.integrated_view, self.plan.snapshot())
+            session.export_factory_backup(self.plan.record['id'], str(destination))
+            self.assertFalse(session.status['error'])
+            exported = Path(session.integrated_view['exported_backup'])
+            self.assertEqual(exported.parent, destination)
+            with zipfile.ZipFile(exported) as archive:
+                for name in ('backup.json', 'internal.bin', 'nor.bin'):
+                    self.assertEqual((backup / name).read_bytes(), archive.read(name))
+
+            imported = flasher.FlasherSession(client)
+            imported.device = self.rom
+            imported.begin('components')
+            imported.open_components(str(exported), self.rom['serial'])
+            self.assertFalse(imported.status['error'], imported.status['message'])
+            self.assertEqual(imported.saved_backup, 'found')
+            self.assertTrue(imported.integrated.record['first_installation'])
+            self.assertFalse(imported.integrated.record['factory_backup_captured'])
+            self.assertFalse(imported.integrated.record['approved'])
+            self.assertEqual(imported.integrated.record['backup_sha256'], self.plan.record['backup_sha256'])
+            exported.unlink()
+            imported.integrated.checked_backup()
+            restore.assert_not_called()
+
+    def test_import_never_extracts_foreign_paths_from_backup_zip(self):
+        from nb4_backup_agent import extract_backup_archive
+
+        archive = self.root / 'bad.zip'
+        output = self.root / 'extract'
+        output.mkdir()
+        with zipfile.ZipFile(archive, 'w') as package:
+            package.writestr('../outside', b'should not be written')
+        with self.assertRaisesRegex(RuntimeError, 'complete ApexTX Flasher backup'):
+            extract_backup_archive(archive, output)
+        self.assertEqual(list(output.iterdir()), [])
+
+    def test_open_copied_session_finds_backups_moved_with_it(self):
+        backup = self.factory_backup()
+        local_backup = self.plan.root / 'backup-test'
+        backup.rename(local_backup)
+        self.plan.attach_backup(local_backup, captured=True)
+        moved = self.root / 'Moved to another computer'
+        self.plan.root.rename(moved)
+        opened = integrated.IntegratedUpdate.load(moved)
+        self.assertEqual(Path(opened.record['backup']), (moved / 'backup-test').resolve())
+        opened.checked_backup()
 
     def test_archive_paths_links_and_multiple_packages_are_rejected(self):
         for name,mode in (('../outside',0o100644),('link',0o120777)):
