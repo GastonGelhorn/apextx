@@ -305,28 +305,99 @@ int main(){
 '''
         run_cpp(model + '\nvoid nb4PrepareEditorStorage() {}\n' + firmware + scenario)
 
-    def test_bus_reset_preserves_cli_callbacks_and_sof_tolerates_freed_class(self):
-        firmware = actual('targets/common/arm/stm32/usbd_cdc.cpp', 'static int8_t VCP_DeInit_FS(void)\n{', 'static int8_t VCP_StartOfFrame_FS()\n{')
+    def test_cdc_reset_and_slow_host_preserve_cli_and_in_flight_bytes(self):
+        firmware = actual('targets/common/arm/stm32/usbd_cdc.cpp',
+                          'static int8_t VCP_Init_FS(void)\n{',
+                          'static int8_t VCP_DeInit_FS(void)\n{',
+                          'static int8_t VCP_TransmitCplt_FS(uint8_t *Buf',
+                          'static int8_t VCP_StartOfFrame_FS()\n{',
+                          'uint32_t usbSerialFreeSpace()', 'void usbSerialPutc(void*')
         model = r'''
 #define RADIO_NB4
-constexpr int USBD_OK=0, CDC_IN_FRAME_INTERVAL=1, APP_TX_DATA_SIZE=64;
+#define UNUSED(x) (void)(x)
+constexpr int USBD_OK=0, USBD_BUSY=1, CDC_IN_FRAME_INTERVAL=1, APP_TX_DATA_SIZE=64;
 struct USBD_CDC_HandleTypeDef {int TxState=0;};
 struct {void* pClassData=nullptr;} hUsbDevice;
 bool cdcConnected=true;void cb(){};auto receiveDataCb=cb;auto baudRateCb=cb;
-unsigned APP_Tx_ptr_in=0, APP_Tx_ptr_out=0;uint8_t UserTxBufferFS[64];int transfers=0;
-void USBD_CDC_SetTxBuffer(decltype(hUsbDevice)*,uint8_t*,size_t){}
-int USBD_CDC_TransmitPacket(decltype(hUsbDevice)*){++transfers;return USBD_OK;}
-'''
-        scenario = r'''
-int main(){
- VCP_DeInit_FS();assert(!cdcConnected && receiveDataCb==cb && baudRateCb==cb);
- APP_Tx_ptr_in=8;for(int i=0;i<10;++i)VCP_StartOfFrame_FS();assert(transfers==0);
- USBD_CDC_HandleTypeDef live;hUsbDevice.pClassData=&live;
- for(int i=0;i<10;++i)VCP_StartOfFrame_FS();assert(transfers==1 && APP_Tx_ptr_out==8);
- hUsbDevice.pClassData=nullptr;VCP_DeInit_FS();for(int i=0;i<10;++i)VCP_StartOfFrame_FS();assert(transfers==1);
+unsigned APP_Tx_ptr_in=0, APP_Tx_ptr_out=0, APP_Tx_ptr_done=0;
+uint8_t UserTxBufferFS[APP_TX_DATA_SIZE], UserRxBufferFS[64];
+uint8_t* inFlight=nullptr;
+uint32_t inFlightLength=0;
+bool busy=false;
+uint32_t __get_PRIMASK(){return 0;}
+void __disable_irq(){}
+void __enable_irq(){}
+void USBD_CDC_SetRxBuffer(decltype(hUsbDevice)*, uint8_t*){}
+void USBD_CDC_SetTxBuffer(decltype(hUsbDevice)*, uint8_t* data, uint32_t length) {
+  inFlight=data;
+  inFlightLength=length;
+}
+int USBD_CDC_TransmitPacket(decltype(hUsbDevice)* device) {
+  if (busy) return USBD_BUSY;
+  static_cast<USBD_CDC_HandleTypeDef*>(device->pClassData)->TxState=1;
+  return USBD_OK;
 }
 '''
-        run_cpp(model + '\nvoid nb4PrepareEditorStorage() {}\n' + firmware + scenario)
+        scenario = r'''
+void frames() {
+  for (int i=0; i<=CDC_IN_FRAME_INTERVAL; ++i) VCP_StartOfFrame_FS();
+}
+void send(uint8_t from, uint8_t to) {
+  for (uint8_t value=from; value<to; ++value) usbSerialPutc(nullptr, value);
+}
+void receive(USBD_CDC_HandleTypeDef& live, uint8_t from, uint8_t to) {
+  assert(live.TxState && inFlightLength == uint32_t(to-from));
+  for (uint8_t value=from; value<to; ++value) assert(inFlight[value-from] == value);
+  live.TxState=0;
+  VCP_TransmitCplt_FS(inFlight, &inFlightLength, 1);
+}
+int main() {
+  // SOF may arrive before the class is initialized.
+  send(0, 48);
+  frames();
+  assert(!inFlight);
+  USBD_CDC_HandleTypeDef live;
+  hUsbDevice.pClassData=&live;
+  busy=true;
+  frames();
+  assert(!live.TxState && APP_Tx_ptr_out==0);
+  busy=false;
+  frames();
+  assert(live.TxState && usbSerialFreeSpace()==15);
+  send(48, 63);
+  usbSerialPutc(nullptr, 255);
+  frames();
+  assert(usbSerialFreeSpace()==0);
+  receive(live, 0, 48);
+  assert(usbSerialFreeSpace()==48);
+  send(63, 95);
+  frames();
+  receive(live, 48, 64);
+  frames();
+  receive(live, 64, 95);
+  assert(usbSerialFreeSpace()==APP_TX_DATA_SIZE-1);
+
+  // Drop the class with a transfer in flight. Its next session starts empty.
+  send(95, 98);
+  frames();
+  assert(live.TxState);
+  hUsbDevice.pClassData=nullptr;
+  VCP_DeInit_FS();
+  frames();
+  assert(!cdcConnected && receiveDataCb==cb && baudRateCb==cb);
+  usbSerialPutc(nullptr, 255);
+  assert(APP_Tx_ptr_in==0 && APP_Tx_ptr_out==0 && APP_Tx_ptr_done==0);
+  live.TxState=0;
+  hUsbDevice.pClassData=&live;
+  VCP_Init_FS();
+  frames();
+  assert(cdcConnected && !live.TxState && usbSerialFreeSpace()==APP_TX_DATA_SIZE-1);
+  send(98, 99);
+  frames();
+  receive(live, 98, 99);
+}
+'''
+        run_cpp(model + firmware + scenario)
 
 
 if __name__ == '__main__':
