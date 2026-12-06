@@ -53,6 +53,8 @@ uint8_t UserRxBufferFS[CDC_DATA_FS_OUT_PACKET_SIZE];
 uint8_t  UserTxBufferFS[APP_TX_DATA_SIZE];
 volatile uint32_t APP_Tx_ptr_in = 0;
 volatile uint32_t APP_Tx_ptr_out = 0;
+// Bytes between done and out still belong to the USB stack.
+static volatile uint32_t APP_Tx_ptr_done = 0;
 
 /**
   * @}
@@ -144,6 +146,7 @@ static int8_t VCP_DeInit_FS(void)
   // deinitialize this class, and must not silently detach an active CLI.
   APP_Tx_ptr_in = 0;
   APP_Tx_ptr_out = 0;
+  APP_Tx_ptr_done = 0;
   return (USBD_OK);
   /* USER CODE END 4 */
 }
@@ -251,6 +254,7 @@ static int8_t VCP_TransmitCplt_FS(uint8_t *Buf, uint32_t *Len, uint8_t epnum)
   UNUSED(Buf);
   UNUSED(Len);
   UNUSED(epnum);
+  APP_Tx_ptr_done = APP_Tx_ptr_out % APP_TX_DATA_SIZE;
   /* USER CODE END 13 */
   return result;
 }
@@ -298,19 +302,12 @@ static int8_t VCP_StartOfFrame_FS()
 }
 
 
-// return the bytes free in the circular buffer
+// Leave one slot empty to distinguish a full ring from an empty one.
 uint32_t usbSerialFreeSpace()
 {
-  // functionally equivalent to:
-  //
-  //      (APP_Tx_ptr_out > APP_Tx_ptr_in ? APP_Tx_ptr_out - APP_Tx_ptr_in :
-  //      APP_TX_DATA_SIZE - APP_Tx_ptr_in + APP_Tx_ptr_in)
-  //
-  //  but without the impact of the condition check.
-
-  return ((APP_Tx_ptr_out - APP_Tx_ptr_in) +
-          (-((int)(APP_Tx_ptr_out <= APP_Tx_ptr_in)) & APP_TX_DATA_SIZE)) -
-         1;
+  const uint32_t in = APP_Tx_ptr_in;
+  const uint32_t done = APP_Tx_ptr_done;
+  return (done + APP_TX_DATA_SIZE - in - 1) % APP_TX_DATA_SIZE;
 }
 
 void usbSerialPutc(void*, uint8_t c)
@@ -323,8 +320,6 @@ void usbSerialPutc(void*, uint8_t c)
     of the physical USB connection.
   */
 
-  if (!cdcConnected) return;
-
   /*
     k and associated variables must be modified
     atomically, because they are used from the interrupt
@@ -336,8 +331,11 @@ void usbSerialPutc(void*, uint8_t c)
   uint32_t prim = __get_PRIMASK();
   __disable_irq();
 
-  UserTxBufferFS[APP_Tx_ptr_in] = c;
-  APP_Tx_ptr_in = (APP_Tx_ptr_in + 1) % APP_TX_DATA_SIZE;
+  // Writers can run in an interrupt. Drop new bytes if the host stalls.
+  if (cdcConnected && usbSerialFreeSpace() > 0) {
+    UserTxBufferFS[APP_Tx_ptr_in] = c;
+    APP_Tx_ptr_in = (APP_Tx_ptr_in + 1) % APP_TX_DATA_SIZE;
+  }
 
   if (!prim) __enable_irq();
 }
