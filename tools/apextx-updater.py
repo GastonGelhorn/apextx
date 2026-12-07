@@ -21,7 +21,7 @@ import functools
 import os
 import sys
 
-from flasher_app_update import app_version, AppUpdateController, InstanceLease
+from flasher_app_update import app_version, AppUpdateController, InstanceLease, trial_build
 
 APP_VERSION = app_version()
 
@@ -350,6 +350,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                 page = (page.replace('__SESSION_TOKEN__', token)
                             .replace('__LOGO_DATA__', _logo_data_uri())
                             .replace('__APP_VERSION__', APP_VERSION)
+                            .replace('__TRIAL_BUILD__', '1' if trial_build() else '0')
                             .replace('__HOST_PLATFORM__', sys.platform))
                 self.reply(200, page.encode(), 'text/html; charset=utf-8')
             elif self.path == '/api/status':
@@ -392,6 +393,9 @@ def serve(port=0, open_browser=True, startup_health=None):
                 self.reply(403, {'error': 'Invalid session. Reopen ApexTX Flasher.'})
                 return
             request_path = urlparse(self.path).path
+            if trial_build() and not (request_path.startswith('/api/components/') or request_path == '/api/refresh'):
+                self.reply(409, {'error': 'Use the regular Flasher for public updates and FlySky recovery.'})
+                return
             if request_path.startswith('/api/app-update/'):
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
@@ -434,12 +438,13 @@ def serve(port=0, open_browser=True, startup_health=None):
                         audio=request_path.endswith('/audio')
                         recovery_plan=self.headers.get('X-ApexTX-Recovery-Plan')
                         create_backup=self.headers.get('X-ApexTX-Create-Backup') == '1'
+                        trial = self.headers.get('X-ApexTX-Trial') == '1'
                         if create_backup and (audio or recovery_plan or session.device.get('state') != 'recovery'):
                             raise ValueError('Connect the radio in ROM DFU to create a complete backup.')
                         session.begin('components')
                         threading.Thread(target=session.component_audio if audio else session.prepare_components,
                             args=(data,self.headers.get('X-ApexTX-Plan') if audio else serial),
-                            kwargs={} if audio else {'recovery_plan': recovery_plan, 'create_backup': create_backup},
+                            kwargs={} if audio else {'recovery_plan': recovery_plan, 'create_backup': create_backup, 'require_trial': trial},
                             daemon=False).start()
                     self.reply(202,{'ok':True})
                 except (ValueError,OSError,RuntimeError) as error: self.reply(409,{'error':str(error)})
@@ -472,7 +477,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
-                                if action in ('approve','install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
+                                if action in ('approve','install','recover','restore-factory','restore-apextx','restore-trial','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
                                     raise ValueError('Review and confirm the selected component action.')
                                 if type(data.get('reinstall',False)) is not bool: raise ValueError('Invalid reinstallation choice.')
                                 worker=session.component_action
@@ -668,6 +673,8 @@ def main():
     parser.add_argument('--apply-app-update', type=Path, nargs=2, metavar=('TRANSACTION', 'NONCE'), help=argparse.SUPPRESS)
     parser.add_argument('--app-update-start', type=Path, nargs=2, metavar=('TRANSACTION', 'NONCE'), help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if trial_build() and (args.apply_app_update or args.app_update_start or (args.firmware and not args.check)):
+        parser.error('Use the trial workspace to install an image with its verified checkpoint.')
     if args.apply_app_update:
         from flasher_app_installer import run_helper
         run_helper(args.apply_app_update[0], str(args.apply_app_update[1]))
@@ -722,7 +729,7 @@ def main():
         if args.app_update_start:
             from flasher_app_installer import startup_handshake
             startup_health = startup_handshake(args.app_update_start[0], str(args.app_update_start[1]), APP_VERSION)
-        elif getattr(sys, 'frozen', False):
+        elif getattr(sys, 'frozen', False) and not trial_build():
             from flasher_app_installer import recover_interrupted
             if recover_interrupted():
                 lease.close()

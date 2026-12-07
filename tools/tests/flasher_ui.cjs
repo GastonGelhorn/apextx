@@ -404,5 +404,33 @@ for(const language of ['en','es','de']) {
  state(device,offer,{app_update:{...appOffer,checks:6,hidden:true}});
  assert.equal(get('appDialog').open,false);
  assert.equal(get('start').disabled,false,'An app update check failure preserves local radio updating');
+ const trialElements = new Map([...elements].map(([key])=>[key,element()]));
+ const trialContext = vm.createContext({document:{...document,
+  getElementById:id=>trialElements.get('#'+id),querySelector:selector=>trialElements.get(selector)},
+  navigator:{language:'es'},localStorage:{getItem(){return null;},setItem(){}},
+  TextDecoder,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({})};}});
+ vm.runInContext(script.replace('__TRIAL_BUILD__','1'),trialContext);
+ const trial = id=>trialElements.get('#'+id);
+ assert.equal(trial('workspaceTitle').textContent,'Probar ApexTX v2');
+ assert.equal(trial('appCheck').hidden,true);
+ assert.equal(trial('componentPackage').disabled,true);
+ const prepared={...components,trial:true,first_installation:false,
+  selected:{application:true,module:false,receiver:false,resources:false,audio:false},
+  steps:{...components.steps,application:{state:'pending'}}};
+ const trialState=(device,integrated)=>vm.runInContext(`snapshot=${JSON.stringify({device,integrated})};render()`,trialContext);
+ trialState({state:'recovery',serial:'A'});
+ assert.equal(trial('componentPackage').disabled,false);
+ assert.equal(trial('componentDownload').hidden,true);
+ trialState(device,prepared);
+ assert.equal(trial('componentAdvancedReview').hidden,true);
+ assert.equal(trial('componentDownloadBackup').disabled,false);
+ assert.equal(trial('componentInstallFactory').disabled,false);
+ const installed={...prepared,steps:{...prepared.steps,application:{state:'verifying'}}};
+ trialState({state:'recovery',serial:'A'},installed);
+ assert.equal(trial('componentInstallFactory').hidden,true);
+ assert.equal(trial('componentRestoreFactory').hidden,true);
+ assert.equal(trial('componentRestoreApex').hidden,false);
+ assert.equal(trial('componentRestoreApex').disabled,false);
+ assert.equal(trial('componentPackage').disabled,true,'Keep the checkpoint until rollback');
  console.log('Shared flasher UI: connection states, all languages, offline/manual, version policy, busy guards, and explicit upgrade request passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

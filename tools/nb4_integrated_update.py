@@ -27,6 +27,8 @@ from flasher_app_update import app_version
 import nb4_rom_flash
 
 COMPONENTS=('application','module','receiver','resources','audio')
+TRIAL_FORMAT = 'apextx-branch-trial-1'
+TRIAL_DESTINATION = 'trial-base'
 # Software support is distinct from demonstrating complete rollback on each
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
@@ -170,6 +172,9 @@ class IntegratedUpdate:
             bootloader=dict(state='pending',proposed=image_bootloader_generation(value.package.image)),
             selected={name:name!='audio' for name in COMPONENTS},
             steps={name:dict(state='pending') for name in COMPONENTS},error=None)
+        if source.manifest.get('trial') is True:
+            value.record['format'] = TRIAL_FORMAT
+            value.record['selected'] = {name: name == 'application' for name in COMPONENTS}
         if not value.package.resources: value.record['selected']['resources']=False
         value.record['steps']['audio']=dict(state='deferred',reason='Keep the installed voice language unless another pack is explicitly selected.')
         value.save(); return value
@@ -181,7 +186,7 @@ class IntegratedUpdate:
         if root.is_symlink() or path.is_symlink() or not path.is_file() or path.stat().st_size > 131072:
             raise UpdateError('Invalid component-session record.')
         r = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
-        if (not isinstance(r, dict) or r.get('format') != 'apextx-integrated-update-1' or
+        if (not isinstance(r, dict) or r.get('format') not in ('apextx-integrated-update-1', TRIAL_FORMAT) or
                 not isinstance(r.get('id'), str) or not re.fullmatch('[0-9a-f]{32}', r['id']) or
                 not isinstance(r.get('serial'), str) or not re.fullmatch('[0-9A-F]{12}', r['serial']) or
                 type(r.get('target')) is not int or r['target'] not in (1,2) or
@@ -202,6 +207,8 @@ class IntegratedUpdate:
         original = copy.deepcopy(r)
         value.package=Package(value.root/'assets')
         if value.package.target!=r['target']: raise UpdateError('The prepared session targets another transmitter.')
+        if value.is_trial() != (value.package.manifest.get('trial') is True):
+            raise UpdateError('The saved session and package disagree about the trial workflow.')
         value.recovery_package = None
         if 'recovery_assets' in r:
             name = r['recovery_assets']
@@ -250,10 +257,13 @@ class IntegratedUpdate:
         result=copy.deepcopy(self.record)
         result.update(directory=str(self.root.resolve()),package_version=self.package.manifest.get('release'),
                       outcome=self.outcome(), factory_qualified=self.factory_qualified(),
-                      factory_preview=self.factory_preview())
+                      factory_preview=self.factory_preview(), trial=self.is_trial())
         if self.recovery_package:
             result['recovery_package_version'] = self.recovery_package.manifest.get('release')
         return result
+
+    def is_trial(self):
+        return self.record['format'] == TRIAL_FORMAT
     def factory_qualified(self):
         return (self.record['target'] in FIRST_INSTALL_QUALIFIED or
                 (self.record['target'], self.record['serial']) in FACTORY_BENCH_UNITS)
@@ -270,7 +280,7 @@ class IntegratedUpdate:
             return 'recovery_required'
         restoration = self.record.get('factory_restoration', {})
         if restoration.get('state') == 'complete':
-            return 'apextx_restored' if restoration.get('destination') == 'apextx' else 'factory_restored'
+            return 'apextx_restored' if restoration.get('destination') in ('apextx', TRIAL_DESTINATION) else 'factory_restored'
         if any(self.record.get(key,{}).get('state') in ('running','recovery_required') for key in ('nor_restoration','internal_restoration')):
             return 'recovery_required'
         if any(step['state']=='recovery_required' for step in self.record['steps'].values()): return 'recovery_required'
@@ -335,6 +345,8 @@ class IntegratedUpdate:
             raise UpdateError('Finish, cancel or recover the existing RF operation before changing the plan.')
         if self.factory_restore_pending():
             raise UpdateError('Finish restoring the factory backup before changing the plan.')
+        if self.is_trial() and any(value for name, value in selected.items() if name != 'application'):
+            raise UpdateError('The trial updates the ApexTX application only.')
         if self.record.get('first_installation') and (selected['module'] or selected['receiver']):
             raise UpdateError('A factory installation preserves the RF module and receiver firmware.')
         if selected['audio'] and not (self.root/'audio.zip').is_file(): raise UpdateError('Select and verify one audio pack first.')
@@ -354,6 +366,8 @@ class IntegratedUpdate:
     def require_replaceable_backup(self):
         if self.factory_restore_pending():
             raise UpdateError('Finish restoring the original factory backup before replacing it.')
+        if self.is_trial() and self.record.get('backup'):
+            raise UpdateError('Keep the original ApexTX trial checkpoint.')
         if self.record.get('first_installation') and self.record['steps']['application']['state'] in (
                 'running', 'recovery_required', 'verifying', 'complete'):
             raise UpdateError('Keep the original factory backup for this installation.')
@@ -364,9 +378,16 @@ class IntegratedUpdate:
         metadata=verify_backup(path, expected_sha256=backup_sha256)
         if (metadata['identity']['serial'],metadata['target'])!=(self.record['serial'],VARIANTS[self.record['target']]):
             raise UpdateError('The complete backup belongs to another transmitter.')
-        first=False
-        try: update_package((Path(path)/'internal.bin').read_bytes())
-        except ValueError: first=True
+        installed = None
+        try: installed = update_package((Path(path) / 'internal.bin').read_bytes())
+        except ValueError: pass
+        first = installed is None
+        if self.is_trial():
+            if first or not captured:
+                raise UpdateError('Capture a complete checkpoint from the radio while it is running ApexTX.')
+            if package_target(installed) != self.package.target:
+                raise UpdateError('The installed ApexTX image identifies a different transmitter model.')
+            self.require_restore_agent(metadata, self.package)
         self.record.update(backup=str(Path(path).resolve()),backup_sha256=backup_sha256,
                            first_installation=first, factory_backup_captured=captured and first, approved=False)
         if first:
@@ -382,6 +403,8 @@ class IntegratedUpdate:
                     expected_target=VARIANTS[self.record['target']], installed_flash=installed_flash)
         self.attach_backup(output, captured=True)
     def add_audio(self,path):
+        if self.is_trial():
+            raise UpdateError('The trial updates the ApexTX application only.')
         from nb4_audio_install import safe_extract,read_and_verify_pack,MAX_ARCHIVE_BYTES
         import tempfile
         for operation in (self.root/'audio-backups').glob('*/install.json'):
@@ -416,10 +439,12 @@ class IntegratedUpdate:
         return validate_storage_session(path,self.record['serial'],self.package.hardware,self.record.get('storage_nonce'))
     def dependencies(self,key):
         self.require_approval()
+        if self.is_trial() and key != 'application':
+            raise UpdateError('The trial updates the ApexTX application only.')
         if self.factory_restore_pending():
-            raise UpdateError('Finish restoring the factory backup before installing components.')
+            raise UpdateError('Finish restoring the backup before installing components.')
         if self.record.get('factory_restoration', {}).get('state') == 'complete':
-            raise UpdateError('Start a new component plan after restoring FlySky.')
+            raise UpdateError('Prepare a new installation after restoring the backup.')
         if not self.record['selected'][key]: raise UpdateError('This component is not selected.')
         for parent in ('application','module'):
             if parent==key: break
@@ -431,6 +456,8 @@ class IntegratedUpdate:
         normal=False
         try: update_package((Path(self.record['backup'])/'internal.bin').read_bytes()); normal=True
         except ValueError: pass
+        if self.is_trial() and not normal:
+            raise UpdateError('The trial requires a verified backup of the installed ApexTX system.')
         if not normal:
             self.require_factory_backup(metadata)
             if not self.record.get('factory_backup_captured'):
@@ -450,6 +477,8 @@ class IntegratedUpdate:
         self.record['steps']['application']=dict(state='running'); self.save()
         try:
             if device['state']=='recovery':
+                if self.is_trial():
+                    nb4_rom_flash.verify_rom_identity(self.record['serial'], metadata['identity']['uid'])
                 nb4_rom_flash.run_install(self.package.image,progress,self.record['serial'])
                 self.record['bootloader']=dict(state='current',current=image_bootloader_generation(self.package.image),proposed=image_bootloader_generation(self.package.image),verification='complete_readback')
             else: run_update(self.package.image,progress,serial=self.record['serial'])
@@ -463,16 +492,18 @@ class IntegratedUpdate:
             raise UpdateError('Attach and review the complete factory backup before starting.')
         if not (self.factory_qualified() or self.factory_preview()):
             raise UpdateError('Factory installation and restoration are awaiting physical validation for this transmitter model.')
-        agent = 'recovery/nb4-nor-restore-agent.bin'
-        package = recovery_package or self.package
-        require_compatible_agent((package.root / agent).read_bytes(),
-                                 package.manifest['files'][agent]['sha256'],
-                                 metadata['identity']['jedec'])
+        self.require_restore_agent(metadata, recovery_package or self.package)
         try:
             update_package((Path(self.record['backup']) / 'internal.bin').read_bytes())
         except ValueError:
             return
         raise UpdateError('The backup contains ApexTX firmware. Attach the original FlySky backup.')
+
+    @staticmethod
+    def require_restore_agent(metadata, package):
+        agent = 'recovery/nb4-nor-restore-agent.bin'
+        require_compatible_agent((package.root / agent).read_bytes(),
+                                 package.manifest['files'][agent]['sha256'], metadata['identity']['jedec'])
 
     def set_recovery_package(self, package):
         if not self.factory_restore_pending():
@@ -484,7 +515,10 @@ class IntegratedUpdate:
         backup = verify_backup(self.record['backup'], expected_sha256=self.record['backup_sha256'])
         if backup['identity']['serial'] != self.record['serial'] or backup['target'] != VARIANTS[package.target]:
             raise UpdateError('The recovery backup belongs to another transmitter.')
-        self.require_factory_backup(backup, recovery_package=package)
+        if self.is_trial():
+            self.require_restore_agent(backup, package)
+        else:
+            self.require_factory_backup(backup, recovery_package=package)
         name = 'recovery-assets-' + uuid.uuid4().hex
         replacement = package.copy(self.root / name)
         updated = dict(self.record, recovery_assets=name, approved=False)
@@ -509,7 +543,10 @@ class IntegratedUpdate:
     def restore_factory(self, progress, *, destination='flysky', recovery_package=None):
         """Preserve the outgoing system before restoring the selected system."""
         from nb4_nor_restore import run, SourceChanged
-        if destination not in ('flysky', 'apextx'):
+        if self.is_trial():
+            if destination != TRIAL_DESTINATION:
+                raise UpdateError('Choose Restore the previous ApexTX checkpoint.')
+        elif destination not in ('flysky', 'apextx'):
             raise UpdateError('Choose FlySky or ApexTX to restore.')
         if recovery_package is not None:
             if not self.factory_restore_pending():
@@ -518,7 +555,10 @@ class IntegratedUpdate:
                 raise UpdateError('The replacement package is for another transmitter model.')
         package = recovery_package or self.recovery_package or self.package
         factory = self.require_approval()
-        self.require_factory_backup(factory, recovery_package=package)
+        if self.is_trial():
+            self.require_restore_agent(factory, package)
+        else:
+            self.require_factory_backup(factory, recovery_package=package)
         self.device('rom')
         serial = self.record['serial']
         nb4_rom_flash.verify_rom_identity(serial, factory['identity']['uid'])
@@ -533,20 +573,21 @@ class IntegratedUpdate:
             if previous.get('backup_sha256') != target_snapshot['sha256']:
                 raise UpdateError('Resume with the original restoration backup.')
         else:
-            target_snapshot = snapshots.get(destination, original if destination == 'flysky' else None)
+            target_snapshot = snapshots.get(destination, original if destination in ('flysky', TRIAL_DESTINATION) else None)
             if not target_snapshot:
                 raise UpdateError('There is no saved ApexTX state for this transmitter.')
 
         backup = target_snapshot['path']
         original_digest = target_snapshot['sha256']
-        self.verify_system_snapshot(target_snapshot, factory, destination)
+        system = 'apextx' if self.is_trial() else destination
+        self.verify_system_snapshot(target_snapshot, factory, system)
         if not self.factory_restore_pending():
             self.save_outgoing_system(destination, target_snapshot, factory, progress, package=package)
             return
 
         source = None
         if previous.get('source_snapshot'):
-            outgoing = 'flysky' if destination == 'apextx' else 'apextx'
+            outgoing = None if self.is_trial() else ('flysky' if destination == 'apextx' else 'apextx')
             source = self.verify_system_snapshot(previous['source_snapshot'], factory, outgoing)
         if previous.get('state') == 'reconnect_rom':
             try:
@@ -567,7 +608,7 @@ class IntegratedUpdate:
                     package.manifest['files']['recovery/nb4-backup-agent.bin']['sha256'],
                     backup, serial, lambda message, percent: progress(message, 50 + percent // 2),
                     backup_sha256=original_digest)
-                self.verify_system_snapshot(target_snapshot, factory, destination)
+                self.verify_system_snapshot(target_snapshot, factory, system)
             except Exception:
                 self.record['factory_restoration'].update(state='recovery_required', interrupted_phase='restoring_internal')
                 self.record['approved'] = False
@@ -594,7 +635,7 @@ class IntegratedUpdate:
                          backup_sha256=original_digest, expected_source=preimage)
             if not result.get('readback_verified') or result['backup_sha256'] != original_digest:
                 raise UpdateError('External storage verification did not match the reviewed backup.')
-            self.verify_system_snapshot(target_snapshot, factory, destination)
+            self.verify_system_snapshot(target_snapshot, factory, system)
         except SourceChanged:
             self.record['factory_restoration'].update(state='source_changed')
             self.record['approved'] = False
@@ -616,8 +657,8 @@ class IntegratedUpdate:
         full_backup(package.root / name, package.manifest['files'][name]['sha256'],
                     output, serial, progress, expected_target=factory['target'])
         snapshot = dict(path=str(output.resolve()), sha256=file_hash(output / 'backup.json'))
-        outgoing = 'flysky' if destination == 'apextx' else 'apextx'
-        self.verify_system_snapshot(snapshot, factory, outgoing)
+        outgoing = 'trial' if self.is_trial() else ('flysky' if destination == 'apextx' else 'apextx')
+        self.verify_system_snapshot(snapshot, factory, None if self.is_trial() else outgoing)
         self.record.setdefault('system_backups', {})[outgoing] = snapshot
         self.record['factory_restoration'] = dict(state='reconnect_for_nor', destination=destination,
                                                    target_snapshot=target_snapshot,
@@ -638,7 +679,7 @@ class IntegratedUpdate:
             actual = 'flysky'
         else:
             actual = 'apextx'
-        if actual != system:
+        if system is not None and actual != system:
             raise UpdateError('The saved firmware does not match the system expected for this step.')
         return metadata
 
@@ -731,6 +772,8 @@ class IntegratedUpdate:
             step.update(state='failed',reason='Resume the original audio package or restore its computer backup.'); self.save(); raise
         step.update(state='complete',backup=str(result.backup),preserved=result.preserved); self.save()
     def restore_nor(self,progress):
+        if self.is_trial():
+            raise UpdateError('Use the complete trial checkpoint recovery.')
         from nb4_nor_restore import run
         if self.record.get('first_installation'):
             raise UpdateError('Use Restore FlySky for the complete factory restore.')
@@ -764,6 +807,8 @@ class IntegratedUpdate:
         self.record['steps']['audio']=dict(state='deferred',restoration=result)
         self.record['selected']['audio']=False; self.record['approved']=False; self.save()
     def restore_application(self,progress):
+        if self.is_trial():
+            raise UpdateError('Use the complete trial checkpoint recovery.')
         if self.record.get('first_installation'):
             raise UpdateError('Use Restore FlySky for the complete factory restore.')
         self.require_approval(); self.device('rom')

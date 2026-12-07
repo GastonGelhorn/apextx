@@ -178,6 +178,13 @@ void Widget::openMenu()
     return;
   }
 
+#if defined(RADIO_NB4_FAMILY)
+  if (!fsAllowed && hasOptions()) {
+    new WidgetSettings(this);
+    return;
+  }
+#endif
+
   if (hasOptions() || fsAllowed) {
     Menu* menu = new Menu();
     menu->setTitle(getFactory()->getDisplayName());
@@ -260,10 +267,15 @@ void Widget::setFullscreen(bool enable)
 bool Widget::onLongPress()
 {
   if (!fullscreen) {
+    if (auto* input = lv_indev_get_act()) lv_indev_wait_release(input);
     openMenu();
     return false;
   }
+#if defined(RADIO_NB4_FAMILY)
+  return false;
+#else
   return true;
+#endif
 }
 
 const WidgetOption* Widget::getOptionDefinitions() const

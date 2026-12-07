@@ -165,15 +165,19 @@ class UpdatePage : public MenuPage {
 class QuickAccessSetup : public MenuPage {
  public:
   QuickAccessSetup() : MenuPage(STR_NB4_CONFIGURE_QUICK_ACCESS) {
-    setScopeText(STR_NB4_UX_SCOPE_RADIO);
     nb4QuickAccessNormalize(); build();
   }
   void checkEvents() override {
     MenuPage::checkEvents();
     if (refresh && !deleted()) { refresh = false; build(); }
   }
+  void setScopeText(const std::string&) override {
+    MenuPage::setScopeText(forCar ? nb4RouteScope(*nb4RouteByPath("settings/car/general"))
+                                  : STR_NB4_UX_SCOPE_RADIO);
+  }
  private:
   bool refresh = false;
+  bool forCar = true;
   void choose(unsigned slot) {
     auto menu = new Menu();
     menu->setTitle(STR_NB4_UX_REPLACE);
@@ -185,7 +189,7 @@ class QuickAccessSetup : public MenuPage {
       const auto id = nb4RouteId(route->path);
       bool used = false;
       for (unsigned j = 0; j < NB4_QUICK_ACCESS_COUNT; ++j)
-        if (j != slot && g_eeGeneral.nb4QuickAccess[j] == id) used = true;
+        if (j != slot && nb4QuickAccessId(j, forCar) == id) used = true;
       if (used) continue;
       std::string title;
       unsigned sectionCount;
@@ -200,39 +204,52 @@ class QuickAccessSetup : public MenuPage {
       }
       title += route->label();
       menu->addLineBuffered(title, [this, slot, id] {
-        nb4QuickAccessSet(slot, id); refresh = true;
+        nb4QuickAccessSet(slot, id, forCar); refresh = true;
       });
     }
   }
   void edit(unsigned slot) {
     auto menu = new Menu();
-    const auto route = nb4RouteById(g_eeGeneral.nb4QuickAccess[slot]);
+    const auto route = nb4RouteById(nb4QuickAccessId(slot, forCar));
     menu->setTitle(route ? nb4QuickAccessLabel(*route).c_str() : STR_NB4_UX_EMPTY_SLOT);
     menu->addLine(STR_NB4_UX_REPLACE, [this, slot] { choose(slot); });
+    if (forCar && !nb4QuickAccessInherited(slot)) {
+      menu->addLine(STR_NB4_FAVORITES_INHERITED, [this, slot] {
+        nb4QuickAccessInherit(slot); refresh = true;
+      });
+    }
     if (!route) return;
     if (slot) menu->addLine(STR_NB4_UX_MOVE_UP, [this, slot] {
-      nb4QuickAccessMove(slot, -1); refresh = true;
+      nb4QuickAccessMove(slot, -1, forCar); refresh = true;
     });
     if (slot + 1 < NB4_QUICK_ACCESS_COUNT)
       menu->addLine(STR_NB4_UX_MOVE_DOWN, [this, slot] {
-        nb4QuickAccessMove(slot, 1); refresh = true;
+        nb4QuickAccessMove(slot, 1, forCar); refresh = true;
       });
     menu->addLine(STR_NB4_UX_REMOVE, [this, slot] {
-      nb4QuickAccessSet(slot, 0); refresh = true;
+      nb4QuickAccessSet(slot, 0, forCar); refresh = true;
     });
   }
   void build() {
     form->clear();
-    note(STR_NB4_UX_HELP_QUICK);
+    setScopeText({});
+    button(forCar ? STR_NB4_FAVORITES_EDIT_RADIO : STR_NB4_FAVORITES_EDIT_CAR,
+           [this] { forCar = !forCar; refresh = true; });
     for (unsigned i = 0; i < NB4_QUICK_ACCESS_COUNT; ++i) {
-      const auto route = nb4RouteById(g_eeGeneral.nb4QuickAccess[i]);
+      const auto route = nb4RouteById(nb4QuickAccessId(i, forCar));
       std::string label = std::to_string(i + 1) + ". " +
         (route ? nb4QuickAccessLabel(*route) : STR_NB4_UX_EMPTY_SLOT);
+      if (forCar) label += std::string(" - ") + (nb4QuickAccessInherited(i)
+          ? STR_NB4_FAVORITES_INHERITED : STR_NB4_FAVORITES_OVERRIDE);
       button(label.c_str(), [this, i] { edit(i); });
     }
-    button(STR_NB4_UX_RESTORE_QUICK, [this] {
-      new ConfirmDialog(STR_NB4_UX_RESTORE_QUICK, STR_NB4_UX_HELP_QUICK,
-        [this] { nb4QuickAccessReset(); refresh = true; });
+    const auto restore = forCar ? STR_NB4_FAVORITES_RESTORE_RADIO : STR_NB4_UX_RESTORE_QUICK;
+    button(restore, [this, restore] {
+      new ConfirmDialog(restore, restore, [this] {
+        if (forCar) nb4QuickAccessResetCar();
+        else nb4QuickAccessReset();
+        refresh = true;
+      });
     });
   }
 };

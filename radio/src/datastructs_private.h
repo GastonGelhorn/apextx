@@ -959,6 +959,8 @@ PACK(struct ModelData {
   // Optional YAML extension: absent fields keep the native physical controls.
   uint8_t nb4Bindings[12];
   uint8_t nb4ScreenVersion;
+  // Zero inherits the radio slot; UINT32_MAX leaves this slot empty.
+  uint32_t nb4FavoriteOverrides[8];
 #if defined(RADIO_NB4)
   // Versioned receiver identity and PWM options, persisted independently per car.
   uint8_t nb4RfSettings[196];

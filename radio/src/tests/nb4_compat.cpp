@@ -593,6 +593,37 @@ TEST(Nb4Compatibility, QuickAccessPersistsStableIdsOrderEmptySlotsAndLegacyPrefe
   EXPECT_EQ(g_eeGeneral.nb4Cards[0], 17);
 }
 
+TEST(Nb4Compatibility, FavoriteOverridesStayWithTheirModel)
+{
+  nb4FlushSettings();
+  ScopedFatfsRoot fatfs("nb4-favorites-roundtrip");
+  std::filesystem::create_directories(fatfs.root / "MODELS");
+  SYSTEM_RESET();
+  nb4QuickAccessReset();
+  const auto radioFirst = nb4QuickAccessId(0, false);
+  const auto radioSecond = nb4QuickAccessId(1, false);
+  ASSERT_TRUE(radioFirst && radioSecond);
+
+  ASSERT_TRUE(nb4QuickAccessSet(0, 0, true));
+  EXPECT_FALSE(nb4QuickAccessInherited(0));
+  ASSERT_TRUE(nb4QuickAccessSet(1, radioFirst, true));
+  ASSERT_EQ(writeModelYaml("first.yml"), nullptr);
+
+  MODEL_RESET();
+  ASSERT_EQ(writeModelYaml("second.yml"), nullptr);
+  ASSERT_EQ(readModelYaml("first.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_FALSE(nb4QuickAccessInherited(0));
+  EXPECT_EQ(nb4QuickAccessId(0, true), 0u);
+  EXPECT_EQ(nb4QuickAccessId(1, true), radioFirst);
+
+  MODEL_RESET();
+  ASSERT_EQ(readModelYaml("second.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_TRUE(nb4QuickAccessInherited(0));
+  EXPECT_TRUE(nb4QuickAccessInherited(1));
+  EXPECT_EQ(nb4QuickAccessId(0, true), radioFirst);
+  EXPECT_EQ(nb4QuickAccessId(1, true), radioSecond);
+}
+
 TEST(Nb4CarState, SeparatesDrivingCommandFromReversedServoOutput)
 {
   SYSTEM_RESET();
