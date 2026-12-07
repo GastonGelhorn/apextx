@@ -19,7 +19,8 @@ from nb4_rf_transfer import RfTransfer, TransferClient, plan as rf_plan, save_js
 from nb4_rf_catalog import verify_bundle, MAX_BUNDLE, IMAGES, image_name
 from nb4_update_image import update_package, package_target, VARIANTS, HEADER, BOOT_SIZE, validate_full_image_auth
 from nb4_usb_update import probe, run_update, UpdateError
-from nb4_backup_agent import full_backup, verify as verify_backup, validate_agent, verify_restored_unit
+from nb4_backup_agent import (capture_trial_preimage, full_backup, verify as verify_backup,
+                              validate_agent, verify_restored_unit)
 from nb4_nor_restore import require_compatible_agent
 from nb4_storage_backup import validate_storage_session, file_hash
 from nb4_releases import bootloader_required, image_bootloader_generation
@@ -588,7 +589,8 @@ class IntegratedUpdate:
         source = None
         if previous.get('source_snapshot'):
             outgoing = None if self.is_trial() else ('flysky' if destination == 'apextx' else 'apextx')
-            source = self.verify_system_snapshot(previous['source_snapshot'], factory, outgoing)
+            source = self.verify_system_snapshot(previous['source_snapshot'], factory, outgoing,
+                                                 preimage=self.is_trial())
         if previous.get('state') == 'reconnect_rom':
             try:
                 self.verify_factory_restore_receipt(previous)
@@ -654,11 +656,15 @@ class IntegratedUpdate:
         serial = self.record['serial']
         name = 'recovery/nb4-backup-agent.bin'
         output = self.root / ('before-system-switch-' + uuid.uuid4().hex)
-        full_backup(package.root / name, package.manifest['files'][name]['sha256'],
-                    output, serial, progress, expected_target=factory['target'])
+        if self.is_trial():
+            capture_trial_preimage(package.root / name, package.manifest['files'][name]['sha256'], output,
+                                   self.record['backup'], self.record['backup_sha256'], serial, progress)
+        else:
+            full_backup(package.root / name, package.manifest['files'][name]['sha256'],
+                        output, serial, progress, expected_target=factory['target'])
         snapshot = dict(path=str(output.resolve()), sha256=file_hash(output / 'backup.json'))
         outgoing = 'trial' if self.is_trial() else ('flysky' if destination == 'apextx' else 'apextx')
-        self.verify_system_snapshot(snapshot, factory, None if self.is_trial() else outgoing)
+        self.verify_system_snapshot(snapshot, factory, None if self.is_trial() else outgoing, preimage=self.is_trial())
         self.record.setdefault('system_backups', {})[outgoing] = snapshot
         self.record['factory_restoration'] = dict(state='reconnect_for_nor', destination=destination,
                                                    target_snapshot=target_snapshot,
@@ -667,7 +673,9 @@ class IntegratedUpdate:
         self.save()
         progress('Current firmware and settings backed up. Reconnect in ROM DFU without starting normally, then continue.', 100)
 
-    def verify_system_snapshot(self, snapshot, factory, system):
+    def verify_system_snapshot(self, snapshot, factory, system, *, preimage=False):
+        if preimage:
+            return verify_backup(snapshot['path'], expected_sha256=snapshot['sha256'], recovery_reference=factory)
         metadata = verify_backup(snapshot['path'], expected_sha256=snapshot['sha256'])
         fields = ('serial', 'uid', 'mcu', 'jedec', 'internal_bytes', 'nor_bytes')
         if metadata['target'] != factory['target'] or any(

@@ -779,9 +779,6 @@ TEST(Curves, UsedOutOfRange)
   EXPECT_FALSE(isCurveUsed(42));
   EXPECT_FALSE(isCurveUsed(99));
 }
-
-
-
 TEST_F(MixerTest, LimitsFromGVar)
 {
   g_model.mixData[0].destCh = 0;

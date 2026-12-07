@@ -188,6 +188,21 @@ class BackupAgentTests(unittest.TestCase):
             (root / 'nor.bin').write_bytes(b'wrong')
             with self.assertRaises(agent.RomFlashError): agent.verify(root)
 
+    def test_trial_preimage_checks_the_full_uid_even_without_a_bootable_application(self):
+        serial = '000000031234'
+        with tempfile.TemporaryDirectory() as directory:
+            peer = SyntheticAgent()
+            root = Path(directory)
+            checkpoint = agent.capture(peer, peer.internal, serial, root / 'checkpoint')
+            peer.internal = bytes(2097152)
+            another_uid = dict(checkpoint, identity=dict(checkpoint['identity'], uid=[2, 0x12340000, 1]))
+            with self.assertRaisesRegex(agent.RomFlashError, 'another radio'):
+                agent.capture(peer, peer.internal, serial, root / 'preimage', recovery_reference=another_uid)
+            state = agent.capture(peer, peer.internal, serial, root / 'preimage', recovery_reference=checkpoint)
+            self.assertEqual(agent.verify(root / 'preimage', recovery_reference=checkpoint), state)
+            with self.assertRaisesRegex(agent.RomFlashError, 'complete internal-flash and NOR backup'):
+                agent.verify(root / 'preimage')
+
     def test_corrupt_second_pass_or_other_unit_cannot_create_verified_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
             peer = SyntheticAgent(corrupt=True); root = Path(directory) / 'private'
