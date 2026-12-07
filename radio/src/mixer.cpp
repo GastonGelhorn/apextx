@@ -73,7 +73,7 @@ int32_t getSourceNumFieldValue(int16_t val, int16_t min, int16_t max)
   SourceNumVal v; v.rawValue = val;
   if (v.isSource) {
     result = getValue(v.value);
-    if (abs(v.value) >= MIXSRC_FIRST_GVAR && v.value <= MIXSRC_LAST_GVAR) {
+    if (abs(v.value) >= MIXSRC_FIRST_GVAR && abs(v.value) <= MIXSRC_LAST_GVAR) {
       // Mimic behviour of GET_GVAR_PREC1
       if (g_model.gvars[abs(v.value) - MIXSRC_FIRST_GVAR].prec == 0)
         result = result * 10;
@@ -85,6 +85,45 @@ int32_t getSourceNumFieldValue(int16_t val, int16_t min, int16_t max)
   }
   return limit<int>(min * 10, result, max * 10);
 }
+
+#if defined(RADIO_NB4_FAMILY)
+bool nb4OutputSourceSupported(int16_t source)
+{
+  int id = abs(source);
+  return (id >= MIXSRC_FIRST_STICK && id <= MIXSRC_LAST_POT) ||
+         (id >= MIXSRC_FIRST_TRIM && id <= MIXSRC_LAST_TRIM) ||
+         (id >= MIXSRC_FIRST_SWITCH && id - MIXSRC_FIRST_SWITCH < switchGetMaxAllSwitches()) ||
+         (id >= MIXSRC_FIRST_GVAR && id <= MIXSRC_LAST_GVAR);
+}
+
+static int16_t outputSourceValue(int16_t source, int16_t min, int16_t max,
+                                 int16_t fixed)
+{
+  if (!source || !nb4OutputSourceSupported(source)) return fixed;
+  SourceNumVal value = {source, true};
+  return getSourceNumFieldValue(value.rawValue, min, max);
+}
+
+Nb4OutputLimits nb4ResolveOutputLimits(uint8_t channel)
+{
+  const auto& sources = g_model.nb4OutputSources[channel];
+  const auto* limits = limitAddress(channel);
+  const int16_t fixedMinimum = LIMIT_MIN(limits);
+  const int16_t fixedMaximum = LIMIT_MAX(limits);
+  const int range = g_model.extendedLimits ? LIMIT_EXT_PERCENT : LIMIT_STD_PERCENT;
+  Nb4OutputLimits result = {
+    outputSourceValue(sources.minimum, -range, 0, fixedMinimum),
+    outputSourceValue(sources.maximum, 0, range, fixedMaximum),
+    outputSourceValue(sources.subtrim, -LIMIT_STD_PERCENT, LIMIT_STD_PERCENT,
+                      LIMIT_OFS(limits)),
+  };
+  if (result.minimum > result.maximum) {
+    result.minimum = fixedMinimum;
+    result.maximum = fixedMaximum;
+  }
+  return result;
+}
+#endif
 
 // #define EXTENDED_EXPO
 // increases range of expo curve but costs about 82 bytes flash
@@ -294,9 +333,16 @@ int16_t applyLimits(uint8_t channel, int32_t value)
       value = 256 * applyCustomCurve(-value/256, -lim->curve-1);
   }
 
+#if defined(RADIO_NB4_FAMILY)
+  auto ranges = nb4ResolveOutputLimits(channel);
+  int16_t ofs = calc1000toRESX(ranges.subtrim);
+  int16_t lim_p = calc1000toRESX(ranges.maximum);
+  int16_t lim_n = calc1000toRESX(ranges.minimum);
+#else
   int16_t ofs   = LIMIT_OFS_RESX(lim);
   int16_t lim_p = LIMIT_MAX_RESX(lim);
   int16_t lim_n = LIMIT_MIN_RESX(lim);
+#endif
 
   if (ofs > lim_p) ofs = lim_p;
   if (ofs < lim_n) ofs = lim_n;
@@ -1369,8 +1415,14 @@ void doMixerPeriodicUpdates()
       val = channelOutputs[ch];
 
       LimitData * lim = limitAddress(ch);
+#if defined(RADIO_NB4_FAMILY)
+      const auto ranges = nb4ResolveOutputLimits(ch);
+      int16_t gModelMax = calc1000toRESX(ranges.maximum);
+      int16_t gModelMin = calc1000toRESX(ranges.minimum);
+#else
       int16_t gModelMax = LIMIT_MAX_RESX(lim);
       int16_t gModelMin = LIMIT_MIN_RESX(lim);
+#endif
 
       if (lim->revert)
         val = -val + gModelMax;
@@ -1379,7 +1431,13 @@ void doMixerPeriodicUpdates()
 
 #if defined(PPM_LIMITS_SYMETRICAL)
       if (lim->symetrical) {
-        val -= calc1000toRESX(lim->offset);
+        val -= calc1000toRESX(
+#if defined(RADIO_NB4_FAMILY)
+            ranges.subtrim
+#else
+            lim->offset
+#endif
+        );
       }
 #endif
 

@@ -733,6 +733,7 @@ enum ModelUsbMode {
   USBMODE_SERIAL
 };
 
+#define MAX_USER_DATA 50
 #define SELECTED_THEME_NAME_LEN 26
 
 // PPM Units

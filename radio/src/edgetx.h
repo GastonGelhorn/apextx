@@ -397,6 +397,15 @@ extern bool validateSFGV(CustomFunctionData* cfn);
 
 void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx=0, int16_t ovwrValue=0);
 int16_t applyLimits(uint8_t channel, int32_t value);
+#if defined(RADIO_NB4_FAMILY)
+struct Nb4OutputLimits {
+  int16_t minimum;
+  int16_t maximum;
+  int16_t subtrim;
+};
+bool nb4OutputSourceSupported(int16_t source);
+Nb4OutputLimits nb4ResolveOutputLimits(uint8_t channel);
+#endif
 
 int32_t getSourceNumFieldValue(int16_t val, int16_t min, int16_t max);
 

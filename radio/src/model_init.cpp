@@ -156,6 +156,9 @@ void applyDefaultTemplate()
   LayoutFactory::deleteCustomScreens();
   LayoutFactory::deleteTopBarWidgets();
 #endif
+#if defined(RADIO_NB4_FAMILY)
+  g_model.clearUserData();
+#endif
 
   // enable switch warnings
   bool sw1found = false;

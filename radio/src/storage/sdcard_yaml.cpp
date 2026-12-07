@@ -578,6 +578,9 @@ const char * readModelYaml(const char * filename, uint8_t * buffer, uint32_t siz
 #if defined(COLORLCD)
       g_model.resetScreenData();
 #endif
+#if defined(RADIO_NB4_FAMILY)
+      g_model.clearUserData();
+#endif
       auto md = reinterpret_cast<ModelData*>(buffer);
 #if defined(FLIGHT_MODES) && defined(GVARS)
       // reset GVars to default values
