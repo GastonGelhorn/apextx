@@ -99,7 +99,7 @@ class FlasherSession:
         self.next_check = 0
         self.cache_key = None
         self.status = dict(running=False, progress=0, message='', error=False,
-                           operation=None, serial=None, target=None)
+                           operation=None, serial=None, target=None, rf_assets_skipped_for_space=False)
 
     def snapshot(self):
         with self.lock:
@@ -161,7 +161,7 @@ class FlasherSession:
                         (device['serial'] != self.status['serial'] or
                          device.get('target') not in (None, self.status['target']))):
                     self.status.update(operation=None, progress=0, message='',
-                                       error=False, serial=None, target=None)
+                                       error=False, serial=None, target=None, rf_assets_skipped_for_space=False)
                 self.device = device
                 if (self.inventory and (device.get('state') != 'normal' or
                         device.get('maintenance') is not True or
@@ -317,7 +317,7 @@ class FlasherSession:
                 raise UpdateError('Finish restoring the factory backup before starting another radio operation.')
             self.status.update(running=True, error=False, progress=0, message='',
                                operation=operation, serial=self.device.get('serial'),
-                               target=self.device.get('target'))
+                               target=self.device.get('target'), rf_assets_skipped_for_space=False)
 
     def finish(self, error=None):
         with self.lock:
@@ -1008,8 +1008,11 @@ class FlasherSession:
                     hardware = TARGETS[device['target']]
                     with connection(device['serial'], hardware, verified=True) as port:
                         client = AssetClient(port)
-                        publish_assets(client, hardware, images,
-                                       progress=lambda message, percent: self.progress(message, 8 + percent * 4 // 100))
+                        assets = publish_assets(client, hardware, images,
+                            progress=lambda message, percent: self.progress(message, 8 + percent * 4 // 100))
+                        with self.lock:
+                            self.status['rf_assets_skipped_for_space'] = any(
+                                asset['state'] == 'skipped_for_space' for asset in assets)
                         self.progress('Restarting the radio into ApexTX Update...', 12)
                         reboot_into_update(client)
                     current = self.wait_for_update_mode(device, clock=clock, sleep=sleep)

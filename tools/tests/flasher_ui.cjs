@@ -206,6 +206,7 @@ for(const language of ['en','es','de']) {
  assert.equal(run("componentError('The installed image does not identify supported hardware. No RAM agent was loaded.')===T[lang].wizardErrorUnknownFirmware"),true);
  assert.equal(run("componentError('USB communication with the NOR restore agent was interrupted.')===T[lang].wizardRestoreUsbInterrupted"),true);
  assert.equal(run("operationMessage({message:'Waiting for the radio to finish writing flash...',progress:65})===T[lang].flashBusy"),true);
+ assert.equal(run("operationMessage({operation:'upgrade',message:'Installed firmware verified.',progress:100,rf_assets_skipped_for_space:true})===T[lang].installedVerified+' '+T[lang].rfAssetsSkippedForSpace"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Installation complete and verified. The radio is starting automatically.',progress:100})===T[lang].rautoDone"),true);
  assert.equal(run("operationMessage({operation:'recover',message:'Erasing flash 25%',progress:30})===T[lang].rerase"),true);
  assert.equal(run("T[lang].rduration.includes('5') && T[lang].rduration.includes('10')"),true);

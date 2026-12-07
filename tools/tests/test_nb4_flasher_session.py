@@ -302,6 +302,31 @@ class Session(unittest.TestCase):
         self.assertTrue(s.snapshot()['error']); self.assertIn('asset_verification_failed',s.snapshot()['message'])
         self.assertFalse(peer.reboot_requested); self.assertEqual(updates,[]); self.assertEqual(peer.assets,{})
 
+    def test_one_click_updates_the_application_when_optional_assets_lack_space(self):
+        from nb4_maintenance import ASSET_BEGIN, PREPARE, START
+        from test_nb4_rf_transfer import Radio
+
+        session = self.maintenance_session()
+        updates = []
+        peer = Radio()
+        peer.asset_without_headroom = 1
+        ready = dict(state='ready', serial='A', target=1, model='NB4', bootloader=1, version=None)
+        self.one_click(session, [session.device, session.device, ready], peer, updates)
+
+        status = session.snapshot()
+        self.assertFalse(status['error'], status['message'])
+        self.assertEqual(status['progress'], 100)
+        self.assertTrue(status['rf_assets_skipped_for_space'])
+        self.assertEqual(len(updates), 1)
+        self.assertTrue(updates[0]['rebooted'])
+        self.assertEqual(updates[0]['serial'], 'A')
+        self.assertEqual(updates[0]['assets'], [0])
+        self.assertEqual(peer.commands.count(ASSET_BEGIN), 2)
+        self.assertFalse({PREPARE, START} & set(peer.commands))
+
+        session.begin('upgrade')
+        self.assertFalse(session.snapshot()['rf_assets_skipped_for_space'])
+
     def test_one_click_gives_up_when_the_radio_does_not_return_or_another_one_appears(self):
         s=self.maintenance_session(); updates=[]
         probes=iter([s.device,s.device]+[dict(state='absent')]*60)

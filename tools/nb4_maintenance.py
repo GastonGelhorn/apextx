@@ -25,6 +25,12 @@ class MaintenanceError(RuntimeError):
     pass
 
 
+class MaintenanceRejected(MaintenanceError):
+    def __init__(self, reason):
+        super().__init__(f'The radio rejected the maintenance request: {reason}.')
+        self.reason = reason
+
+
 def encode(command, request, payload=b''):
     if (type(command) is not int or not 0 <= command <= 255 or
             type(request) is not int or not 0 <= request <= 0xffffffff or
@@ -151,7 +157,7 @@ class Client:
                     raise MaintenanceError('Invalid maintenance response.') from error
                 if not isinstance(value, dict) or 'error' in value:
                     reason = value.get('error', 'invalid_response') if isinstance(value, dict) else 'invalid_response'
-                    raise MaintenanceError(f'The radio rejected the maintenance request: {reason}.')
+                    raise MaintenanceRejected(reason)
                 return value
         raise MaintenanceError('No maintenance response. On the radio open System > Update > Connect to ApexTX Flasher, then reconnect USB.')
 

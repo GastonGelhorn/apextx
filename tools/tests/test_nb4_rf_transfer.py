@@ -27,6 +27,7 @@ class Radio:
         self.installed = 0x113  # receiver version reported once an operation completes
         self.assets, self.stage = {}, None  # verified card files; the open stage file
         self.corrupt_asset = False
+        self.asset_without_headroom = None
         self.reboot_requested = False
 
     def write(self, frame):
@@ -39,6 +40,8 @@ class Radio:
             index = payload[0]; size = rf.IMAGES[index]['bytes']
             if index in self.assets:
                 result = dict(asset=index, verified=True, uploaded=size, bytes=size)
+            elif index == self.asset_without_headroom:
+                result = dict(error='storage_headroom_required')
             else:
                 self.stage = (index, bytearray()); result = dict(asset=index, verified=False, uploaded=0, bytes=size)
         elif cmd == wire.ASSET_DATA:

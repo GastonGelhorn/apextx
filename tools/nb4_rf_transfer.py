@@ -8,7 +8,7 @@ import secrets
 import struct
 import time
 
-from nb4_maintenance import (Client, MaintenanceError, CAPABILITIES, INVENTORY,
+from nb4_maintenance import (Client, MaintenanceError, MaintenanceRejected, CAPABILITIES, INVENTORY,
                              PREPARE, UPLOAD, START, STATUS, CANCEL, RECOVER, STORAGE_SESSION,
                              ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE, MAX_PAYLOAD, validate_inventory)
 from nb4_rf_catalog import IMAGES, UPDATE_RULES, image_name
@@ -52,8 +52,9 @@ def publish_assets(client, target, images, *, progress=lambda *_: None):
 
     `images` is the file map of a bundle that verify_bundle() accepted. Each
     image is hashed again here, and the radio hashes it independently before
-    the file becomes visible; a present, verified image is never re-sent. This
-    never writes an RF component: installation stays with the radio.
+    the file becomes visible. A refusal for lack of space before staging
+    ends the upload with a skipped result so the application can still update.
+    The radio handles RF component installation separately.
     """
     capabilities = client.request(CAPABILITIES)
     if capabilities.get('protocol') != 1 or capabilities.get('assets') is not True:
@@ -66,7 +67,16 @@ def publish_assets(client, target, images, *, progress=lambda *_: None):
                 hashlib.sha256(data).hexdigest() != image['sha256']):
             raise MaintenanceError('RF image verification failed before transfer.')
         try:
-            value = validate_asset(client.request(ASSET_BEGIN, bytes([index])), index, len(data))
+            try:
+                reply = client.request(ASSET_BEGIN, bytes([index]))
+            except MaintenanceRejected as error:
+                # The radio refuses this request before opening a stage file.
+                # The application update can proceed without the optional files.
+                if error.reason != 'storage_headroom_required':
+                    raise
+                results.append(dict(image=index, label=image['label'], bytes=len(data), state='skipped_for_space'))
+                break
+            value = validate_asset(reply, index, len(data))
             if value['verified']:
                 results.append(dict(image=index, label=image['label'], bytes=len(data), state='present'))
                 continue

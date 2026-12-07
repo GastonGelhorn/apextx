@@ -707,6 +707,7 @@ en:{
  "wizardAudioPick":"Choose a language…",
  "wizardAudioDownload":"Download and prepare",
  "publishingRf":"Copying receiver updates to the radio…",
+ "rfAssetsSkippedForSpace":"The radio lacked the free space needed to copy the optional receiver update files.",
  "rebooting":"Restarting the radio in update mode…",
  "appPreview":"Include preview versions of the app",
  "appCheck":"Check for updates",
@@ -994,6 +995,7 @@ es:{
  "wizardAudioPick":"Elige un idioma…",
  "wizardAudioDownload":"Descargar y preparar",
  "publishingRf":"Copiando las actualizaciones de receptores a la emisora…",
+ "rfAssetsSkippedForSpace":"La emisora no tenía el espacio libre necesario para copiar los archivos opcionales de actualización de receptores.",
  "rebooting":"Reiniciando la emisora en modo actualización…",
  "appPreview":"Incluir versiones preliminares de la aplicación",
  "appCheck":"Buscar actualizaciones",
@@ -1281,6 +1283,7 @@ de:{
  "wizardAudioPick":"Sprache wählen…",
  "wizardAudioDownload":"Herunterladen und vorbereiten",
  "publishingRf":"Empfänger-Updates werden auf den Sender kopiert…",
+ "rfAssetsSkippedForSpace":"Auf dem Sender war zu wenig Speicherplatz für die optionalen Empfänger-Update-Dateien frei.",
  "rebooting":"Sender startet im Update-Modus neu…",
  "appPreview":"Vorschauversionen der App einschließen",
  "appCheck":"Nach Updates suchen",
@@ -1568,6 +1571,7 @@ cn:{
  "wizardAudioPick":"选择语言…",
  "wizardAudioDownload":"下载并准备",
  "publishingRf":"正在将接收机更新复制到遥控器…",
+ "rfAssetsSkippedForSpace":"遥控器的可用存储空间不足，无法复制可选的接收机更新文件。",
  "rebooting":"遥控器正在重启进入更新模式…",
  "appPreview":"包含应用的预览版",
  "appCheck":"检查更新",
@@ -2072,7 +2076,8 @@ function componentError(text){const d=T[lang],m=text||'';
  return d.wizardErrorGeneric;
 }
 function operationMessage(s){const d=T[lang],m=s.message||'';
- if(m==='Installed firmware verified.')return d.installedVerified;
+ const spaceNote=s.operation==='upgrade'&&s.progress===100&&!s.error&&s.rf_assets_skipped_for_space?' '+d.rfAssetsSkippedForSpace:'';
+ if(m==='Installed firmware verified.')return d.installedVerified+spaceNote;
  if(m==='The installed application does not match the selected firmware.')return d.installedMismatch;
  if(s.application_verification&&!s.running&&!s.error)return d.verifyReconnect;
  if(s.operation==='components'){
@@ -2083,7 +2088,7 @@ function operationMessage(s){const d=T[lang],m=s.message||'';
 
  if(s.error){if(m.startsWith('The USB connection to the radio was lost.'))return m.includes('already written and verified')?d.usbLostVerified:m.includes('was writing flash memory')?d.usbLostInstalling:d.usbLostTransfer;return m;}
  if(s.operation==='inventory'&&!s.error)return s.progress===100?d.componentsDone:d.componentsRead;
- if(s.progress===100)return ['recover','bootloader'].includes(s.operation)?(m.includes('starting automatically')?d.rautoDone:d.rdone):m.includes('still in update mode')?d.restartManually:d.done;
+ if(s.progress===100)return (['recover','bootloader'].includes(s.operation)?(m.includes('starting automatically')?d.rautoDone:d.rdone):m.includes('still in update mode')?d.restartManually:d.done)+spaceNote;
  if(s.operation==='prepare_bootloader')return d.dfuPreparing;
  if(['recover','bootloader'].includes(s.operation)){
   const phases=[['Reading the current firmware',d.rbackup],['Backing up',d.rbackup],['Backup saved',d.rwrite],['Erasing flash',d.rerase],['Writing',d.rwrite],['Reading the image back',d.rverify],['Verifying',d.rverify],['Verified.',d.rfinish]];
