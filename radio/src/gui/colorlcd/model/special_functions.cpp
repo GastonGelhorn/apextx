@@ -325,6 +325,8 @@ void FunctionEditPage::buildHeader(Window *window, const char *title,
   etx_font(headerSF->getLvObj(), FONT_BOLD_INDEX, ETX_STATE_SF_ACTIVE);
 }
 
+static const lv_coord_t row_dsc[] = {LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
+
 void FunctionEditPage::addSourceChoice(FormLine *line, const char *title,
                                        CustomFunctionData *cfn, int16_t vmax)
 {
