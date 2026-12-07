@@ -15,7 +15,7 @@
         "dma_stream": "LL_DMA_STREAM_4",
         "dma_stream_irq": "DMA2_Stream4_IRQn",
         "dma_stream_irq_handler": "DMA2_Stream4_IRQHandler",
-        "sample_time": "LL_ADC_SAMPLINGTIME_28CYCLES"
+        "sample_time": "LL_ADC_SAMPLINGTIME_144CYCLES"
       }
     ],
     "inputs": [
