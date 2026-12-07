@@ -3,6 +3,8 @@
   import { WasmRunner, radioKeyFromWasm } from './lib/wasm-runner';
   import { LcdRenderer } from './lib/lcd-renderer';
   import edgetxLogo from './assets/edgetx-logo.svg';
+  import nobleRadio from '../../tools/nb4-preview-defaults/RADIO/radio.yml?raw';
+  import nobleCar from '../../tools/nb4-preview-defaults/MODELS/model1.yml?raw';
 
   interface InputDef {
     name: string;
@@ -66,6 +68,8 @@
   let radios = $state<RadioEntry[]>([]);
   let selectedRadio = $state('');
   let currentRadio = $state<RadioEntry | null>(null);
+  let isNoble = $derived(['nb4', 'nb4p'].includes(radioKeyFromWasm(selectedRadio)));
+  let bootComplete = $state(false);
 
   /** True when the FS Worker is alive and the sim is not running — uploads are possible. */
   let fsReady = $derived(!running && !loading && runner !== null);
@@ -200,6 +204,10 @@
       }
     }
     return { lh, lv, rv, rh };
+  }
+
+  function getNobleAxis(name: string): number {
+    return currentRadio?.inputs?.findIndex((input) => input.name === name) ?? -1;
   }
 
   function isCustomSwitch(sw: SwitchDef): boolean {
@@ -398,6 +406,7 @@
 
     try {
       loading = true;
+      bootComplete = false;
       traceLog = '';
       const radio = radios.find((r) => r.wasm === selectedRadio);
       currentRadio = radio ?? null;
@@ -418,13 +427,17 @@
         }
       }
 
-      if (['nb4', 'nb4p'].includes(radioKey) && (await runner.fsListFiles('/')).length === 0) {
-        for (const file of ['RADIO/radio.yml', 'MODELS/model1.yml']) {
-          const response = await fetch(`./nb4-defaults/${file}`);
-          if (!response.ok) throw new Error(`Could not load the Noble simulator defaults: ${file}`);
-          await runner.fsWriteFile(`/${file}`, await response.arrayBuffer());
+      if (isNoble) {
+        const carPath = '/MODELS/model1.yml';
+        const files = await runner.fsListFiles('/');
+        const interruptedSeed = files.length === 1 && files[0] === carPath &&
+          (await runner.fsReadTextFile(carPath)) === nobleCar;
+        if (files.length === 0 || interruptedSeed) {
+          const encoder = new TextEncoder();
+          if (!interruptedSeed) await runner.fsWriteFile(carPath, encoder.encode(nobleCar).buffer);
+          await runner.fsWriteFile('/RADIO/radio.yml', encoder.encode(nobleRadio).buffer);
+          fsHasContent = true;
         }
-        fsHasContent = true;
       }
 
       // Always re-read stick mode before starting (user may have changed it in a previous run)
@@ -603,6 +616,7 @@
         const ex = runner.exports;
         if (!ex || !lcdRenderer) continue;
 
+        bootComplete ||= runner.isBootComplete();
         pollCustomSwitches();
 
         const lcdChanged = ex.simuLcdChanged();
@@ -611,6 +625,14 @@
         const data = runner.copyLcd(lcdSize);
         if (!data) continue;
 
+        const width = ex.simuLcdGetWidth();
+        const height = ex.simuLcdGetHeight();
+        if (width !== lcdWidth || height !== lcdHeight) {
+          lcdWidth = width;
+          lcdHeight = height;
+          const scale = Math.max(1, Math.round(window.devicePixelRatio || 1));
+          lcdRenderer.resize(width * scale, height * scale);
+        }
         lcdRenderer.render(data, lcdWidth, lcdHeight, lcdDepth);
         ex.simuLcdFlushed();
         frameCount++;
@@ -716,6 +738,7 @@
   function handleKey(e: KeyboardEvent) {
     const ex = runner?.exports;
     if (!ex || !running) return;
+    if (e.target instanceof Element && e.target.closest('input, select, textarea, button')) return;
 
     if (e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return; // don't hijack browser shortcuts
@@ -1092,7 +1115,11 @@
 <main>
   <div class="header">
     <div class="logo-title">
-      <img src={edgetxLogo} alt="EdgeTX" class="logo" />
+      {#if isNoble}
+        <strong class="noble-brand">ApexTX</strong>
+      {:else}
+        <img src={edgetxLogo} alt="EdgeTX" class="logo" />
+      {/if}
       <span class="subtitle">Simulator</span>
     </div>
     <div class="toolbar">
@@ -1125,7 +1152,7 @@
       <button class="theme-toggle" onclick={toggleTheme}
               aria-label="Toggle theme">{themeIcon[themeMode]}</button>
     </div>
-    <p class="status">{status}</p>
+    <p class="status" role="status">{running && !bootComplete ? 'Starting firmware…' : status}</p>
   </div>
 
   <!-- Reusable snippets for switch controls and gimbals -->
@@ -1399,6 +1426,33 @@
     </div>
   {/snippet}
 
+  {#snippet nobleAxis(name: string, label: string, minLabel: string, maxLabel: string, trim: number)}
+    {@const index = getNobleAxis(name)}
+    {#if index >= 0}
+      {@const percent = Math.round(((analogValues[index] ?? 2048) - 2048) * 100 / 2048)}
+      <div class="noble-axis">
+        <label class="noble-axis-title" for={'axis-' + name}>{label}</label>
+        <input id={'axis-' + name} type="range" min="0" max="4096" step="32"
+          value={analogValues[index]} disabled={!running}
+          aria-valuetext={`${percent}%`}
+          oninput={(e) => handlePotChange(index, e)} />
+        <div class="noble-axis-scale"><span>{minLabel}</span><output for={'axis-' + name}>{percent}%</output><span>{maxLabel}</span></div>
+        <div class="noble-axis-trim">
+          <button type="button" class="hw-key" disabled={!running} onclick={() => updateAnalog(index, 2048)}>Center</button>
+          <div class="trim-row">
+            <button type="button" class="trim-btn" disabled={!running} aria-label={`${label} trim down`}
+              onpointerdown={() => handleTrimDown(trim, 'dec')} onpointerup={() => handleTrimUp(trim, 'dec')}
+              onpointerleave={() => handleTrimUp(trim, 'dec')} onpointercancel={() => handleTrimUp(trim, 'dec')}>−</button>
+            <span class="trim-label">Trim</span>
+            <button type="button" class="trim-btn" disabled={!running} aria-label={`${label} trim up`}
+              onpointerdown={() => handleTrimDown(trim, 'inc')} onpointerup={() => handleTrimUp(trim, 'inc')}
+              onpointerleave={() => handleTrimUp(trim, 'inc')} onpointercancel={() => handleTrimUp(trim, 'inc')}>+</button>
+          </div>
+        </div>
+      </div>
+    {/if}
+  {/snippet}
+
   {#snippet keyRow()}
     {#if currentRadio?.keys?.length}
       <div class="key-row">
@@ -1449,7 +1503,26 @@
   {/snippet}
 
   <div class="radio-body" class:portrait={isPortrait}>
-    {#if isPortrait && currentRadio}
+    {#if isNoble && currentRadio}
+      <div class="noble-console">
+        <div class="noble-screen">
+          {@render lcdScreen()}
+          {@render keyRow()}
+        </div>
+        <div class="noble-controls">
+          {@render nobleAxis('ST', 'Steering', 'Left', 'Right', 0)}
+          {@render nobleAxis('TH', 'Throttle / brake', 'Brake', 'Throttle', 1)}
+          <div class="noble-aux">
+            {#each getVisibleSwitches() as { sw, index }}
+              {@render switchCtrl(sw, index)}
+            {/each}
+            {#each getPotsAndMultipos() as { input, index }}
+              {@render flexCtrl(input, index)}
+            {/each}
+          </div>
+        </div>
+      </div>
+    {:else if isPortrait && currentRadio}
       <!-- Portrait layout: left/right columns flanking LCD, keys below -->
       <div class="portrait-main">
         <!-- Left column: switches, pots, slider, gimbal -->
@@ -1783,6 +1856,11 @@
     transition: filter 0.2s;
   }
 
+  .noble-brand {
+    font-size: 1.65rem;
+    color: var(--text-bright);
+  }
+
   .subtitle {
     font-size: 1.2rem;
     color: var(--text-muted);
@@ -1871,6 +1949,54 @@
     border: 2px solid var(--border-body);
     box-shadow: 0 4px 20px var(--shadow);
     transition: background 0.2s, border-color 0.2s;
+  }
+
+  .noble-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(205px, 0.62fr);
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .noble-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .noble-screen .lcd-bezel { max-width: 100%; }
+
+  .noble-controls {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .noble-axis, .noble-aux {
+    padding: 0.85rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .noble-axis { display: grid; gap: 0.45rem; }
+  .noble-axis-title { font-weight: 650; }
+  .noble-axis input { width: 100%; margin: 0; accent-color: var(--accent); }
+
+  .noble-axis-scale, .noble-axis-trim, .noble-aux {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .noble-axis-scale { color: var(--text-muted); font-size: 0.75rem; }
+  .noble-axis-scale output { font-variant-numeric: tabular-nums; color: var(--text); }
+  .noble-aux { justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 650px) {
+    .noble-console { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* LCD */

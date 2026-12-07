@@ -131,6 +131,9 @@ else()
 endif()
 
 set(HW_DESC_JSON ${FLAVOUR}.json)
+if(PCBREV STREQUAL NB4 AND NB4_PLUS_HW)
+  set(HW_DESC_JSON nb4p.json)
+endif()
 AddHardwareDefTarget(${HW_DESC_JSON})
 AddHWGenTarget(${HW_DESC_JSON} stm32_keys stm32_keys.inc)
 AddHWGenTarget(${HW_DESC_JSON} stm32_switches stm32_switches.inc)
@@ -147,9 +150,9 @@ AddHWGenTarget(${HW_DESC_JSON} lua_inputs lua_inputs.inc)
 AddHWGenTarget(${HW_DESC_JSON} lua_keys lua_keys.inc)
 AddHWGenTarget(${HW_DESC_JSON} lua_mixsrc lua_mixsrc.inc)
 AddHWGenTarget(${HW_DESC_JSON} lua_leds lua_leds.inc)
-
-
-
+if(NOT TARGET_DIR STREQUAL "pl18")
+  AddHWGenTarget(${HW_DESC_JSON} hal_usb_descriptor usb_descriptor.h)
+endif()
 
 # enable generating JSON definition separately for debugging
 add_custom_target(hardware_defs DEPENDS ${HW_DESC_JSON} ${HW_DESC_JSON}.h)

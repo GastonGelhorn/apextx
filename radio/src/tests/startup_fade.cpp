@@ -37,7 +37,7 @@
 #include "storage/yaml/yaml_parser.h"
 #include "storage/yaml/yaml_tree_walker.h"
 
-#if defined(COLORLCD)
+#if defined(COLORLCD) && defined(FLIGHT_MODES)
 
 void loadCurves();
 

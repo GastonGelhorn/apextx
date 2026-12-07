@@ -63,7 +63,7 @@ if(PCBREV STREQUAL NB4)
     ${RADIO_SRC_DIR}/targets/common/arm/stm32
   )
 endif()
-add_dependencies(bootloader ${BITMAPS_TARGET})
+add_dependencies(bootloader ${BITMAPS_TARGET} hal_keys)
 
 target_compile_definitions(stm32_drivers_w_dbg_bl PUBLIC BOOT)
 target_compile_definitions(bootloader PUBLIC BOOT)

@@ -246,12 +246,12 @@
   },
   "haptic": {
     "haptic_pwm": true,
-    "haptic_gpio": "GPIO_PIN(GPIOB, 0)",
+    "haptic_gpio": "GPIO_PIN(GPIOA, 8)",
     "haptic_gpio_timer": "TIM1",
     "haptic_gpio_af": "GPIO_AF1",
-    "haptic_timer_output_enable": "TIM_CCER_CC2NE",
-    "haptic_timer_mode": "TIM_CCMR1_OC2M_1 | TIM_CCMR1_OC2M_2 | TIM_CCMR1_OC2PE",
-    "haptic_timer_compare_value": "HAPTIC_GPIO_TIMER->CCR2"
+    "haptic_timer_output_enable": "TIM_CCER_CC1E | TIM_CCER_CC1NE",
+    "haptic_timer_mode": "TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE",
+    "haptic_timer_compare_value": "HAPTIC_GPIO_TIMER->CCR1"
   },
   "usb": {
     "usb_gpio_dm": "GPIO_PIN(GPIOA, 11)",

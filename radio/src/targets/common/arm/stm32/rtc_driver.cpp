@@ -22,6 +22,21 @@
 #include "stm32_hal.h"
 #include "rtc.h"
 
+#if defined(RADIO_NB4_FAMILY) && !defined(RTCLOCK)
+
+// The Noble has no powered RTC domain. Use the firmware's software clock.
+void rtcDriverSetTime(const struct gtm*) {}
+void rtcGetTime(struct gtm* t) { *t = {}; }
+uint16_t rtcGetTimeMs(struct gtm* t) { rtcGetTime(t); return 0; }
+int32_t rtcGetCalibration() { return 0; }
+void rtcSetCalibration(int32_t) {}
+gtime_t rtcGetCalibrationRef() { return 0; }
+void rtcSetCalibrationRef(gtime_t) {}
+void rtcClearCalibrationRef() {}
+void rtcDisableBackupReg() {}
+
+#else
+
 // LSEDRV resets to LOW, which is marginal for the crystals fitted on these
 // boards. Override with -DLSE_DRIVE_STRENGTH if a board needs less.
 #if !defined(LSE_DRIVE_STRENGTH) && \
@@ -31,12 +46,8 @@
 
 RTC_HandleTypeDef rtc = {};
 
-void rtcSetTime(const struct gtm * t)
+void rtcDriverSetTime(const struct gtm * t)
 {
-#if defined(RADIO_NB4) && !defined(RTCLOCK)
-  // This target never initializes the HAL RTC handle.
-  (void)t;
-#else
   g_ms100 = 0; // start of next second begins now
 
   RTC_TimeTypeDef RTC_TimeStruct = {};
@@ -50,14 +61,12 @@ void rtcSetTime(const struct gtm * t)
   RTC_DateStruct.Date = t->tm_mday;
   HAL_RTC_SetTime(&rtc, &RTC_TimeStruct, RTC_FORMAT_BIN);
   HAL_RTC_SetDate(&rtc, &RTC_DateStruct, RTC_FORMAT_BIN);
-#endif
 }
 
-void rtcGetTime(struct gtm * t)
+// SSR must be read before TR, and TR before DR, or the shadow registers stay
+// frozen. HAL does that within one call, so seconds and sub-seconds match.
+uint16_t rtcGetTimeMs(struct gtm * t)
 {
-#if defined(RADIO_NB4) && !defined(RTCLOCK)
-  *t = {};
-#else
   RTC_TimeTypeDef RTC_TimeStruct;
   RTC_DateTypeDef RTC_DateStruct;
 
@@ -70,7 +79,16 @@ void rtcGetTime(struct gtm * t)
   t->tm_year = RTC_DateStruct.Year + 100; // STM32 year is two decimals only (so base is currently 2000), gtm is based on number of years since 1900
   t->tm_mon  = RTC_DateStruct.Month - 1;
   t->tm_mday = RTC_DateStruct.Date;
-#endif
+
+  // SSR counts down over PREDIV_S+1 steps, 1/256 s each with the usual setup
+  uint32_t fraction = RTC_TimeStruct.SecondFraction;
+  if (fraction == 0 || RTC_TimeStruct.SubSeconds > fraction) return 0;
+  return (uint16_t)(((fraction - RTC_TimeStruct.SubSeconds) * 1000) / (fraction + 1));
+}
+
+void rtcGetTime(struct gtm * t)
+{
+  rtcGetTimeMs(t);
 }
 
 #if defined(LSE_DRIVE_STRENGTH)
@@ -103,11 +121,68 @@ static void rtcSetLSEDriveStrength()
 }
 #endif
 
+#if defined(RTC_CALR_CALM) && !defined(BOOT)
+
+// DR0 is left alone, legacy code uses it for shutdown/soft reset requests
+#define RTC_CALIB_BKP_MAGIC_REG   RTC_BKP_DR1
+#define RTC_CALIB_BKP_REF_REG     RTC_BKP_DR2
+#define RTC_CALIB_BKP_MAGIC       0x52544301
+
+int32_t rtcGetCalibration()
+{
+  uint32_t calr = READ_REG(rtc.Instance->CALR);
+  int32_t units = -(int32_t)(calr & RTC_CALR_CALM);
+  if (calr & RTC_CALR_CALP) units += 512;
+  return units;
+}
+
+void rtcSetCalibration(int32_t units)
+{
+  if (units > RTC_CALIB_UNIT_MAX) units = RTC_CALIB_UNIT_MAX;
+  if (units < RTC_CALIB_UNIT_MIN) units = RTC_CALIB_UNIT_MIN;
+
+  // CALP adds 512 pulses, CALM removes up to 511
+  uint32_t plus = (units > 0) ? RTC_SMOOTHCALIB_PLUSPULSES_SET
+                              : RTC_SMOOTHCALIB_PLUSPULSES_RESET;
+  uint32_t minus = (units > 0) ? (512 - units) : -units;
+
+  HAL_RTCEx_SetSmoothCalib(&rtc, RTC_SMOOTHCALIB_PERIOD_32SEC, plus, minus);
+}
+
+gtime_t rtcGetCalibrationRef()
+{
+  if (HAL_RTCEx_BKUPRead(&rtc, RTC_CALIB_BKP_MAGIC_REG) != RTC_CALIB_BKP_MAGIC)
+    return 0;
+  return (gtime_t)HAL_RTCEx_BKUPRead(&rtc, RTC_CALIB_BKP_REF_REG);
+}
+
+void rtcSetCalibrationRef(gtime_t t)
+{
+  HAL_RTCEx_BKUPWrite(&rtc, RTC_CALIB_BKP_REF_REG, (uint32_t)t);
+  HAL_RTCEx_BKUPWrite(&rtc, RTC_CALIB_BKP_MAGIC_REG, RTC_CALIB_BKP_MAGIC);
+}
+
+void rtcClearCalibrationRef()
+{
+  HAL_RTCEx_BKUPWrite(&rtc, RTC_CALIB_BKP_MAGIC_REG, 0);
+  HAL_RTCEx_BKUPWrite(&rtc, RTC_CALIB_BKP_REF_REG, 0);
+}
+
+#else // no smooth calibration hardware
+
+int32_t rtcGetCalibration() { return 0; }
+void rtcSetCalibration(int32_t units) { (void)units; }
+gtime_t rtcGetCalibrationRef() { return 0; }
+void rtcSetCalibrationRef(gtime_t t) { (void)t; }
+void rtcClearCalibrationRef() {}
+
+#endif
+
 void rtcInit()
 {
   rtc.Instance = RTC;
 
-#if !defined(STM32H7) && !defined(STM32H7RS)
+#if !defined(STM32H7) && !defined(STM32H7RS) && !defined(STM32H5)
   // Power management peripheral is active by default at startup level in
   // STM32h7xx lines.
   __HAL_RCC_PWR_CLK_ENABLE();
@@ -118,6 +193,13 @@ void rtcInit()
 #endif
 
   HAL_PWR_EnableBkUpAccess();
+
+#if defined(STM32H5)
+  // The RTC APB interface clock (RTCAPBEN, in RCC->APB3ENR) is separate from
+  // the RTC kernel clock (RTCEN, in RCC->BDCR, set by __HAL_RCC_RTC_ENABLE()).
+  __HAL_RCC_RTC_CLK_ENABLE();
+#endif
+
 #if defined(LSE_DRIVE_STRENGTH)
   rtcSetLSEDriveStrength();
 #endif
@@ -160,7 +242,9 @@ void rtcInit()
 #if defined(STM32F4)
   __HAL_RCC_BKPSRAM_CLK_ENABLE();
 #endif
+#if !defined(STM32H5)
   HAL_PWREx_EnableBkUpReg();
+#endif
   HAL_PWR_EnableBkUpAccess();
 #endif
 }
@@ -171,7 +255,11 @@ void rtcDisableBackupReg()
 #if defined(STM32F4)
   __HAL_RCC_BKPSRAM_CLK_DISABLE();
 #endif
+#if !defined(STM32H5)
   HAL_PWREx_DisableBkUpReg();
+#endif
   HAL_PWR_DisableBkUpAccess();
 #endif
 }
+
+#endif // Noble without an RTC clock

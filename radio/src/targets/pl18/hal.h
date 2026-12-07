@@ -683,7 +683,7 @@
 #define ROTARY_ENCODER_GPIO             GPIOH
 #define ROTARY_ENCODER_GPIO_PIN_A       LL_GPIO_PIN_11 // PH.11
 #define ROTARY_ENCODER_GPIO_PIN_B       LL_GPIO_PIN_10 // PH.10
-#define ROTARY_ENCODER_POSITION()       ((ROTARY_ENCODER_GPIO->IDR >> 10) & 0x03)
+#define ROTARY_ENCODER_POSITION         ((ROTARY_ENCODER_GPIO->IDR >> 10) & 0x03)
 #define ROTARY_ENCODER_EXTI_LINE1       LL_EXTI_LINE_11
 #define ROTARY_ENCODER_EXTI_LINE2       LL_EXTI_LINE_10
 #if !defined(USE_EXTI15_10_IRQ)
@@ -860,7 +860,7 @@
   #define LED_STRIP_TIMER_DMA_IRQHandler    DMA1_Stream0_IRQHandler
   #define LED_STRIP_REFRESH_PERIOD          50 //ms
 
-  #define STATUS_LEDS 1
+  #define STATUS_LEDS true
 #endif
 
 // Internal Module

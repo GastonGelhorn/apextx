@@ -346,18 +346,44 @@ uint32_t simuLcdCopy(uint8_t* buf, uint32_t maxLen)
 {
   uint32_t size = DISPLAY_BUFFER_SIZE * sizeof(pixel_t);
   if (size > maxLen) size = maxLen;
+#if defined(RADIO_NB4_FAMILY)
+  unsigned width, height;
+  lcdPresentedSize(&width, &height);
+  if (width > height) {
+    const uint32_t pixels = size / sizeof(pixel_t);
+    for (uint32_t i = 0; i < pixels; ++i) {
+      const unsigned x = i % width;
+      const unsigned y = i / width;
+      const auto* source = &simuLcdBuf[(LCD_PHYS_H - 1 - x) * LCD_PHYS_W + y];
+      memcpy(buf + i * sizeof(pixel_t), source, sizeof(pixel_t));
+    }
+    return pixels * sizeof(pixel_t);
+  }
+#endif
   memcpy(buf, simuLcdBuf, size);
   return size;
 }
 
 uint32_t simuLcdGetWidth()
 {
+#if defined(RADIO_NB4_FAMILY)
+  unsigned width, height;
+  lcdPresentedSize(&width, &height);
+  return width;
+#else
   return LCD_W;
+#endif
 }
 
 uint32_t simuLcdGetHeight()
 {
+#if defined(RADIO_NB4_FAMILY)
+  unsigned width, height;
+  lcdPresentedSize(&width, &height);
+  return height;
+#else
   return LCD_H;
+#endif
 }
 
 uint32_t simuLcdGetDepth()
@@ -767,6 +793,13 @@ struct TouchState getInternalTouchState()
 void simuTouchDown(int16_t x, int16_t y)
 {
 #if defined(HARDWARE_TOUCH)
+  if (x < 0 || y < 0 || x >= simuLcdGetWidth() || y >= simuLcdGetHeight()) return;
+#if defined(RADIO_NB4_FAMILY)
+  if (simuLcdGetWidth() > simuLcdGetHeight()) {
+    touchPanelDown(y, LCD_PHYS_H - 1 - x);
+    return;
+  }
+#endif
   touchPanelDown(x, y);
 #endif
 }

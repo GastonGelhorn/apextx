@@ -37,6 +37,7 @@ using std::list;
 #include "usb_joystick.h"
 #endif
 
+#include <cstdlib>
 #include <cstring>
 
 #include "datastructs.h"
@@ -69,17 +70,27 @@ ModelCell::ModelCell(const char *fileName, uint8_t len) : valid_rfData(false)
   modelFilename[len] = '\0';
 }
 
+void ModelCell::setDefaultName()
+{
+  if (strncmp(modelFilename, "model", 5) == 0) {
+    char* suffix = nullptr;
+    const long index = strtol(modelFilename + 5, &suffix, 10);
+    if (index > 0 && index < 1000000 && strcmp(suffix, YAML_EXT) == 0) {
+      snprintf(modelName, sizeof(modelName), "MODEL%02ld", index);
+      return;
+    }
+  }
+  strncpy(modelName, modelFilename, LEN_MODEL_NAME);
+  modelName[LEN_MODEL_NAME] = '\0';
+  if (auto* suffix = strrchr(modelName, '.')) *suffix = '\0';
+}
+
 void ModelCell::setModelName(char *name)
 {
   strncpy(modelName, name, LEN_MODEL_NAME);
   modelName[LEN_MODEL_NAME] = '\0';
 
-  if (modelName[0] == '\0') {
-    char *tmp;
-    strncpy(modelName, modelFilename, LEN_MODEL_NAME);
-    tmp = (char *)memchr(modelName, '.', LEN_MODEL_NAME);
-    if (tmp != nullptr) *tmp = 0;
-  }
+  if (modelName[0] == '\0') setDefaultName();
 }
 
 void ModelCell::setModelName(char *name, uint8_t len)
@@ -89,12 +100,7 @@ void ModelCell::setModelName(char *name, uint8_t len)
   memcpy(modelName, name, len);
   modelName[len] = '\0';
 
-  if (modelName[0] == '\0') {
-    char *tmp;
-    strncpy(modelName, modelFilename, LEN_MODEL_NAME);
-    tmp = (char *)memchr(modelName, '.', LEN_MODEL_NAME);
-    if (tmp != nullptr) *tmp = 0;
-  }
+  if (modelName[0] == '\0') setDefaultName();
 }
 
 void ModelCell::setModelId(uint8_t moduleIdx, uint8_t id)
