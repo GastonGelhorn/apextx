@@ -24,6 +24,7 @@
 #include "hal/gpio.h"
 #include "hal/usb_driver.h"
 #include "stm32_gpio.h"
+#include "stm32_gpio_driver.h"
 
 #if defined(RADIO_NB4) && !defined(BOOT)
 #include "targets/pl18/nb4_rf_controller.h"
@@ -54,7 +55,6 @@ void pwrInit()
   // Internal module select
 #if defined(HARDWARE_INTERNAL_MODULE) && defined(INTMODULE_ANTSEL_GPIO)
   gpio_init(INTMODULE_ANTSEL_GPIO, GPIO_OUT, GPIO_PIN_SPEED_LOW);
-  //gpio_set(INTMODULE_ANTSEL_GPIO);  //ANT SELECT 0=Int 1=Ext
   gpio_clear(INTMODULE_ANTSEL_GPIO);
 #endif
 
@@ -104,8 +104,10 @@ void pwrInit()
 void pwrOn()
 {
 #if defined(PWR_ON_GPIO)
-  gpio_init(PWR_ON_GPIO, GPIO_OUT, GPIO_PIN_SPEED_LOW);
+  // set high before output mode to avoid a low glitch
+  stm32_gpio_enable_clock(gpio_get_port(PWR_ON_GPIO));
   gpio_set(PWR_ON_GPIO);
+  gpio_init(PWR_ON_GPIO, GPIO_OUT, GPIO_PIN_SPEED_LOW);
 #endif
 }
 
@@ -173,6 +175,6 @@ void pwrResetHandler()
 
 #if defined(BOOT)
 void* _pwr_init_hook[] __INIT_HOOK = {
-  (void*)pwrResetHandler,    
+  (void*)pwrResetHandler,
 };
 #endif

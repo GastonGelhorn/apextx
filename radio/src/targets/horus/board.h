@@ -24,9 +24,6 @@
 #include "definitions.h"
 #include "edgetx_constants.h"
 
-// Defines used in board_common.h
-#define ROTARY_ENCODER_NAVIGATION
-
 #define BOOTLOADER_KEYS 0x42
 
 #include "board_common.h"
@@ -190,9 +187,8 @@ void ledInit();
 void ledOff();
 void ledRed();
 void ledBlue();
-#if defined(LED_GREEN_GPIO)
-  void ledGreen();
-#endif
+void ledGreen();
+void ledBoot();
 
 // LCD driver
 
@@ -211,7 +207,7 @@ void lcdCopy(void * dest, void * src);
 #define BACKLIGHT_FORCED_ON     BACKLIGHT_LEVEL_MAX + 1
 #if defined(PCBX12S)
 #define BACKLIGHT_LEVEL_MIN   5
-#elif defined(RADIO_FAMILY_T16) || defined(RADIO_X10E)
+#elif defined(RADIO_FAMILY_T16) || defined(RADIO_X10EXPRESS)
 #define BACKLIGHT_LEVEL_MIN   1
 #else
 #define BACKLIGHT_LEVEL_MIN   46

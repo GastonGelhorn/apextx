@@ -29,10 +29,6 @@
 #include "hal/serial_port.h"
 #include "hal/watchdog_driver.h"
 
-#if defined(ADC_GPIO_PIN_STICK_TH)
-#define SURFACE_RADIO  true
-#endif
-
 #define FLASHSIZE                       0x200000
 #define FLASH_PAGESIZE                  256
 #define BOOTLOADER_SIZE                 0x20000
@@ -207,6 +203,7 @@ void ledOff();
 void ledRed();
 void ledBlue();
 void ledGreen();
+void ledBoot();
 
 // LCD driver
 void lcdSetInitalFrameBuffer(void* fbAddress);

@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "boundedstring.h"
 #include "constants.h"
 #include "curvedata.h"
 #include "customfunctiondata.h"
@@ -89,6 +90,9 @@ enum TrainerMode {
 };
 
 #define MODEL_NAME_LEN 15
+#define MODEL_FILENAME_LEN 16  // must match radio LEN_MODEL_FILENAME (dataconstants.h)
+#define MODEL_SEMVER_LEN 8
+#define MODEL_LABELS_LEN 99    // CSV of labels; was char labels[100]
 #define INPUT_NAME_LEN 4
 #define CPN_MAX_BITMAP_LEN 14
 
@@ -122,6 +126,16 @@ class CustomSwitchData {
     void clear() { memset(reinterpret_cast<void *>(this), 0, sizeof(CustomSwitchData)); }
 };
 
+// Key/Value data for Lua scripts
+class UserData {
+  public:
+    UserData() { clear(); }
+    unsigned int type;
+    std::string key;
+    std::string value;
+    void clear() { key.clear(); value.clear(); type = 0; }
+};
+
 class ModelData {
   Q_DECLARE_TR_FUNCTIONS(ModelData)
 
@@ -129,11 +143,11 @@ class ModelData {
     ModelData();
     ModelData(const ModelData & src);
 
-    char      semver[8 + 1];
+    BoundedString<MODEL_SEMVER_LEN> semver;
     bool      used;
-    char      name[MODEL_NAME_LEN + 1];
-    char      filename[16+1];
-    char      labels[100];
+    BoundedString<MODEL_NAME_LEN> name;
+    BoundedString<MODEL_FILENAME_LEN> filename;
+    BoundedString<MODEL_LABELS_LEN> labels;
     int       modelIndex;      // Companion only, temporary index position managed by data model.
     bool      modelUpdated;    // Companion only, used to highlight if changed in models list
     bool      modelErrors;     // Companion only, used to highlight if data errors in models list
@@ -147,6 +161,7 @@ class ModelData {
     bool      enableCustomThrottleWarning;
     int       customThrottleWarningPosition;
     unsigned int jitterFilter;       // Added in EdgeTx 2.7 (#870)
+    unsigned int usbMode;            // 0 = global, otherwise radio USB mode + 1
 
     unsigned int beepANACenter;      // 1<<0->A1.. 1<<6->A7
 
@@ -235,6 +250,8 @@ class ModelData {
 
     QByteArray checklistData;
 
+    UserData userData[CPN_MAX_USER_DATA];
+
     ModelData & operator=(const ModelData & src);
 
     void convert(RadioDataConversionState & cstate);
@@ -293,6 +310,10 @@ class ModelData {
     const Board::SwitchType getSwitchType(int sw, const GeneralSettings & gs) const;
 
     QString getChecklistFilename() const;
+    QString getImageFilename() const;
+    QString getImageFileExtn() const;
+    static QString getDefaultImageFileExtn();
+    bool isBitmapEmpty() const;
 
     enum ReferenceUpdateAction {
       REF_UPD_ACT_CLEAR,
@@ -407,7 +428,6 @@ class ModelData {
     void updateTypeIndexRef(R & curref, const T type, const int idxAdj = 0, const bool defClear = true, const int defType = 0, const int defIndex = 0);
     template <class R, typename T>
     void updateTypeValueRef(R & curref, const T type, const int idxAdj = 0, const bool defClear = true, const int defType = 0, const int defValue = 0);
-    void updateAdjustRef(int & adj);
     void updateAssignFunc(CustomFunctionData * cfd);
     void updateCurveRef(CurveReference & crv);
     void updateDestCh(MixData * md);
@@ -415,6 +435,7 @@ class ModelData {
     void updateFlightModeFlags(unsigned int & flags);
     void updateTelemetryRef(int & idx);
     void updateTelemetryRef(unsigned int & idx);
+    void updateSensorCalcSourceRef(int & curRef);
     void updateModuleFailsafes(ModuleData * md);
     inline void updateSourceRef(RawSource & src) { updateTypeIndexRef<RawSource, RawSourceType>(src, updRefInfo.srcType, 1); }
     inline void updateSwitchRef(RawSwitch & swtch) { updateTypeIndexRef<RawSwitch, RawSwitchType>(swtch, updRefInfo.swtchType, 1); }

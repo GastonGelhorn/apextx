@@ -169,13 +169,9 @@ void boardInit()
   pwrInit();
   boardInitModulePorts();
 
-#if defined(STATUS_LEDS)
+#if STATUS_LEDS
   ledInit();
-#if !defined(POWER_LED_BLUE)
-  ledBlue();
-#else
-  ledGreen();
-#endif
+  ledBoot();
 #endif
 
 #if defined(CSD203_SENSOR)
@@ -207,7 +203,7 @@ void boardInit()
       if (getBatteryVoltage() >= 780) fsLedOn(3);
       if (getBatteryVoltage() >= 820) fsLedOn(4);
       if (getBatteryVoltage() >= 842) fsLedOn(5);
-#elif defined(STATUS_LEDS)
+#elif STATUS_LEDS
       // Use Status LED to indicate battery charge level instead
       if (getBatteryVoltage() <= 660) ledRed();         // low discharge
       else if (getBatteryVoltage() <= 842) ledBlue();   // charging
@@ -296,7 +292,7 @@ void boardOff()
   rgbLedClearAll();
 #endif
 
-#if defined(STATUS_LEDS) && !defined(BOOT)
+#if STATUS_LEDS && !defined(BOOT)
   ledOff();
 #endif
 

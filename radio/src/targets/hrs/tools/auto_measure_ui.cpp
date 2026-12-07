@@ -63,7 +63,7 @@ class AutoMeasureDialog : public HRSTool
   AutoMeasureDialog() : HRSTool()
   {
     // When handing off to a child measure UI we delete this dialog but must
-    setCloseHandler([=]() {
+    onClosing([=]() {
       if (!v15AutoMeasureIsHandoff()) v15AutoMeasureStop();
     });
     if (!v15AutoMeasureIsActive())
@@ -241,7 +241,7 @@ class AutoMeasureDialog : public HRSTool
   void onCancel() override
   {
     v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -268,7 +268,7 @@ class AutoMeasureDialog : public HRSTool
   {
     const uint8_t proto = v15AutoMeasureGetProtocol();
     v15AutoMeasureBeginHandoff();
-    deleteLater();
+    closeWindow();
     switch (proto) {
       case AUTO_MEASURE_PROTO_PWM: v15PwmMeasureOpen(); break;
       case AUTO_MEASURE_PROTO_PPM: v15PpmMeasureOpen(); break;

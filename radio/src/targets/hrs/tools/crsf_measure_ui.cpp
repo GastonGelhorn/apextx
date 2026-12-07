@@ -32,7 +32,7 @@ class CrsfMeasureDialog : public HRSMeasureTool
  public:
   CrsfMeasureDialog() : HRSMeasureTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15CrsfMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -374,7 +374,7 @@ class CrsfMeasureDialog : public HRSMeasureTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15CrsfMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -385,7 +385,7 @@ class CrsfMeasureDialog : public HRSMeasureTool
     if (v15AutoMeasureWatchHandoffLoss(v15CrsfMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15CrsfMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

@@ -69,7 +69,11 @@ static void storageFormat()
   setModelDefaults();
 }
 
-static void storageEraseAll()
+#if defined(__wasm__)
+extern bool simuCreateDefaultSettings;
+#endif
+
+static void storageEraseAll(bool showWarning = true)
 {
   TRACE("storageEraseAll");
 
@@ -85,10 +89,13 @@ static void storageEraseAll()
   g_eeGeneral.blOffBright = 20;
 #endif
 
-  ALERT(STR_STORAGE_WARNING, STR_BAD_RADIO_DATA, AU_BAD_RADIODATA);
-  RAISE_ALERT(STR_STORAGE_WARNING, STR_STORAGE_FORMAT, STR_PRESS_ANY_KEY_TO_SKIP, AU_NONE);
+  if (showWarning) {
+    ALERT(STR_STORAGE_WARNING, STR_BAD_RADIO_DATA, AU_BAD_RADIODATA);
+    RAISE_ALERT(STR_STORAGE_WARNING, STR_STORAGE_FORMAT, STR_PRESS_ANY_KEY_TO_SKIP, AU_NONE);
+  }
 
   storageFormat();
+  if (!showWarning) g_eeGeneral.chkSum = evalChkSum();
   // setModelDefaults() marks the model dirty. Only write it to a new file.
 #if defined(STORAGE_MODELSLIST)
   char path[sizeof(MODELS_PATH) + LEN_MODEL_FILENAME + 1];
@@ -232,6 +239,7 @@ const char* loadModel(const char* filename, bool alarms, const char* filePath)
   getModelPath(checkedPath, filename, filePath);
   auto compatibilityError = nb4ValidateModelFile(checkedPath);
   if (compatibilityError && nb4ModelBlocked()) {
+    TRACE("Model compatibility: %s", nb4ModelCompatibilityIssue());
     // Keep original data on disk and the existing model in RAM. RF remains
     // inhibited by getRequiredProtocol until a compatible model is loaded.
     storageDirtyMsk &= ~EE_MODEL;
@@ -275,8 +283,15 @@ void storageReadAll()
   g_eeGeneral.modelCustomScriptsDisabled = true;
   
   if (loadRadioSettings() != nullptr) {
+#if defined(__wasm__)
+    storageEraseAll(!simuCreateDefaultSettings);
+#else
     storageEraseAll();
+#endif
   }
+#if defined(__wasm__)
+  simuCreateDefaultSettings = false;
+#endif
 #if !defined(STORAGE_MODELSLIST)
   loadModelHeaders();
 #endif

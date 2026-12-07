@@ -25,6 +25,7 @@
 #include "yaml_calibdata.h"
 #include "yaml_switchconfig.h"
 #include "yaml_moduledata.h"
+#include "yaml_rawsource.h"
 
 #include "eeprominterface.h"
 #include "edgetxinterface.h"
@@ -137,6 +138,14 @@ static const YamlLookupTable hatsModeLut = {
   {  GeneralSettings::HATSMODE_SWITCHABLE, "SWITCHABLE"  },
 };
 
+// must match enum StatusLedColor in the firmware, as the yaml generator names it
+static const YamlLookupTable statusLedColorLut = {
+  {  GeneralSettings::STATUS_LED_COLOR_DEFAULT, "LED_COLOR_DEFAULT"  },
+  {  GeneralSettings::STATUS_LED_COLOR_RED, "LED_COLOR_RED"  },
+  {  GeneralSettings::STATUS_LED_COLOR_GREEN, "LED_COLOR_GREEN"  },
+  {  GeneralSettings::STATUS_LED_COLOR_BLUE, "LED_COLOR_BLUE"  },
+};
+
 static const YamlLookupTable QMPageLut = {
   {  GeneralSettings::QM_NONE, "NONE" },
   {  GeneralSettings::QM_OPEN_QUICK_MENU, "OPEN_QUICK_MENU" },
@@ -178,6 +187,7 @@ static const YamlLookupTable QMPageLut = {
   {  GeneralSettings::QM_TOOLS_LS_MON, "TOOLS_LS_MON" },
   {  GeneralSettings::QM_TOOLS_STATS, "TOOLS_STATS" },
   {  GeneralSettings::QM_TOOLS_DEBUG, "TOOLS_DEBUG" },
+  {  GeneralSettings::QM_APP, "APP" },
 };
 
 YamlTelemetryBaudrate::YamlTelemetryBaudrate(
@@ -254,6 +264,7 @@ Node convert<GeneralSettings>::encode(const GeneralSettings& rhs)
   node["disableTrainerPoweroffAlarm"] = (int)rhs.disableTrainerPoweroffAlarm;
   node["USBMode"] = rhs.usbMode;
   node["usbChargeDisabled"] = (int)rhs.usbChargeDisabled;
+  node["trainerTipOnly"] = rhs.trainerTipOnly;
   node["hatsMode"] = hatsModeLut << rhs.hatsMode;
   node["stickDeadZone"] = rhs.stickDeadZone;
   node["jackMode"] = rhs.jackMode;
@@ -374,6 +385,15 @@ Node convert<GeneralSettings>::encode(const GeneralSettings& rhs)
   if (hasColorLcd)
     node["selectedTheme"] = rhs.selectedTheme;
 
+  node["backlightSrc"] = rhs.backlightSrc;
+  node["volumeSrc"] = rhs.volumeSrc;
+
+  node["statusLedDim"] = rhs.statusLedDim;
+  node["statusLedSrc"] = rhs.statusLedSrc;
+  node["statusLedError"] = statusLedColorLut << rhs.statusLedError;
+  node["statusLedReady"] = statusLedColorLut << rhs.statusLedReady;
+  node["statusLedEmit"] = statusLedColorLut << rhs.statusLedEmit;
+
   // Radio level tabs control (global settings)
   if (hasColorLcd)
     node["radioThemesDisabled"] = (int)rhs.radioThemesDisabled;
@@ -392,11 +412,25 @@ Node convert<GeneralSettings>::encode(const GeneralSettings& rhs)
 
   if (hasColorLcd) {
     for (int i = 0; i < MAX_KEYSHORTCUTS; i += 1)
-      if (rhs.keyShortcuts[i] != GeneralSettings::QM_NONE)
-        node["keyShortcuts"][std::to_string(i)]["shortcut"] = QMPageLut << rhs.keyShortcuts[i];
+      if (rhs.keyShortcuts[i] != GeneralSettings::QM_NONE) {
+        if (rhs.keyShortcuts[i] != GeneralSettings::QM_APP) {
+          node["keyShortcuts"][std::to_string(i)]["shortcut"] = QMPageLut << rhs.keyShortcuts[i];
+        } else {
+          std::string s("APP,");
+          s += rhs.keyShortcutTools[i];
+          node["keyShortcuts"][std::to_string(i)]["shortcut"] = s;
+        }
+      }
     for (int i = 0; i < MAX_QMFAVOURITES; i += 1)
-      if (rhs.qmFavorites[i] != GeneralSettings::QM_NONE)
-        node["qmFavorites"][std::to_string(i)]["shortcut"] = QMPageLut << rhs.qmFavorites[i];
+      if (rhs.qmFavorites[i] != GeneralSettings::QM_NONE) {
+        if (rhs.qmFavorites[i] != GeneralSettings::QM_APP) {
+          node["qmFavorites"][std::to_string(i)]["shortcut"] = QMPageLut << rhs.qmFavorites[i];
+        } else {
+          std::string s("APP,");
+          s += rhs.qmFavoritesTools[i];
+          node["qmFavorites"][std::to_string(i)]["shortcut"] = s;
+        }
+      }
   }
 
   node["oneLogPerDay"] = (int)rhs.oneLogPerDay;
@@ -526,6 +560,7 @@ bool convert<GeneralSettings>::decode(const Node& node, GeneralSettings& rhs)
   node["disableTrainerPoweroffAlarm"] >> rhs.disableTrainerPoweroffAlarm;
   node["USBMode"] >> rhs.usbMode;
   node["usbChargeDisabled"] >> rhs.usbChargeDisabled;
+  node["trainerTipOnly"] >> rhs.trainerTipOnly;
   node["hatsMode"] >> hatsModeLut >> rhs.hatsMode;
   node["stickDeadZone"] >> rhs.stickDeadZone;
   node["jackMode"] >> rhs.jackMode;
@@ -710,6 +745,15 @@ bool convert<GeneralSettings>::decode(const Node& node, GeneralSettings& rhs)
 
   node["selectedTheme"] >> rhs.selectedTheme;
 
+  node["backlightSrc"] >> rhs.backlightSrc;
+  node["volumeSrc"] >> rhs.volumeSrc;
+
+  node["statusLedDim"] >> rhs.statusLedDim;
+  node["statusLedSrc"] >> rhs.statusLedSrc;
+  node["statusLedError"] >> statusLedColorLut >> rhs.statusLedError;
+  node["statusLedReady"] >> statusLedColorLut >> rhs.statusLedReady;
+  node["statusLedEmit"] >> statusLedColorLut >> rhs.statusLedEmit;
+
   // Radio level tabs control (global settings)
   node["radioThemesDisabled"] >> rhs.radioThemesDisabled;
   node["radioGFDisabled"] >> rhs.radioGFDisabled;
@@ -730,13 +774,35 @@ bool convert<GeneralSettings>::decode(const Node& node, GeneralSettings& rhs)
   node["favMultiMode"] >> rhs.favMultiMode;
 
   if (node["keyShortcuts"]) {
-    for (int i = 0; i < MAX_KEYSHORTCUTS; i += 1)
-      node["keyShortcuts"][std::to_string(i)]["shortcut"] >> QMPageLut >> rhs.keyShortcuts[i];
+    for (int i = 0; i < MAX_KEYSHORTCUTS; i += 1) {
+      std::string val = node["keyShortcuts"][std::to_string(i)]["shortcut"].as<std::string>();
+      if (rhs.keyShortcutTools[i]) delete rhs.keyShortcutTools[i];
+      if (val.substr(0, 4) == "APP,") {
+        rhs.keyShortcuts[i] = GeneralSettings::QM_APP;
+        rhs.keyShortcutTools[i] = new char[val.size() - 3];
+        strncpy(rhs.keyShortcutTools[i], val.substr(4).c_str(), val.size() - 4);
+        rhs.keyShortcutTools[i][val.size() - 4] = 0;
+      } else {
+        node["keyShortcuts"][std::to_string(i)]["shortcut"] >> QMPageLut >> rhs.keyShortcuts[i];
+        rhs.keyShortcutTools[i] = nullptr;
+      }
+    }
   }
   if (node["qmFavorites"]) {
     for (int i = 0; i < MAX_QMFAVOURITES; i += 1)
-      if (node["qmFavorites"][std::to_string(i)])
+      if (node["qmFavorites"][std::to_string(i)]) {
+        std::string val = node["qmFavorites"][std::to_string(i)]["shortcut"].as<std::string>();
+      if (rhs.qmFavoritesTools[i]) delete rhs.qmFavoritesTools[i];
+      if (val.substr(0, 4) == "APP,") {
+        rhs.qmFavorites[i] = GeneralSettings::QM_APP;
+        rhs.qmFavoritesTools[i] = new char[val.size() - 3];
+        strncpy(rhs.qmFavoritesTools[i], val.substr(4).c_str(), val.size() - 4);
+        rhs.qmFavoritesTools[i][val.size() - 4] = 0;
+      } else {
         node["qmFavorites"][std::to_string(i)]["shortcut"] >> QMPageLut >> rhs.qmFavorites[i];
+        rhs.qmFavoritesTools[i] = nullptr;
+      }
+    }
   }
 
   node["oneLogPerDay"] >> rhs.oneLogPerDay;

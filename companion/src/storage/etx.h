@@ -21,17 +21,17 @@
 
 #pragma once
 
-#include "labeled.h"
+#include "tree.h"
 
 #include <QtCore>
 
-class EtxFormat : public LabelsStorageFormat
+class EtxFormat : public TreeStorageFormat
 {
   Q_DECLARE_TR_FUNCTIONS(EtxFormat)
 
   public:
     EtxFormat(const QString & filename):
-      LabelsStorageFormat(filename)
+      TreeStorageFormat(filename)
     {
     }
 
@@ -41,7 +41,9 @@ class EtxFormat : public LabelsStorageFormat
 
   protected:
     virtual bool loadFile(QByteArray & fileData, const QString & fileName, bool optional = false);
+    virtual bool loadImageFile(const QString & fileName, bool optional = false);
     virtual bool writeFile(const QByteArray & fileData, const QString & fileName);
+    virtual bool writeImageFile(const QString & fileName);
     virtual bool getFileList(std::list<std::string>& filelist);
     virtual bool deleteFile(const QString & fileName) { return false; }
 

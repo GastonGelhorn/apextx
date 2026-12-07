@@ -31,7 +31,6 @@
 #include <QString>
 #include <QByteArray>
 #include <QDir>
-#include <QLibrary>
 #include <QMap>
 #include <QSerialPort>
 
@@ -91,9 +90,10 @@ class SimulatorInterface : public QObject
       CAP_LUA,                // LUA
       CAP_ROTARY_ENC,         // ROTARY_ENCODERS
       CAP_ROTARY_ENC_NAV,     // ROTARY_ENCODER_NAVIGATION
-      CAP_TELEM_FRSKY_SPORT,  // TELEMETRY_FRSKY_SPORT
+      CAP_TELEM_FRSKY_SPORT,  // FrSky telemetry (always built in)
       CAP_SERIAL_AUX1,        // Does AUX1 exist on this radio?
       CAP_SERIAL_AUX2,        // Does AUX2 exist on this radio?
+      CAP_TELEM_CROSSFIRE,    // CROSSFIRE build option
       CAP_ENUM_COUNT
     };
 
@@ -177,7 +177,6 @@ class SimulatorInterface : public QObject
     void started();
     void stopped();
     void heartbeat(qint32 loops, qint64 timestamp);
-    void runtimeError(const QString & error);
     void lcdChange(bool backlightEnable);
     void phaseChanged(qint8 phase, const QString & name);
     void channelOutValueChange(quint8 index, qint32 value, qint32 limit);
@@ -193,6 +192,7 @@ class SimulatorInterface : public QObject
     void auxSerialStart(const quint8 port_num);
     void auxSerialStop(const quint8 port_num);
     void txBatteryVoltageChanged(const int voltage);
+    void hapticChanged(int intensity);
     void fsColorChange(quint8 index, qint32 color);
 };
 
@@ -216,8 +216,6 @@ class SimulatorLoader
     static bool unloadSimulator(const QString & name);
 
   protected:
-    typedef SimulatorFactory * (*RegisterSimulator)();
-
     static int registerSimulators(const QDir & dir);
-    static QMap<QString, QPair<QString, QLibrary *>> registeredSimulators;
+    static QMap<QString, SimulatorFactory *> registeredSimulators;
 };

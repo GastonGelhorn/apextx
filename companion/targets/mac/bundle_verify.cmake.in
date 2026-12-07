@@ -9,7 +9,7 @@
 #
 # Disable with -DCOMPANION_VERIFY_BUNDLE=OFF; widen with -DCOMPANION_VERIFY_BUNDLE_ALLOW=<regex>.
 
-set(_app "${CMAKE_INSTALL_PREFIX}/@COMPANION_OSX_APP_BUNDLE_NAME@.app")
+set(_app "${CMAKE_INSTALL_PREFIX}/@companion_app_dir@")
 set(_allow "@COMPANION_VERIFY_BUNDLE_ALLOW@")
 set(_expect_sdl3 "@_bundle_expects_sdl3@")
 
@@ -56,15 +56,20 @@ foreach(_file IN LISTS _candidates)
     ERROR_QUIET
     RESULT_VARIABLE _otool_l_res
   )
-  if(_otool_l_res EQUAL 0 AND _otool_l_out MATCHES "minos ([0-9]+(\.[0-9]+)+)")
-    set(_minos "${CMAKE_MATCH_1}")
-    if(_minos VERSION_GREATER _max_minos)
-      set(_max_minos "${_minos}")
-    endif()
-    if(_target_minos AND _minos VERSION_GREATER _target_minos)
-      file(RELATIVE_PATH _rel "${_app}" "${_file}")
-      list(APPEND _toonew "${_rel}: minos ${_minos}")
-    endif()
+  # MATCHALL, not MATCHES: a universal binary reports one minos per slice and any of them
+  # can be the one that is wrong.
+  if(_otool_l_res EQUAL 0)
+    string(REGEX MATCHALL "minos [0-9]+(\.[0-9]+)+" _minos_all "${_otool_l_out}")
+    foreach(_entry IN LISTS _minos_all)
+      string(REPLACE "minos " "" _minos "${_entry}")
+      if(_minos VERSION_GREATER _max_minos)
+        set(_max_minos "${_minos}")
+      endif()
+      if(_target_minos AND _minos VERSION_GREATER _target_minos)
+        file(RELATIVE_PATH _rel "${_app}" "${_file}")
+        list(APPEND _toonew "${_rel}: minos ${_minos}")
+      endif()
+    endforeach()
   endif()
 
   string(REPLACE "\n" ";" _lines "${_otool_out}")

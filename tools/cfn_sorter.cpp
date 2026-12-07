@@ -15,7 +15,10 @@
 #define TR3(a, b, c) c
 #define TR_BW_COL(a, b) b
 
-#if defined(LNG_CN)
+#if defined(LNG_AR)
+#include "../radio/src/translations/i18n/ar.h"
+#define LOC "ar_SA.UTF-8"
+#elif defined(LNG_CN)
 #include "../radio/src/translations/i18n/cn.h"
 #define LOC "zh_CN.UTF-8"
 #elif defined(LNG_CZ)
@@ -66,6 +69,9 @@
 #elif defined(LNG_SE)
 #include "../radio/src/translations/i18n/se.h"
 #define LOC "sv_SE.UTF-8"
+#elif defined(LNG_SK)
+#include "../radio/src/translations/i18n/sk.h"
+#define LOC "sk_SK.UTF-8"
 #elif defined(LNG_TW)
 #include "../radio/src/translations/i18n/tw.h"
 #define LOC "zh_TW.UTF-8"
@@ -118,8 +124,8 @@ int main()
     { TR_SF_VARIO, "FUNC_VARIO", FUNC_VARIO, "" },
     { TR_SF_HAPTIC, "FUNC_HAPTIC", FUNC_HAPTIC, "" },
     { TR_SF_LOGS, "FUNC_LOGS", FUNC_LOGS, "" },
-    { TR_BRIGHTNESS, "FUNC_BACKLIGHT", FUNC_BACKLIGHT, "defined(OLED_SCREEN)" },
-    { TR_SF_BACKLIGHT, "FUNC_BACKLIGHT", FUNC_BACKLIGHT, "!defined(OLED_SCREEN)" },
+    { TR_BRIGHTNESS, "FUNC_BACKLIGHT", FUNC_BACKLIGHT, "OLED_SCREEN" },
+    { TR_SF_BACKLIGHT, "FUNC_BACKLIGHT", FUNC_BACKLIGHT, "!OLED_SCREEN" },
     { TR_SF_SCREENSHOT, "FUNC_SCREENSHOT", FUNC_SCREENSHOT, "" },	
     { TR_SF_RACING_MODE, "FUNC_RACING_MODE", FUNC_RACING_MODE, "" },
     { TR_SF_DISABLE_TOUCH, "FUNC_DISABLE_TOUCH", FUNC_DISABLE_TOUCH, "defined(COLORLCD)" },
@@ -128,6 +134,7 @@ int main()
     { TR_SF_RGBLEDS, "FUNC_RGB_LED", FUNC_RGB_LED, "" },
     { TR_SF_LCD_TO_VIDEO, "FUNC_LCD_TO_VIDEO", FUNC_LCD_TO_VIDEO, "defined(VIDEO_SWITCH)" },
     { TR_SF_PUSH_CUST_SWITCH, "FUNC_PUSH_CUST_SWITCH", FUNC_PUSH_CUST_SWITCH, "defined(FUNCTION_SWITCHES)" },
+    { TR_SF_DISABLE_KEYS, "FUNC_DISABLE_KEYS", FUNC_DISABLE_KEYS, "defined(KEYS_LOCK_KEY1) && defined(KEYS_LOCK_KEY2)" },
     { TR_SF_TEST, "FUNC_TEST", FUNC_TEST, "defined(DEBUG)" },
   };
 

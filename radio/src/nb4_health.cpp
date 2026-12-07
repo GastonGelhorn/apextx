@@ -119,12 +119,14 @@ bool nb4HealthSupervisor()
   if (now - lastSupervision < 100) return !reportedTimerStall;
   lastSupervision = now;
 
+  const auto uiElapsed = int32_t(now - lastBeat[NB4_TASK_UI].load(std::memory_order_relaxed));
+  const auto timerElapsed = int32_t(now - lastBeat[NB4_TASK_TIMER].load(std::memory_order_relaxed));
   if (!reportedUiStall &&
       progress[NB4_TASK_UI].load(std::memory_order_relaxed) &&
-      now - lastBeat[NB4_TASK_UI].load(std::memory_order_relaxed) > 5000) {
+      uiElapsed > 5000) {
     reportedUiStall = true;
     nb4HealthFault(NB4_FAULT_UI_STALL,
-                   now - lastBeat[NB4_TASK_UI].load());
+                   uiElapsed);
     // The interface cannot report this itself, so the mixer does it: the panel
     // is scanned straight out of SDRAM, and this task is still running.
     nb4FaultScreenRequest(NB4_FAULT_UI_STALL);
@@ -132,7 +134,7 @@ bool nb4HealthSupervisor()
 
   if (!reportedTimerStall &&
       progress[NB4_TASK_TIMER].load(std::memory_order_relaxed) &&
-      now - lastBeat[NB4_TASK_TIMER].load(std::memory_order_relaxed) > 500) {
+      timerElapsed > 500) {
     reportedTimerStall = true;
     nb4HealthFault(NB4_FAULT_TIMER_STALL, NB4_TASK_TIMER);
   }

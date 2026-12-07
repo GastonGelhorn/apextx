@@ -24,7 +24,7 @@ Senduwing H17 - STM32H750XBH6
 
 Hardware notes (vs RadioMaster TX15, on which the display/LTDC wiring is based):
  - No I2C IO expander: switches, keys and trims are wired directly to GPIO
-   (see the Keys/Trims/Switches blocks below).
+   (see boards/hw_defs/h17.json which is the source of truth for those).
  - Parallel RGB (LTDC) panel, no MCU-side SPI configuration bus.
  - Analog audio through DAC1 + external amplifier with hardware mute.
 
@@ -52,6 +52,7 @@ TIM1:   BACKLIGHT_TIMER
 TIM3:   HAPTIC_GPIO_TIMER
 TIM5:   EXTMODULE_TIMER
 TIM6:   AUDIO_TIMER
+TIM7:   STATUS_LED_PWM_TIMER
 TIM8:   TRAINER_TIMER
 TIM12:  MIXER_SCHEDULER_TIMER
 TIM14:  MS_TIMER
@@ -61,171 +62,21 @@ TIM17:  ROTARY_ENCODER_TIMER
 #ifndef _HAL_H_
 #define _HAL_H_
 
-#define CPU_FREQ                480000000
-
-#define PERI1_FREQUENCY         120000000
-#define PERI2_FREQUENCY         120000000
-#define TIMER_MULT_APB1         2
-#define TIMER_MULT_APB2         2
-
-// Keys
-#define KEYS_GPIO_REG_PAGEDN          GPIOA
-#define KEYS_GPIO_PIN_PAGEDN          LL_GPIO_PIN_8  // PA.08
-#define KEYS_GPIO_REG_PAGEUP          GPIOG
-#define KEYS_GPIO_PIN_PAGEUP          LL_GPIO_PIN_7  // PG.07
-#define KEYS_GPIO_REG_SYS             GPIOB
-#define KEYS_GPIO_PIN_SYS             LL_GPIO_PIN_2  // PB.02
-#define KEYS_GPIO_REG_ENTER           GPIOG
-#define KEYS_GPIO_PIN_ENTER           LL_GPIO_PIN_12 // PG.12
-#define KEYS_GPIO_REG_MDL             GPIOE
-#define KEYS_GPIO_PIN_MDL             LL_GPIO_PIN_3  // PE.03
-#define KEYS_GPIO_REG_EXIT            GPIOG
-#define KEYS_GPIO_PIN_EXIT            LL_GPIO_PIN_3  // PG.03
-#define KEYS_GPIO_REG_TELE            GPIOI
-#define KEYS_GPIO_PIN_TELE            LL_GPIO_PIN_15 // PI.15
-
-// Keys held together to toggle the keyboard lock
-#define KEYS_LOCK_KEY1                KEY_SYS
-#define KEYS_LOCK_KEY2                KEY_MODEL
-
-// Trims
-#define TRIMS_GPIO_REG_LHL            GPIOG
-#define TRIMS_GPIO_PIN_LHL            LL_GPIO_PIN_2  // PG.02
-
-#define TRIMS_GPIO_REG_LHR            GPIOC
-#define TRIMS_GPIO_PIN_LHR            LL_GPIO_PIN_9  // PC.09
-
-#define TRIMS_GPIO_REG_LVD            GPIOB
-#define TRIMS_GPIO_PIN_LVD            LL_GPIO_PIN_12 // PB.12
-
-#define TRIMS_GPIO_REG_LVU            GPIOC
-#define TRIMS_GPIO_PIN_LVU            LL_GPIO_PIN_10 // PC.10
-
-#define TRIMS_GPIO_REG_RVD            GPIOC
-#define TRIMS_GPIO_PIN_RVD            LL_GPIO_PIN_12 // PC.12
-
-#define TRIMS_GPIO_REG_RVU            GPIOC
-#define TRIMS_GPIO_PIN_RVU            LL_GPIO_PIN_11 // PC.11
-
-#define TRIMS_GPIO_REG_RHL            GPIOD
-#define TRIMS_GPIO_PIN_RHL            LL_GPIO_PIN_2  // PD.02
-
-#define TRIMS_GPIO_REG_RHR            GPIOI
-#define TRIMS_GPIO_PIN_RHR            LL_GPIO_PIN_9  // PI.09
-
-// Switches (wired straight to GPIO, no I2C IO expander)
-// SA and SD are 3POS-capable slots fitted with a 2POS switch: only the low
-// contact is wired, the default type comes from switch_config.py.
-#define SWITCHES_GPIO_REG_A_H           GPIOB
-#define SWITCHES_GPIO_PIN_A_H           LL_GPIO_PIN_0  // PB.00
-#define SWITCHES_GPIO_REG_A_L           GPIOE
-#define SWITCHES_GPIO_PIN_A_L           LL_GPIO_PIN_4  // PE.04
-#define SWITCHES_A_INVERTED
-
-#define SWITCHES_GPIO_REG_B_H           GPIOD
-#define SWITCHES_GPIO_PIN_B_H           LL_GPIO_PIN_5  // PD.05
-#define SWITCHES_GPIO_REG_B_L           GPIOJ
-#define SWITCHES_GPIO_PIN_B_L           LL_GPIO_PIN_7  // PJ.07
-
-#define SWITCHES_GPIO_REG_C_H           GPIOD
-#define SWITCHES_GPIO_PIN_C_H           LL_GPIO_PIN_3  // PD.03
-#define SWITCHES_GPIO_REG_C_L           GPIOJ
-#define SWITCHES_GPIO_PIN_C_L           LL_GPIO_PIN_0  // PJ.00
-
-#define SWITCHES_GPIO_REG_D_H           GPIOD
-#define SWITCHES_GPIO_PIN_D_H           LL_GPIO_PIN_11 // PD.11
-#define SWITCHES_GPIO_REG_D_L           GPIOH
-#define SWITCHES_GPIO_PIN_D_L           LL_GPIO_PIN_15 // PH.15
-#define SWITCHES_D_INVERTED
-
-#define SWITCHES_GPIO_REG_E_H           GPIOE
-#define SWITCHES_GPIO_PIN_E_H           LL_GPIO_PIN_6  // PE.06
-#define SWITCHES_GPIO_REG_E_L           GPIOE
-#define SWITCHES_GPIO_PIN_E_L           LL_GPIO_PIN_5  // PE.05
-
-#define SWITCHES_GPIO_REG_F             GPIOB
-#define SWITCHES_GPIO_PIN_F             LL_GPIO_PIN_8  // PB.08
-
-#define SWITCHES_GPIO_REG_G             GPIOC
-#define SWITCHES_GPIO_PIN_G             LL_GPIO_PIN_6  // PC.06
-
-#define SWITCHES_GPIO_REG_H             GPIOC
-#define SWITCHES_GPIO_PIN_H             LL_GPIO_PIN_8  // PC.08
-
-#define SWITCHES_GPIO_REG_I             GPIOH
-#define SWITCHES_GPIO_PIN_I             LL_GPIO_PIN_14 // PH.14
-
-#define SWITCHES_GPIO_REG_J             GPIOH
-#define SWITCHES_GPIO_PIN_J             LL_GPIO_PIN_13 // PH.13
+// Clocks, timers, LCD, backlight, haptic, status LEDs and rotenc: see h17.json
+#include "hal_settings.h"
 
 // ADC
-// Flex order is P1, P2, P3, SL1, SL2, EXT1, EXT2, which puts the analog 6POS
-// (P2) on flex index 1, i.e. bottom centre on the main view.
-#define ADC_GPIO_PIN_STICK_LH           LL_GPIO_PIN_6      // PA.06
-#define ADC_GPIO_PIN_STICK_LV           LL_GPIO_PIN_3      // PC.03
-#define ADC_GPIO_PIN_STICK_RV           LL_GPIO_PIN_4      // PC.04
-#define ADC_GPIO_PIN_STICK_RH           LL_GPIO_PIN_5      // PC.05
-
-#define ADC_GPIO_PIN_POT1               LL_GPIO_PIN_1      // PC.01 S1
-#define ADC_GPIO_PIN_POT2               LL_GPIO_PIN_2      // PC.02 6POS
-#define ADC_GPIO_PIN_POT3               LL_GPIO_PIN_1      // PB.01 S4
-#define ADC_GPIO_PIN_SLIDER1            LL_GPIO_PIN_2      // PH.02 S2
-#define ADC_GPIO_PIN_SLIDER2            LL_GPIO_PIN_7      // PA.07 S3
-#define ADC_GPIO_PIN_EXT1               LL_GPIO_PIN_1      // PA.01
-#define ADC_GPIO_PIN_EXT2               LL_GPIO_PIN_0      // PA.00
-#define ADC_GPIO_PIN_BATT               LL_GPIO_PIN_3      // PH.03
-
-#define ADC_GPIOA_PINS                  (ADC_GPIO_PIN_STICK_LH | ADC_GPIO_PIN_SLIDER2 | ADC_GPIO_PIN_EXT1 | ADC_GPIO_PIN_EXT2)
-#define ADC_GPIOB_PINS                  (ADC_GPIO_PIN_POT3)
-#define ADC_GPIOC_PINS                  (ADC_GPIO_PIN_STICK_LV | ADC_GPIO_PIN_STICK_RV | ADC_GPIO_PIN_STICK_RH | ADC_GPIO_PIN_POT1 | ADC_GPIO_PIN_POT2)
-#define ADC_GPIOH_PINS                  (ADC_GPIO_PIN_SLIDER1 | ADC_GPIO_PIN_BATT)
-
-#define ADC_CHANNEL_STICK_LH            LL_ADC_CHANNEL_3    // ADC12_INP3
-#define ADC_CHANNEL_STICK_LV            LL_ADC_CHANNEL_13   // ADC12_INP13
-#define ADC_CHANNEL_STICK_RV            LL_ADC_CHANNEL_4    // ADC12_INP4
-#define ADC_CHANNEL_STICK_RH            LL_ADC_CHANNEL_8    // ADC12_INP8
-
-#define ADC_CHANNEL_POT1                LL_ADC_CHANNEL_11   // ADC12_INP11
-#define ADC_CHANNEL_POT2                LL_ADC_CHANNEL_12   // ADC123_INP12
-#define ADC_CHANNEL_POT3                LL_ADC_CHANNEL_5    // ADC12_INP5
-#define ADC_CHANNEL_SLIDER1             LL_ADC_CHANNEL_13   // ADC3_INP13
-#define ADC_CHANNEL_SLIDER2             LL_ADC_CHANNEL_7    // ADC12_INP7
-#define ADC_CHANNEL_EXT1                LL_ADC_CHANNEL_17   // ADC1_INP17
-#define ADC_CHANNEL_EXT2                LL_ADC_CHANNEL_16   // ADC1_INP16
-#define ADC_CHANNEL_BATT                LL_ADC_CHANNEL_14   // ADC3_INP14
-#define ADC_CHANNEL_RTC_BAT             LL_ADC_CHANNEL_VBAT // ADC3_INP17
-
-#define ADC_MAIN                        ADC1
-#define ADC_DMA                         DMA2
-#define ADC_DMA_CHANNEL                 LL_DMAMUX1_REQ_ADC1
-#define ADC_DMA_STREAM                  LL_DMA_STREAM_4
-#define ADC_DMA_STREAM_IRQ              DMA2_Stream4_IRQn
-#define ADC_DMA_STREAM_IRQHandler       DMA2_Stream4_IRQHandler
-#define ADC_SAMPTIME                    LL_ADC_SAMPLINGTIME_8CYCLES_5
-
-#define ADC_EXT                         ADC3
-#define ADC_EXT_CHANNELS                { ADC_CHANNEL_SLIDER1, ADC_CHANNEL_BATT, ADC_CHANNEL_RTC_BAT }
-#define ADC_EXT_DMA                     DMA2
-#define ADC_EXT_DMA_CHANNEL             LL_DMAMUX1_REQ_ADC3
-#define ADC_EXT_DMA_STREAM              LL_DMA_STREAM_0
-#define ADC_EXT_DMA_STREAM_IRQ          DMA2_Stream0_IRQn
-#define ADC_EXT_DMA_STREAM_IRQHandler   DMA2_Stream0_IRQHandler
-#define ADC_EXT_SAMPTIME                LL_ADC_SAMPLINGTIME_8CYCLES_5
-
 #define ADC_VREF_PREC2                  330
 
-#define ADC_DIRECTION {          \
-    -1,-1,0,-1,  /* gimbals */   \
-    0,0,0,       /* pots */      \
-    0,0,         /* sliders */   \
-    0,0          /* ext */       \
-  }
-
 // P2 is an analog 6POS (FLEX_MULTIPOS), steps measured on H17 hardware.
-// DEFAULT_6POS_IDX = calib index 5 (4 sticks + flex idx 1).
+// DEFAULT_6POS_IDX = calib index 8 (4 sticks + flex idx 4).
 #define XPOS_CALIB_DEFAULT              {0x5, 0xe, 0x17, 0x20, 0x29}
-#define DEFAULT_6POS_CALIB              {5, 14, 23, 32, 41}
-#define DEFAULT_6POS_IDX                5
+#define DEFAULT_6POS_CALIB             {5, 14, 23, 32, 41}
+#define DEFAULT_6POS_IDX              8
+
+// Flex inputs are declared as S1,S2,S3,S4,6POS for the hardware pages; the
+// main view slots { BL, BC, BR, left, right, left2, right2 } map back here.
+#define MAIN_VIEW_FLEX_SLOTS  { 0, 4, 3, 1, 2, 5, 6 }
 
 // Power
 #define PWR_SWITCH_GPIO             GPIO_PIN(GPIOA,  4) // PWR_BUTTON
@@ -258,26 +109,9 @@ TIM17:  ROTARY_ENCODER_TIMER
 #define CUSTOM_EXTI_IRQ_LINE 86
 #define TELEMETRY_RX_FRAME_EXTI_LINE    CUSTOM_EXTI_IRQ_LINE
 
-// USB
-#define USB_GPIO                        GPIOA
-#define USB_GPIO_VBUS                   GPIO_PIN(GPIOH, 5)
-#define USB_GPIO_DM                     GPIO_PIN(GPIOA, 11)
-#define USB_GPIO_DP                     GPIO_PIN(GPIOA, 12)
-#define USB_GPIO_AF                     GPIO_AF10
-
 // LCD - parallel RGB (LTDC), no SPI configuration bus (see lcd_driver.cpp)
-#define LTDC_IRQ_PRIO                   4
-#define DMA_SCREEN_IRQ_PRIO             6
-
 #define LCD_RESET_GPIO                  GPIOJ
 #define LCD_RESET_GPIO_PIN              LL_GPIO_PIN_12
-
-// Backlight
-#define BACKLIGHT_GPIO                  GPIO_PIN(GPIOA, 10) // TIM1_CH3
-#define BACKLIGHT_TIMER                 TIM1
-#define BACKLIGHT_TIMER_CHANNEL         LL_TIM_CHANNEL_CH3
-#define BACKLIGHT_GPIO_AF               GPIO_AF1
-#define BACKLIGHT_TIMER_FREQ            (PERI2_FREQUENCY * TIMER_MULT_APB2)
 
 // QSPI Flash
 #define QSPI_CLK_GPIO                   GPIO_PIN(GPIOF, 10)
@@ -342,23 +176,6 @@ TIM17:  ROTARY_ENCODER_TIMER
 #define I2C_B1_GPIO_AF                  LL_GPIO_AF_4
 #define I2C_B1_CLK_RATE                 400000
 
-// Haptic: TIM3_CH2
-#define HAPTIC_PWM
-#define HAPTIC_GPIO                     GPIO_PIN(GPIOC, 7)
-#define HAPTIC_GPIO_TIMER               TIM3
-#define HAPTIC_GPIO_AF                  GPIO_AF2
-#define HAPTIC_TIMER_OUTPUT_ENABLE      TIM_CCER_CC2E | TIM_CCER_CC2NE;
-#define HAPTIC_TIMER_MODE               TIM_CCMR1_OC2M_1 | TIM_CCMR1_OC2M_2 | TIM_CCMR1_OC2PE
-#define HAPTIC_TIMER_COMPARE_VALUE      HAPTIC_GPIO_TIMER->CCR2
-
-// Status LEDs
-#define STATUS_LEDS                       1
-#define GPIO_LED_GPIO_ON                  gpio_set
-#define GPIO_LED_GPIO_OFF                 gpio_clear
-#define LED_RED_GPIO                      GPIO_PIN(GPIOI, 8)   // PI.08
-#define LED_GREEN_GPIO                    GPIO_PIN(GPIOI, 11)  // PI.11
-#define LED_BLUE_GPIO                     GPIO_PIN(GPIOI, 10)  // PI.10
-
 // Internal Module (CRSF)
 #define INTMODULE_PWR_GPIO              GPIO_PIN(GPIOB, 13) // PB.13
 #define INTMODULE_BOOTCMD_GPIO          GPIO_PIN(GPIOH, 9)  // PH.09
@@ -412,23 +229,6 @@ TIM17:  ROTARY_ENCODER_TIMER
 #define EXTMODULE_TIMER_DMA_STREAM_IRQn    DMA2_Stream3_IRQn
 #define EXTMODULE_TIMER_DMA_IRQHandler     DMA2_Stream3_IRQHandler
 
-// Trainer Port
-#define TRAINER_RCC_AHB1Periph          (RCC_AHB1Periph_GPIOA)
-
-#define TRAINER_IN_GPIO                 GPIO_PIN(GPIOI, 6)
-#define TRAINER_IN_TIMER_Channel        LL_TIM_CHANNEL_CH2
-
-#define TRAINER_OUT_GPIO                GPIO_PIN(GPIOI, 5)
-#define TRAINER_OUT_TIMER_Channel       LL_TIM_CHANNEL_CH1
-
-#define TRAINER_TIMER                   TIM8
-#define TRAINER_TIMER_IRQn              TIM8_CC_IRQn
-#define TRAINER_TIMER_IRQHandler        TIM8_CC_IRQHandler
-#define TRAINER_GPIO_AF                 LL_GPIO_AF_3
-#define TRAINER_TIMER_FREQ              (PERI2_FREQUENCY * TIMER_MULT_APB2)
-
-#define TRAINER_DETECT_GPIO             GPIO_PIN(GPIOH, 4)
-
 // AUX ports
 #define AUX_SERIAL_TX_GPIO                  GPIO_PIN(GPIOB, 6) // PB.06
 #define AUX_SERIAL_RX_GPIO                  GPIO_PIN(GPIOB, 5) // PB.05
@@ -455,68 +255,5 @@ TIM17:  ROTARY_ENCODER_TIMER
 #define AUX2_SERIAL_DMA_RX_STREAM           LL_DMA_STREAM_6
 #define AUX2_SERIAL_DMA_RX_CHANNEL          LL_DMAMUX1_REQ_USART3_RX
 #define AUX2_SERIAL_PWR_GPIO                GPIO_PIN(GPIOC, 13) // PC.13
-
-// Touch
-#define TOUCH_I2C_BUS                   I2C_Bus_1
-#define TOUCH_INT_GPIO                  GPIO_PIN(GPIOE, 2) // PE.02
-#define TOUCH_RST_GPIO                  GPIO_PIN(GPIOJ, 13) // PJ.13
-
-// TOUCH_INT_EXTI IRQ
-#if !defined(USE_EXTI2_IRQ)
-#define USE_EXTI2_IRQ
-#define EXTI2_IRQ_Priority  9
-#endif
-
-// ROTARY emulation for trims as buttons
-#define ROTARY_ENCODER_NAVIGATION
-// Rotary Encoder
-#define ROTARY_ENCODER_INVERTED
-#define ROTARY_ENCODER_GPIO_A           GPIOI
-#define ROTARY_ENCODER_GPIO_PIN_A       LL_GPIO_PIN_7
-#define ROTARY_ENCODER_GPIO_B           GPIOJ
-#define ROTARY_ENCODER_GPIO_PIN_B       LL_GPIO_PIN_8
-#define ROTARY_ENCODER_POSITION()       (((ROTARY_ENCODER_GPIO_A->IDR >> 7) & 0x01)|((ROTARY_ENCODER_GPIO_B->IDR >> 7) & 0x02))
-#define ROTARY_ENCODER_EXTI_LINE1       LL_EXTI_LINE_7
-#define ROTARY_ENCODER_EXTI_LINE2       LL_EXTI_LINE_8
-// No I2C IO-expander here, so lines 7/8 declare the grouped EXTI9_5 handler.
-#if !defined(USE_EXTI9_5_IRQ)
-  #define USE_EXTI9_5_IRQ
-  #define EXTI9_5_IRQ_Priority 5
-#endif
-#define ROTARY_ENCODER_EXTI_PORT_A      LL_SYSCFG_EXTI_PORTI
-#define ROTARY_ENCODER_EXTI_PORT_B      LL_SYSCFG_EXTI_PORTJ
-#define ROTARY_ENCODER_EXTI_SYS_LINE1   LL_SYSCFG_EXTI_LINE7
-#define ROTARY_ENCODER_EXTI_SYS_LINE2   LL_SYSCFG_EXTI_LINE8
-#define ROTARY_ENCODER_TIMER            TIM17
-#define ROTARY_ENCODER_TIMER_IRQn       TIM17_IRQn
-#define ROTARY_ENCODER_TIMER_IRQHandler TIM17_IRQHandler
-
-// Millisecond timer
-#define MS_TIMER                        TIM14
-#define MS_TIMER_IRQn                   TIM8_TRG_COM_TIM14_IRQn
-#define MS_TIMER_IRQHandler             TIM8_TRG_COM_TIM14_IRQHandler
-
-// Mixer scheduler timer
-#define MIXER_SCHEDULER_TIMER                TIM12
-#define MIXER_SCHEDULER_TIMER_FREQ           (PERI1_FREQUENCY * TIMER_MULT_APB1)
-#define MIXER_SCHEDULER_TIMER_IRQn           TIM8_BRK_TIM12_IRQn
-#define MIXER_SCHEDULER_TIMER_IRQHandler     TIM8_BRK_TIM12_IRQHandler
-
-#define LANDSCAPE_LCD true
-#define PORTRAIT_LCD false
-#define LANDSCAPE_LCD_SML false
-#define LANDSCAPE_LCD_STD true
-#define LANDSCAPE_LCD_LRG false
-
-#define LCD_W                           480
-#define LCD_H                           272
-
-#define LCD_PHYS_W                      LCD_W
-#define LCD_PHYS_H                      LCD_H
-
-#define LCD_DEPTH                       16
-
-// Panel is mounted upside-down, as on tx16s
-#define LCD_VERTICAL_INVERT
 
 #endif // _HAL_H_

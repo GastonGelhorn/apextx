@@ -29,11 +29,34 @@
 #include <QThread>
 #include <QScrollBar>
 
+// Keep the GUI responsive while the progress widget is updated from code
+// running in the GUI thread, without letting the calls nest.
+//
+// The slots below are also connected (queued) to worker threads that can emit
+// progress far faster than the GUI paints it, e.g. reading CURRENT.UF2 from a
+// radio in UF2 mode emits two signals per 4 KB block. Each slot pumping the
+// event loop would dispatch the next queued slot from inside the current one,
+// one stack level deeper per signal, until the GUI thread overflows its stack.
+// Only the outermost call pumps events; nested calls return straight away and
+// the outer loop delivers the remaining queued signals one after another.
+void ProgressWidget::processEvents()
+{
+  static bool processing = false;
+
+  if (processing)
+    return;
+
+  processing = true;
+  QCoreApplication::processEvents();
+  processing = false;
+}
+
 ProgressWidget::ProgressWidget(QWidget *parent) :
   QWidget(parent),
   ui(new Ui::ProgressWidget),
   m_forceOpen(false),
-  m_hasDetails(false)
+  m_hasDetails(false),
+  m_logLevel(QtInfoMsg)
 {
   ui->setupUi(this);
   ui->info->hide();
@@ -52,6 +75,7 @@ ProgressWidget::ProgressWidget(QWidget *parent) :
   newFont.setPointSize(9);
 #endif
   ui->textEdit->setFont(newFont);
+  QTimer::singleShot(0, [this]() { this->refresh(); });
 }
 
 ProgressWidget::~ProgressWidget()
@@ -67,6 +91,7 @@ void ProgressWidget::stop()
 void ProgressWidget::clearDetails() const
 {
   ui->textEdit->clear();
+  processEvents();
 }
 
 void ProgressWidget::forceOpen()
@@ -74,17 +99,20 @@ void ProgressWidget::forceOpen()
   m_forceOpen = true;
   ui->checkBox->hide();
   toggleDetails();
+  processEvents();
 }
 
 void ProgressWidget::setInfo(const QString &text)
 {
   ui->info->show();
   ui->info->setText(text);
+  processEvents();
 }
 
 void ProgressWidget::setMaximum(int value)
 {
   ui->progressBar->setMaximum(value);
+  processEvents();
 }
 
 int ProgressWidget::maximum()
@@ -95,6 +123,7 @@ int ProgressWidget::maximum()
 void ProgressWidget::setValue(int value)
 {
   ui->progressBar->setValue(value);
+  processEvents();
 }
 
 void ProgressWidget::addText(const QString &text, const bool richText, const bool updateLast)
@@ -143,6 +172,15 @@ void ProgressWidget::addHtml(const QString & text, const bool updateLast)
 
 void ProgressWidget::addMessage(const QString & text, const int & type, const bool richText, const bool updateLast)
 {
+  // The allowed predicate only lets QtInfoMsg through when m_logLevel is QtDebugMsg or QtInfoMsg;
+  // when m_logLevel is QtWarningMsg, QtCriticalMsg, or QtFatalMsg, QtInfoMsg is always filtered out
+  const bool allowed = (m_logLevel == QtDebugMsg) ||
+                       (m_logLevel == QtInfoMsg && type > QtDebugMsg) ||
+                       (type < QtInfoMsg && type >= m_logLevel);
+
+  if (!allowed)
+    return;
+
   QString color;
   switch (type) {
     case QtDebugMsg:
@@ -171,6 +209,8 @@ void ProgressWidget::addMessage(const QString & text, const int & type, const bo
   else {
     addHtml(QString("<font color=%1>").arg(color) % text % "</font><br>", updateLast);
   }
+
+  processEvents();
 }
 
 QString ProgressWidget::getText() const
@@ -233,12 +273,17 @@ void ProgressWidget::refresh()
   ui->info->update();
   ui->progressBar->update();
   ui->textEdit->update();
+  processEvents();
 }
 
 void ProgressWidget::updateInfoAndMessages(const QString & text, const int & type, const bool richText)
 {
-  setInfo(text);
+  // Log the message before updating the info label: setInfo() pumps the event
+  // loop, which can deliver messages queued by a worker thread (e.g. the
+  // anchor line for updateLastMessage) ahead of this one, so a later
+  // updateLastMessage would replace this message instead of the anchor.
   addMessage(text, type, richText);
+  setInfo(text);
 }
 
 void ProgressWidget::updateLastMessage(const QString & text, const int & type, const bool richText)

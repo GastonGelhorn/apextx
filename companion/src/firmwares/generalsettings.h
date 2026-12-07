@@ -277,6 +277,8 @@ class GeneralSettings {
       QM_TOOLS_LS_MON,
       QM_TOOLS_STATS,
       QM_TOOLS_DEBUG,
+      // Lua stand alone script
+      QM_APP,
       QM_COUNT,
     };
 
@@ -303,7 +305,6 @@ class GeneralSettings {
     unsigned int contrast;
     unsigned int vBatWarn;
     int txVoltageCalibration;
-    int txCurrentCalibration;
     int vBatMin;
     int vBatMax;
     int backlightMode;
@@ -319,6 +320,7 @@ class GeneralSettings {
     bool disableTrainerPoweroffAlarm;
     unsigned int usbMode;
     bool usbChargeDisabled;
+    unsigned int trainerTipOnly;
     unsigned int hatsMode;
     unsigned int stickDeadZone;
     unsigned int jackMode;
@@ -328,7 +330,6 @@ class GeneralSettings {
     int timezone;
     int timezoneMinutes;
     bool adjustRTC;
-    bool optrexDisplay;
     unsigned int inactivityTimer;
     unsigned int internalModuleBaudrate;
     bool minuteBeep;
@@ -341,10 +342,8 @@ class GeneralSettings {
     int PPM_Multiplier;
     int hapticLength;
     unsigned int reNavigation;
-    unsigned int stickReverse;
     unsigned int speakerPitch;
     int hapticStrength;
-    unsigned int speakerMode;
     char ownerName[OWNER_NAME_LEN + 1];
     int beeperLength;
     unsigned int gpsFormat;
@@ -378,7 +377,6 @@ class GeneralSettings {
     int varioRepeat;
     int backgroundVolume;
     unsigned int mavbaud;
-    unsigned int switchUnlockStates;
     unsigned int serialPort[SP_COUNT];
     bool serialPower[SP_COUNT];
     int antennaMode;
@@ -398,6 +396,22 @@ class GeneralSettings {
     bool disablePwrOnOffHaptic;
 
     char selectedTheme[SELECTED_THEME_NAME_LEN + 1];
+
+    RawSource backlightSrc;
+    RawSource volumeSrc;
+
+    unsigned int statusLedDim;
+    RawSource statusLedSrc;
+    enum StatusLedColor {
+      STATUS_LED_COLOR_DEFAULT,
+      STATUS_LED_COLOR_RED,
+      STATUS_LED_COLOR_GREEN,
+      STATUS_LED_COLOR_BLUE,
+    };
+
+    unsigned int statusLedError;
+    unsigned int statusLedReady;
+    unsigned int statusLedEmit;
 
     // Radio level tabs control (global settings)
     bool radioThemesDisabled;
@@ -457,7 +471,9 @@ class GeneralSettings {
     SwitchConfig switchConfig[CPN_MAX_SWITCHES];
 
     unsigned int keyShortcuts[MAX_KEYSHORTCUTS];
+    char* keyShortcutTools[MAX_KEYSHORTCUTS];
     unsigned int qmFavorites[MAX_QMFAVOURITES];
+    char* qmFavoritesTools[MAX_QMFAVOURITES];
     bool oneLogPerDay;
     bool keyLockEnabled;
 

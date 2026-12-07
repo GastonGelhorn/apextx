@@ -7,21 +7,30 @@ set(${PROJECT_NAME}_NAMES
   autobitsetcheckbox
   autocheckbox
   autocollapsiblesection
+  autocolorselectbutton
   autocombobox
   autodoublespinbox
+  autofileselectbutton
+  autodirectoryselectbutton
   autohexspinbox
+  autoimage
   autolabel
   autolineedit
+  autolineeditpath
   autoprecisioncombobox
+  autopushbutton
   autoslider
   autospinbox
   autotimeedit
   curveimagewidget
   curvedialog
-  genericpanel
+  exclusivecombogroup
+  gridlayout
   scrollarea
   textvalidator
-  exclusivecombogroup
+  abstractpanel
+  genericpanel
+  firmwarepicker
 )
 
 AddHeadersSources()
@@ -43,10 +52,14 @@ set(${PROJECT_NAME}_SRCS
   ${${PROJECT_NAME}_SRCS}
   autowidget.h
   autowidget.cpp
+  curveinterpolation.h
+  curveinterpolation.cpp
   curveimage.h
   curveimage.cpp
   semanticversion.h
   semanticversion.cpp
+  widgetbindings.h
+  widgetbindings.cpp
 )
 
 add_library(${PROJECT_NAME}

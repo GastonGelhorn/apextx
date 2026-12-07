@@ -25,6 +25,7 @@
 #include <gtest/gtest.h>
 
 #include "edgetx.h"
+#include "simulib.h"
 #include "model_init.h"
 #include "switches.h"
 #include "hal/switch_driver.h"
@@ -37,7 +38,7 @@ extern int32_t lastAct;
 extern void anaResetFiltered();
 extern void anaSetFiltered(uint8_t chan, uint16_t val);
 
-void doMixerCalculations();
+bool doMixerCalculations();
 
 extern const char * zchar2string(const char * zstring, int size);
 extern const char * nchar2string(const char * string, int size);
@@ -81,10 +82,11 @@ inline void SYSTEM_RESET()
 inline void MODEL_RESET()
 {
   memset(&g_model, 0, sizeof(g_model));
+  g_model.clearUserData();
   anaResetFiltered();
   extern uint8_t s_mixer_first_run_done;
   s_mixer_first_run_done = false;
-  evalMixes(1);  // this is needed to reset fp_act
+  while (!evalMixes(1));  // finishes priming, resets fp_act
   lastFlightMode = 255;
 }
 
@@ -98,6 +100,23 @@ inline void MIXER_RESET()
   mixerCurrentFlightMode = lastFlightMode = 0;
   lastAct = 0;
   logicalSwitchesReset();
+}
+
+// Find a hardware switch matching the given type (SWITCH_3POS, SWITCH_2POS,
+// etc.), skipping function switches. Pass SWITCH_NONE to match any type.
+// Pass startAfter to find a second (or further) distinct switch, continuing
+// the scan after that index. Returns the switch index, or -1 if none found.
+inline int findHwSwitch(int type = SWITCH_NONE, int startAfter = -1)
+{
+  for (int sw = startAfter + 1; sw < switchGetMaxAllSwitches(); sw++) {
+    auto swType = g_model.getSwitchType(sw);
+    if (swType == SWITCH_NONE) continue;
+#if defined(FUNCTION_SWITCHES)
+    if (switchIsCustomSwitch(sw)) continue;
+#endif
+    if (type == SWITCH_NONE || swType == type) return sw;
+  }
+  return -1;
 }
 
 inline void TELEMETRY_RESET()

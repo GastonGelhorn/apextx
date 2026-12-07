@@ -860,7 +860,7 @@
   #define LED_STRIP_TIMER_DMA_IRQHandler    DMA1_Stream0_IRQHandler
   #define LED_STRIP_REFRESH_PERIOD          50 //ms
 
-  #define STATUS_LEDS
+  #define STATUS_LEDS 1
 #endif
 
 // Internal Module

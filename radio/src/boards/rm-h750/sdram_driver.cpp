@@ -28,11 +28,7 @@
 
 #define SDRAM_CAS_LATENCY     FMC_SDRAM_CAS_LATENCY_3
 
-#define SDCLOCK_PERIOD    FMC_SDRAM_CLOCK_PERIOD_2
-
 #define SDRAM_TIMEOUT     ((uint32_t)0xFFFF)
-
-#define SDRAM_READBURST    FMC_SDRAM_RBURST_DISABLE
 
 #define SDRAM_MODEREG_BURST_LENGTH_1             ((uint16_t)0x0000)
 #define SDRAM_MODEREG_BURST_LENGTH_2             ((uint16_t)0x0001)
@@ -164,10 +160,17 @@ extern "C" void SDRAM_InitSequence(void)
 
   /* Step 8 --------------------------------------------------------------------*/
   /* Set the refresh rate counter */
-  /* (15.62 us x Freq) - 20 */
-  /* Set the device refresh counter */
+  // SDCLK = HCLK3 (240 MHz) / 3 = 80 MHz
+  // COUNT = (64 ms / rows) x SDCLK - 20
+#if defined(SDRAM_32M)
+  // 8192 rows: 7.81 us x 80 MHz - 20 = 605
+  #define SDRAM_REFRESH_COUNT 605
+#else
+  // 4096 rows: 15.62 us x 80 MHz - 20 = 1230
+  #define SDRAM_REFRESH_COUNT 1230
+#endif
   FMC_SDRAM_SetAutoRefreshNumber(FMC_Bank5_6_R, 15);
-  FMC_SDRAM_ProgramRefreshRate(FMC_Bank5_6_R, 1855);
+  FMC_SDRAM_ProgramRefreshRate(FMC_Bank5_6_R, SDRAM_REFRESH_COUNT);
 }
 
 extern "C" void SDRAM_Init(void)
@@ -186,14 +189,13 @@ extern "C" void SDRAM_Init(void)
   FMC_SDRAM_TimingTypeDef  FMC_SDRAMTimingInitStructure;
 
   /* FMC SDRAM Bank configuration */
-  /* Timing configuration for 80 Mhz of SD clock */
-  FMC_SDRAMTimingInitStructure.LoadToActiveDelay    = 2;
-  FMC_SDRAMTimingInitStructure.ExitSelfRefreshDelay = 7;
-  FMC_SDRAMTimingInitStructure.SelfRefreshTime      = 4;
-  FMC_SDRAMTimingInitStructure.RowCycleDelay        = 7;
-  FMC_SDRAMTimingInitStructure.WriteRecoveryTime    = 3;
-  FMC_SDRAMTimingInitStructure.RPDelay              = 2;
-  FMC_SDRAMTimingInitStructure.RCDDelay             = 2;
+  FMC_SDRAMTimingInitStructure.LoadToActiveDelay    = 3;  // tMRD = 2 clocks min
+  FMC_SDRAMTimingInitStructure.ExitSelfRefreshDelay = 11; // tXSR = 70ns / 6.25ns
+  FMC_SDRAMTimingInitStructure.SelfRefreshTime      = 7;  // tRAS = 42ns / 6.25ns
+  FMC_SDRAMTimingInitStructure.RowCycleDelay        = 10; // tRC = 60ns / 6.25ns
+  FMC_SDRAMTimingInitStructure.WriteRecoveryTime    = 2;  // tWR = 1CLK+7.5ns
+  FMC_SDRAMTimingInitStructure.RPDelay              = 3;  // tRP = 18ns / 6.25ns
+  FMC_SDRAMTimingInitStructure.RCDDelay             = 3;  // tRCD = 18ns / 6.25ns
 
   /* FMC SDRAM control configuration */
   FMC_SDRAMInitStructure.SDBank = FMC_SDRAM_BANK2;

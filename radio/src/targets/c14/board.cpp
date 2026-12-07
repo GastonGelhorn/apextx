@@ -23,7 +23,7 @@
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
 #include "stm32_hal.h"
-#include "stm32_ws2812.h"
+#include "stm32_rgbleds.h"
 #include "stm32_spi.h"
 
 #include "flash_driver.h"
@@ -37,6 +37,7 @@
 #include "hal/adc_driver.h"
 #include "hal/trainer_driver.h"
 #include "hal/rotary_encoder.h"
+#include "hal/key_driver.h"
 #include "hal/switch_driver.h"
 #include "hal/abnormal_reboot.h"
 #include "hal/watchdog_driver.h"
@@ -115,12 +116,12 @@ void INTERNAL_MODULE_BOOTCMD(uint8_t enable)
 
 void EXTERNAL_MODULE_ON()
 {
-  bsp_output_set(BSP_EXT_PWR);
+  bsp_output_clear(BSP_EXT_PWR);
 }
 
 void EXTERNAL_MODULE_OFF()
 {
-  bsp_output_clear(BSP_EXT_PWR);
+  bsp_output_set(BSP_EXT_PWR);
 }
 
 void boardBLEarlyInit()
@@ -237,7 +238,9 @@ void boardOff()
 /* Set SLEEPDEEP bit of Cortex System Control Register */
   SET_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
 
-  // To avoid HardFault at return address, end in an endless loop
+  // To avoid HardFault at return address, end in an endless loop.
+  // __WFI() actually enters deep sleep (SLEEPDEEP alone keeps the core spinning).
   while (1) {
+    __WFI();
   }
 }

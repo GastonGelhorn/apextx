@@ -19,6 +19,7 @@
  * GNU General Public License for more details.
  */
 #include "keys.h"
+#include "cli.h"
 
 #include "edgetx_helpers.h"
 #include "definitions.h"
@@ -202,9 +203,18 @@ bool consumeKeysLockToggleEvent()
   s_keys_lock_notify = false;
   return true;
 }
+
+void setKeyLockedState(bool state)
+{
+  if (g_eeGeneral.keyLockEnabled && s_keys_locked != state) {
+    s_keys_locked = state;
+    s_keys_lock_notify = true;
+  }
+}
 #else
 bool areKeysLocked() { return false; }
 bool consumeKeysLockToggleEvent() { return false; }
+void setKeyLockedState(bool state) {}
 #endif
 
 /**
@@ -480,32 +490,38 @@ static void transpose_trims(uint32_t *keys)
 //  - radios with a SHIFT key
 uint16_t keyMapping(uint16_t event)
 {
+  // TODO: this needs to be done in radio specific code!
 #if defined(RADIO_PA01)
   if (event == EVT_KEY_BREAK(KEY_MODEL)) return EVT_KEY_BREAK(KEY_SYS);
 #endif
+  // TODO: this needs to be done in radio specific code!
 #if defined(RADIO_ST16)
   if (event == EVT_KEY_LONG(KEY_PAGEDN)) return EVT_KEY_BREAK(KEY_SYS);
 #endif
-#if defined(KEYS_GPIO_REG_PAGEDN) && !defined(KEYS_GPIO_REG_PAGEUP)
+
   // Radio with single PAGEDN key
-  if (event == EVT_KEY_LONG(KEY_PAGEDN)) {
-    // Convert long press PAGEDN to short press PAGEUP
-    killEvents(KEY_PAGEDN);
-    return EVT_KEY_BREAK(KEY_PAGEUP);
+  if (!keyIsSupported(KEY_PAGEUP)) {
+    if (event == EVT_KEY_LONG(KEY_PAGEDN)) {
+      // Convert long press PAGEDN to short press PAGEUP
+      killEvents(KEY_PAGEDN);
+      return EVT_KEY_BREAK(KEY_PAGEUP);
+    }
   }
-#endif
-#if defined(KEYS_GPIO_REG_SHIFT)
+
   // SHIFT key should not trigger REPT events
   if (event == EVT_KEY_REPT(KEY_SHIFT)) return 0;
-#endif
+
   return event;
 }
 
-bool keysPollingCycle()
+uint8_t keysPollingCycle()
 {
   uint32_t trims_input;
   pollKeys();
   uint32_t keys_input = readKeys();
+#if defined(CLI_INPUT_INJECT)
+  keys_input |= cliInjectedKeys();
+#endif
 
 #if defined(USE_HATS_AS_KEYS)
   transpose_trims(&keys_input);
@@ -517,6 +533,9 @@ bool keysPollingCycle()
   }
 #else
   trims_input = READ_TRIMS();
+#endif
+#if defined(CLI_INPUT_INJECT)
+  trims_input |= cliInjectedTrims();
 #endif
 
 #if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
@@ -574,7 +593,12 @@ bool keysPollingCycle()
     if (evt) pushTrimEvent(evt | i);
   }
 
-  return keys_input || trims_input;
+  // Report trims separately so they count as controls, not keys, for the
+  // backlight. Nav hats (USE_HATS_AS_KEYS) are folded into keys_input.
+  uint8_t activity = 0;
+  if (keys_input) activity |= KEY_ACTIVITY_KEYS;
+  if (trims_input) activity |= KEY_ACTIVITY_TRIMS;
+  return activity;
 }
 
 #if !defined(COLORLCD)

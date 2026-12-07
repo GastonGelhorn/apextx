@@ -50,11 +50,11 @@ ModelData & ModelData::operator=(const ModelData & src)
 
 void ModelData::copy(const ModelData & src)
 {
-  memcpy(&semver, &src.semver, sizeof(semver));
+  semver = src.semver;
   used = src.used;
-  memcpy(&name, &src.name, sizeof(name));
-  memcpy(&filename, &src.filename, sizeof(filename));
-  memcpy(&labels, &src.labels, sizeof(labels));
+  name = src.name;
+  filename = src.filename;
+  labels = src.labels;
   modelIndex = src.modelIndex;
   modelUpdated = src.modelUpdated;
   modelErrors = src.modelErrors;
@@ -67,6 +67,7 @@ void ModelData::copy(const ModelData & src)
   enableCustomThrottleWarning = src.enableCustomThrottleWarning;
   customThrottleWarningPosition = src.customThrottleWarningPosition;
   jitterFilter = src.jitterFilter;
+  usbMode = src.usbMode;
   beepANACenter = src.beepANACenter;
   extendedLimits = src.extendedLimits;
   extendedTrims = src.extendedTrims;
@@ -127,6 +128,11 @@ void ModelData::copy(const ModelData & src)
   checklistData = src.checklistData;
   updRefList = nullptr;
   memset(&updRefInfo, 0, sizeof(updRefInfo));
+  for (int i = 0; i < CPN_MAX_USER_DATA; i += 1) {
+    userData[i].type = src.userData[i].type;
+    userData[i].key = src.userData[i].key;
+    userData[i].value = src.userData[i].value;
+  }
 }
 
 ExpoData * ModelData::insertInput(const int idx)
@@ -230,11 +236,11 @@ void ModelData::clear()
   // memset(reinterpret_cast<void *>(this), 0, sizeof(ModelData));
   // as struct contains complex data types eg std::string
 
-  memset(&semver, 0, sizeof(semver));
+  semver.clear();
   used = false;
-  memset(&name, 0, sizeof(name));
-  memset(&filename, 0, sizeof(filename));
-  memset(&labels, 0, sizeof(labels));
+  name.clear();
+  filename.clear();
+  labels.clear();
   modelIndex = -1;  // an invalid index, this is managed by the TreeView data model
   modelUpdated = false;
   modelErrors = false;
@@ -246,6 +252,7 @@ void ModelData::clear()
   enableCustomThrottleWarning = false;
   customThrottleWarningPosition = 0;
   jitterFilter = 0;
+  usbMode = 0;
   beepANACenter = 0;
   extendedLimits = false;
   extendedTrims = false;
@@ -356,6 +363,9 @@ void ModelData::clear()
 
   updRefList = nullptr;
   memset(&updRefInfo, 0, sizeof(updRefInfo));
+
+  for (int i = 0; i < CPN_MAX_USER_DATA; i += 1)
+    userData[i].clear();
 }
 
 bool ModelData::isEmpty() const
@@ -419,7 +429,7 @@ void ModelData::setDefaultValues(unsigned int id, const GeneralSettings & settin
 {
   clear();
   used = true;
-  sprintf(name, "MODEL%02d", id + 1);
+  name = QString::asprintf("MODEL%02d", id + 1);
 
   for (int i = 0; i < CPN_MAX_MODULES; i++) {
     moduleData[i].modelId = id + 1;
@@ -539,10 +549,7 @@ ModelData ModelData::removeGlobalVars()
 
 int ModelData::getChannelsMax(bool forceExtendedLimits) const
 {
-  if (forceExtendedLimits || extendedLimits)
-    return IS_HORUS_OR_TARANIS(getCurrentBoard()) ? 150 : 125;
-  else
-    return 100;
+  return (forceExtendedLimits || extendedLimits) ?  150 : 100;
 }
 
 bool ModelData::isFunctionSwitchPositionAvailable(int swIndex, int swPos, const GeneralSettings * const gs) const
@@ -595,7 +602,7 @@ void ModelData::convert(RadioDataConversionState & cstate)
 {
   // Here we can add explicit conversions when moving from one board to another
 
-  QString origin = QString(name);
+  QString origin = name.toQString();
   if (origin.isEmpty())
     origin = QString::number(cstate.modelIdx+1);
   cstate.setOrigin(tr("Model: ") % origin);
@@ -851,9 +858,9 @@ int ModelData::updateReference()
   for (int i = 0; i < CPN_MAX_CHNOUT; i++) {
     LimitData *ld = &limitData[i];
     if (!ld->isEmpty()) {
-      updateAdjustRef(ld->min);
-      updateAdjustRef(ld->max);
-      updateAdjustRef(ld->offset);
+      updateSourceNumRef(ld->min);
+      updateSourceNumRef(ld->max);
+      updateSourceNumRef(ld->offset);
       updateLimitCurveRef(ld->curve);
     }
   }
@@ -944,37 +951,36 @@ int ModelData::updateReference()
     //s1.report("Heli");
   }
 
-  if (fw->getCapability(Telemetry)) {
-    updateTelemetryRef(frsky.voltsSource);
-    updateTelemetryRef(frsky.altitudeSource);
-    updateTelemetryRef(frsky.currentSource);
-    updateTelemetryRef(frsky.varioSource);
-    for (int i = 0; i < fw->getCapability(TelemetryCustomScreens); i++) {
-      switch(frsky.screens[i].type) {
-        case TELEMETRY_SCREEN_BARS:
-          for (int j = 0; j < fw->getCapability(TelemetryCustomScreensBars); j++) {
-            FrSkyBarData *fbd = &frsky.screens[i].body.bars[j];
-            updateSourceRef(fbd->source);
-            if (!fbd->source.isSet()) {
-              fbd->barMin = 0;
-              fbd->barMax = 0;
-            }
+  updateTelemetryRef(frsky.voltsSource);
+  updateTelemetryRef(frsky.altitudeSource);
+  updateTelemetryRef(frsky.currentSource);
+  updateTelemetryRef(frsky.varioSource);
+
+  for (int i = 0; i < fw->getCapability(TelemetryCustomScreens); i++) {
+    switch(frsky.screens[i].type) {
+      case TELEMETRY_SCREEN_BARS:
+        for (int j = 0; j < fw->getCapability(TelemetryCustomScreensBars); j++) {
+          FrSkyBarData *fbd = &frsky.screens[i].body.bars[j];
+          updateSourceRef(fbd->source);
+          if (!fbd->source.isSet()) {
+            fbd->barMin = 0;
+            fbd->barMax = 0;
           }
-          break;
-        case TELEMETRY_SCREEN_NUMBERS:
-          for (int j = 0; j < fw->getCapability(TelemetryCustomScreensLines); j++) {
-            FrSkyLineData *fld = &frsky.screens[i].body.lines[j];
-            for (int k = 0; k < fw->getCapability(TelemetryCustomScreensFieldsPerLine); k++) {
-              updateSourceRef(fld->source[k]);
-            }
+        }
+        break;
+      case TELEMETRY_SCREEN_NUMBERS:
+        for (int j = 0; j < fw->getCapability(TelemetryCustomScreensLines); j++) {
+          FrSkyLineData *fld = &frsky.screens[i].body.lines[j];
+          for (int k = 0; k < fw->getCapability(TelemetryCustomScreensFieldsPerLine); k++) {
+            updateSourceRef(fld->source[k]);
           }
-          break;
-        default:
-          break;
-      }
+        }
+        break;
+      default:
+        break;
     }
-    //s1.report("Telemetry");
   }
+  //s1.report("Telemetry");
 
   for (int i = 0; i < CPN_MAX_SENSORS; i++) {
     SensorData *sd = &sensorData[i];
@@ -999,7 +1005,7 @@ int ModelData::updateReference()
       }
       else {
         for (unsigned int i = 0; i < 4; i++) {
-          updateTelemetryRef(sd->sources[i]);
+          updateSensorCalcSourceRef(sd->sources[i]);
         }
       }
     }
@@ -1161,17 +1167,6 @@ void ModelData::updateLimitCurveRef(CurveReference & crv)
   updateCurveRef(src);
   if (crv.value != src.value)
     crv.value = src.value;
-}
-
-void ModelData::updateAdjustRef(int & value)
-{
-  if (updRefInfo.type != REF_UPD_TYPE_GLOBAL_VARIABLE)
-    return;
-
-  AdjustmentReference adj = AdjustmentReference(value);
-  updateTypeValueRef<AdjustmentReference, AdjustmentReference::AdjustRefType>(adj, AdjustmentReference::ADJUST_REF_GVAR, 1);
-  if (value != adj.toValue())
-    value = adj.toValue();
 }
 
 void ModelData::updateAssignFunc(CustomFunctionData * cfd)
@@ -1392,6 +1387,61 @@ void ModelData::updateTelemetryRef(int & curRef)
     //qDebug() << "Updated reference:" << curRef << " -> " << newRef;
     curRef = newRef;
     updRefInfo.updcnt++;
+  }
+}
+
+void ModelData::updateSensorCalcSourceRef(int & curRef)
+{
+  if (!curRef)
+    return;
+
+  const bool isGVar = SensorData::isGVarSource(curRef);
+  const bool negative = curRef < 0;
+  // 1 based sensor or GVar number
+  int newRef = isGVar ? SensorData::gvarSourceIndex(curRef) + 1 : abs(curRef);
+
+  if (isGVar) {
+    if (updRefInfo.type != REF_UPD_TYPE_GLOBAL_VARIABLE)
+      return;
+
+    const int idxAdj = 1;
+
+    switch (updRefInfo.action)
+    {
+      case REF_UPD_ACT_CLEAR:
+        if (newRef != (updRefInfo.index1 + idxAdj))
+          return;
+        newRef = 0;
+        break;
+      case REF_UPD_ACT_SHIFT:
+        if (newRef < (updRefInfo.index1 + idxAdj))
+          return;
+
+        newRef += updRefInfo.shift;
+
+        if (newRef < (updRefInfo.index1 + idxAdj) || newRef > (updRefInfo.maxindex + idxAdj))
+          newRef = 0;
+        break;
+      case REF_UPD_ACT_SWAP:
+        if (newRef == updRefInfo.index1 + idxAdj)
+          newRef = updRefInfo.index2 + idxAdj;
+        else if (newRef == updRefInfo.index2 + idxAdj)
+          newRef = updRefInfo.index1 + idxAdj;
+        break;
+      default:
+        qDebug() << "Error - unhandled action:" << updRefInfo.action;
+        return;
+    }
+
+    newRef = newRef ? SensorData::gvarSource(newRef - 1, negative) : 0;
+    if (newRef != curRef) {
+      curRef = newRef;
+      updRefInfo.updcnt++;
+    }
+  }
+  else {
+    updateTelemetryRef(newRef);
+    curRef = negative ? -newRef : newRef;
   }
 }
 
@@ -2186,7 +2236,7 @@ const Board::SwitchType ModelData::getSwitchType(int sw, const GeneralSettings &
 
 QString ModelData::getChecklistFilename() const
 {
-  return QString(name).replace(" ", "_").append(".txt").toLower();
+  return name.toQString().replace(" ", "_").append(".txt").toLower();
 }
 
 void ModelData::gvarClear(const int index, bool updateRefs)
@@ -2335,8 +2385,47 @@ void ModelData::initTopBar()
     zone.widgetName = "Radio Info";
   }
 
-  if (zones - 3 >= 0 && Boards::getCapability(getCurrentBoard(), Board::HasInternalGPS)) {
+  if (zones - 3 >= 0 && getCurrentFirmware()->getCapability(InternalGPSAvailable)) {
     ZonePersistentData & zone = topBarData.zones[zones - 3];
     zone.widgetName = "Internal GPS";
   }
+}
+
+QString ModelData::getImageFilename() const
+{
+  if (!isBitmapEmpty()) {
+    QString extn;
+
+    if (!getCurrentFirmware()->getCapability(ModelImageKeepExtn))
+      extn = "." % getDefaultImageFileExtn();
+
+    return QString(bitmap).append(extn);
+  } else {
+    return QString();
+  }
+}
+
+QString ModelData::getImageFileExtn() const
+{
+  if (getCurrentFirmware()->getCapability(ModelImageKeepExtn)) {
+    QStringList strl = QString(bitmap).split(".");
+    return strl.count() > 1 ? strl.at(strl.count() - 1) : "";
+  } else {
+    return getDefaultImageFileExtn();
+  }
+}
+
+QString ModelData::getDefaultImageFileExtn()
+{
+  QString ret;
+
+  if (!getCurrentFirmware()->getCapability(ModelImageKeepExtn))
+    ret = getCurrentFirmware()->getCapabilityStr(ModelImageFilters).replace("*.", "");
+
+  return ret;
+}
+
+bool ModelData::isBitmapEmpty() const
+{
+  return bitmap[0] == '\0';
 }

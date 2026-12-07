@@ -40,6 +40,7 @@
 
 #if defined(COLORLCD)
 #include "startup_shutdown.h"
+#include "LvglWrapper.h"
 #endif
 
 task_handle_t menusTaskId;

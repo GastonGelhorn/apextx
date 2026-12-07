@@ -281,7 +281,7 @@ class XiaozhiChatPanel : public Window
                     ICON_SIZE,
                     ICON_SIZE})
   {
-    setWindowFlag(OPAQUE);
+    setWindowFlag(OPAQUE | IS_BUBBLE_POPUP);
     lv_obj_clear_flag(lvobj, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(lvobj, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_pad_all(lvobj, 0, LV_PART_MAIN);
@@ -355,8 +355,6 @@ class XiaozhiChatPanel : public Window
     lv_obj_move_foreground(lvobj);
     lv_obj_invalidate(lvobj);
   }
-
-  bool isBubblePopup() override { return true; }
 
   void clearLine()
   {
@@ -741,7 +739,7 @@ void v15ChatUiTask(void)
   // into EMERGENCY MODE. Off (0): no panel.
   if (mode != 1) {
     if (s_chatPanel) {
-      s_chatPanel->deleteLater();
+      s_chatPanel->closeWindow();
       s_chatPanel = nullptr;
     }
     s_wifiScanWaitConsecutiveCount = 0;
@@ -765,7 +763,7 @@ void v15ChatUiTask(void)
     if (MainWindow::instance()) {
       s_chatPanel = new XiaozhiChatPanel();
       if (s_chatPanel) {
-        s_chatPanel->setCloseHandler([]() { s_chatPanel = nullptr; });
+        s_chatPanel->onClosing([]() { s_chatPanel = nullptr; });
       }
     }
   }

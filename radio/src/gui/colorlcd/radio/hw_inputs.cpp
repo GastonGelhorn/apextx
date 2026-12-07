@@ -19,6 +19,7 @@
  * GNU General Public License for more details.
  */
 
+#include "layout.h"
 #include "hw_inputs.h"
 
 #include "analogs.h"

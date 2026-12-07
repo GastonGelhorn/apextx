@@ -18,12 +18,11 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
+ 
 #include "stm32_adc.h"
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
 #include "stm32_hal.h"
-#include "stm32_ws2812.h"
 #include "stm32_spi.h"
 
 #include "flash_driver.h"
@@ -35,9 +34,6 @@
 
 #include "stm32_switch_driver.h"
 #include "hal/adc_driver.h"
-#include "hal/imu.h"
-#include "gyro.h"
-#include "drivers/icm42670.h"
 #include "hal/flash_driver.h"
 #include "hal/trainer_driver.h"
 #include "hal/rotary_encoder.h"
@@ -50,6 +46,7 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 
 #include "flysky_gimbal_driver.h"
 #include "timers_driver.h"
@@ -70,6 +67,8 @@ extern const etx_hal_adc_driver_t _adc_driver;
 #if defined(FUNCTION_SWITCHES)
 
 extern const stm32_switch_t* boardGetSwitchDef(uint8_t idx);
+extern SwitchHwPos stm32_switch_get_position(const stm32_switch_t* sw);
+
 extern uint8_t isSwitch3Pos(uint8_t idx);
 struct _adckey_switches_expander {
     uint8_t state;
@@ -89,6 +88,9 @@ static uint8_t _pos_to_state(uint8_t pos)
 }
 static _adckey_switches_expander _adckey_switches = { FS_ALL_BITS };
 
+// Called whenever the sticky 6POS position changes. Boards that need to
+// map position to a switch-expander state (e.g. FUNCTION_SWITCHES) can
+// override this to react to position changes without polling adcValues[].
 void sixPosUpdateFromAdc()
 {
   uint16_t* values = getAnalogValues();
@@ -191,11 +193,9 @@ SwitchHwPos boardSwitchGetPosition(uint8_t idx)
 
 static void led_strip_off()
 {
-  for (uint8_t i = 0; i < LED_STRIP_LENGTH; i++) {
-    rgbSetLedColor(i, 0, 0, 0);
-  }
+  rgbLedClearAll();
   rgbLedColorApply();
- }
+}
 
 void INTERNAL_MODULE_ON()
 {
@@ -294,17 +294,6 @@ void USBCharger(uint32_t usbchgstatus)
   rgbLedColorApply();
 }
 
-#if defined(IMU)
-static const etx_imu_t _imu_candidates[] = {
-  { &imu_icm42670_driver, IMU_I2C_BUS, ICM42670_I2C_BASE_ADDR },
-};
-
-void gyroInit()
-{
-  gyroStart(imuDetect(_imu_candidates, DIM(_imu_candidates)));
-}
-#endif
-
 void boardInit()
 {
   // enable interrupts
@@ -318,7 +307,7 @@ void boardInit()
   timersInit();
 
   usbChargerInit();
-  gpio_set(LED_BLUE_GPIO);
+  ledBoot();
 
   ExtFLASH_InitRuntime();
 
@@ -371,10 +360,6 @@ void boardInit()
   hapticInit();
 
   rtcInit(); // RTC must be initialized before rambackupRestore() is called
-
-#if defined(IMU)
-  gyroInit();
-#endif
 }
 
 extern void rtcDisableBackupReg();
@@ -412,7 +397,7 @@ void boardOff()
 //    RTC->BKP0R = SHUTDOWN_REQUEST;
   pwrOff();
 
-  // We reach here only in forced power situations, such as hw-debugging with external power
+  // We reach here only in forced power situations, such as hw-debugging with external power  
   // Enter STM32 stop mode / deep-sleep
   // Code snippet from ST Nucleo PWR_EnterStopMode example
 #define PDMode             0x00000000U
@@ -426,7 +411,7 @@ void boardOff()
 
 /* Set SLEEPDEEP bit of Cortex System Control Register */
   SET_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
-
+  
   // To avoid HardFault at return address, end in an endless loop
   while (1) {
 

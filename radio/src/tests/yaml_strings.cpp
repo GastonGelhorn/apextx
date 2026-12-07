@@ -114,7 +114,7 @@ class YamlStringTest : public EdgeTxTest
 
   void TearDown() override { resetStorage(); }
 
-  // Screen / topbar data and analog labels live in static
+  // Screen / topbar data, tool names and analog labels live in static
   // storage outside g_model / g_eeGeneral, so they must be cleared explicitly.
   static void resetStorage()
   {
@@ -122,6 +122,15 @@ class YamlStringTest : public EdgeTxTest
     for (uint8_t type : {ADC_INPUT_MAIN, ADC_INPUT_FLEX}) {
       for (uint8_t i = 0; i < adcGetMaxInputs(type); i += 1)
         analogSetCustomLabel(type, i, "", LEN_ANA_NAME);
+    }
+    for (int i = 0; i < MAX_KEY_SHORTCUTS; i += 1) {
+      auto ev = g_eeGeneral.getKeyShortcutEvent(i);
+      g_eeGeneral.setKeyShortcut(ev, QM_NONE);
+      g_eeGeneral.setKeyToolName(ev, "");
+    }
+    for (int i = 0; i < MAX_QM_FAVORITES; i += 1) {
+      g_eeGeneral.qmFavorites[i].shortcut = QM_NONE;
+      g_eeGeneral.setFavoriteToolName(i, "");
     }
   }
 
@@ -203,6 +212,47 @@ TEST_F(YamlStringTest, TopbarWidgetName)
   }
 }
 
+TEST_F(YamlStringTest, KeyShortcutToolName)
+{
+  auto ev = g_eeGeneral.getKeyShortcutEvent(0);
+
+  for (const auto& c : stringCases) {
+    SCOPED_TRACE(c.raw);
+    resetStorage();
+
+    g_eeGeneral.setKeyShortcut(ev, QM_APP);
+    g_eeGeneral.setKeyToolName(ev, c.raw);
+
+    auto yaml = writeRadio();
+    // "APP," prefix is inside the quotes: the value is a single scalar
+    std::string expected = std::string("\"APP,") + (c.quoted + 1);
+    EXPECT_EQ(expected, yamlValue(yaml, "keyShortcuts:", "shortcut"));
+
+    readRadio(yaml);
+    EXPECT_EQ(QM_APP, g_eeGeneral.getKeyShortcut(ev));
+    EXPECT_EQ(c.raw, g_eeGeneral.getKeyToolName(ev));
+  }
+}
+
+TEST_F(YamlStringTest, FavoriteToolName)
+{
+  for (const auto& c : stringCases) {
+    SCOPED_TRACE(c.raw);
+    resetStorage();
+
+    g_eeGeneral.qmFavorites[0].shortcut = QM_APP;
+    g_eeGeneral.setFavoriteToolName(0, c.raw);
+
+    auto yaml = writeRadio();
+    std::string expected = std::string("\"APP,") + (c.quoted + 1);
+    EXPECT_EQ(expected, yamlValue(yaml, "qmFavorites:", "shortcut"));
+
+    readRadio(yaml);
+    EXPECT_EQ(QM_APP, g_eeGeneral.qmFavorites[0].shortcut);
+    EXPECT_EQ(c.raw, g_eeGeneral.getFavoriteToolName(0));
+  }
+}
+
 TEST_F(YamlStringTest, AnalogLabels)
 {
   for (const auto& c : analogCases) {
@@ -222,9 +272,41 @@ TEST_F(YamlStringTest, AnalogLabels)
   }
 }
 
+// Non-tool shortcuts are plain enum values and stay unquoted
+TEST_F(YamlStringTest, NonAppShortcutsUnquoted)
+{
+  auto ev = g_eeGeneral.getKeyShortcutEvent(0);
+  g_eeGeneral.setKeyShortcut(ev, QM_MODEL_SETUP);
+  g_eeGeneral.qmFavorites[0].shortcut = QM_MANAGE_MODELS;
+
+  auto yaml = writeRadio();
+  EXPECT_EQ("MODEL_SETUP", yamlValue(yaml, "keyShortcuts:", "shortcut"));
+  EXPECT_EQ("MANAGE_MODELS", yamlValue(yaml, "qmFavorites:", "shortcut"));
+
+  readRadio(yaml);
+  EXPECT_EQ(QM_MODEL_SETUP, g_eeGeneral.getKeyShortcut(ev));
+  EXPECT_EQ(QM_MANAGE_MODELS, g_eeGeneral.qmFavorites[0].shortcut);
+}
+
 // Files written before quoting was added must still load
 TEST_F(YamlStringTest, ReadsLegacyUnquotedValues)
 {
+  auto ev = g_eeGeneral.getKeyShortcutEvent(0);
+  g_eeGeneral.setKeyShortcut(ev, QM_APP);
+  g_eeGeneral.setKeyToolName(ev, "Tool");
+  g_eeGeneral.qmFavorites[0].shortcut = QM_APP;
+  g_eeGeneral.setFavoriteToolName(0, "Fav");
+
+  auto radio = writeRadio();
+  stripQuotes(radio, "APP,Tool");
+  stripQuotes(radio, "APP,Fav");
+
+  readRadio(radio);
+  EXPECT_EQ(QM_APP, g_eeGeneral.getKeyShortcut(ev));
+  EXPECT_EQ("Tool", g_eeGeneral.getKeyToolName(ev));
+  EXPECT_EQ(QM_APP, g_eeGeneral.qmFavorites[0].shortcut);
+  EXPECT_EQ("Fav", g_eeGeneral.getFavoriteToolName(0));
+
   g_model.setScreenLayoutId(0, "Layout1x1");
   g_model.getScreenLayoutData(0)->setWidgetName(0, "Text");
   auto wd = g_model.getWidgetData(0, 0);
