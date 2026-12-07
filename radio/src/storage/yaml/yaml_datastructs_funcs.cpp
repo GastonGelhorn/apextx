@@ -2827,3 +2827,88 @@ bool isAlwaysActive(void* user, uint8_t* data, uint32_t bitoffs)
 {
   return true;
 }
+
+#if defined(RADIO_NB4_FAMILY)
+static bool nb4OutputSourcesActive(void* user, uint8_t* data, uint32_t bitoffs)
+{
+  const auto* sources = reinterpret_cast<const Nb4OutputSources*>(data + bitoffs / 8);
+  return sources->minimum || sources->maximum || sources->subtrim;
+}
+
+// Handle User Data save / load
+
+bool userdata_is_active(void* user, uint8_t* data, uint32_t bitoffs)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  return g_model.hasUserData(tw->getElmts());
+}
+
+void r_userdata_key(void* user, uint8_t* data, uint32_t bitoffs,
+                 const char* val, uint8_t val_len)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getOrCreateUserData(tw->getElmts(1));
+  if (ud && strlen(val) == val_len && val_len <= MAX_USER_DATA_KEY)
+    ud->key.assign(val, val_len);
+}
+
+bool w_userdata_key(void* user, uint8_t* data, uint32_t bitoffs,
+                 yaml_writer_func wf, void* opaque)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getUserData(tw->getElmts(1));
+  if (!ud) return false;
+  return yaml_output_string(ud->key.c_str(), ud->key.size(), wf, opaque, true);
+}
+
+const struct YamlIdStr enum_UDType[] = {
+  { UD_INT, "INT" },
+  { UD_FLOAT, "FLOAT" },
+  { UD_STRING, "STRING" },
+  { 0, NULL  }
+};
+
+void r_userdata_type(void* user, uint8_t* data, uint32_t bitoffs,
+                 const char* val, uint8_t val_len)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getUserData(tw->getElmts(1));
+  if (ud) {
+    ud->type = (UDType)yaml_parse_enum(enum_UDType, val, val_len);
+  } else {
+    TRACE("Bad model YAML - userData 'type' defined before 'key'");
+  }
+}
+
+bool w_userdata_type(void* user, uint8_t* data, uint32_t bitoffs,
+                 yaml_writer_func wf, void* opaque)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getUserData(tw->getElmts(1));
+  if (!ud) return false;
+  const char* s = yaml_output_enum(ud->type, enum_UDType);
+  return wf(opaque, s, strlen(s));
+}
+
+void r_userdata_value(void* user, uint8_t* data, uint32_t bitoffs,
+                 const char* val, uint8_t val_len)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getUserData(tw->getElmts(1));
+  if (ud) {
+    if (strlen(val) <= val_len) ud->value.assign(val, val_len);
+    else ud->key.clear();
+  } else {
+    TRACE("Bad model YAML - userData 'value' defined before 'key'");
+  }
+}
+
+bool w_userdata_value(void* user, uint8_t* data, uint32_t bitoffs,
+                 yaml_writer_func wf, void* opaque)
+{
+  auto tw = reinterpret_cast<YamlTreeWalker*>(user);
+  auto ud = g_model.getUserData(tw->getElmts(1));
+  if (!ud) return false;
+  return yaml_output_string(ud->value.c_str(), ud->value.size(), wf, opaque, true);
+}
+#endif

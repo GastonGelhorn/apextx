@@ -24,6 +24,7 @@
 #if defined(RADIO_NB4_FAMILY)
 #include "nb4_params.h"
 #include "nb4_ui.h"
+#include "sourcechoice.h"
 #endif
 
 #include "channel_bar.h"
@@ -201,6 +202,33 @@ void OutputEditWindow::buildBody(Window *form)
       value = value * 128 / 25;
     return formatNumberAsString(value, PREC1);
   });
+#endif
+
+#if defined(RADIO_NB4_FAMILY)
+  // Selecting none uses the numeric value above. Keep that value as a fallback.
+  struct SourceField {
+    const char* label;
+    int16_t Nb4OutputSources::*member;
+  };
+  for (const auto& field : {SourceField{STR_LIMITS_HEADERS_SUBTRIM, &Nb4OutputSources::subtrim},
+                            SourceField{STR_MIN, &Nb4OutputSources::minimum},
+                            SourceField{STR_MAX, &Nb4OutputSources::maximum}}) {
+    line = form->newLine(grid);
+    new StaticText(line, rect_t{}, std::string(field.label) + " (" + STR_SOURCE + ")");
+    auto* choice = new SourceChoice(line, rect_t{}, MIXSRC_NONE, MIXSRC_LAST,
+        [channel = channel, member = field.member] {
+          int16_t source = g_model.nb4OutputSources[channel].*member;
+          return nb4OutputSourceSupported(source) ? source : int16_t(MIXSRC_NONE);
+        },
+        [channel = channel, member = field.member](int16_t source) {
+          g_model.nb4OutputSources[channel].*member = source;
+          SET_DIRTY();
+        }, true);
+    choice->setAvailableHandler([](int source) {
+      return source == MIXSRC_NONE ||
+             (nb4OutputSourceSupported(source) && isSourceAvailable(source));
+    });
+  }
 #endif
 
   // Direction

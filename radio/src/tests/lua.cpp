@@ -77,6 +77,25 @@ TEST(Lua, NativeCarApiUsesExplicitValidityAndCannotAlterTheModel)
   EXPECT_EQ(ex_chans[0], RESX / 2);
 }
 
+TEST(Lua, PerCarDataPreservesTypesAndSeparatesApplications)
+{
+  SYSTEM_RESET();
+  luaExecStr(
+      "assert(model.getUserData('Telemetry', 'warning') == nil) "
+      "assert(model.setUserData('Telemetry', 'warning', 370)) "
+      "assert(model.setUserData('Timing', 'warning', 1.25)) "
+      "assert(model.setUserData('Timing', 'label', 'A' .. string.char(0) .. 'B')) "
+      "assert(model.getUserData('Telemetry', 'warning') == 370) "
+      "local timing = model.getAllUserData('Timing') "
+      "assert(timing.warning == 1.25 and #timing.label == 3) "
+      "assert(not model.setUserData('Timing', 'long', string.rep('x', 256))) "
+      "assert(not model.setUserData('Timing' .. string.char(0), 'label', 'wrong')) "
+      "model.deleteUserData('Timing', 'warning') "
+      "assert(model.getUserData('Timing', 'warning') == nil) "
+      "assert(model.getUserData('Telemetry', 'warning') == 370)");
+  MODEL_RESET();
+}
+
 TEST(Lua, ExternalLapTimingApi)
 {
   SYSTEM_RESET(); MODEL_RESET(); nb4RacingReset();

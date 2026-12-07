@@ -157,6 +157,11 @@ void OutputChannelBar::drawLimitLines(bool forced)
     int32_t ldMin;
     int32_t ldMax;
 
+#if defined(RADIO_NB4_FAMILY)
+    const auto ranges = nb4ResolveOutputLimits(channel);
+    ldMin = ranges.minimum + LIMIT_STD_MAX;
+    ldMax = ranges.maximum - LIMIT_STD_MAX;
+#else
     if (GV_IS_GV_VALUE(ld->min)) {
       ldMin =
           GET_GVAR_PREC1(ld->min, -CHANNELS_LIMIT, 0, mixerCurrentFlightMode) +
@@ -164,17 +169,17 @@ void OutputChannelBar::drawLimitLines(bool forced)
     } else {
       ldMin = ld->min;
     }
-    if (limMin != ldMin) {
-      changed = true;
-      limMin = ldMin;
-    }
-
     if (GV_IS_GV_VALUE(ld->max)) {
       ldMax =
           GET_GVAR_PREC1(ld->max, 0, CHANNELS_LIMIT, mixerCurrentFlightMode) -
           LIMIT_STD_MAX;
     } else {
       ldMax = ld->max;
+    }
+#endif
+    if (limMin != ldMin) {
+      changed = true;
+      limMin = ldMin;
     }
     if (limMax != ldMax) {
       changed = true;

@@ -232,10 +232,16 @@ void handleUsbConnection()
 
   if (!_usbDisabled && !usbStarted() && usbPlugged()) {
     if (getSelectedUsbMode() == USB_UNSELECTED_MODE) {
-      if (g_eeGeneral.USBMode == USB_UNSELECTED_MODE) {
+      auto mode = g_eeGeneral.USBMode;
+#if defined(RADIO_NB4_FAMILY)
+      if (g_model.usbMode != USBMODE_GLOBAL) {
+        mode = g_model.usbMode - 1;
+      }
+#endif
+      if (mode == USB_UNSELECTED_MODE || mode > USB_MAX_MODE) {
         openUsbMenu();
       } else {
-        setSelectedUsbMode(g_eeGeneral.USBMode);
+        setSelectedUsbMode(mode);
       }
     }
 

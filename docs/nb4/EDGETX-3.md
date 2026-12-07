@@ -21,6 +21,12 @@ La descripción de cada variante conserva su pin de vibración. Los controladore
 
 CI compila un módulo WASI para cada modelo, prueba el arranque y los mandos en Chromium y archiva el sitio para pruebas. El sitio requiere los encabezados de aislamiento de origen que sirven Vite y el archivo `web/public/_headers`.
 
+## Opciones nuevas por coche
+
+- En los ajustes USB, **Este coche** puede heredar la configuración de la emisora, preguntar al conectar o elegir joystick, almacenamiento o conexión serie. Los accesos explícitos de mantenimiento y del editor pasan por sus propias rutas. Los coches guardados antes del cambio heredan la preferencia de la emisora. [EdgeTX #7956](https://github.com/EdgeTX/edgetx/pull/7956)
+- Los scripts pueden usar `model.setUserData(app, clave, valor)` y `model.getUserData(app, clave)` para guardar y leer texto o números del coche activo. El archivo admite hasta 50 entradas, con claves completas de hasta 64 bytes y valores de texto de hasta 255 bytes. La lista de coches puede leer las cabeceras sin cambiar los datos del coche activo. [EdgeTX #7562](https://github.com/EdgeTX/edgetx/pull/7562)
+- Cada salida puede usar un mando, interruptor, trim o variable global como fuente del mínimo, máximo o subtrim. El valor numérico sigue disponible como respaldo. Si los límites de las fuentes se cruzan, se aplican los límites numéricos. Los límites de viaje normales y extendidos se respetan. [EdgeTX #7861](https://github.com/EdgeTX/edgetx/pull/7861)
+
 ## Validación física y migraciones pendientes
 
-La identificación de versión de compatibilidad sigue siendo EdgeTX 2.12.5 mientras se validan los formatos de almacenamiento. Los ajustes de salida dependientes de fuentes, el almacenamiento de datos de Lua por coche y otros cambios que amplían el formato requieren migraciones propias. La aceptación en radio incluye restaurar una copia real, verificar RF, carga, pantalla, vibración y LEDs, y medir los repintados en la NB4 original.
+La identificación de compatibilidad sigue siendo EdgeTX 2.12.5. Las opciones por coche de esta rama se guardan como campos YAML opcionales. Queda validar los modelos reales y revisar las correcciones de la etiqueta RC2 cuando esté disponible. La aceptación en radio incluye restaurar una copia real, verificar RF, carga, pantalla, vibración y LEDs, y medir los repintados en la NB4 original.

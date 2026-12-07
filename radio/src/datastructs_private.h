@@ -796,6 +796,36 @@ PACK(struct Nb4RacingData {
 });
 #endif
 
+#if defined(RADIO_NB4_FAMILY)
+PACK(struct Nb4OutputSources {
+  int16_t minimum CUST(r_mixSrcRawEx,w_mixSrcRawEx);
+  int16_t maximum CUST(r_mixSrcRawEx,w_mixSrcRawEx);
+  int16_t subtrim CUST(r_mixSrcRawEx,w_mixSrcRawEx);
+});
+
+// Key/Value data for Lua scripts
+enum UDType {
+  UD_INT,
+  UD_FLOAT,
+  UD_STRING,
+};
+struct UserData {
+#if defined(YAML_GENERATOR)
+  CUST_ATTR(key, r_userdata_key, w_userdata_key);
+  CUST_ATTR(type, r_userdata_type, w_userdata_type);
+  CUST_ATTR(value, r_userdata_value, w_userdata_value);
+#else
+#if !defined(BACKUP)
+  std::string key;
+  UDType type = UD_STRING;
+  std::string value;
+#endif
+#endif
+};
+constexpr size_t MAX_USER_DATA_KEY = 64;
+constexpr size_t MAX_USER_DATA_VALUE = 255;
+#endif
+
 PACK(struct ModelData {
   // Must match start of PartialModel
   CUST_ATTR(semver,nullptr,w_semver);
@@ -967,6 +997,27 @@ PACK(struct ModelData {
   // Mini-Z FHSS steering force and gyro gain, value + 1; 0 means default.
   uint8_t nb4MiniZ[2];
 #endif
+  NOBACKUP(uint8_t usbMode ENUM(ModelUsbMode));
+  NOBACKUP(Nb4OutputSources nb4OutputSources[MAX_OUTPUT_CHANNELS]) FUNC(nb4OutputSourcesActive);
+#if defined(YAML_GENERATOR)
+  NOBACKUP(UserData userData[MAX_USER_DATA]) FUNC(userdata_is_active);
+#endif
+  bool hasUserData(int n);
+  UserData* getUserData(int n);
+  UserData* getUserData(const char* key);
+  // Used by the YAML reader: get (creating/resizing as needed) the entry
+  // at parsed array index n, in case of a sparse/non-contiguous index
+  // sequence (e.g. a hand-edited or Companion-generated model file).
+  UserData* getOrCreateUserData(int n);
+  bool setUserData(const char* key, const char* str);
+  // str may contain embedded NUL bytes.
+  bool setUserData(const char* key, const char* str, size_t len);
+  bool setUserData(const char* key, int32_t num);
+  bool setUserData(const char* key, float num);
+  void deleteUserData(const char* key);
+  void clearUserData();
+  int getUserDataCount();
+  void swapUserData(std::vector<UserData>& previous);
 #endif
 
   SwitchConfig getSwitchType(uint8_t n);
