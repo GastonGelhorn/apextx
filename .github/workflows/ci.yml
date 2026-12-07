@@ -40,8 +40,14 @@ jobs:
       - name: Trust the container checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      - name: Install desktop signature verification
-        run: uv pip install --python "$(command -v python3)" -r tools/requirements-updater.txt -r tools/requirements-nb4.txt
+      - name: Install firmware generators and signature verification
+        run: |
+          environment="$RUNNER_TEMP/apextx-python"
+          uv venv --python 3.11 "$environment"
+          uv pip install --python "$environment/bin/python" \
+            -r tools/requirements-updater.txt -r tools/requirements-nb4.txt
+          echo "VIRTUAL_ENV=$environment" >> "$GITHUB_ENV"
+          echo "$environment/bin" >> "$GITHUB_PATH"
 
       - name: Validate NB4 tools and RF profile
         run: |
