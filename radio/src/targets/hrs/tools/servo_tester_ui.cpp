@@ -27,7 +27,7 @@ class ServoTesterDialog : public HRSTool
  public:
   ServoTesterDialog() : HRSTool()
   {
-    setCloseHandler([=]() { v15ServoTesterStop(); });
+    onClosing([=]() { v15ServoTesterStop(); });
 
     v15ServoTesterSetType(SERVO_TESTER_TYPE_STD);
     v15ServoTesterSetRate(SERVO_TESTER_RATE_50);
@@ -500,7 +500,7 @@ class ServoTesterDialog : public HRSTool
   void onCancel() override
   {
     v15ServoTesterStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override

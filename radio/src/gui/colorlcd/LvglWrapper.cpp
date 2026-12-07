@@ -33,6 +33,10 @@
 #endif
 #include "keyboard_base.h"
 
+#if defined(SIMU)
+void simuGuiHook();
+#endif
+
 LvglWrapper* LvglWrapper::_instance = nullptr;
 
 static lv_indev_drv_t touchDriver;
@@ -390,6 +394,9 @@ void LvglWrapper::run()
   last_tick = tick;
 #endif
   lv_timer_handler();
+#if defined(SIMU)
+  simuGuiHook();
+#endif
 }
 
 void LvglWrapper::runNested()

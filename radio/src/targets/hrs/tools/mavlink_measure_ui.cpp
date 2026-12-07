@@ -23,7 +23,7 @@ class MavlinkMeasureDialog : public HRSTool
  public:
   MavlinkMeasureDialog() : HRSTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15MavlinkMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -239,7 +239,7 @@ class MavlinkMeasureDialog : public HRSTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15MavlinkMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -250,7 +250,7 @@ class MavlinkMeasureDialog : public HRSTool
     if (v15AutoMeasureWatchHandoffLoss(v15MavlinkMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15MavlinkMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

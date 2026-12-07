@@ -75,7 +75,7 @@ def create(args):
     generated = (ROOT / "radio/src/targets/pl18/nb4_rf_qualified.cmake").read_text()
     candidate = re.search(r'^set\(NB4_RF_QUALIFIED_CANDIDATE "(USART3|USART6)"\)$', generated, re.M)
     framing = re.search(r'^set\(NB4_RF_QUALIFIED_FRAMING "(ADDRESSED_SLIP|ADDRESSLESS_SLIP)"\)$', generated, re.M)
-    nm = re.search(r"^CMAKE_NM:FILEPATH=(.+)$", cache, re.M)
+    nm = re.search(r"^CMAKE_NM:(?:FILEPATH|INTERNAL)=(.+)$", cache, re.M)
     size_tool = re.search(r"^CMAKE_SIZE_UTIL:INTERNAL=(.+)$", cache, re.M)
     descriptor_status = json.loads(
         (ROOT / "docs/nb4/rf/qualification.json").read_text(encoding="utf-8")

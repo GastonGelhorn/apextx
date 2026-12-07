@@ -30,6 +30,7 @@
 #include "hal/switch_driver.h"
 #include "hal/rotary_encoder.h"
 #include "hal/usb_driver.h"
+#include "flash_driver.h"
 #include "hal/gpio.h"
 #include "hal/rgbleds.h"
 
@@ -110,10 +111,18 @@ void boardBLInit()
 {
   rotaryEncoderInit();
   SDRAM_Init();
+
+#if defined(BOOTLOADER_DFU)
+  usbRegisterDFUMedia(stm32_flash_dfu_media);
+#endif
 }
 
 #if !defined(BOOT)
 #include "edgetx.h"
+
+#if defined(VOICE_CONTROL_SENSOR)
+  #include "drivers/CI1302.h"
+#endif
 
 #if defined(PCBX12S)
 static void audio_set_rst_pin(bool set)
@@ -239,6 +248,10 @@ void boardInit()
   bluetoothInit(BLUETOOTH_DEFAULT_BAUDRATE, true);
 #endif
 
+#if defined(VOICE_CONTROL_SENSOR)
+  voiceControlInit();
+#endif
+
 #if defined(VIDEO_SWITCH)
   videoSwitchInit();
 #endif
@@ -258,13 +271,7 @@ void boardInit()
   rtcInit(); // RTC must be initialized before rambackupRestore() is called
 #endif
 
-#if !defined(POWER_LED_BLUE)
-  ledBlue();
-#else
-  #if defined(LED_GREEN_GPIO)
-  ledGreen();
-  #endif
-#endif
+  ledBoot();
 
 #if defined(HAS_IMU)
   gyroInit();
@@ -281,7 +288,7 @@ void boardOff()
   rgbLedClearAll();
 #endif
 
-#if defined(STATUS_LEDS) && !defined(BOOT)
+#if STATUS_LEDS && !defined(BOOT)
   ledOff();
 #endif
   backlightEnable(0);

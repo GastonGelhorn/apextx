@@ -19,7 +19,7 @@
  * GNU General Public License for more details.
  */
 
-#include "stm32_ws2812.h"
+#include "stm32_rgbleds.h"
 #include "stm32_dma.h"
 #include "stm32_gpio.h"
 
@@ -40,7 +40,7 @@ static uint8_t _r_offset;
 static uint8_t _g_offset;
 static uint8_t _b_offset;
 
-#define WS2812_SLOTS_PER_LED        (WS2812_BYTES_PER_LED * 8)
+#define WS2812_SLOTS_PER_LED        (RGBLEDS_BYTES_PER_LED * 8)
 
 #define WS2812_FREQ            800000UL // 800 kHz
 #define WS2812_TIMER_PERIOD    20UL
@@ -148,7 +148,7 @@ static void _end_of_frame(const stm32_pulse_timer_t* tim)
   WS2812_DBG_LOW;
 }
 
-void ws2812_dma_isr(const stm32_pulse_timer_t* tim)
+void rgbleds_dma_isr(const stm32_pulse_timer_t* tim)
 {
   if (LL_DMA_IsEnabledIT_TC(tim->DMAx, tim->DMA_Stream) &&
       stm32_dma_check_tc_flag(tim->DMAx, tim->DMA_Stream)) {
@@ -193,7 +193,7 @@ static void _init_timer(const stm32_pulse_timer_t* tim)
   _led_set_dma_periph_addr(tim);
 
   // One shot per frame: NDTR and the memory address are re-programmed by
-  // ws2812_update() before every transfer.
+  // rgbleds_update() before every transfer.
   LL_DMA_SetMode(tim->DMAx, tim->DMA_Stream, LL_DMA_MODE_NORMAL);
 
   // we need to use a higher prio to avoid having
@@ -201,7 +201,7 @@ static void _init_timer(const stm32_pulse_timer_t* tim)
   NVIC_SetPriority(tim->DMA_IRQn, WS2812_DMA_IRQ_PRIO);
 }
 
-void ws2812_init(const stm32_pulse_timer_t* timer, uint8_t* strip_colors,
+void rgbleds_init(const stm32_pulse_timer_t* timer, uint8_t* strip_colors,
                  uint8_t strip_len, uint8_t type)
 {
   WS2812_DBG_INIT;
@@ -213,7 +213,7 @@ void ws2812_init(const stm32_pulse_timer_t* timer, uint8_t* strip_colors,
   _led_strip_len = strip_len;
   _frame_slots = WS2812_LEAD_RESET_SLOTS +
                  strip_len * WS2812_SLOTS_PER_LED + WS2812_TRAIL_SLOTS;
-  memset(_led_colors, 0, strip_len * WS2812_BYTES_PER_LED);
+  memset(_led_colors, 0, strip_len * RGBLEDS_BYTES_PER_LED);
   memset(_led_dma_buffer, 0, sizeof(_led_dma_buffer));
 
   _r_offset = (type >> 4) & 0b11;
@@ -229,39 +229,39 @@ void ws2812_init(const stm32_pulse_timer_t* timer, uint8_t* strip_colors,
   LL_TIM_EnableCounter(timer->TIMx);
 }
 
-void ws2812_set_color_in_buf(uint8_t* buf, uint8_t led,
+void rgbleds_set_color_in_buf(uint8_t* buf, uint8_t led,
                              uint8_t r, uint8_t g, uint8_t b)
 {
   if (led >= _led_strip_len) return;
 
-  uint8_t* pixel = &buf[led * WS2812_BYTES_PER_LED];
+  uint8_t* pixel = &buf[led * RGBLEDS_BYTES_PER_LED];
   pixel[_r_offset] = r;
   pixel[_g_offset] = g;
   pixel[_b_offset] = b;
 }
 
-uint32_t ws2812_get_color_in_buf(const uint8_t* buf, uint8_t led)
+uint32_t rgbleds_get_color_in_buf(const uint8_t* buf, uint8_t led)
 {
   if (led >= _led_strip_len) return 0;
 
-  const uint8_t* pixel = &buf[led * WS2812_BYTES_PER_LED];
+  const uint8_t* pixel = &buf[led * RGBLEDS_BYTES_PER_LED];
   return (pixel[1] << 16) + (pixel[0] << 8) + pixel[2];
 }
 
-bool ws2812_get_state_in_buf(const uint8_t* buf, uint8_t led)
+bool rgbleds_get_state_in_buf(const uint8_t* buf, uint8_t led)
 {
   if (led >= _led_strip_len) return false;
 
-  const uint8_t* pixel = &buf[led * WS2812_BYTES_PER_LED];
+  const uint8_t* pixel = &buf[led * RGBLEDS_BYTES_PER_LED];
   return pixel[0] || pixel[1] || pixel[2];
 }
 
-bool ws2812_is_busy(const stm32_pulse_timer_t* tim)
+bool rgbleds_is_busy(const stm32_pulse_timer_t* tim)
 {
   return LL_DMA_IsEnabledStream(tim->DMAx, tim->DMA_Stream);
 }
 
-void ws2812_update(const stm32_pulse_timer_t* tim)
+void rgbleds_update(const stm32_pulse_timer_t* tim)
 {
   WS2812_DBG_HIGH;
   if (!stm32_pulse_if_not_running_disable(tim)) return;
@@ -273,7 +273,7 @@ void ws2812_update(const stm32_pulse_timer_t* tim)
   auto* pixel_pulses =
       &_led_dma_buffer[WS2812_LEAD_RESET_SLOTS * pulse_inc];
   _fill_pulses(_led_colors, pixel_pulses,
-               _led_strip_len * WS2812_BYTES_PER_LED);
+               _led_strip_len * RGBLEDS_BYTES_PER_LED);
   memset(&pixel_pulses[_led_strip_len * WS2812_SLOTS_PER_LED * pulse_inc],
          0, WS2812_TRAIL_SLOTS * sizeof(led_timer_value_t) * pulse_inc);
 

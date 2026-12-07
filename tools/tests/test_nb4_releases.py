@@ -165,6 +165,11 @@ class Releases(unittest.TestCase):
         self.assertEqual(self.client([row()]).latest(1, preview=True)['version'], '0.1.0-alpha.4')
         self.assertEqual(self.client([row('0.1.0-alpha.9'), row('0.1.0-alpha.10')]).latest(1)['version'], '0.1.0-alpha.10')
 
+    def test_internal_preview_selects_the_latest_public_beta(self):
+        client = self.client([row('0.2.0-alpha.1'), row('0.1.0-beta.1'), row('0.1.0-beta.2'), row('0.1.0')])
+        self.assertEqual(client.latest(1, beta_only=True)['version'], '0.1.0-beta.2')
+        self.assertEqual(client.latest(1, preview=False)['version'], '0.1.0')
+
     def test_missing_checksum_wrong_url_and_duplicate_assets(self):
         release = row()
         release['assets'].pop()

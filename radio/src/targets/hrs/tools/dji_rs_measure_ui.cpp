@@ -21,7 +21,7 @@ class DjiRsMeasureDialog : public HRSMeasureTool
  public:
   DjiRsMeasureDialog() : HRSMeasureTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15DjiRsMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -366,7 +366,7 @@ class DjiRsMeasureDialog : public HRSMeasureTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15DjiRsMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -377,7 +377,7 @@ class DjiRsMeasureDialog : public HRSMeasureTool
     if (v15AutoMeasureWatchHandoffLoss(v15DjiRsMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15DjiRsMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

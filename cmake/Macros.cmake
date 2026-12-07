@@ -1,5 +1,14 @@
 find_package(Git)
 
+# Flag that silences author (formerly "dev") warnings in sub-builds. CMake 4.4
+# deprecated -Wno-dev in favour of -Wno-author, which older versions accept but
+# ignore, so the flag has to follow the running CMake version.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.4)
+  set(NO_AUTHOR_WARNINGS_FLAG -Wno-author)
+else()
+  set(NO_AUTHOR_WARNINGS_FLAG -Wno-dev)
+endif()
+
 macro(git_id RESULT)
   set(${RESULT} 0)
   if (GIT_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
@@ -62,7 +71,9 @@ endfunction()
 function(GenerateDatacopy source output)
 
   set(GEN_DATACOPY ${RADIO_DIRECTORY}/util/generate_datacopy.py)
-  set(GEN_DATACOPY_DEPEND ${CMAKE_CURRENT_SOURCE_DIR}/${source} ${GEN_DATACOPY})
+  set(GEN_DATACOPY_DEPEND
+    ${CMAKE_CURRENT_SOURCE_DIR}/${source} ${GEN_DATACOPY}
+    ${CMAKE_CURRENT_BINARY_DIR}/hal_settings.h)
 
   # Fetch defines / include directories in use
   AddCompilerFlags(GEN_DATACOPY_ARGS)
@@ -90,24 +101,24 @@ function(AddHardwareDefTarget output)
 
   set(HW_DEF_SRC ${RADIO_DIRECTORY}/src/targets/${TARGET_DIR}/hal.h)
 
+  # hal.h includes headers generated into the binary dir (hal_settings.h,
+  # hal_pwm_sticks.h), which is not yet an include directory at this point
+  set(HW_DEF_GENERATED
+    ${CMAKE_CURRENT_BINARY_DIR}/hal_settings.h
+    ${CMAKE_CURRENT_BINARY_DIR}/hal_pwm_sticks.h)
+  set(HW_DEF_ARGS ${HW_DEF_ARGS} -I${CMAKE_CURRENT_BINARY_DIR})
+
   separate_arguments(flags UNIX_COMMAND ${CMAKE_CXX_FLAGS})
   foreach(flag ${flags})
     set(HW_DEF_ARGS ${HW_DEF_ARGS} ${flag})
   endforeach()
 
   set(GEN_HW_DEFS ${CMAKE_CXX_COMPILER} ${HW_DEF_ARGS} -x c++-header -E -dM ${HW_DEF_SRC})
-  set(GEN_JSON ${PYTHON_EXECUTABLE} ${RADIO_DIRECTORY}/util/hw_defs/generate_hw_def.py)
-  set(GEN_JSON ${GEN_JSON} -i defines -T ${FLAVOUR} -)
-
-  add_custom_command(OUTPUT ${output}
-    COMMAND ${GEN_HW_DEFS} | ${GEN_JSON} > ${output}
-    DEPENDS ${HW_DEF_SRC} ${RADIO_DIRECTORY}/util/hw_defs/generate_hw_def.py
-    )
 
   add_custom_command(OUTPUT ${output}.h
     COMMAND ${GEN_HW_DEFS} > ${output}.h
-    DEPENDS ${HW_DEF_SRC} ${RADIO_DIRECTORY}/util/hw_defs/generate_hw_def.py
-    )
+    DEPENDS ${HW_DEF_SRC} ${HW_DEF_GENERATED}
+  )
 endfunction()
 
 function(AddHWGenTarget input template output)
@@ -116,7 +127,7 @@ function(AddHWGenTarget input template output)
   set(GEN_JSON ${PYTHON_EXECUTABLE} ${RADIO_DIRECTORY}/util/hw_defs/generate_hw_def.py)
 
   # Inputs
-  set(INPUT_JSON ${CMAKE_CURRENT_BINARY_DIR}/${input})
+  set(INPUT_JSON ${RADIO_SRC_DIR}/boards/hw_defs/${input})
   set(TEMPLATE ${RADIO_DIRECTORY}/util/hw_defs/${template}.jinja)
   set(GEN_PY_DEPS
     ${RADIO_DIRECTORY}/util/hw_defs/generator.py
@@ -130,6 +141,8 @@ function(AddHWGenTarget input template output)
     COMMAND ${GEN_JSON} > ${output}
     DEPENDS ${INPUT_JSON} ${TEMPLATE} ${GEN_PY_DEPS} ${CMAKE_BINARY_DIR}/CMakeCache.txt
   )
+
+  add_custom_target(${template} DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/${output})
 endfunction()
 
 macro(AddHeadersSources)
@@ -147,3 +160,34 @@ macro(AddHeadersSources)
     )
   endforeach()
 endmacro()
+
+# Collect all user-specified command-line cache variables into a list
+# suitable for forwarding to ExternalProject or sub-project cmake invocations.
+# Optional EXCLUDE parameter: regex to skip matching variable names.
+function(CollectCommandLineArgs out_var)
+  cmake_parse_arguments(_cla "" "EXCLUDE" "" ${ARGN})
+  set(_args "")
+  get_cmake_property(_cache_vars CACHE_VARIABLES)
+  foreach(_var ${_cache_vars})
+    if(_cla_EXCLUDE AND _var MATCHES "${_cla_EXCLUDE}")
+      continue()
+    endif()
+    get_property(_help CACHE ${_var} PROPERTY HELPSTRING)
+    get_property(_type CACHE ${_var} PROPERTY TYPE)
+    # Untyped -D values are UNINITIALIZED. Check that as well as the help string,
+    # because CMake gives some built-in variables (e.g. CMAKE_PREFIX_PATH) their
+    # own help string even when they are set on the command line.
+    if(_help STREQUAL "No help, variable specified on the command line." OR _type STREQUAL "UNINITIALIZED")
+      if(_type STREQUAL "UNINITIALIZED")
+        set(_type)
+      else()
+        set(_type :${_type})
+      endif()
+      # Escape CMake's ';' so a multi-path value (CMAKE_PREFIX_PATH) stays one argument
+      # instead of splitting; callers pair this with LIST_SEPARATOR | to restore it.
+      string(REPLACE ";" "|" _value "${${_var}}")
+      list(APPEND _args "-D${_var}${_type}=${_value}")
+    endif()
+  endforeach()
+  set(${out_var} ${_args} PARENT_SCOPE)
+endfunction()

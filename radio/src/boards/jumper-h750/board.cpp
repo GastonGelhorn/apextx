@@ -18,7 +18,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
+ 
 #include "stm32_adc.h"
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
@@ -45,14 +45,11 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 #include "gyro.h"
 
 #include "flysky_gimbal_driver.h"
 #include "timers_driver.h"
-
-#include "bitmapbuffer.h"
-#include "colors.h"
-
 
 #if defined(TOUCH_PANEL_GT911)
   #include "tp_gt911.h"
@@ -134,11 +131,7 @@ void boardInit()
   delaysInit();
   timersInit();
 
-#if !defined(POWER_LED_BLUE)
-  ledBlue();
-#else
-  ledGreen();
-#endif
+  ledBoot();
 
   ExtFLASH_InitRuntime();
 
@@ -205,7 +198,7 @@ void boardOff()
 //    RTC->BKP0R = SHUTDOWN_REQUEST;
   pwrOff();
 
-  // We reach here only in forced power situations, such as hw-debugging with external power
+  // We reach here only in forced power situations, such as hw-debugging with external power  
   // Enter STM32 stop mode / deep-sleep
   // Code snippet from ST Nucleo PWR_EnterStopMode example
 #define PDMode             0x00000000U
@@ -219,7 +212,7 @@ void boardOff()
 
 /* Set SLEEPDEEP bit of Cortex System Control Register */
   SET_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
-
+  
   // To avoid HardFault at return address, end in an endless loop
   while (1) {
 

@@ -75,6 +75,8 @@ int bsp_io_init()
   BSP_CHECK(pca95xx_write(&output_exp, BSP_OUT_MASK, BSP_RF_BOOT0));
   BSP_CHECK(pca95xx_set_direction(&output_exp, BSP_OUT_MASK, 0));
 
+  bsp_output_set(BSP_EXT_PWR);
+
   // init inputs
   BSP_CHECK(pca95xx_init(&input_exp, BSP_IN_I2C_BUS, BSP_IN_I2C_ADDR));
 
@@ -86,9 +88,24 @@ int bsp_io_init()
   return 0;
 }
 
-void bsp_output_set(uint16_t pin) { pca95xx_write(&output_exp, pin, pin); }
+// EXT_PWR is active-low on the port extender; invert sense for that pin only.
+void bsp_output_set(uint16_t pin)
+{
+  if (pin == BSP_EXT_PWR) {
+    pca95xx_write(&output_exp, pin, 0);
+  } else {
+    pca95xx_write(&output_exp, pin, pin);
+  }
+}
 
-void bsp_output_clear(uint16_t pin) { pca95xx_write(&output_exp, pin, 0); }
+void bsp_output_clear(uint16_t pin)
+{
+  if (pin == BSP_EXT_PWR) {
+    pca95xx_write(&output_exp, pin, pin);
+  } else {
+    pca95xx_write(&output_exp, pin, 0);
+  }
+}
 
 uint16_t bsp_input_get()
 {

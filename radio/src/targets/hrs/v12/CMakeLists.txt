@@ -29,7 +29,7 @@ set(INTERNAL_EXTERNAL_ANT YES)
 set(ROTARY_ENCODER YES)
 set(FUNCTION_SWITCHES_WITH_RGB YES)
 
-# IMU support (not populated in final)
+# IMU is not populated on production V12/V12p units.
 set(IMU OFF)
 
 # for size report script
@@ -45,10 +45,9 @@ add_definitions(-DFIRMWARE_QSPI)
 add_definitions(-DFIRMWARE_FORMAT_UF2)
 add_definitions(-DUSE_CUSTOM_EXTI_IRQ)
 add_definitions(-DUSB_CHARGER)
+add_definitions(-DSTATUS_LED_PWM)
 
 set(FLAVOUR v12)
-add_definitions(-DRADIO_V12)
-add_definitions(-DMANUFACTURER_HELLORADIOSKY)
 
 # defines existing internal modules
 set(INTERNAL_MODULES CRSF CACHE STRING "Internal modules")
@@ -62,12 +61,10 @@ set(RADIO_DEPENDENCIES ${RADIO_DEPENDENCIES} ${BITMAPS_TARGET})
 set(FIRMWARE_DEPENDENCIES datacopy)
 set(SOFTWARE_KEYBOARD ON)
 set(FLYSKY_GIMBAL OFF)
-set(FUNCTION_SWITCHES_WITH_RGB YES)
 
 add_definitions(
   -DSTM32H750XBTx -DSTM32H750xx
   -DSDRAM -DCCMRAM
-  -DCOLORLCD -DLIBOPENUI
   -DHARDWARE_KEYS -DSOFTWARE_KEYBOARD
   -DINTERNAL_EXTERNAL_ANT
 )
@@ -84,11 +81,9 @@ add_definitions(-DEXTERNAL_ANTENNA)
 add_definitions(-DAUDIO -DVOICE)
 add_definitions(-DSOFTWARE_VOLUME)
 add_definitions(-DRTCLOCK)
-add_definitions(-DGPS_USART_BAUDRATE=${INTERNAL_GPS_BAUDRATE})
 add_definitions(-DPWR_BUTTON_${PWR_BUTTON})
 add_definitions(-DPWR_BUTTON_DUAL)
-
-#add_definitions(-DINTERNAL_MODULE_PXX1)
+add_definitions(-DI2C_HAS_BUS_4)
 
 if(STICK_DEAD_ZONE)
   add_definitions(-DSTICK_DEAD_ZONE)
@@ -107,10 +102,6 @@ if(FUNCTION_SWITCHES_WITH_RGB)
   set(FUNCTION_SWITCHES YES)
   add_definitions(-DFUNCTION_SWITCHES)
   add_definitions(-DFUNCTION_SWITCHES_RGB_LEDS)
-endif()
-
-if(FUNCTION_SWITCHES)
-add_definitions(-DFUNCTION_SWITCHES)
 endif()
 
 set(AFHDS3 ON)
@@ -141,6 +132,7 @@ set(BOARD_COMMON_SRC
   targets/common/arm/stm32/rotary_encoder_driver.cpp
   targets/common/arm/stm32/rtc_driver.cpp
   targets/common/arm/stm32/watchdog_driver.cpp
+  drivers/pca95xx.cpp
 )
 
 # Bootloader board library
@@ -150,6 +142,7 @@ add_library(board_bl OBJECT EXCLUDE_FROM_ALL
   ${RADIO_SRC_DIR}/gui/colorlcd/boot_menu.cpp
   targets/common/arm/stm32/stm32_qspi.cpp
   targets/common/arm/stm32/stm32_pulse_driver.cpp
+  targets/common/arm/stm32/stm32_rgbleds.cpp
 )
 add_dependencies(board_bl minimal_board_lib)
 set(BOOTLOADER_SRC ${BOOTLOADER_SRC} $<TARGET_OBJECTS:board_bl>)
@@ -159,7 +152,6 @@ set(CMSIS_SRC ${BOARD_SRC_DIR}/system_clock.c)
 # Firmware board library
 add_library(board OBJECT EXCLUDE_FROM_ALL
   ${BOARD_COMMON_SRC}
-  drivers/icm42670.cpp
   targets/common/arm/stm32/audio_dac_driver.cpp
   targets/common/arm/stm32/heartbeat_driver.cpp
   targets/common/arm/stm32/mixer_scheduler_driver.cpp
@@ -168,7 +160,7 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   targets/common/arm/stm32/stm32_softserial_driver.cpp
   targets/common/arm/stm32/stm32_qspi.cpp
   targets/common/arm/stm32/stm32_switch_driver.cpp
-  targets/common/arm/stm32/stm32_ws2812.cpp
+  targets/common/arm/stm32/stm32_rgbleds.cpp
   targets/common/arm/stm32/trainer_driver.cpp
 )
 add_dependencies(board board_lib)

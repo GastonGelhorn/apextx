@@ -95,6 +95,11 @@ def package_self_test():
     if result.returncode != 0 or 'dfu-util 0.11' not in result.stdout:
         raise RuntimeError('The bundled dfu-util could not be started: ' + result.stdout)
     metadata = json.loads((folder / 'apextx-flasher-build.json').read_text(encoding='utf-8'))
+    if metadata.get('trial_firmware'):
+        from nb4_trial_catalog import TrialCatalog
+        trial_catalog = TrialCatalog(folder / 'trial-firmware')
+        for model in ('nb4', 'nb4plus'):
+            trial_catalog.package(model)
     import certifi
     import ssl
     if ssl.create_default_context(cafile=certifi.where()).cert_store_stats()['x509_ca'] == 0:
@@ -222,24 +227,31 @@ def serve(port=0, open_browser=True, startup_health=None):
             status.update(message=message, progress=percent)
 
     def update(image, device=None):
+        from nb4_usb_update import InstallationUnconfirmed, probe
         try:
             with session.usb_lock:
                 # Local images must obey the same bootloader requirement as
                 # release downloads; manual loading cannot silently skip it.
-                from nb4_usb_update import probe
-                session.check_bootloader(probe(), image)
+                current = probe()
+                session.check_bootloader(current, image)
+                if device is None and current.get('state') == 'ready':
+                    device = current
                 if device:
                     run_update(image, progress, serial=device['serial'], wait_seconds=0,
                                finder=session.pinned_finder(device))
                 else:
                     run_update(image, progress)
+        except InstallationUnconfirmed as error:
+            if device:
+                session.wait_for_application_confirmation(device, image)
+            else:
+                session.finish(error)
         except Exception as error:
             with lock:
                 status.update(message=str(error), error=True)
                 session.radio_unconfirmed = True
         finally:
-            with lock:
-                status['running'] = False
+            session.finish()
 
     def recover(image, radio_variant, expected_serial=None):
         with session.usb_lock:
@@ -393,7 +405,9 @@ def serve(port=0, open_browser=True, startup_health=None):
                 self.reply(403, {'error': 'Invalid session. Reopen ApexTX Flasher.'})
                 return
             request_path = urlparse(self.path).path
-            if trial_build() and not (request_path.startswith('/api/components/') or request_path == '/api/refresh'):
+            if trial_build() and not (request_path.startswith('/api/components/') or request_path in (
+                    '/api/refresh', '/api/channel', '/api/upgrade',
+                    '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel')):
                 self.reply(409, {'error': 'Use the regular Flasher for public updates and FlySky recovery.'})
                 return
             if request_path.startswith('/api/app-update/'):
@@ -452,7 +466,8 @@ def serve(port=0, open_browser=True, startup_health=None):
             if request_path in ('/api/refresh', '/api/channel', '/api/upgrade',
                                 '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel',
                                 '/api/components/read','/api/components/action','/api/components/open','/api/components/export-backup',
-                                '/api/components/pick','/api/components/download','/api/components/download-audio'):
+                                '/api/components/pick','/api/components/download','/api/components/download-audio',
+                                '/api/components/prepare-trial'):
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
                     if not 0 <= size <= 2048:
@@ -473,7 +488,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                         finally: session.finish()
                         self.reply(200,{'path':paths[0] if paths else None}); return
                     with lock:
-                        if request_path in ('/api/components/action','/api/components/open','/api/components/export-backup','/api/components/download','/api/components/download-audio'):
+                        if request_path in ('/api/components/action','/api/components/open','/api/components/export-backup','/api/components/download','/api/components/download-audio','/api/components/prepare-trial'):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
@@ -486,6 +501,16 @@ def serve(port=0, open_browser=True, startup_health=None):
                                 worker=session.open_components; args=(data.get('path'),data.get('serial'))
                             elif request_path=='/api/components/export-backup':
                                 worker=session.export_factory_backup; args=(data.get('id'),)
+                            elif request_path=='/api/components/prepare-trial':
+                                device = session.device
+                                offer = session.trial_catalog.offer(device.get('target')) if session.trial_catalog else None
+                                if (not session.preview or not offer or device.get('state') != 'recovery' or
+                                        not device.get('serial') or data.get('serial') != device['serial'] or
+                                        data.get('revision') != offer['revision']):
+                                    raise ValueError('Select the available trial and reconnect the same radio in ROM DFU.')
+                                session.require_replaceable_components()
+                                worker = session.prepare_bundled_trial
+                                args = (device['serial'], offer['revision'])
                             elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
                                 target = data.get('target')
                                 create_backup = data.get('create_backup', False)

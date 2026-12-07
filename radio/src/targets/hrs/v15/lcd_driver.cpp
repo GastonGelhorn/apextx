@@ -35,10 +35,6 @@
 #include "stm32_gpio.h"
 #include "hal/gpio.h"
 
-uint8_t TouchControllerType = 0;  // 0: other; 1: CST836U
-static volatile uint16_t lcd_phys_w = LCD_W;
-static volatile uint16_t lcd_phys_h = LCD_H;
-
 static LTDC_HandleTypeDef hltdc;
 static void* initialFrameBuffer = nullptr;
 
@@ -56,13 +52,9 @@ static void startLcdRefresh(lv_disp_drv_t *disp_drv, uint16_t *buffer,
   LTDC_Layer1->CFBAR = (uint32_t)buffer;
   // reload shadow registers on vertical blank
   LTDC->SRCR = LTDC_SRCR_VBR;
+
   __HAL_LTDC_ENABLE_IT(&hltdc, LTDC_IT_LI);
 }
-
-lcdSpiInitFucPtr lcdInitFunction;
-lcdSpiInitFucPtr lcdOffFunction;
-lcdSpiInitFucPtr lcdOnFunction;
-uint32_t lcdPixelClock;
 
 #define LTDC_HSYNC        GPIO_PIN(GPIOI, 10)
 #define LTDC_VSYNC        GPIO_PIN(GPIOI, 9)
@@ -186,13 +178,13 @@ void LCD_Init_LTDC() {
   /* Configure accumulated vertical back porch */
   hltdc.Init.AccumulatedVBP = VBP;
   /* Configure accumulated active width */
-  hltdc.Init.AccumulatedActiveW = lcd_phys_w + HBP;
+  hltdc.Init.AccumulatedActiveW = LCD_W + HBP;
   /* Configure accumulated active height */
-  hltdc.Init.AccumulatedActiveH = lcd_phys_h + VBP;
+  hltdc.Init.AccumulatedActiveH = LCD_H + VBP;
   /* Configure total width */
-  hltdc.Init.TotalWidth = lcd_phys_w + HBP + HFP;
+  hltdc.Init.TotalWidth = LCD_W + HBP + HFP;
   /* Configure total height */
-  hltdc.Init.TotalHeigh = lcd_phys_h + VBP + VFP;
+  hltdc.Init.TotalHeigh = LCD_H + VBP + VFP;
 
   HAL_LTDC_Init(&hltdc);
 
@@ -201,7 +193,7 @@ void LCD_Init_LTDC() {
   NVIC_EnableIRQ(LTDC_IRQn);
 
   // Trigger on last line
-  HAL_LTDC_ProgramLineEvent(&hltdc, lcd_phys_h);
+  HAL_LTDC_ProgramLineEvent(&hltdc, LCD_H);
   __HAL_LTDC_ENABLE_IT(&hltdc, LTDC_IT_LI);
 }
 
@@ -210,9 +202,9 @@ void LCD_LayerInit() {
 
   /* Windowing configuration */
   layer.WindowX0 = 0;
-  layer.WindowX1 = lcd_phys_w;
+  layer.WindowX1 = LCD_W;
   layer.WindowY0 = 0;
-  layer.WindowY1 = lcd_phys_h;
+  layer.WindowY1 = LCD_H;
 
   /* Pixel Format configuration*/
   layer.PixelFormat = LTDC_PIXEL_FORMAT_RGB565;
@@ -230,8 +222,8 @@ void LCD_LayerInit() {
   layer.BlendingFactor1 = LTDC_BLENDING_FACTOR1_CA;
   layer.BlendingFactor2 = LTDC_BLENDING_FACTOR2_CA;
 
-  layer.ImageWidth = lcd_phys_w;
-  layer.ImageHeight = lcd_phys_h;
+  layer.ImageWidth = LCD_W;
+  layer.ImageHeight = LCD_H;
 
   /* Start Address configuration : the LCD Frame buffer is defined on SDRAM w/ Offset */
   layer.FBStartAdress = (intptr_t)initialFrameBuffer;
@@ -248,8 +240,6 @@ void lcdSetInitalFrameBuffer(void* fbAddress)
 {
   initialFrameBuffer = fbAddress;
 }
-
-const char* boardLcdType = "";
 
 extern "C"
 void lcdInit(void)

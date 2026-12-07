@@ -43,19 +43,18 @@ set(SIZE_TARGET_MEM_DEFINE "MEM_SIZE_SDRAM1=8192")
 set(FIRMWARE_STRIP_BOOTLOADER YES)
 
 add_definitions(-DPCBV15 -DPCBHORUS -DPCBFLYSKY)
-add_definitions(-DMANUFACTURER_HELLORADIOSKY)
 add_definitions(-DSTM32_SUPPORT_32BIT_TIMERS)
 add_definitions(-DFIRMWARE_QSPI)
 add_definitions(-DFIRMWARE_FORMAT_UF2)
 add_definitions(-DUSE_CUSTOM_EXTI_IRQ)
 add_definitions(-DUSB_CHARGER)
+add_definitions(-DSTATUS_LED_PWM)
 # Logic measure borrows EXTI8 (rotary encoder B), so the encoder is polled meanwhile
 add_definitions(-DROTARY_ENCODER_POLLING)
 set(AUX_SERIAL YES)
 set(AUX2_SERIAL YES)
 
 set(FLAVOUR v15)
-add_definitions(-DRADIO_V15)
 
 # defines existing internal modules
 set(INTERNAL_MODULES CRSF CACHE STRING "Internal modules")
@@ -74,7 +73,6 @@ set(FUNCTION_SWITCHES_WITH_RGB ON)
 add_definitions(
   -DSTM32H750XBTx -DSTM32H750xx
   -DSDRAM -DCCMRAM
-  -DCOLORLCD -DLIBOPENUI
   -DHARDWARE_TOUCH -DHARDWARE_KEYS -DSOFTWARE_KEYBOARD
   -DWS2812_MAX_LEDS=38
 )
@@ -84,7 +82,6 @@ set(SDRAM ON)
 add_definitions(-DAUDIO -DVOICE)
 add_definitions(-DSOFTWARE_VOLUME)
 add_definitions(-DRTCLOCK)
-add_definitions(-DGPS_USART_BAUDRATE=${INTERNAL_GPS_BAUDRATE})
 add_definitions(-DPWR_BUTTON_${PWR_BUTTON})
 add_definitions(-DPWR_BUTTON_DUAL)
 
@@ -161,7 +158,6 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   ${BOARD_COMMON_SRC}
   ${TARGET_SRC_DIR}/batsenser.cpp
   ${TARGET_SRC_DIR}/csd203_driver.cpp
-  ${TARGET_SRC_DIR}/led_driver.cpp
   ${TARGET_SRC_DIR}/touch_driver.cpp
   drivers/icm42607C.cpp
   drivers/sc7u22.cpp
@@ -173,7 +169,7 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   targets/common/arm/stm32/stm32_softserial_driver.cpp
   targets/common/arm/stm32/stm32_qspi.cpp
   targets/common/arm/stm32/stm32_switch_driver.cpp
-  targets/common/arm/stm32/stm32_ws2812.cpp
+  targets/common/arm/stm32/stm32_rgbleds.cpp
   targets/common/arm/stm32/trainer_driver.cpp
 )
 add_dependencies(board board_lib)

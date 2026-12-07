@@ -23,13 +23,12 @@
 #include "mdichild.h"
 #include "comparedialog.h"
 #include "logsdialog.h"
-#include "apppreferencesdialog.h"
+#include "prefs_edit.h"
 #include "firmwareinterface.h"
 #include "printdialog.h"
 #include "version.h"
 #include "customizesplashdialog.h"
 #include "flashfirmwaredialog.h"
-#include "hexinterface.h"
 #include "warnings.h"
 #include "helpers.h"
 #include "appdata.h"
@@ -55,6 +54,8 @@ MainWindow::MainWindow():
   updateFactories(nullptr),
   windowsListActions(new QActionGroup(this))
 {
+  //Boards::tests();
+
   // setUnifiedTitleAndToolBarOnMac(true);
   this->setWindowIcon(QIcon(":/icon.png"));
   setAcceptDrops(true);
@@ -90,7 +91,7 @@ MainWindow::MainWindow():
 
   if (g.isFirstUse()) {
     g.warningId(g.warningId() | AppMessages::MSG_WELCOME);
-    QTimer::singleShot(updateDelay-500, this, SLOT(editAppSettings()));  // must be shown before warnings dialog but after splash
+    QTimer::singleShot(updateDelay-500, this, &MainWindow::editPreferences);  // must be shown before warnings dialog but after splash
   }
   else {
     if (!g.previousVersion().isEmpty())
@@ -450,15 +451,14 @@ void MainWindow::loadProfile()
   }
 }
 
-void MainWindow::editAppSettings()
+void MainWindow::editPreferences()
 {
-  AppPreferencesDialog * dialog = new AppPreferencesDialog(this, updateFactories);
-  dialog->setMainWinHasDirtyChild(anyChildrenDirty());
-  connect(dialog, &AppPreferencesDialog::firmwareProfileAboutToChange, this, &MainWindow::saveAll);
-  connect(dialog, &AppPreferencesDialog::firmwareProfileChanged, this, &MainWindow::onCurrentProfileChanged);
-  dialog->exec();
-  dialog->deleteLater();
-  updateMenus();
+  PrefsEditDialog * dlg = new PrefsEditDialog(this, updateFactories);
+  dlg->setMainWinHasDirtyChild(anyChildrenDirty());
+  connect(dlg, &PrefsEditDialog::profileFirmwareAboutToChange, this, &MainWindow::saveAll);
+  connect(dlg, &PrefsEditDialog::profileFirmwareChanged, this, &MainWindow::onCurrentProfileChanged);
+  connect(dlg, &PrefsEditDialog::profileNameChanged, this, [this] () {this->updateProfilesActions(); });
+  dlg->exec();
 }
 
 void MainWindow::sdsync(bool postUpdate)
@@ -523,23 +523,13 @@ void MainWindow::customizeSplash()
 
 void MainWindow::writeSettings()
 {
-  StatusDialog *status = new StatusDialog(this, tr("Writing models and settings to radio"), tr("In progress..."), 400);
-
   if (activeMdiChild())
-    activeMdiChild()->writeSettings(status);
-
-  delete status;
+    activeMdiChild()->writeModelsSettings();
 }
 
 void MainWindow::readSettings()
 {
-  Board::Type board = getCurrentBoard();
-  QString tempFile;
-  if (Boards::getCapability(board, Board::HasSDCard))
-    tempFile = generateProcessUniqueTempFileName("temp.etx");
-  else
-    tempFile = generateProcessUniqueTempFileName("temp.bin");
-
+  QString tempFile(generateProcessUniqueTempFileName("temp.etx"));
   qDebug() << "Reading models and settings into temp file: " << tempFile;
 
   if (readSettingsFromRadio(tempFile)) {
@@ -566,16 +556,21 @@ bool MainWindow::readFirmwareFromRadio(const QString & filename)
 
 bool MainWindow::readSettingsFromRadio(const QString & filename)
 {
-  ProgressDialog progressDialog(this, tr("Read Models and Settings from Radio"), CompanionIcon("read_eeprom.png"));
-  bool result = ::readSettings(filename, progressDialog.progress());
-  if (!result) {
-    if (!progressDialog.isEmpty()) {
-      progressDialog.exec();
-    }
-  }
-  else {
-    statusBar()->showMessage(tr("Models and Settings read"), 2000);
-  }
+  ProgressDialog dlg(this, tr("Read Models and Settings from Radio"), CompanionIcon("read_eeprom.png"));
+  ProgressWidget * progress = dlg.progress();
+  progress->lock(false);
+  dlg.setProcessStarted();
+  progress->setInfo(tr("Initialising"));
+
+  bool result = ::readSettings(filename, progress);
+
+  dlg.setProcessStopped();
+  progress->setValue(progress->maximum());
+  progress->updateInfoAndMessages(tr("Finished %1").arg(result ? tr("successfully") : tr("with errors")));
+  progress->refresh();
+  QApplication::processEvents();
+  dlg.exec();
+
   return result;
 }
 
@@ -819,9 +814,9 @@ void MainWindow::retranslateUi(bool showMsg)
   trAct(readSettingsSDPathAct,  tr("Read Models and Settings from SD Path"), tr("Read Models and Settings from SD Path"));
   trAct(exitAct,                tr("Exit"),                                  tr("Exit the application"));
 
-  trAct(editAppSettingsAct,   tr("Edit Settings..."),  tr("Edit %1 and Simulator settings (including radio profiles) settings").arg(CPN_STR_APP_NAME));
-  trAct(exportAppSettingsAct, tr("Export Settings..."), tr("Save all the current %1 and Simulator settings (including radio profiles) to a file.").arg(CPN_STR_APP_NAME));
-  trAct(importAppSettingsAct, tr("Import Settings..."), tr("Load %1 and Simulator settings from a prevously exported settings file.").arg(CPN_STR_APP_NAME));
+  trAct(editPreferencesAct,     tr("Edit Preferences..."),  tr("Edit %1 and Simulator preferences (including radio profiles) settings").arg(CPN_STR_APP_NAME));
+  trAct(exportPreferencesAct,   tr("Export Settings..."), tr("Save all the current %1 and Simulator preferences (including radio profiles) to a file.").arg(CPN_STR_APP_NAME));
+  trAct(importPreferencesAct,   tr("Import Settings..."), tr("Load %1 and Simulator preferences from a prevously exported settings file.").arg(CPN_STR_APP_NAME));
 
   trAct(editSplashAct,      tr("Edit Radio Splash Image..."),          tr("Edit the splash image of your Radio"));
   trAct(readFlashAct,       tr("Read Firmware from Radio"),            tr("Read firmware from Radio"));
@@ -893,9 +888,9 @@ void MainWindow::createActions()
   readSettingsSDPathAct =  addAct("folder-tree-read.png",   SLOT(readSettingsSDPath()));
   exitAct =                addAct("exit.png",               SLOT(closeAllWindows()),  QKeySequence::Quit, qApp);
 
-  editAppSettingsAct =     addAct("apppreferences.png",     SLOT(editAppSettings()),         QKeySequence::Preferences);
-  exportAppSettingsAct =   addAct("saveas.png",             SLOT(exportAppSettings()));
-  importAppSettingsAct =   addAct("open.png",               SLOT(importAppSettings()));
+  editPreferencesAct =     addAct("apppreferences.png",     SLOT(editPreferences()),         QKeySequence::Preferences);
+  exportPreferencesAct =   addAct("saveas.png",             SLOT(exportPreferences()));
+  importPreferencesAct =   addAct("open.png",               SLOT(importPreferences()));
   radioGetDevicesAct =     addAct("configure.png",          SLOT(radioGetDevices()));
 
   compareAct =             addAct("compare.png",            SLOT(compare()),          tr("Ctrl+Alt+R"));
@@ -933,7 +928,7 @@ void MainWindow::createActions()
 
   exitAct->setMenuRole(QAction::QuitRole);
   aboutAct->setMenuRole(QAction::AboutRole);
-  editAppSettingsAct->setMenuRole(QAction::PreferencesRole);
+  editPreferencesAct->setMenuRole(QAction::PreferencesRole);
   changelogAct->setMenuRole(QAction::ApplicationSpecificRole);
 
   compareAct->setEnabled(false);
@@ -1005,9 +1000,9 @@ void MainWindow::createMenus()
   radioMenu->addAction(radioGetDevicesAct);
 
   settingsMenu = menuBar()->addMenu("");
-  settingsMenu->addAction(editAppSettingsAct);
-  settingsMenu->addAction(exportAppSettingsAct);
-  settingsMenu->addAction(importAppSettingsAct);
+  settingsMenu->addAction(editPreferencesAct);
+  settingsMenu->addAction(exportPreferencesAct);
+  settingsMenu->addAction(importPreferencesAct);
   settingsMenu->addSeparator();
   settingsMenu->addAction(profilesMenuAct);
 
@@ -1091,7 +1086,7 @@ void MainWindow::createToolBars()
 
   settingsToolBar = addToolBar("");
   settingsToolBar->setObjectName("Settings");
-  settingsToolBar->addAction(editAppSettingsAct);
+  settingsToolBar->addAction(editPreferencesAct);
   settingsToolBar->addAction(profilesMenuAct);
 
   if ((btn = qobject_cast<QToolButton *>(settingsToolBar->widgetForAction(profilesMenuAct))))
@@ -1302,7 +1297,7 @@ void MainWindow::onChangeWindowAction(QAction * act)
 void MainWindow::onCurrentProfileChanged()
 {
   g.moveCurrentProfileToTop();
-  Firmware::setCurrentVariant(Firmware::getFirmwareForId(g.currentProfile().fwType()));
+  Firmware::setCurrentVariant(Firmware::getFirmwareForId(g.currentProfile().fwVariantId()));
   emit firmwareChanged();
   updateFactories->radioProfileChanged();
   QApplication::clipboard()->clear();
@@ -1329,7 +1324,7 @@ int MainWindow::newProfile(bool loadProfile)
 
   if (loadProfile) {
     if (loadProfileId(i))
-      editAppSettings();
+      editPreferences();
   }
 
   return i;
@@ -1348,7 +1343,7 @@ void MainWindow::copyProfile()
     g.profile[newId] = g.profile[g.id()];
     g.profile[newId].name(g.profile[newId].name() + tr(" - Copy"));
     if (loadProfileId(newId))
-      editAppSettings();
+      editPreferences();
   }
 }
 
@@ -1383,26 +1378,26 @@ void MainWindow::deleteCurrentProfile()
   deleteProfile(g.id());
 }
 
-void MainWindow::exportAppSettings()
+void MainWindow::exportPreferences()
 {
-  Helpers::exportAppSettings();
+  Helpers::exportPreferences();
 }
 
-void MainWindow::importAppSettings()
+void MainWindow::importPreferences()
 {
   if (anyChildrenDirty()) {
-    QMessageBox::warning(this, CPN_STR_APP_NAME, tr("Please save or close all modified files before importing settings"));
+    QMessageBox::warning(this, CPN_STR_APP_NAME, tr("Please save or close all modified files before importing preferences"));
     return;
   }
   QString resultMsg = tr("<html>" \
-    "<p>%1 and Simulator settings can be imported (restored) from a previosly saved export (backup) file. " \
-      "This will replace current settings with any settings found in the file.</p>" \
-    "<p>An automatic backup of the current settings will be attempted. But if the current settings are useful then it is recommended that you make a manual backup first.</p>" \
-    "<p>For best results when importing settings, <b>close any other %1 windows you may have open, and make sure the standalone Simulator application is not running.</p>" \
+    "<p>%1 and Simulator preferences can be imported (restored) from a previosly saved export (backup) file. " \
+      "This will replace current preferences with any preferences found in the file.</p>" \
+    "<p>An automatic backup of the current preferences will be attempted. But if the current preferences are useful then it is recommended that you make a manual backup first.</p>" \
+    "<p>For best results when importing preferences, <b>close any other %1 windows you may have open, and make sure the standalone Simulator application is not running.</p>" \
     "<p>Do you wish to continue?</p>" \
     "</html>").arg(CPN_STR_APP_NAME);
 
-  int ret = QMessageBox::question(this, tr("Confirm Settings Import"), resultMsg);
+  int ret = QMessageBox::question(this, tr("Confirm Preferences Import"), resultMsg);
   if (ret != QMessageBox::Yes)
     return;
 
@@ -1424,17 +1419,17 @@ void MainWindow::importAppSettings()
   // Do the import
   QSettings fromSettings(impFile, QSettings::IniFormat);
   if (!g.importSettings(&fromSettings)) {
-    QMessageBox::critical(this, CPN_STR_APP_NAME, tr("The settings could not be imported."), QMessageBox::Ok);
+    QMessageBox::critical(this, CPN_STR_APP_NAME, tr("The preferences could not be imported."), QMessageBox::Ok);
     return;
   }
   resultMsg = tr("<html>" \
-                 "<p>New settings have been imported from:<br> %1.</p>" \
+                 "<p>New preferences have been imported from:<br> %1.</p>" \
                  "<p>%2 will now re-initialize.</p>" \
-                 "<p>Note that you may need to close and restart %2 before some settings like language and icon theme take effect.</p>" \
+                 "<p>Note that you may need to close and restart %2 before some preferences like language and icon theme take effect.</p>" \
                 ).arg(impFile).arg(CPN_STR_APP_NAME);
 
   if (!expFile.isEmpty())
-    resultMsg.append(tr("<p>The previous settings were backed up to:<br> %1</p>").arg(expFile));
+    resultMsg.append(tr("<p>The previous preferences were backed up to:<br> %1</p>").arg(expFile));
   resultMsg.append("</html>");
   QMessageBox::information(this, CPN_STR_APP_NAME, resultMsg);
 
@@ -1486,52 +1481,30 @@ void MainWindow::chooseProfile()
 
 void MainWindow::readSettingsSDPath()
 {
+  ProgressDialog progressDialog(this, tr("Read Models and Settings from Profile SD Path"), CompanionIcon("read_eeprom.png"));
   QString tempFile;
   tempFile = generateProcessUniqueTempFileName("temp.etx");
-  qDebug() << "Reading models and settings from SD path into temp file: " << tempFile;
 
-  if (readSettingsFromSDPath(tempFile)) {
+  bool result = ::readSettingsSDCard(tempFile, progressDialog.progress(), false);
+
+  if (!result) {
+    if (!progressDialog.isEmpty())
+      progressDialog.exec();
+  } else {
+    statusBar()->showMessage(tr("Models and Settings read"), 2000);
     MdiChild * child = createMdiChild();
     child->newFile();
     child->loadFile(tempFile, false);
     child->show();
-    qunlink(tempFile);
   }
-}
 
-bool MainWindow::readSettingsFromSDPath(const QString & filename)
-{
-  ProgressDialog progressDialog(this, tr("Read Models and Settings from SD path"), CompanionIcon("read_eeprom.png"));
-  bool result = ::readSettingsSDCard(filename, progressDialog.progress(), false);
-  if (!result) {
-    if (!progressDialog.isEmpty()) {
-      progressDialog.exec();
-    }
-  }
-  else {
-    statusBar()->showMessage(tr("Models and Settings read"), 2000);
-  }
-  return result;
+  qunlink(tempFile);
 }
 
 void MainWindow::writeSettingsSDPath()
 {
-  if (activeMdiChild()) {
-    int cnt = activeMdiChild()->invalidModels();
-
-    if (cnt) {
-      QMessageBox::critical(this, tr("Write Models and Settings to SD Path"),
-        tr("Operation aborted: %1 models have errors that may affect operation.\n%2")
-          .arg(cnt)
-          .arg(activeMdiChild()->modelErrorsList().join("\n")));
-
-      return;
-    }
-
-    StatusDialog *status = new StatusDialog(this, tr("Writing models and settings to SD path"), tr("In progress..."), 400);
-    activeMdiChild()->writeSettings(status, false);
-    delete status;
-  }
+  if (activeMdiChild())
+    activeMdiChild()->writeModelsSettings(false);
 }
 
 bool MainWindow::isSDPathValid()

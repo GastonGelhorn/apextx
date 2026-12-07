@@ -36,8 +36,7 @@ LogicalSwitchesPanel::LogicalSwitchesPanel(QWidget * parent, ModelData & model, 
                                                  RawSwitch::LogicalSwitchesContext);
   connectItemModelEvents(rawSwitchFilteredModel);
 
-  const int srcGroups = firmware->getCapability(GvarsInCS) ? 0 : (RawSource::AllSourceGroups & ~RawSource::GVarsGroup);
-  rawSourceFilteredModel = new FilteredItemModel(sharedItemModels->getItemModel(AbstractItemModel::IMID_RawSource), srcGroups);
+  rawSourceFilteredModel = new FilteredItemModel(sharedItemModels->getItemModel(AbstractItemModel::IMID_RawSource));
   connectItemModelEvents(rawSourceFilteredModel);
 
   lsCapability = firmware->getCapability(LogicalSwitches);
@@ -586,7 +585,7 @@ bool LogicalSwitchesPanel::hasClipboardData(QByteArray * data) const
 {
   const QClipboard * clipboard = QApplication::clipboard();
   const QMimeData * mimeData = clipboard->mimeData();
-  if (mimeData->hasFormat(MIMETYPE_LOGICAL_SWITCH)) {
+  if (mimeData && mimeData->hasFormat(MIMETYPE_LOGICAL_SWITCH)) {
     if (data)
       data->append(mimeData->data(MIMETYPE_LOGICAL_SWITCH));
     return true;

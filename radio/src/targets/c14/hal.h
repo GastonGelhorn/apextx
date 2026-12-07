@@ -21,6 +21,9 @@
 
 #pragma once
 
+#include "hal_settings.h"
+#include "hal_pwm_sticks.h"
+
 /*
 
 STM32H750
@@ -55,161 +58,7 @@ UART5:  TELEMETRY_USART
 
  */
 
-
-#define CPU_FREQ                400000000
-
-#define PERI1_FREQUENCY         100000000
-#define PERI2_FREQUENCY         100000000
-#define TIMER_MULT_APB1         2
-#define TIMER_MULT_APB2         2
-
-
-#define KEYS_GPIO_REG_ENTER           GPIOC
-#define KEYS_GPIO_PIN_ENTER           LL_GPIO_PIN_5
-#define KEYS_GPIO_REG_PAGEDN          GPIOA
-#define KEYS_GPIO_PIN_PAGEDN          LL_GPIO_PIN_8
-#define KEYS_GPIO_REG_EXIT            GPIOG
-#define KEYS_GPIO_PIN_EXIT            LL_GPIO_PIN_14
-
-#define KEYS_GPIO_REG_SYS             GPIOC
-#define KEYS_GPIO_PIN_SYS             LL_GPIO_PIN_4
-#define KEYS_GPIO_REG_PAGEUP          GPIOC
-#define KEYS_GPIO_PIN_PAGEUP          LL_GPIO_PIN_13
-#define KEYS_GPIO_REG_MDL             GPIOA
-#define KEYS_GPIO_PIN_MDL             LL_GPIO_PIN_10
-
-#define KEYS_GPIO_REG_UP              GPIOG
-#define KEYS_GPIO_PIN_UP              LL_GPIO_PIN_2
-#define KEYS_GPIO_REG_DOWN            GPIOG
-#define KEYS_GPIO_PIN_DOWN            LL_GPIO_PIN_3
-
-// Rotary encoder simulated via KEY_UP (PG.02) and KEY_DOWN (PG.03) buttons
-#define ROTARY_ENCODER_NAVIGATION
-#define ROTARY_ENCODER_GPIO             GPIOG
-#define ROTARY_ENCODER_GPIO_PIN_A       LL_GPIO_PIN_2 // PG.02 KEY_UP
-#define ROTARY_ENCODER_GPIO_PIN_B       LL_GPIO_PIN_3 // PG.03 KEY_DOWN
-#define ROTARY_ENCODER_TIMER            TIM17
-#define ROTARY_ENCODER_TIMER_IRQn       TIM17_IRQn
-#define ROTARY_ENCODER_TIMER_IRQHandler TIM17_IRQHandler
-
-// Direct switches
-#define SWITCHES_GPIO_REG_E             GPIOF
-#define SWITCHES_GPIO_PIN_E             LL_GPIO_PIN_8
-
-#define SWITCHES_GPIO_REG_F             GPIOF
-#define SWITCHES_GPIO_PIN_F             LL_GPIO_PIN_6
-
-// Trims
-#define TRIMS_GPIO_REG_LHL
-#define TRIMS_GPIO_PIN_LHL
-
-#define TRIMS_GPIO_REG_LHR
-#define TRIMS_GPIO_PIN_LHR
-
-#define TRIMS_GPIO_REG_LVD
-#define TRIMS_GPIO_PIN_LVD
-
-#define TRIMS_GPIO_REG_LVU
-#define TRIMS_GPIO_PIN_LVU
-
-#define TRIMS_GPIO_REG_RHL
-#define TRIMS_GPIO_PIN_RHL
-
-#define TRIMS_GPIO_REG_RHR
-#define TRIMS_GPIO_PIN_RHR
-
-#define TRIMS_GPIO_REG_RVD
-#define TRIMS_GPIO_PIN_RVD
-
-#define TRIMS_GPIO_REG_RVU
-#define TRIMS_GPIO_PIN_RVU
-
-
-#define ADC_GPIO_PIN_STICK_LH           LL_GPIO_PIN_1      // PA.01
-#define ADC_GPIO_PIN_STICK_LV           LL_GPIO_PIN_0      // PA.00
-#define ADC_GPIO_PIN_STICK_RV           LL_GPIO_PIN_3      // PA.03
-#define ADC_GPIO_PIN_STICK_RH           LL_GPIO_PIN_2      // PA.02
-
-#define ADC_GPIO_PIN_SWA                LL_GPIO_PIN_2      // PC.02
-#define ADC_GPIO_PIN_SWB                LL_GPIO_PIN_3      // PC.03
-#define ADC_GPIO_PIN_SWC                LL_GPIO_PIN_9      // PF.09
-#define ADC_GPIO_PIN_SWD                LL_GPIO_PIN_7      // PF.07
-
-//S1,S2
-#define ADC_GPIO_PIN_POT1               LL_GPIO_PIN_6      // PA.06 VRA
-#define ADC_GPIO_PIN_POT2               LL_GPIO_PIN_1      // PB.01 VRB
-//LS,LR
-#define ADC_GPIO_PIN_SLIDER1            LL_GPIO_PIN_0      // PB.00 VRC/LS
-#define ADC_GPIO_PIN_SLIDER2            LL_GPIO_PIN_7      // PA.07 VRD/RS
-
-#define ADC_GPIO_PIN_BATT               LL_GPIO_PIN_1      // PC.01
-
-#define ADC_GPIOA_PINS                                                \
-  (ADC_GPIO_PIN_POT1 | ADC_GPIO_PIN_SLIDER2 | ADC_GPIO_PIN_STICK_LH | \
-   ADC_GPIO_PIN_STICK_LV | ADC_GPIO_PIN_STICK_RH | ADC_GPIO_PIN_STICK_RV)
-
-#define ADC_GPIOB_PINS (ADC_GPIO_PIN_POT2 | ADC_GPIO_PIN_SLIDER1)
-
-#define ADC_GPIOC_PINS (ADC_GPIO_PIN_SWA | ADC_GPIO_PIN_SWB | ADC_GPIO_PIN_BATT)
-
-#define ADC_GPIOF_PINS \
-  (ADC_GPIO_PIN_SWC | ADC_GPIO_PIN_SWD  )
-
-#define ADC_CHANNEL_STICK_LH            LL_ADC_CHANNEL_14    // ADC12_INP14
-#define ADC_CHANNEL_STICK_LV            LL_ADC_CHANNEL_15    // ADC12_INP15
-#define ADC_CHANNEL_STICK_RV            LL_ADC_CHANNEL_16    // ADC12_INP16
-#define ADC_CHANNEL_STICK_RH            LL_ADC_CHANNEL_17    // ADC12_INP17
-
-// Each ADC cannot map more than 8 channels, otherwise it will cause problems
-#define ADC_CHANNEL_POT1                LL_ADC_CHANNEL_3    // ADC12_INP3
-#define ADC_CHANNEL_POT2                LL_ADC_CHANNEL_5    // ADC12_INP5
-#define ADC_CHANNEL_SLIDER1             LL_ADC_CHANNEL_9    // ADC12_INP9
-#define ADC_CHANNEL_SLIDER2             LL_ADC_CHANNEL_7    // ADC12_INP7
-
-// Analog switches
-#define ADC_CHANNEL_SWA                 LL_ADC_CHANNEL_0    // ADC3_INP0
-#define ADC_CHANNEL_SWB                 LL_ADC_CHANNEL_1    // ADC3_INP1
-#define ADC_CHANNEL_SWC                 LL_ADC_CHANNEL_2    // ADC3_INP2
-#define ADC_CHANNEL_SWD                 LL_ADC_CHANNEL_3    // ADC3_INP3
-
-#define ADC_CHANNEL_BATT                LL_ADC_CHANNEL_11   // ADC123_INP11
-#define ADC_CHANNEL_RTC_BAT             LL_ADC_CHANNEL_VBAT // ADC12_IN16
-
-#define ADC_MAIN                        ADC1
-#define ADC_DMA                         DMA2
-#define ADC_DMA_CHANNEL                 LL_DMAMUX1_REQ_ADC1
-#define ADC_DMA_STREAM                  LL_DMA_STREAM_4
-#define ADC_DMA_STREAM_IRQ              DMA2_Stream4_IRQn
-#define ADC_DMA_STREAM_IRQHandler       DMA2_Stream4_IRQHandler
-#define ADC_SAMPTIME                    LL_ADC_SAMPLINGTIME_64CYCLES_5
-
-#define ADC_EXT                         ADC3
-#define ADC_EXT_CHANNELS                                                  \
-{                                                                         \
-  ADC_CHANNEL_SWA, ADC_CHANNEL_SWB, ADC_CHANNEL_SWC, ADC_CHANNEL_SWD,     \
-  ADC_CHANNEL_BATT, ADC_CHANNEL_RTC_BAT \
-}
-
-#define ADC_EXT_DMA                     DMA2
-#define ADC_EXT_DMA_CHANNEL             LL_DMAMUX1_REQ_ADC3
-#define ADC_EXT_DMA_STREAM              LL_DMA_STREAM_0
-#define ADC_EXT_DMA_STREAM_IRQ          DMA2_Stream0_IRQn
-#define ADC_EXT_DMA_STREAM_IRQHandler   DMA2_Stream0_IRQHandler
-#define ADC_EXT_SAMPTIME                LL_ADC_SAMPLINGTIME_64CYCLES_5
-
 #define ADC_VREF_PREC2                  329
-
-#define ADC_DIRECTION {     \
--1,0,-1,0, /* gimbals */  \
-0,0,     /* pots */       \
--1,0,    /* sliders */    \
-0,	   /* vbat */       \
-0,       /* rtc_bat */    \
-0,       /* SWA */        \
-0,       /* SWB */        \
-0,       /* SWC */        \
-0        /* SWD */        \
-}
 
 #define PWM_STICKS
 #define PWM_TIMER                   TIM5
@@ -219,12 +68,6 @@ UART5:  TELEMETRY_USART
 
 #define PWM_IRQHandler              TIM5_IRQHandler
 #define PWM_IRQn                    TIM5_IRQn
-#define PWM_GPIOA_PINS                (ADC_GPIO_PIN_STICK_RV | ADC_GPIO_PIN_STICK_RH | ADC_GPIO_PIN_STICK_LH | ADC_GPIO_PIN_STICK_LV)
-
-#define STICK_PWM_CHANNEL_LH          0
-#define STICK_PWM_CHANNEL_LV          1
-#define STICK_PWM_CHANNEL_RV          2
-#define STICK_PWM_CHANNEL_RH          3
 
 #define USE_EXTI9_5_IRQ // used for I2C port extender interrupt
 #define EXTI9_5_IRQ_Priority 5
@@ -237,9 +80,6 @@ UART5:  TELEMETRY_USART
 #define UCHARGER_CHARGE_END_GPIO    GPIO_PIN(GPIOD, 4) // PD.04
 
 // TODO! Check IOLL1 to PI.01 connectivity!
-
-// S.Port update connector
-#define HAS_SPORT_UPDATE_CONNECTOR()    (false)
 
 // Telemetry
  #define TELEMETRY_TX_GPIO               GPIO_PIN(GPIOB, 13)
@@ -262,24 +102,9 @@ UART5:  TELEMETRY_USART
 #define CUSTOM_EXTI_IRQ_LINE 86
 #define TELEMETRY_RX_FRAME_EXTI_LINE    CUSTOM_EXTI_IRQ_LINE
 
-// USB
-#define USB_GPIO                        GPIOA
-#define USB_GPIO_VBUS                   GPIO_PIN(GPIOC, 0)  // PC.00
-#define USB_GPIO_DM                     GPIO_PIN(GPIOA, 11) // PA.11
-#define USB_GPIO_DP                     GPIO_PIN(GPIOA, 12) // PA.12
-#define USB_GPIO_AF                     GPIO_AF10
-
 // LCD
-#define LTDC_IRQ_PRIO                   4
-#define DMA_SCREEN_IRQ_PRIO             6
 #define LCD_DISP_PORT                   GPIOC
 #define LCD_GPIO_NRST                   GPIO_PIN(GPIOC, 7) // PC.7     OK
-
-// Backlight
-#define BACKLIGHT_GPIO                  GPIO_PIN(GPIOC, 06) // TIM3_CH1
-#define BACKLIGHT_TIMER                 TIM3
-#define BACKLIGHT_GPIO_AF               GPIO_AF2
-#define BACKLIGHT_TIMER_FREQ            (PERI1_FREQUENCY * TIMER_MULT_APB1)
 
 // QSPI Flash
 #define QSPI_MAX_FREQ                   80000000U // 80 MHz
@@ -316,6 +141,9 @@ UART5:  TELEMETRY_USART
 
 
 // Audio
+#define AUDIO_MUTE_GPIO               GPIO_PIN(GPIOD, 7) // PD.07
+#define AUDIO_MUTE_DELAY              500  // ms
+#define AUDIO_UNMUTE_DELAY            100  // ms
 #define AUDIO_OUTPUT_GPIO             GPIO_PIN(GPIOA, 4) // PA.04
 #define AUDIO_DAC                     DAC1
 #define AUDIO_DMA_Stream              LL_DMA_STREAM_1
@@ -327,12 +155,8 @@ UART5:  TELEMETRY_USART
 #define AUDIO_DMA_Stream_IRQHandler   DMA1_Stream1_IRQHandler
 #define AUDIO_TIMER                   TIM6
 #define AUDIO_DMA                     DMA1
-
-#define AUDIO_MUTE_GPIO               GPIO_PIN(GPIOD, 7) // PD.07
+// Mute unmute don't seem necessary, but mute pin need to be set nonetheless
 #define INVERTED_MUTE_PIN
-#define AUDIO_UNMUTE_DELAY            100
-#define AUDIO_MUTE_DELAY              500
-
 
 // I2C Bus  touch
 #define I2C_B1                          I2C1
@@ -347,40 +171,6 @@ UART5:  TELEMETRY_USART
 #define I2C_B2_SCL_GPIO                 GPIO_PIN(GPIOH, 7)  // PH.07
 #define I2C_B2_GPIO_AF                  LL_GPIO_AF_4
 #define I2C_B2_CLK_RATE                 400000
-
-// Haptic: TIM3_CH2
-#define HAPTIC_PWM
-#define HAPTIC_GPIO                     GPIO_PIN(GPIOB, 5) // PB.05
-#define HAPTIC_GPIO_TIMER               TIM3
-#define HAPTIC_GPIO_AF                  GPIO_AF2
-#define HAPTIC_TIMER_OUTPUT_ENABLE      TIM_CCER_CC2E | TIM_CCER_CC2NE;
-#define HAPTIC_TIMER_MODE               TIM_CCMR1_OC2M_1 | TIM_CCMR1_OC2M_2 | TIM_CCMR1_OC2PE
-#define HAPTIC_TIMER_COMPARE_VALUE      HAPTIC_GPIO_TIMER->CCR2
-
-// LED Strip
-#define LED_STRIP_LENGTH                  27
-#define BLING_LED_STRIP_START             0
-#define BLING_LED_STRIP_LENGTH            27
-
-#define LED_STRIP_GPIO                    GPIO_PIN(GPIOA, 15)  // PA.15 / TIM2_CH1
-#define LED_STRIP_GPIO_AF                 LL_GPIO_AF_1         // TIM1/2/16/17
-#define LED_STRIP_TIMER                   TIM2
-#define LED_STRIP_TIMER_FREQ              (PERI1_FREQUENCY * TIMER_MULT_APB1)
-#define LED_STRIP_TIMER_CHANNEL           LL_TIM_CHANNEL_CH1
-#define LED_STRIP_TIMER_DMA               DMA1
-#define LED_STRIP_TIMER_DMA_CHANNEL       LL_DMAMUX1_REQ_TIM2_UP
-#define LED_STRIP_TIMER_DMA_STREAM        LL_DMA_STREAM_0
-#define LED_STRIP_TIMER_DMA_IRQn          DMA1_Stream0_IRQn
-#define LED_STRIP_TIMER_DMA_IRQHandler    DMA1_Stream0_IRQHandler
-#define LED_STRIP_REFRESH_PERIOD          50 //ms
-
-#define STATUS_LEDS
-#define GPIO_LED_GPIO_ON                  gpio_set
-#define GPIO_LED_GPIO_OFF                 gpio_clear
-#define LED_RED_GPIO                      GPIO_PIN(GPIOG, 10)
-#define LED_GREEN_GPIO                    GPIO_PIN(GPIOG, 12)
-#define LED_BLUE_GPIO                     GPIO_PIN(GPIOG, 13)
-
 
 // Internal Module
 #define INTMODULE_BOOTCMD_BSP
@@ -422,62 +212,3 @@ UART5:  TELEMETRY_USART
 
 #define EXTMODULE_USART_IRQHandler         USART2_IRQHandler
 #define EXTMODULE_USART_IRQn               USART2_IRQn
-
-// Trainer Port
-#define TRAINER_IN_GPIO                 GPIO_PIN(GPIOE, 5) // PE.05
-#define TRAINER_IN_TIMER_Channel        LL_TIM_CHANNEL_CH1
-
-#define TRAINER_OUT_GPIO                GPIO_PIN(GPIOE, 6) // PE.06
-#define TRAINER_OUT_TIMER_Channel       LL_TIM_CHANNEL_CH2
-
-#define TRAINER_TIMER                   TIM15
-#define TRAINER_TIMER_IRQn              TIM15_IRQn
-#define TRAINER_TIMER_IRQHandler        TIM15_IRQHandler
-#define TRAINER_GPIO_AF                 LL_GPIO_AF_4
-#define TRAINER_TIMER_FREQ              (PERI1_FREQUENCY * TIMER_MULT_APB1)
-
-// Touch
-#define TOUCH_I2C_BUS                   I2C_Bus_1
-#define TOUCH_INT_GPIO                  GPIO_PIN(GPIOI, 3)  // PI.03   OK
-#define TOUCH_RST_GPIO                  GPIO_PIN(GPIOI, 11)  // PI.11   OK
-#define TOUCH_INT_EXTI_Line             LL_EXTI_LINE_3
-#define TOUCH_INT_EXTI_Port             LL_SYSCFG_EXTI_PORTI
-#define TOUCH_INT_EXTI_SysCfgLine       LL_SYSCFG_EXTI_LINE3
-#define USE_EXTI3_IRQ
-#define EXTI3_IRQ_Priority  9
-#define GT911_ROTATION_MODE             180
-
-#define TOUCH_I2C_CLK_RATE              100000
-
-// Millisecond timer
-#define MS_TIMER                        TIM14
-#define MS_TIMER_IRQn                   TIM8_TRG_COM_TIM14_IRQn
-#define MS_TIMER_IRQHandler             TIM8_TRG_COM_TIM14_IRQHandler
-
-// Mixer scheduler timer
-#define MIXER_SCHEDULER_TIMER                TIM12
-#define MIXER_SCHEDULER_TIMER_FREQ           (PERI1_FREQUENCY * TIMER_MULT_APB1)
-#define MIXER_SCHEDULER_TIMER_IRQn           TIM8_BRK_TIM12_IRQn
-#define MIXER_SCHEDULER_TIMER_IRQHandler     TIM8_BRK_TIM12_IRQHandler
-
-#define LCD_W                           480
-#define LCD_H                           272
-
-#define LCD_PHYS_W                      LCD_W
-#define LCD_PHYS_H                      LCD_H
-
-#define LCD_DEPTH                       16
-
-// IMU
-#define IMU_I2C_BUS                     I2C_Bus_2
-#define IMU_INT_GPIO                    GPIO_PIN(GPIOH, 4) // PH.04
-// IMU_INT_EXTI IRQ
-#if !defined(USE_EXTI4_IRQ)
-  #define USE_EXTI4_IRQ
-  #define EXTI4_IRQ_Priority       6
-#endif
-
-// Keys held together to toggle the keyboard lock. Override either define
-// in this file to map the combo to a different pair on this target.
-#define KEYS_LOCK_KEY1                  KEY_SYS
-#define KEYS_LOCK_KEY2                  KEY_MODEL

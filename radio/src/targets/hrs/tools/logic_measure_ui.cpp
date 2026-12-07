@@ -44,7 +44,7 @@ class LogicMeasureDialog : public HRSTool
  public:
   LogicMeasureDialog() : HRSTool()
   {
-    setCloseHandler([=]() { v15LogicMeasureStop(); });
+    onClosing([=]() { v15LogicMeasureStop(); });
 
     if (!v15LogicMeasureIsActive())
       v15LogicMeasureStart();
@@ -476,7 +476,7 @@ class LogicMeasureDialog : public HRSTool
   void onCancel() override
   {
     v15LogicMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override

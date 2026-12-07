@@ -21,7 +21,7 @@ class PpmMeasureDialog : public HRSMeasureTool
  public:
   PpmMeasureDialog() : HRSMeasureTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15PpmMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -358,7 +358,7 @@ class PpmMeasureDialog : public HRSMeasureTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15PpmMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -369,7 +369,7 @@ class PpmMeasureDialog : public HRSMeasureTool
     if (v15AutoMeasureWatchHandoffLoss(v15PpmMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15PpmMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

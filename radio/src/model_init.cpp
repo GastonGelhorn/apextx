@@ -19,6 +19,9 @@
  * GNU General Public License for more details.
  */
 
+#if defined(COLORLCD)
+#include "layout.h"
+#endif
 #include "edgetx.h"
 
 #if defined(RADIO_NB4_FAMILY)

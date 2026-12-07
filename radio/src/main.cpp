@@ -51,6 +51,8 @@
 
 #if defined(COLORLCD)
 #include "LvglWrapper.h"
+#include "mainwindow.h"
+#include "menu.h"
 #include "view_main.h"
 #include "startup_shutdown.h"
 #include "theme_manager.h"

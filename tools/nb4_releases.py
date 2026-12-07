@@ -158,7 +158,7 @@ class ReleaseClient:
         except (OSError, urllib.error.URLError) as error:
             raise ReleaseError('Could not reach GitHub. Check your connection or choose a local image.') from error
 
-    def latest(self, target, preview=True):
+    def latest(self, target, preview=True, *, beta_only=False):
         if target not in VARIANTS:
             raise ReleaseError('The connected radio model is not supported.')
         candidates = []
@@ -178,6 +178,8 @@ class ReleaseClient:
                         continue
                     prerelease = version.preview or bool(row.get('prerelease'))
                     if prerelease and not preview:
+                        continue
+                    if beta_only and not re.fullmatch(r'\d+\.\d+\.\d+-beta(?:\.\d+)?', version.text):
                         continue
                     assets = row.get('assets', [])
                     by_name = {a['name']: a for a in assets if a.get('state') == 'uploaded'}

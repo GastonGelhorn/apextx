@@ -211,13 +211,11 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
     addParams();
   }
 
-  if (firmware->getCapability(HasADCJitterFilter)) {
-    addLabel(tr("ADC Filter"));
-    AutoCheckBox *filterEnable = new AutoCheckBox(this);
-    filterEnable->setField(generalSettings.noJitterFilter, this, true);
-    params->append(filterEnable);
-    addParams();
-  }
+  addLabel(tr("ADC Filter"));
+  AutoCheckBox *filterEnable = new AutoCheckBox(this);
+  filterEnable->setField(generalSettings.noJitterFilter, this, true);
+  params->append(filterEnable);
+  addParams();
 
   if (Boards::getCapability(board, Board::HasAudioMuteGPIO)) {
     addLabel(tr("Mute if no sound"));
@@ -227,7 +225,17 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
     addParams();
   }
 
-  if (firmware->getCapability(HasBluetooth)) {
+  if (Boards::getCapability(board, Board::HasTrainerJackCrossover)) {
+    addLabel(tr("Trainer lead"));
+    AutoComboBox *trainerLead = new AutoComboBox(this);
+    trainerLead->addItem(tr("Crossover"), 0);
+    trainerLead->addItem(tr("Standard"), 1);
+    trainerLead->setField(generalSettings.trainerTipOnly, this);
+    params->append(trainerLead);
+    addParams();
+  }
+
+  if (firmware->getCapability(BluetoothEnabled)) {
     addLabel(tr("Bluetooth"));
 
     AutoComboBox *bluetoothMode = new AutoComboBox(this);
@@ -303,12 +311,12 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
   ExclusiveComboGroup *exclGroup = new ExclusiveComboGroup(
       this, [=](const QVariant &value) { return value == 0; });
 
-  if (Boards::getCapability(board, Board::HasAuxSerialMode) ||
-      Boards::getCapability(board, Board::HasAux2SerialMode) ||
+  if (firmware->getCapability(AuxSerialAvailable) ||
+      firmware->getCapability(Aux2SerialAvailable) ||
       Boards::getCapability(board, Board::HasVCPSerialMode))
     addSection(tr("Serial ports"));
 
-  if (Boards::getCapability(board, Board::HasAuxSerialMode)) {
+  if (firmware->getCapability(AuxSerialAvailable)) {
     addLabel(tr("AUX1"));
     AutoComboBox *serialPortMode = new AutoComboBox(this);
     serialPortMode->setModel(tabFilteredModels->getItemModel(FIM_AUX1SERIALMODES));
@@ -323,11 +331,11 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
 
     addParams();
 
-    if (!firmware->getCapability(HasSoftwareSerialPower))
+    if (!Boards::getCapability(board, Board::HasAuxSerialPower))
       serialPortPower->setVisible(false);
   }
 
-  if (Boards::getCapability(board, Board::HasAux2SerialMode)) {
+  if (firmware->getCapability(Aux2SerialAvailable)) {
     addLabel(tr("AUX2"));
     AutoComboBox *serialPortMode = new AutoComboBox(this);
     serialPortMode->setModel(tabFilteredModels->getItemModel(FIM_AUX2SERIALMODES));
@@ -342,7 +350,7 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
 
     addParams();
 
-    if (!firmware->getCapability(HasSoftwareSerialPower))
+    if (!Boards::getCapability(board, Board::HasAux2SerialPower))
       serialPortPower->setVisible(false);
   }
 
@@ -366,16 +374,6 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
     addParams();
   }
 
-  if (firmware->getCapability(HastxCurrentCalibration)) {
-    addLabel(tr("Current Offset"));
-    AutoSpinBox *txCurrentCalibration = new AutoSpinBox(this);
-    FieldRange txCCRng = GeneralSettings::getTxCurrentCalibration();
-    txCurrentCalibration->setSuffix(txCCRng.unit);
-    txCurrentCalibration->setField(generalSettings.txCurrentCalibration);
-    params->append(txCurrentCalibration);
-    addParams();
-  }
-
   if (Boards::getCapability(board, Board::LcdWidth) == 128) {
     addSection(tr("Screen"));
 
@@ -386,6 +384,10 @@ HardwarePanel::HardwarePanel(QWidget * parent, GeneralSettings & generalSettings
     addParams();
   }
 
+  connect(this, &HardwarePanel::inputFlexTypeChanged, [=](AutoComboBox *cb, int index)
+    { setFlexTypeModel(cb, index); }
+  );
+  connect(this, &HardwarePanel::refreshItemModels, [=]() { updateItemModels(); });
   addVSpring(grid, 0, grid->rowCount());
   addHSpring(grid, grid->columnCount(), 0);
   disableMouseScrolling();
@@ -466,6 +468,7 @@ void HardwarePanel::addFlex(int index)
   name->setValidator(new NameValidator(board, this));
   name->setField(config.name, HARDWARE_NAME_LEN, this);
   params->append(name);
+  connect(name, &AutoLineEdit::editingFinished, [=] () { emit refreshItemModels(); });
 
   AutoComboBox *type = new AutoComboBox(this);
   setFlexTypeModel(type, index);
@@ -485,10 +488,9 @@ void HardwarePanel::addFlex(int index)
           } else {
             invertToggles[index - Boards::getCapability(board, Board::Sticks)]->show();
           }
-          emit InputFlexTypeChanged();
+          emit inputFlexTypeChanged(type, index);
+          emit refreshItemModels();
   });
-
-  connect(this, &HardwarePanel::InputFlexTypeChanged, [=]() { setFlexTypeModel(type, index); });
 
   params->append(type);
 
@@ -528,6 +530,7 @@ void HardwarePanel::addSwitch(int index)
   name->setValidator(new NameValidator(board, this));
   name->setField(config.name, HARDWARE_NAME_LEN, this);
   params->append(name);
+  connect(name, &AutoLineEdit::editingFinished, [=] () { emit refreshItemModels(); });
 
   AutoComboBox *input = nullptr;
 
@@ -558,6 +561,12 @@ void HardwarePanel::addSwitch(int index)
   type->setField(config.type, this);
   params->append(type);
 
+  if (!generalSettings.isSwitchFunc(index)) {
+    connect(type, &AutoComboBox::currentDataChanged, [=] (int val) {
+            emit refreshItemModels();
+    });
+  }
+
   if (generalSettings.isSwitchFlex(index)) {
     connect(input, &AutoComboBox::currentDataChanged, [=] (int val) {
             if (val < 0) {
@@ -567,6 +576,8 @@ void HardwarePanel::addSwitch(int index)
             }
             else
               type->setModel(tabFilteredModels->getItemModel(FIM_SWITCHTYPE3POS));
+
+            emit refreshItemModels();
     });
   }
 
@@ -582,6 +593,7 @@ void HardwarePanel::addSwitch(int index)
 
     connect(type, &AutoComboBox::currentDataChanged, [=] (int val) {
             start->setEnabled(val == Board::SWITCH_2POS);
+            emit refreshItemModels();
     });
 
     if (Boards::getCapability(board, Board::FunctionSwitchColors)) {
@@ -696,4 +708,9 @@ void HardwarePanel::updateSerialPortUSBVCP()
     else
       view->setRowHidden(i, false);
   }
+}
+
+void HardwarePanel::updateItemModels()
+{
+  editorItemModels->update(AbstractItemModel::IMUE_Hardware);
 }

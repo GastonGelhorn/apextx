@@ -1,4 +1,5 @@
 set(SIMULATOR_INSTALL_PREFIX "" CACHE STRING "Alternative simulator library search path")
+set(SIMULATOR_WASM_DIR "" CACHE PATH "Directory containing .wasm simulator modules to bundle")
 
 set(COMPANION_NAME "companion")
 set(SIMULATOR_NAME "simulator")
@@ -95,7 +96,7 @@ configure_file(${COMPANION_SRC_DIRECTORY}/version.h.in ${CMAKE_BINARY_DIR}/versi
 ### Generate .qm files and assemble resource (qrc) file.
 
 # available Companion translations (src/translations/*.ts)
-set(LANGUAGES cs da de en es fi fr he it ja ko nl pl pt ru sv zh_CN zh_TW)
+set(LANGUAGES ar cs da de en es fi fr he it ja ko nl pl pt ru sv zh_CN zh_TW)
 foreach(language ${LANGUAGES})
   list(APPEND companion_TS translations/companion_${language}.ts)
 endforeach(language)
@@ -133,11 +134,21 @@ else()
 endif()
 
 ############# Import radio hardware definitions ###############
-set(HWDEFS_DIR "${CMAKE_CURRENT_BINARY_DIR}/../../radio/src")
-set(HWDEFS_TMPL "${COMPANION_SRC_DIRECTORY}/hwdefs.qrc.in")
-set(HWDEFS_PHDR "HWDEF_JSON_LIST")
+
+set(HWDEFS_DIR "${CMAKE_SOURCE_DIR}/radio/src/boards/hw_defs")
 set(HWDEFS_QRC "${CMAKE_CURRENT_BINARY_DIR}/hwdefs.qrc")
-set(HWDEFS_CMD "${COMPANION_SRC_DIRECTORY}/../util/generate_hwdefs_qrc.py")
+
+# CONFIGURE_DEPENDS re-runs the glob on each build, so adding or removing
+# a definition regenerates the qrc in an existing build folder
+file(GLOB HWDEF_JSON_FILES CONFIGURE_DEPENDS "${HWDEFS_DIR}/*.json")
+list(SORT HWDEF_JSON_FILES)
+set(HWDEF_JSON_ENTRIES "")
+foreach(json_file ${HWDEF_JSON_FILES})
+  get_filename_component(json_file_name ${json_file} NAME)
+  list(APPEND HWDEF_JSON_ENTRIES "    <file alias=\"${json_file_name}\">${json_file}</file>")
+endforeach()
+list(JOIN HWDEF_JSON_ENTRIES "\n" HWDEF_JSON_LIST)
+configure_file(${COMPANION_SRC_DIRECTORY}/hwdefs.qrc.in ${HWDEFS_QRC} @ONLY)
 
 ############# Common lib ###############
 
@@ -155,16 +166,6 @@ set(common_MOC_HDRS
   )
 
 qt_wrap_cpp(common_SRCS ${common_MOC_HDRS})
-
-# qrc used by Companion and Simulator
-add_custom_command(OUTPUT ${HWDEFS_QRC}
-  COMMAND ${PYTHON_EXECUTABLE} ${HWDEFS_CMD}
-      -d ${HWDEFS_DIR}
-      -t ${HWDEFS_TMPL}
-      -p ${HWDEFS_PHDR}
-      -o ${HWDEFS_QRC}
-  DEPENDS ${HWDEFS_TMPL}
-)
 
 set(common_RESOURCES
   companion.qrc
@@ -205,6 +206,7 @@ add_subdirectory(generaledit)
 add_subdirectory(modeledit)
 add_subdirectory(print)
 add_subdirectory(progress)
+add_subdirectory(prefsedit)
 add_subdirectory(shared)
 add_subdirectory(simulation)
 add_subdirectory(storage)
@@ -217,13 +219,10 @@ add_subdirectory(wizard)
 include_directories(${maxLibQt_SOURCE_DIR}/widgets)
 
 set(companion_NAMES
-  apppreferencesdialog
   helpers_html
-  labels
   logsdialog
   mainwindow
   mdichild
-  modelslist
   profilechooser
   dialogs/filesyncdialog
   )
@@ -266,6 +265,12 @@ target_link_libraries(${COMPANION_NAME} PRIVATE
   flash
   wizard
   print
+  prefsedit
+)
+
+# Companion can hand off to the standalone simulator (--simulator)
+target_compile_definitions(${COMPANION_NAME} PRIVATE
+  SIMULATOR_EXE_NAME="${SIMULATOR_NAME}"
 )
 
 PrintTargetReport("${COMPANION_NAME}")
@@ -284,25 +289,22 @@ target_link_libraries(${SIMULATOR_NAME} PRIVATE
   ${SDL2_LIBRARIES}
 )
 
+# Copy WASM simulator modules next to executables for local dev
+if(SIMULATOR_WASM_DIR)
+  foreach(_target ${COMPANION_NAME} ${SIMULATOR_NAME})
+    add_custom_command(TARGET ${_target} POST_BUILD
+      COMMAND ${CMAKE_COMMAND}
+        -DSRC_DIR=${SIMULATOR_WASM_DIR}
+        -DDST_DIR=$<TARGET_FILE_DIR:${_target}>
+        -P ${CMAKE_SOURCE_DIR}/cmake/CopyWasmModules.cmake
+      COMMENT "Copying WASM simulator modules to ${_target} output"
+    )
+  endforeach()
+endif()
+
 add_subdirectory(tests)
 
 ############# Install ####################
-
-# the current flavour is not automatically added if build in the current cmake iteration, so always
-# add its library name to be sure
-string(TOLOWER ${PCB} FLAVOUR)
-
-if(PCBREV)
-  if(PCB STREQUAL X7 AND PCBREV STREQUAL ACCESS)
-    set(FLAVOUR x7access)
-  elseif(PCB STREQUAL X9D+ AND PCBREV STREQUAL 2019)
-    set(FLAVOUR x9d+2019)
-  elseif(PCB STREQUAL X10 AND PCBREV STREQUAL EXPRESS)
-    set(FLAVOUR x10express)
-  else()
-    string(TOLOWER ${PCBREV} FLAVOUR)
-  endif()
-endif(PCBREV)
 
 set(COMPANION_TARGETS_DIR_ROOT "${COMPANION_SRC_DIRECTORY}/../targets")
 
@@ -325,12 +327,20 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   install(TARGETS ${SIMULATOR_NAME}
           DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR})
 
+  # configure custom AppRun script from template
+  configure_file(${COMPANION_TARGETS_DIR}/AppRun.in ${CMAKE_BINARY_DIR}/AppDir/AppRun @ONLY
+  )
+
+  # Make it executable
+  file(CHMOD ${CMAKE_BINARY_DIR}/AppDir/AppRun
+      PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
+                  GROUP_READ GROUP_EXECUTE
+                  WORLD_READ WORLD_EXECUTE
+  )
+
   # configure and set variables used by package script
   set(COMPANION_DESKTOP_FILE ${CMAKE_CURRENT_BINARY_DIR}/${COMPANION_NAME}.desktop)
   configure_file(${COMPANION_TARGETS_DIR}/companion.desktop.in ${COMPANION_DESKTOP_FILE} @ONLY)
-
-  set(SIMULATOR_DESKTOP_FILE ${CMAKE_CURRENT_BINARY_DIR}/${SIMULATOR_NAME}.desktop)
-  configure_file(${COMPANION_TARGETS_DIR}/simulator.desktop.in ${SIMULATOR_DESKTOP_FILE} @ONLY)
 
   # libsim*.so files
   install(DIRECTORY ${CMAKE_BINARY_DIR}/plugins/
@@ -353,11 +363,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
   if(OPENSSL_FOUND)
     get_filename_component(OPENSSL_SSL_LIBRARY_DIR ${OPENSSL_SSL_LIBRARY} DIRECTORY)
-    install(DIRECTORY ${OPENSSL_SSL_LIBRARY_DIR}/
-            DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
-            FILES_MATCHING
-              PATTERN "libcrypto.so.*"
-              PATTERN "libssl.so.*")
+    # Not install(DIRECTORY): it would recreate every subdir as an empty dir
+    file(GLOB OPENSSL_RUNTIME_LIBS
+         "${OPENSSL_SSL_LIBRARY_DIR}/libcrypto.so.*"
+         "${OPENSSL_SSL_LIBRARY_DIR}/libssl.so.*")
+    install(FILES ${OPENSSL_RUNTIME_LIBS}
+            DESTINATION ${CMAKE_INSTALL_PREFIX}/lib)
   endif()
 
   set(OperatingSystem "Linux")
@@ -403,8 +414,8 @@ elseif(WIN32)
   endif(OPENSSL_FOUND)
 
   if(TARGET SDL2::SDL2)
-    install(FILES $<TARGET_FILE:SDL2::SDL2>
-            DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR})
+    install(IMPORTED_RUNTIME_ARTIFACTS SDL2::SDL2
+            RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR})
   endif()
 
   include(FindMSVCRedist)
@@ -417,27 +428,38 @@ elseif(WIN32)
 elseif(APPLE)
   # Qt + Cmake + Mac is poorly documented. A lot of this is guesswork
   # and trial and error. Do not hesitate to fix it for the better
+  set(COMPANION_DISPLAY_NAME "EdgeTX Companion")
+  # This the name that the user will see in the generated DMG and what the application
+  # will be called under /Applications. We include the version string to make installing
+  # different versions side-by-side
+  set(COMPANION_OSX_APP_BUNDLE_NAME "${COMPANION_DISPLAY_NAME} ${VERSION_FAMILY}")
+  set(MACOSX_BUNDLE_GUI_IDENTIFIER "org.edgetx.companion")
+
   set_target_properties(${COMPANION_NAME} PROPERTIES
+      OUTPUT_NAME "${COMPANION_OSX_APP_BUNDLE_NAME}"
       MACOSX_RPATH TRUE
       MACOSX_BUNDLE TRUE
+      MACOSX_BUNDLE_BUNDLE_NAME "${COMPANION_DISPLAY_NAME}"
       MACOSX_BUNDLE_INFO_PLIST ${COMPANION_TARGETS_DIR}/MacOSXBundleInfo.plist.in
-
       INSTALL_RPATH "@executable_path/../Frameworks"
       BUILD_WITH_INSTALL_RPATH TRUE
   )
 
-  # This the name that the user will see in the generated DMG and what the application
-  # will be called under /Applications. We include the version string to make installing
-  # different versions side-by-side
-  set(COMPANION_OSX_APP_BUNDLE_NAME "EdgeTX Companion ${VERSION_FAMILY}")
-  set(MACOSX_BUNDLE_GUI_IDENTIFIER "org.edgetx.companion")
-
-  set(companion_app_dir "companion.app")
+  set(companion_app_dir "${COMPANION_OSX_APP_BUNDLE_NAME}.app")
   set(companion_res_dir "${companion_app_dir}/Contents/Resources")
 
-  # Only Companion is distributed for macOS
   install(TARGETS ${COMPANION_NAME}
           BUNDLE DESTINATION . COMPONENT Runtime)
+
+  # The standalone simulator ships inside the Companion bundle as a plain executable,
+  # sharing its Qt frameworks, SDL and WASM modules
+  set_target_properties(${SIMULATOR_NAME} PROPERTIES
+      MACOSX_BUNDLE FALSE
+      INSTALL_RPATH "@executable_path/../Frameworks"
+      BUILD_WITH_INSTALL_RPATH TRUE
+  )
+  install(TARGETS ${SIMULATOR_NAME}
+          RUNTIME DESTINATION "${companion_app_dir}/Contents/MacOS" COMPONENT Runtime)
 
   # libsims
   install(DIRECTORY ${CMAKE_BINARY_DIR}/plugins/
@@ -459,7 +481,7 @@ elseif(APPLE)
   )
 
   install(FILES ${MAC_ICON_FILE}
-          DESTINATION ${companion_res_dir}
+          DESTINATION "${companion_res_dir}"
           COMPONENT Runtime)
 endif()
 
@@ -547,7 +569,8 @@ elseif(APPLE)
     OUTPUT_SCRIPT qt_deploy_companion
     CONTENT "
       qt_deploy_runtime_dependencies(
-        EXECUTABLE ${companion_app_dir}
+        EXECUTABLE \"${companion_app_dir}\"
+        ADDITIONAL_EXECUTABLES \"${companion_app_dir}/Contents/MacOS/${SIMULATOR_NAME}\"
         NO_TRANSLATIONS
         NO_COMPILER_RUNTIME
         GENERATE_QT_CONF
@@ -686,13 +709,6 @@ elseif(APPLE)
     # Skipped when nothing was bundled - rewriting to Frameworks would then point the
     # executable at files that are not there.
     if(_bundled_sdl2)
-      # The bundle executable is the target's OUTPUT_NAME when one is set, and the
-      # target name otherwise - 2.12 does not set OUTPUT_NAME, so it is "companion".
-      get_target_property(_companion_exe_name ${COMPANION_NAME} OUTPUT_NAME)
-      if(NOT _companion_exe_name)
-        set(_companion_exe_name "${COMPANION_NAME}")
-      endif()
-
       configure_file(
         "${COMPANION_TARGETS_DIR}/bundle_sdl_fixup.cmake.in"
         "${CMAKE_CURRENT_BINARY_DIR}/bundle_sdl_fixup.cmake"
@@ -702,7 +718,7 @@ elseif(APPLE)
     endif()
   endif()
 
-  # Fix Code Signing and rename bundle
+  # Re-sign bundle after all contents are installed
   install(CODE "
       set(app_dir \"\${CMAKE_INSTALL_PREFIX}/${companion_app_dir}\")
       execute_process(COMMAND \${CMAKE_COMMAND} -E echo \"Re-signing: \${app_dir}\")
@@ -710,7 +726,6 @@ elseif(APPLE)
         COMMAND codesign --remove-signature \${app_dir}
         COMMAND codesign --force --deep -s - \${app_dir}
       )
-      file(RENAME \"\${app_dir}\" \"\${CMAKE_INSTALL_PREFIX}/${COMPANION_OSX_APP_BUNDLE_NAME}.app\")
   " COMPONENT Runtime)
 
   # Last gate: a bundle that still points at /opt/homebrew or a build-machine Qt prefix
@@ -725,8 +740,15 @@ elseif(APPLE)
   endif()
 
 else()
-  set(LINUXDEPLOY_APPIMAGE "linuxdeploy-x86_64.AppImage")
-  set(LINUXDEPLOY_PLUGIN_QT "linuxdeploy-plugin-qt-x86_64.AppImage")
+  # Detect architecture for linuxdeploy AppImage
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+    set(LINUXDEPLOY_ARCH "aarch64")
+  else()
+    set(LINUXDEPLOY_ARCH "x86_64")
+  endif()
+
+  set(LINUXDEPLOY_APPIMAGE "linuxdeploy-${LINUXDEPLOY_ARCH}.AppImage")
+  set(LINUXDEPLOY_PLUGIN_QT "linuxdeploy-plugin-qt-${LINUXDEPLOY_ARCH}.AppImage")
   set(LINUXDEPLOY_URL "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous")
   set(LINUXDEPLOY_PLUGIN_QT_URL "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous")
   set(LINUXDEPLOY_DIRECTORY "${CMAKE_BINARY_DIR}/linuxdeploy")
@@ -777,4 +799,3 @@ else()
 endif()
 
 include(CPack)
-

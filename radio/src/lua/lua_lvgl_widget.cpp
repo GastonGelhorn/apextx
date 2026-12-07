@@ -19,6 +19,10 @@
  * GNU General Public License for more details.
  */
 
+#include "dialog.h"
+#include "menu.h"
+#include "numberedit.h"
+#include "textedit.h"
 #include "lua_widget.h"
 #include "color_picker.h"
 #include "edgetx.h"

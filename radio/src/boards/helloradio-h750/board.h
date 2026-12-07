@@ -86,8 +86,6 @@ void EXTERNAL_MODULE_OFF();
 
 #else
 
-#define INTMODULE_ANTSEL_EXT()
-#define INTMODULE_ANTSEL_INT()
 #define INTERNAL_MODULE_OFF()
 #define INTERNAL_MODULE_ON()
 #define EXTERNAL_MODULE_ON()
@@ -171,6 +169,7 @@ void ledOff();
 void ledRed();
 void ledBlue();
 void ledGreen();
+void ledBoot();
 
 // LCD driver
 void lcdSetInitalFrameBuffer(void* fbAddress);

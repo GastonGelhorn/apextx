@@ -92,6 +92,7 @@ bool GeneralSettings::isInputAvailable(int index) const
   const InputConfig &config = inputConfig[index];
 
   return (config.type == Board::AIT_STICK ||
+          config.type == Board::AIT_LUX ||
           (config.type == Board::AIT_FLEX && config.flexType != Board::FLEX_NONE));
 }
 
@@ -124,10 +125,11 @@ bool GeneralSettings::isInputPot(int index) const
   if (isInputAvailable(index)) {
     const InputConfig &config = inputConfig[index];
 
-    return (config.type == Board::AIT_FLEX &&
+    return (config.type == Board::AIT_LUX ||
+            (config.type == Board::AIT_FLEX &&
            (config.flexType == Board::FLEX_POT ||
             config.flexType == Board::FLEX_POT_CENTER ||
-            config.flexType == Board::FLEX_MULTIPOS));
+            config.flexType == Board::FLEX_MULTIPOS)));
   }
 
   return false;
@@ -211,14 +213,12 @@ void GeneralSettings::init()
     strcpy(bluetoothName, "pl18u");
   else if (IS_FLYSKY_ST16(board))
     strcpy(bluetoothName, "st16");
-  else if (IS_IFLIGHT_C14(board))
-    strcpy(bluetoothName, "c14");
   else if (IS_RADIOMASTER_TX15(board))
     strcpy(bluetoothName, "tx15");
-  else if (IS_RADIOMASTER_TX16SMK3(board))
-    strcpy(bluetoothName, "tx16smk3");
   else if (IS_RADIOMASTER_GX15(board))
     strcpy(bluetoothName, "gx15");
+  else if (IS_RADIOMASTER_TX16SMK3(board))
+    strcpy(bluetoothName, "tx16smk3");
   else if (IS_FAMILY_HORUS_OR_T16(board))
     strcpy(bluetoothName, "horus");
   else if (IS_TARANIS_X9E(board) || IS_TARANIS_SMALL(board))
@@ -231,7 +231,7 @@ void GeneralSettings::init()
   backlightOffBright = IS_FAMILY_HORUS_OR_T16(board) ? 20 : 0;
 
   backgroundVolume = 1;
-  speakerVolume = 12;
+  speakerVolume = 0;
   wavVolume = 2;
 
   hatsMode = HATSMODE_SWITCHABLE;
@@ -240,7 +240,7 @@ void GeneralSettings::init()
   stickMode = g.profile[g.sessionId()].defaultMode();
   templateSetup = g.profile[g.sessionId()].channelOrder();
 
-  QString lang = getCurrentFirmware()->getLanguage();
+  QString lang = g.profile[g.sessionId()].fwLanguage();
   if (lang.size() > 1) {
     memcpy(ttsLanguage, lang.toLatin1().data(), 2);
   } else {
@@ -432,7 +432,8 @@ void GeneralSettings::convert(RadioDataConversionState & cstate)
   }
 
   if (IS_TARANIS(cstate.toType)) {
-    contrast = qBound<int>(getCurrentFirmware()->getCapability(MinContrast), contrast, getCurrentFirmware()->getCapability(MaxContrast));
+    contrast = qBound<int>(Boards::getCapability(cstate.toType, Board::MinContrast),
+               contrast, Boards::getCapability(cstate.toType, Board::MaxContrast));
   }
 
   // TODO: Would be nice at this point to have GUI pause and ask the user to set up any custom hardware they have on the destination radio.
@@ -442,6 +443,11 @@ void GeneralSettings::convert(RadioDataConversionState & cstate)
     customFn[i].convert(cstate.withComponentIndex(i));
   }
 
+  cstate.setComponent("");
+  cstate.setSubComp(tr("Backlight Source"));
+  backlightSrc.convert(cstate);
+  cstate.setSubComp(tr("Volume Source"));
+  volumeSrc.convert(cstate);
 }
 
 QString GeneralSettings::antennaModeToString() const
@@ -516,9 +522,9 @@ QString GeneralSettings::serialModeToString(int value)
     case AUX_SERIAL_TELE_IN:
       return tr("Telemetry In");
     case AUX_SERIAL_SBUS_TRAINER:
-      return tr("SBUS Trainer");
-    case AUX_SERIAL_SBUS_TRAINER_INV:
       return tr("SBUS Trainer Inverted");
+    case AUX_SERIAL_SBUS_TRAINER_INV:
+      return tr("SBUS Trainer");
     case AUX_SERIAL_LUA:
       return tr("LUA");
     case AUX_SERIAL_CLI:
@@ -575,8 +581,7 @@ AbstractStaticItemModel * GeneralSettings::antennaModeItemModel(bool model_setup
   mdl->setName(AIM_GS_ANTENNAMODE);
 
   for (int i = ANTENNA_MODE_FIRST; i <= ANTENNA_MODE_LAST; i++) {
-    bool enabled = model_setup ? i != ANTENNA_MODE_PER_MODEL : true;
-    mdl->appendToItemList(antennaModeToString(i), i, enabled);
+    mdl->appendToItemList(antennaModeToString(i), i, model_setup ? i != ANTENNA_MODE_PER_MODEL : true);
   }
 
   mdl->loadItemList();
@@ -618,7 +623,9 @@ AbstractStaticItemModel * GeneralSettings::serialModeItemModel()
       contexts &= ~VCPContext;
     }
 
-    bool avail = IS_STM32F2F4(getCurrentBoard()) && i == AUX_SERIAL_SBUS_TRAINER_INV ? false : true;
+    bool avail = i != AUX_SERIAL_SBUS_TRAINER_INV ||
+                 Boards::getCapability(getCurrentBoard(), Board::IsH7) ||
+                 Boards::getCapability(getCurrentBoard(), Board::IsH5);
     mdl->appendToItemList(serialModeToString(i), i, avail, 0, contexts);
   }
 
@@ -1065,6 +1072,9 @@ QString GeneralSettings::quickMenuToString(int value, bool keys)
       return tr("Tools - Statistics");
     case QM_TOOLS_DEBUG:
       return tr("Tools - Debug");
+    // Lua stand alone script
+    case QM_APP:
+      return tr("App");
     default:
       return CPN_STR_UNKNOWN_ITEM;
   }

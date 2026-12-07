@@ -40,13 +40,13 @@ volatile uint32_t touchAverageUs = 0;
 volatile uint32_t touchSamples = 0;
 volatile uint32_t touchMissedFrames = 0;
 
-uint32_t (*clock)() = timersGetUsTick;
+uint32_t (*readClock)() = timersGetUsTick;
 
 }  // namespace
 
 void nb4LatencySampled()
 {
-  sampledAt = clock();
+  sampledAt = readClock();
   sampled = true;
   carriesChannels = false;
 }
@@ -64,7 +64,7 @@ void nb4LatencySent()
 
   // Unsigned arithmetic, so a tick that wrapped between the two reads still
   // yields the elapsed count rather than a huge number.
-  const uint32_t elapsed = clock() - sampledAt;
+  const uint32_t elapsed = readClock() - sampledAt;
   if (elapsed > rawMaxUs) rawMaxUs = elapsed;
   if (elapsed > Nb4LatencyPlausibleUs) {
     ignored = ignored + 1;
@@ -133,7 +133,7 @@ void nb4TouchLatencyPresented()
   if (!touchPending || !touchFramePending) return;
   touchPending = false;
   touchFramePending = false;
-  const uint32_t elapsed = clock() - touchStartedAt;
+  const uint32_t elapsed = readClock() - touchStartedAt;
   if (elapsed > Nb4TouchLatencyPlausibleUs) {
     ++touchMissedFrames;
     return;
@@ -154,7 +154,7 @@ Nb4TouchLatency nb4TouchLatencyRead()
 
 void nb4LatencySetClock(uint32_t (*source)())
 {
-  clock = source ? source : timersGetUsTick;
+  readClock = source ? source : timersGetUsTick;
 }
 
 #endif  // RADIO_NB4_FAMILY

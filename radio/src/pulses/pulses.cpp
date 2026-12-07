@@ -127,10 +127,10 @@ void pulsesRestartModuleUnsafe(uint8_t module)
 {
   if (module >= MAX_MODULES)
     return;
-
+  
   auto mod_drv = pulsesGetModuleDriver(module);
   if (!mod_drv->drv) return;
-
+  
   auto drv = mod_drv->drv;
   drv->deinit(mod_drv->ctx);
   mod_drv->ctx = drv->init(module);
@@ -199,28 +199,6 @@ void ModuleState::readModuleSettings(ModuleSettings* destination)
   mode = MODULE_MODE_MODULE_SETTINGS;
 }
 
-void ModuleState::writeModuleSettings(ModuleSettings* source)
-{
-  moduleSettings = source;
-  moduleSettings->state = PXX2_SETTINGS_WRITE;
-  moduleSettings->timeout = 0;
-  mode = MODULE_MODE_MODULE_SETTINGS;
-}
-
-void ModuleState::readReceiverSettings(ReceiverSettings* destination)
-{
-  receiverSettings = destination;
-  receiverSettings->state = PXX2_SETTINGS_READ;
-  mode = MODULE_MODE_RECEIVER_SETTINGS;
-}
-
-void ModuleState::writeReceiverSettings(ReceiverSettings* source)
-{
-  receiverSettings = source;
-  receiverSettings->state = PXX2_SETTINGS_WRITE;
-  receiverSettings->timeout = 0;
-  mode = MODULE_MODE_RECEIVER_SETTINGS;
-}
 #endif
 
 void getModuleStatusString(uint8_t moduleIdx, char * statusText)
@@ -359,7 +337,7 @@ uint8_t getRequiredProtocol(uint8_t module)
     case MODULE_TYPE_LEMON_DSMP:
       protocol = PROTOCOL_CHANNELS_DSMP;
       break;
-
+      
     default:
       protocol = PROTOCOL_CHANNELS_NONE;
       break;
@@ -398,7 +376,7 @@ static void _init_module(uint8_t module, const etx_proto_driver_t* drv)
   // board specific hook
   if (_on_module_init)
     _on_module_init(module, drv);
-
+  
   // power ON
   modulePortSetPower(module, true);
   TRACE("Module #%d init succeeded", module);
@@ -416,7 +394,7 @@ static void _deinit_module(uint8_t module)
   auto drv = mod->drv;
   if (_on_module_deinit)
     _on_module_deinit(module, drv);
-
+  
   // de-init
   auto ctx = mod->ctx;
   drv->deinit(ctx);
@@ -556,7 +534,7 @@ void pulsesSendNextFrame(uint8_t module)
 
     if (_handle_async_restart(module))
       return;
-
+    
     pulsesEnableModule(module, protocol);
     moduleState[module].protocol = protocol;
     return;

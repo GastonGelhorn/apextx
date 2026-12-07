@@ -1,11 +1,7 @@
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-AddHardwareDefTarget(${HW_DESC_JSON})
-AddHWGenTarget(${HW_DESC_JSON} hal_keys hal_keys.inc)
-
 set(BOOTLOADER_SRC ${BOOTLOADER_SRC}
-  ${CMAKE_CURRENT_BINARY_DIR}/hal_keys.inc
   ${RADIO_SRC_DIR}/os/time_nortos.cpp
   ${RADIO_SRC_DIR}/os/sleep_nortos.cpp
   ${RADIO_SRC_DIR}/keys.cpp
@@ -28,6 +24,9 @@ else()
     boot_menu.cpp
     bin_fw_files.cpp
   )
+  if(BOOTLOADER_DFU)
+    set(BOOTLOADER_SRC ${BOOTLOADER_SRC} boot_dfu.cpp)
+  endif()
 endif()
 
 if(DEBUG_SEGGER_RTT)
@@ -64,7 +63,7 @@ if(PCBREV STREQUAL NB4)
     ${RADIO_SRC_DIR}/targets/common/arm/stm32
   )
 endif()
-add_dependencies(bootloader ${BITMAPS_TARGET})
+add_dependencies(bootloader ${BITMAPS_TARGET} hal_keys)
 
 target_compile_definitions(stm32_drivers_w_dbg_bl PUBLIC BOOT)
 target_compile_definitions(bootloader PUBLIC BOOT)

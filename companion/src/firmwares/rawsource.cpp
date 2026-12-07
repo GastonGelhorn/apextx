@@ -78,7 +78,7 @@ RawSourceRange RawSource::getRange(const ModelData * model, const GeneralSetting
   switch (type) {
     case SOURCE_TYPE_TELEMETRY:
       {
-        div_t qr = div(index, 3);
+        div_t qr = div(abs(index) - 1, 3);
         const SensorData & sensor = model->sensorData[qr.quot];
         if (sensor.prec == 2)
           result.step = 0.01;
@@ -207,7 +207,7 @@ QString RawSource::toString(const ModelData * model, const GeneralSettings * con
   };
 
   static const QString special[] = {
-    "", tr("Batt"), tr("Time"), tr("GPS"), tr("Reserved1"), tr("Reserved2"), tr("BatI"), tr("BatP")
+    "", tr("Batt"), tr("Time"), tr("GPS"), tr("VGR"), tr("VFL"), tr("BatI"), tr("BatP")
   };
 
   static const QString rotary[]  = { "", tr("REa"), tr("REb") };
@@ -337,7 +337,10 @@ bool RawSource::isStick(Board::Type board) const
   return false;
 }
 
-bool RawSource::isAvailable(const ModelData * const model, const GeneralSettings * const gs, Board::Type board) const
+bool RawSource::isAvailable(const ModelData * const model,
+                            const GeneralSettings * const gs,
+                            Board::Type board,
+                            const int flags) const
 {
   if (type == SOURCE_TYPE_NONE && index == 0)
     return true;
@@ -367,11 +370,22 @@ bool RawSource::isAvailable(const ModelData * const model, const GeneralSettings
     return false;
 
   if (type == SOURCE_TYPE_SPECIAL && abs(index) >= SOURCE_TYPE_SPECIAL_FIRST_RESERVED) {
+    // RESERVED1/2 are used as the CI1302 voice control VGR/VFL sources on this board
+    bool isVoiceSource = IS_HELLORADIOSKY_V16(board) &&
+                          abs(index) <= SOURCE_TYPE_SPECIAL_RESERVED2;
     // RESERVED3/4 are used as the battery sensor current/power sources on this board
     bool isBatterySource = IS_HELLORADIOSKY_V15(board) &&
                            abs(index) >= SOURCE_TYPE_SPECIAL_TX_BAT_CURRENT;
-    if (!isBatterySource)
+    if (!isVoiceSource && !isBatterySource)
       return false;
+
+    // None on the Hardware Switches screen disables VGR/VFL as a source too
+    if (isVoiceSource && gs) {
+      QString tag = (abs(index) == SOURCE_TYPE_SPECIAL_RESERVED1) ? "VGR" : "VFL";
+      int swIdx = Boards::getSwitchIndex(tag, Board::LVT_TAG, board);
+      if (swIdx >= 0 && gs->switchConfig[swIdx].type == Board::SWITCH_NOT_AVAILABLE)
+        return false;
+    }
   }
 
   if (type == SOURCE_TYPE_TIMER && abs(index) > CPN_MAX_TIMERS)
@@ -432,7 +446,7 @@ bool RawSource::isAvailable(const ModelData * const model, const GeneralSettings
         return false;
     }
 
-    if (type == SOURCE_TYPE_SWITCH && !b.isSwitchFunc(abs(index) - 1, board) && IS_HORUS_OR_TARANIS(board) &&
+    if (type == SOURCE_TYPE_SWITCH && !b.isSwitchFunc(abs(index) - 1, board) &&
         !gs->switchSourceAllowed(abs(index) - 1))
       return false;
   }
@@ -452,6 +466,10 @@ bool RawSource::isAvailable(const ModelData * const model, const GeneralSettings
      (abs(index) > CPN_MAX_SPACEMOUSE ||
      (!(gs->serialPort[GeneralSettings::SP_AUX1] == GeneralSettings::AUX_SERIAL_SPACEMOUSE ||
         gs->serialPort[GeneralSettings::SP_AUX2] == GeneralSettings::AUX_SERIAL_SPACEMOUSE))))
+    return false;
+
+  if (type == SOURCE_TYPE_INPUT && (flags & AVAILABLE_CONTROLSRC) &&
+      Boards::isInputGyroAxis(abs(index) - 1, board))
     return false;
 
   return true;
@@ -487,8 +505,8 @@ tbl.insert(tbl.end(), {
                           {std::to_string(SOURCE_TYPE_SPECIAL_TX_BATT),    "TX_VOLTAGE"},
                           {std::to_string(SOURCE_TYPE_SPECIAL_TX_TIME),    "TX_TIME"},
                           {std::to_string(SOURCE_TYPE_SPECIAL_TX_GPS),     "TX_GPS"},
-                          {std::to_string(SOURCE_TYPE_SPECIAL_RESERVED1),  "RESERVED1"},
-                          {std::to_string(SOURCE_TYPE_SPECIAL_RESERVED2),  "RESERVED2"},
+                          {std::to_string(SOURCE_TYPE_SPECIAL_RESERVED1),  "VGR"},
+                          {std::to_string(SOURCE_TYPE_SPECIAL_RESERVED2),  "VFL"},
                           {std::to_string(SOURCE_TYPE_SPECIAL_TX_BAT_CURRENT), "TX_BAT_CURRENT"},
                           {std::to_string(SOURCE_TYPE_SPECIAL_TX_BAT_POWER),   "TX_BAT_POWER"},
                           });

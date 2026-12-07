@@ -21,7 +21,7 @@ class SbusMeasureDialog : public HRSMeasureTool
  public:
   SbusMeasureDialog() : HRSMeasureTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15SbusMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -369,7 +369,7 @@ class SbusMeasureDialog : public HRSMeasureTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15SbusMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -380,7 +380,7 @@ class SbusMeasureDialog : public HRSMeasureTool
     if (v15AutoMeasureWatchHandoffLoss(v15SbusMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15SbusMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

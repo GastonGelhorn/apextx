@@ -18,12 +18,12 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
+ 
 #include "stm32_adc.h"
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
 #include "stm32_hal.h"
-#include "stm32_ws2812.h"
+#include "stm32_rgbleds.h"
 #include "stm32_spi.h"
 #include "vs1053b.h"
 
@@ -47,6 +47,7 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 #include "gyro.h"
 
 #include "flysky_gimbal_driver.h"
@@ -121,7 +122,7 @@ static void audio_set_rst_pin(bool set)
 static void audio_set_mute_pin(bool set)
 {
 #if defined(INVERTED_MUTE_PIN)
-  set = !set;
+  set = !set;  
 #endif
   if (set) {
     bsp_output_set(BSP_PA_NMUTE);
@@ -249,7 +250,7 @@ void boardInit()
         rotaryEncoderCheck();
         rotenc_t value = rotaryEncoderGetValue();
         if (value != lastEncoderValue) {
-          lastEncoderValue = value;
+          lastEncoderValue = value;     
           press_end_touch = timersGetMsTick();
         }
         press_start = 0;
@@ -310,7 +311,7 @@ void boardOff()
 //    RTC->BKP0R = SHUTDOWN_REQUEST;
   pwrOff();
 
-  // We reach here only in forced power situations, such as hw-debugging with external power
+  // We reach here only in forced power situations, such as hw-debugging with external power  
   // Enter STM32 stop mode / deep-sleep
   // Code snippet from ST Nucleo PWR_EnterStopMode example
 #define PDMode             0x00000000U
@@ -324,7 +325,7 @@ void boardOff()
 
 /* Set SLEEPDEEP bit of Cortex System Control Register */
   SET_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
-
+  
   // To avoid HardFault at return address, end in an endless loop
   while (1) {
 
@@ -342,7 +343,7 @@ int usbPlugged()
     debouncedState = state;
   else
     lastState = state;
-
+  
   return debouncedState||1;
 }
 */

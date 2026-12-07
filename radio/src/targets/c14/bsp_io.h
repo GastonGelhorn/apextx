@@ -35,8 +35,8 @@
 #define BSP_TR4R PCA95XX_PIN_15
 
 // Output port expander
-//#define BSP_AUDIO_RST PCA95XX_PIN_0
-//#define BSP_PA_NMUTE  PCA95XX_PIN_1 -- Pin is not connected
+#define BSP_AUDIO_RST PCA95XX_PIN_0
+#define BSP_PA_NMUTE  PCA95XX_PIN_1
 #define BSP_INT_PWR   PCA95XX_PIN_2
 #define BSP_EXT_PWR   PCA95XX_PIN_3
 #define BSP_CHARGE_EN PCA95XX_PIN_4

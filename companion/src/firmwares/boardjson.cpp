@@ -31,6 +31,7 @@ static const StringTagMappingTable inputTypesLookupTable = {
     {std::to_string(Board::AIT_FLEX),    "FLEX"},
     {std::to_string(Board::AIT_VBAT),    "VBAT"},
     {std::to_string(Board::AIT_RTC_BAT), "RTC_BAT"},
+    {std::to_string(Board::AIT_LUX),     "LUX"},
     {std::to_string(Board::AIT_SWITCH),  "SWITCH"},
 };
 
@@ -69,10 +70,13 @@ BoardJson::BoardJson(Board::Type board, QString hwdefn) :
   m_switches(new SwitchesTable),
   m_trims(new TrimsTable),
   m_keys(new KeysTable),
+  m_display({0, 0, 0, 0, 0, 0, 0, 0}),
+  m_cfs({0, 0}),
+  m_hardware({0, 0, 0}),
+  m_identity({"", ""}),
   m_inputCnt({0, 0, 0, 0, 0, 0, 0, 0, 0}),
   m_switchCnt({0, 0, 0})
 {
-
 }
 
 BoardJson::~BoardJson()
@@ -91,8 +95,8 @@ void BoardJson::afterLoadFixups(Board::Type board, InputsTable * inputs, Switche
   // Radio cmake directive IMU is currently used
   // H17 and T18H7 have no IMU
   if ((IS_TARANIS_XLITES(board) || IS_FAMILY_HORUS_OR_T16(board) ||
-       IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_TX16SMK3(board) ||
-       IS_FLYSKY_PA01(board)) &&
+       IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_GX15(board) ||
+       IS_RADIOMASTER_TX16SMK3(board) || IS_FLYSKY_PA01(board)) &&
       !IS_SENDUWING_H17(board) && !IS_JUMPER_T18H7(board)) {
     if (getInputIndex(inputs, "TILT_X", Board::LVT_TAG) < 0) {
       InputDefn defn;
@@ -121,18 +125,31 @@ void BoardJson::afterLoadFixups(Board::Type board, InputsTable * inputs, Switche
     }
   }
 
-  if (IS_RADIOMASTER_TX16SMK3(board)) {
-    if (getInputIndex(inputs, "LIGHT", Board::LVT_TAG) < 0) {
+  // Accl needs the SC7U22 IMU (IMU_SC7U22 in the radio targets)
+  if (IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_TX16SMK3(board) ||
+      IS_RADIOMASTER_GX15(board) || IS_RADIOMASTER_GX10(board) ||
+      IS_HELLORADIOSKY_V15(board) || IS_HELLORADIOSKY_V16(board)) {
+    if (getInputIndex(inputs, "G_FORCE", Board::LVT_TAG) < 0) {
       InputDefn defn;
       defn.type = AIT_FLEX;
-      defn.tag = "LIGHT";
-      defn.name = "Ambient light";
-      defn.shortName = "Light";
-      defn.flexType = FLEX_POT;
+      defn.tag = "G_FORCE";
+      defn.name = "Accl";
+      defn.shortName = "Accl";
+      defn.flexType = FLEX_NONE;
       defn.inverted = false;
       defn.cfgYaml = Board::LVT_TAG;
       defn.refYaml = Board::LVT_TAG;  //  non-default
       inputs->insert(inputs->end(), defn);
+    }
+  }
+
+  // Set default labels for LUX inputs if not provided by JSON
+  for (auto &defn : *inputs) {
+    if (defn.type == AIT_LUX) {
+      if (defn.name.empty())
+        defn.name = "Ambient light";
+      if (defn.shortName.empty())
+        defn.shortName = "Light";
     }
   }
 
@@ -151,6 +168,26 @@ void BoardJson::afterLoadFixups(Board::Type board, InputsTable * inputs, Switche
       switches->insert(switches->end(), defn);
     }
   }
+
+  //  CI1302 voice control virtual switches are not listed in json file
+  //  They must follow the flex switches above: firmware indexes them at
+  //  switchGetMaxSwitches() + MAX_FLEX_SWITCHES
+  //  VGR (voice gear) is a 2POS switch, VFL (voice flap) is 3POS -- see
+  //  isTwoPosVoiceSwitch() in radio/src/drivers/CI1302.cpp
+  if (IS_HELLORADIOSKY_V16(board)) {
+    for (const auto &sw : {std::make_pair(QStringLiteral("VGR"), Board::SWITCH_2POS),
+                           std::make_pair(QStringLiteral("VFL"), Board::SWITCH_3POS)}) {
+      const QString &tag = sw.first;
+      if (getSwitchIndex(switches, tag, Board::LVT_TAG) < 0) {
+        SwitchDefn defn;
+        defn.tag = tag.toStdString();
+        defn.name = defn.tag;
+        defn.type = sw.second;
+        defn.dflt = sw.second;
+        switches->insert(switches->end(), defn);
+      }
+    }
+  }
 }
 
 // called from Boards::getCapability if no capability match
@@ -158,6 +195,9 @@ void BoardJson::afterLoadFixups(Board::Type board, InputsTable * inputs, Switche
 const int BoardJson::getCapability(const Board::Capability capability) const
 {
   switch (capability) {
+    case Board::Air:
+      return !m_hardware.surface;
+
     case Board::FlexInputs:
       return (m_inputCnt.flexGyroAxes +
               m_inputCnt.flexJoystickAxes +
@@ -168,8 +208,14 @@ const int BoardJson::getCapability(const Board::Capability capability) const
     case Board::FlexSwitches:
       return m_switchCnt.flex;
 
+    case Board::FunctionSwitchColors:
+      return m_cfs.rgb_led;
+
     case Board::FunctionSwitches:
       return m_switchCnt.func;
+
+    case Board::FunctionSwitchGroups:
+      return m_cfs.groups;
 
     case Board::GyroAxes:
       return m_inputCnt.flexGyroAxes;
@@ -177,8 +223,62 @@ const int BoardJson::getCapability(const Board::Capability capability) const
     case Board::Gyros:
       return getCapability(Board::GyroAxes) / 2;
 
+    case Board::BluetoothAuxPort:
+      return m_hardware.bluetooth_aux_port;
+
+    case Board::BluetoothBuiltin:
+      return m_hardware.bluetooth_builtin;
+
+    case Board::BluetoothOptional:
+      return m_hardware.bluetooth_optional;
+
+    case Board::HasAudioMuteGPIO:
+      return m_hardware.has_audio_mute;
+
+    case Board::HasAuxSerialMode:
+      return m_hardware.has_aux_serial;
+
+    case Board::HasAuxSerialPower:
+      return m_hardware.has_aux_serial_pwr;
+
+    case Board::HasAux2SerialMode:
+      return m_hardware.has_aux2_serial;
+
+    case Board::HasAux2SerialPower:
+      return m_hardware.has_aux2_serial_pwr;
+
+    case Board::HasBacklightColor:
+      return m_display.backlight_color;
+
+    case Board::HasBlingLEDS:
+      return m_hardware.has_bling_leds;
+
+    case Board::StatusLedColors:
+      return m_hardware.status_led_colors;
+
+    case Board::HasTrainerJackCrossover:
+      return m_hardware.trainer_jack_crossover;
+
+    case Board::HasStatusLedPwm:
+      return m_hardware.status_led_pwm;
+
+    case Board::HasColorLcd:
+      return m_display.color;
+
+    case Board::HasInternalGPS:
+      return m_hardware.has_internal_gps;
+
+    case Board::HasExternalModuleSupport:
+      return m_hardware.has_ext_module_support;
+
+    case Board::HasInternalModuleSupport:
+      return m_hardware.has_int_module_support;
+
     case Board::HasRTC:
       return m_inputCnt.rtcbat;
+
+    case Board::HasSDCard:
+      return true;
 
     case Board::HasVBat:
       return m_inputCnt.vbat;
@@ -189,8 +289,32 @@ const int BoardJson::getCapability(const Board::Capability capability) const
     case Board::InputSwitches:
       return m_inputCnt.switches;
 
+    case Board::IsF4:
+      return m_hardware.cpu_type == "STM32F4";
+
+    case Board::IsH5:
+      return m_hardware.cpu_type == "STM32H5";
+
+    case Board::IsH7:
+      return m_hardware.cpu_type == "STM32H7";
+
+    case Board::JoystickAxes:
+      return m_inputCnt.flexJoystickAxes;
+
     case Board::Keys:
       return m_keys->size();
+
+    case Board::LcdDepth:
+      return m_display.depth;
+
+    case Board::LcdHeight:
+      return m_display.h;
+
+    case Board::LcdOLED:
+      return m_display.oled;
+
+    case Board::LcdWidth:
+      return m_display.w;
 
     case Board::MultiposPots:
       // assumes every input has potential to be one
@@ -215,11 +339,17 @@ const int BoardJson::getCapability(const Board::Capability capability) const
     case Board::Sliders:
       return m_inputCnt.flexSliders;
 
+    case Board::SportMaxBaudRate:
+        return m_hardware.sport_max_baudrate;
+
     case Board::StandardSwitches:
       return m_switchCnt.std;
 
     case Board::Sticks:
       return m_inputCnt.sticks;
+
+    case Board::Surface:
+      return m_hardware.surface;
 
     case Board::Switches:
       return (m_switchCnt.std +
@@ -732,7 +862,8 @@ const bool BoardJson::isInputAvailable(int index) const
 bool BoardJson::isInputAvailable(const InputDefn & defn)
 {
   return (defn.type == Board::AIT_STICK ||
-          (defn.type == Board::AIT_FLEX && defn.flexType != Board::FLEX_NONE && !isInputFlexJoystickAxis(defn)));
+          (defn.type == Board::AIT_FLEX && (defn.flexType != Board::FLEX_NONE || isInputFlexGyroAxis(defn)) &&
+           !isInputFlexJoystickAxis(defn)));
 }
 
 const bool BoardJson::isInputCalibrated(int index) const
@@ -774,13 +905,24 @@ bool BoardJson::isInputFlex(const InputDefn & defn)
   return defn.type == Board::AIT_FLEX;
 }
 
+const bool BoardJson::isInputFlexGyroAxis(int index) const
+{
+  return (index >=0 && index < (int)m_inputs->size()) ? isInputFlexGyroAxis(m_inputs->at(index)) : false;
+}
+
 // static
 bool BoardJson::isInputFlexGyroAxis(const InputDefn & defn)
 {
   const char* val = defn.tag.data();
 
   return (defn.type == Board::AIT_FLEX && defn.tag.size() > 5 &&
-          val[0] == 'T' && val[1] == 'I'  && val[2] == 'L' && val[3] == 'T' && val[4] == '_' && (val[5] == 'X' || val[5] == 'Y'));
+          ((val[0] == 'T' && val[1] == 'I'  && val[2] == 'L' && val[3] == 'T' && val[4] == '_' && (val[5] == 'X' || val[5] == 'Y')) ||
+           defn.tag == "G_FORCE"));
+}
+
+const bool BoardJson::isInputFlexJoystickAxis(int index) const
+{
+  return (index >=0 && index < (int)m_inputs->size()) ? isInputFlexJoystickAxis(m_inputs->at(index)) : false;
 }
 
 // static
@@ -917,7 +1059,7 @@ bool BoardJson::loadDefinition()
   if (m_board == Board::BOARD_UNKNOWN)
     return true;
 
-  if (!loadFile(m_board, m_hwdefn, m_inputs, m_switches, m_keys, m_trims))
+  if (!loadFile(m_board, m_hwdefn, m_inputs, m_switches, m_keys, m_trims, m_display, m_cfs, m_hardware, m_identity, m_hasKeyLockCombo))
     return false;
 
   afterLoadFixups(m_board, m_inputs, m_switches, m_keys, m_trims);
@@ -953,7 +1095,8 @@ bool BoardJson::loadDefinition()
 
 // static
 bool BoardJson::loadFile(Board::Type board, QString hwdefn, InputsTable * inputs, SwitchesTable * switches,
-                         KeysTable * keys, TrimsTable * trims)
+                         KeysTable * keys, TrimsTable * trims, DisplayDefn & display, CustomSwitchesDefn & cfs,
+                         HardwareDefn & hardware, IdentityDefn & identity, bool & hasKeyLockCombo)
 {
   if (board == Board::BOARD_UNKNOWN) {
     return false;
@@ -1023,8 +1166,10 @@ bool BoardJson::loadFile(Board::Type board, QString hwdefn, InputsTable * inputs
               defn.refYaml = LVT_NAME;
           }
 
-          if (!o.value("inverted").isUndefined())
-            defn.inverted = o.value("inverted").toBool();
+          if (!o.value("inverted").isUndefined()) {
+            const QJsonValue inv = o.value("inverted");
+            defn.inverted = inv.isString() ? !inv.toString().isEmpty() : inv.toBool();
+          }
 
           if (!o.value("label").isUndefined())
             defn.name = o.value("label").toString().toStdString();
@@ -1140,6 +1285,9 @@ bool BoardJson::loadFile(Board::Type board, QString hwdefn, InputsTable * inputs
     }
   }
 
+  hasKeyLockCombo = obj.value("key_lock_combo").isArray() &&
+                    obj.value("key_lock_combo").toArray().size() == 2;
+
   if (obj.value("trims").isArray()) {
     const QJsonArray &trms = obj.value("trims").toArray();
 
@@ -1159,6 +1307,77 @@ bool BoardJson::loadFile(Board::Type board, QString hwdefn, InputsTable * inputs
 //        qDebug() << "name:" << t.name.c_str();
       }
     }
+  }
+
+  if (obj.value("display").isObject()) {
+    const QJsonObject &o = obj.value("display").toObject();
+
+    display.w = o.value("lcd_w").toInt();
+    display.h = o.value("lcd_h").toInt();
+    display.phys_w = o.value("lcd_phys_w").toInt();
+    display.phys_h = o.value("lcd_phys_h").toInt();
+    display.depth = o.value("lcd_depth").toInt();
+    display.color = display.depth == 16 ? 1 : 0;
+    display.oled = o.value("oled_screen").toBool();
+  }
+
+  if (obj.value("backlight").isObject()) {
+    const QJsonObject &o = obj.value("backlight").toObject();
+
+    display.backlight_color = o.value("has_backlight_color").toBool();
+  }
+
+  if (obj.value("leds").isObject()) {
+    const QJsonObject &o = obj.value("leds").toObject();
+
+    int cfs_led_strip_length = o.value("cfs_led_strip_length").toInt();
+    int cfs_leds_per_switch = o.value("cfs_leds_per_switch").toInt();
+    cfs.groups = cfs_leds_per_switch ? cfs_led_strip_length / (2 * cfs_leds_per_switch) : 0;
+    cfs.rgb_led = cfs.groups > 0;
+    hardware.has_bling_leds = o.value("bling_led_strip_length").toInt();
+
+    if (o.value("status_leds").toBool()) {
+      if (o.value("status_led_rgb_strip").toBool())
+        hardware.status_led_colors = 0b111;
+      else
+        hardware.status_led_colors = (o.contains("led_red_gpio") ? 0b001 : 0) |
+                                     (o.contains("led_green_gpio") ? 0b010 : 0) |
+                                     (o.contains("led_blue_gpio") ? 0b100 : 0);
+    }
+    hardware.status_led_pwm = o.contains("status_led_pwm_timer");
+  }
+
+  if (obj.value("hardware").isObject()) {
+    const QJsonObject &o = obj.value("hardware").toObject();
+
+    hardware.has_audio_mute = o.value("has_audio_mute").toBool();
+    hardware.has_aux_serial = o.value("has_aux_serial").toBool();
+    hardware.has_aux_serial_pwr = o.value("has_aux_serial_pwr").toBool();
+    hardware.has_aux2_serial = o.value("has_aux2_serial").toBool();
+    hardware.has_aux2_serial_pwr = o.value("has_aux2_serial_pwr").toBool();
+    hardware.has_internal_gps = o.value("has_internal_gps").toBool();
+    hardware.bluetooth_builtin = o.value("bluetooth").toString() == "builtin";
+    hardware.bluetooth_optional = o.value("bluetooth").toString() == "optional";
+    hardware.bluetooth_aux_port = o.value("bluetooth_aux_port").toInt();
+    hardware.has_ext_module_support = o.value("has_ext_module_support").toBool();
+    hardware.has_int_module_support = o.value("has_int_module_support").toBool();
+    hardware.sport_max_baudrate = o.value("sport_max_baudrate").toInt();
+    hardware.surface = o.value("surface").toBool();
+    hardware.cpu = o.value("cpu").toString().toStdString();
+    hardware.cpu_type = o.value("cpu_type").toString().toStdString();
+  }
+
+  if (obj.value("trainer").isObject()) {
+    const QJsonObject &o = obj.value("trainer").toObject();
+
+    hardware.trainer_jack_crossover = o.value("trainer_jack_crossover").toBool();
+  }
+
+  if (obj.value("identity").isObject()) {
+    const QJsonObject &o = obj.value("identity").toObject();
+
+    identity.manufacturer = o.value("manufacturer").toString().toStdString();
+    identity.model = o.value("model").toString().toStdString();
   }
 
   delete json;
@@ -1200,5 +1419,19 @@ void BoardJson::setSwitchCounts(const SwitchesTable * switches, SwitchCounts & s
       switchCounts.flex++;
     else if (isSwitchFunc(swtch))
       switchCounts.func++;
+  }
+}
+
+const QString BoardJson::getCapabilityStr(const Board::Capability capability) const
+{
+  switch (capability) {
+    case Board::CPU:
+      return m_hardware.cpu.c_str();
+    case Board::CPUType:
+      return m_hardware.cpu_type.c_str();
+    case Board::Manufacturer:
+      return m_identity.manufacturer.c_str();
+    default:
+      return QString();
   }
 }

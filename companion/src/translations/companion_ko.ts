@@ -60,898 +60,167 @@
 <context>
     <name>AppData</name>
     <message>
-        <location filename="../storage/appdata.cpp" line="1079"/>
+        <location filename="../storage/appdata.cpp" line="1119"/>
         <source>Application Settings have been saved to
  %1</source>
         <translation>애플리케이션 설정이 다음 위치에 저장되었습니다:
  %1</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.cpp" line="1083"/>
+        <location filename="../storage/appdata.cpp" line="1123"/>
         <source>Could not save Application Settings to file &quot;%1&quot;</source>
         <translation>애플리케이션 설정을 파일 &quot;%1&quot;에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.cpp" line="1086"/>
+        <location filename="../storage/appdata.cpp" line="1126"/>
         <source>because the file could not be saved (check access permissions).</source>
         <translation>파일을 저장할 수 없기 때문입니다 (접근 권한을 확인하세요).</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.cpp" line="1088"/>
+        <location filename="../storage/appdata.cpp" line="1128"/>
         <source>for unknown reasons.</source>
         <translation>알 수 없는 이유로 인해 저장할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="670"/>
+        <location filename="../storage/appdata.h" line="658"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="670"/>
+        <location filename="../storage/appdata.h" line="658"/>
         <source>Wizard</source>
         <translation>마법사</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="670"/>
+        <location filename="../storage/appdata.h" line="658"/>
         <source>Editor</source>
         <translation>편집기</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="670"/>
+        <location filename="../storage/appdata.h" line="658"/>
         <source>Template</source>
         <translation>템플릿</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="670"/>
+        <location filename="../storage/appdata.h" line="658"/>
         <source>Prompt</source>
         <translation>프롬프트</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="671"/>
+        <location filename="../storage/appdata.h" line="659"/>
         <source>Manual</source>
         <translation>수동</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="671"/>
+        <location filename="../storage/appdata.h" line="659"/>
         <source>Startup</source>
         <translation>시작 시</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="671"/>
+        <location filename="../storage/appdata.h" line="659"/>
         <source>Daily</source>
         <translation>매일</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="671"/>
+        <location filename="../storage/appdata.h" line="659"/>
         <source>Weekly</source>
         <translation>매주</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="671"/>
+        <location filename="../storage/appdata.h" line="659"/>
         <source>Monthly</source>
         <translation>매월</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="673"/>
+        <location filename="../storage/appdata.h" line="661"/>
         <source>Debug</source>
         <translation>디버그</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="673"/>
+        <location filename="../storage/appdata.h" line="661"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="673"/>
+        <location filename="../storage/appdata.h" line="661"/>
         <source>Critical</source>
         <translation>치명적</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="673"/>
+        <location filename="../storage/appdata.h" line="661"/>
         <source>Fatal</source>
         <translation>심각한 오류</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="673"/>
+        <location filename="../storage/appdata.h" line="661"/>
         <source>Information</source>
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="674"/>
+        <location filename="../storage/appdata.h" line="662"/>
         <source>Default</source>
         <translation>기본값</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="674"/>
+        <location filename="../storage/appdata.h" line="662"/>
         <source>Left</source>
         <translation>왼쪽</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="674"/>
+        <location filename="../storage/appdata.h" line="662"/>
         <source>Right</source>
         <translation>오른쪽</translation>
     </message>
+    <message>
+        <location filename="../storage/appdata.h" line="663"/>
+        <source>Blue</source>
+        <translation type="unfinished">파란색</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="663"/>
+        <source>Green</source>
+        <translation type="unfinished">초록색</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="663"/>
+        <source>Red</source>
+        <translation type="unfinished">빨강</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="663"/>
+        <source>Orange</source>
+        <translation type="unfinished">주황</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="663"/>
+        <source>Yellow</source>
+        <translation type="unfinished">노랑</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="664"/>
+        <source>Only show user splash images</source>
+        <translation type="unfinished">사용자 스플래시 이미지만 표시</translation>
+    </message>
+    <message>
+        <location filename="../storage/appdata.h" line="664"/>
+        <source>Show user and companion splash images</source>
+        <translation type="unfinished">사용자 및 Companion 스플래시 이미지 표시</translation>
+    </message>
 </context>
 <context>
-    <name>AppPreferencesDialog</name>
+    <name>AutoDirectorySelectButton</name>
     <message>
-        <location filename="../apppreferencesdialog.ui" line="20"/>
-        <source>Edit Settings</source>
-        <translation>설정 편집</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="42"/>
-        <source>Radio Profile</source>
-        <translation>조종기 프로파일</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="96"/>
-        <source>Profile Name</source>
-        <translation>프로파일 이름</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="452"/>
-        <source>Radio Type</source>
-        <translation>조종기 유형</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="491"/>
-        <source>Splash Screen</source>
-        <translation>시작 화면</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="167"/>
-        <source>Other Settings</source>
-        <translation>기타 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="312"/>
-        <source>SD Structure path</source>
-        <translation>SD 구조 경로</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="418"/>
-        <location filename="../apppreferencesdialog.ui" line="584"/>
-        <source>The profile specific folder,  if set, will override general Backup folder</source>
-        <translation>프로파일별 폴더가 설정되면 일반 백업 폴더를 덮어씁니다</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="587"/>
-        <source>Backup folder</source>
-        <translation>백업 폴더</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="594"/>
-        <source>If set it will override the application general setting</source>
-        <translation>설정 시 애플리케이션의 일반 설정을 덮어씁니다</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="296"/>
-        <source>if set, will override general backup enable</source>
-        <translation>설정 시 일반 백업 사용 여부를 덮어씁니다</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="641"/>
-        <source>Default Stick Mode</source>
-        <translation>기본 스틱 모드</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="654"/>
-        <source>Mode selection:
-
-Mode 1:
-  Left stick:  Elevator, Rudder
-  Right stick:  Throttle, Aileron
-
-Mode 2:
-  Left stick:  Throttle, Rudder
-  Right stick:  Elevator, Aileron
-
-Mode 3:
-  Left stick:  Elevator, Aileron
-  Right stick:  Throttle, Rudder
-
-Mode 4:
-  Left stick:  Throttle, Aileron
-  Right stick:  Elevator, Rudder
-
-</source>
-        <translation>모드 선택:
-
-모드 1:
-    왼쪽 스틱: 엘리베이터, 러더
-    오른쪽 스틱: 스로틀, 에일러론
-
-모드 2:
-    왼쪽 스틱: 스로틀, 러더
-    오른쪽 스틱: 엘리베이터, 에일러론
-
-모드 3:
-    왼쪽 스틱: 엘리베이터, 에일러론
-    오른쪽 스틱: 스로틀, 러더
-
-모드 4:
-    왼쪽 스틱: 스로틀, 에일러론
-    오른쪽 스틱: 엘리베이터, 러더
-</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="679"/>
-        <source>Mode 1 (RUD ELE THR AIL)</source>
-        <translation>모드 1 (러더, 엘리베이터, 스로틀, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="684"/>
-        <source>Mode 2 (RUD THR ELE AIL)</source>
-        <translation>모드 2 (러더, 스로틀, 엘리베이터, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="689"/>
-        <source>Mode 3 (AIL ELE THR RUD)</source>
-        <translation>모드 3 (에일러론, 엘리베이터, 스로틀, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="694"/>
-        <source>Mode 4 (AIL THR ELE RUD)</source>
-        <translation>모드 4 (에일러론, 스로틀, 엘리베이터, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="719"/>
-        <source>Default Channel Order</source>
-        <translation>기본 채널 순서</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="735"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Channel order&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;Defines the order of the default mixes created on a new model.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;채널 순서&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;새 모델을 생성할 때 기본 믹스가 생성되는 순서를 정의합니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="613"/>
-        <source>Language</source>
-        <translation>언어</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="135"/>
-        <source>Radio Settings</source>
-        <translation type="unfinished">송신기 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="364"/>
-        <source>Prompt to write firmware to radio after update</source>
-        <translation>업데이트 후 조종기에 펌웨어를 쓸지 확인</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="299"/>
-        <source>Prompt to backup current firmware before writing firmware</source>
+        <location filename="../shared/autodirectoryselectbutton.h" line="33"/>
+        <source>Select...</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>AutoFileSelectButton</name>
     <message>
-        <location filename="../apppreferencesdialog.ui" line="50"/>
-        <source>Operating System theme</source>
+        <location filename="../shared/autofileselectbutton.h" line="33"/>
+        <source>Select...</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="387"/>
-        <source>Use backup for new models and settings files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="394"/>
-        <source>Simulator Radio Case Colour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="626"/>
-        <source>Simulator Button Clicked Colour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="742"/>
-        <source>R E T A</source>
-        <translation>R E T A (러더, 엘리베이터, 스로틀, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="747"/>
-        <source>R E A T</source>
-        <translation>R E A T (러더, 엘리베이터, 에일러론, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="752"/>
-        <source>R T E A</source>
-        <translation>R T E A (러더, 스로틀, 엘리베이터, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="757"/>
-        <source>R T A E</source>
-        <translation>R T A E (러더, 스로틀, 에일러론, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="762"/>
-        <source>R A E T</source>
-        <translation>R A E T (러더, 에일러론, 엘리베이터, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="767"/>
-        <source>R A T E</source>
-        <translation>R A T E (러더, 에일러론, 스로틀, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="772"/>
-        <source>E R T A</source>
-        <translation>E R T A (엘리베이터, 러더, 스로틀, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="777"/>
-        <source>E R A T</source>
-        <translation>E R A T (엘리베이터, 러더, 에일러론, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="782"/>
-        <source>E T R A</source>
-        <translation>E T R A (엘리베이터, 스로틀, 러더, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="787"/>
-        <source>E T A R</source>
-        <translation>E T A R (엘리베이터, 스로틀, 에일러론, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="792"/>
-        <source>E A R T</source>
-        <translation>E A R T (엘리베이터, 에일러론, 러더, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="797"/>
-        <source>E A T R</source>
-        <translation>E A T R (엘리베이터, 에일러론, 스로틀, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="802"/>
-        <source>T R E A</source>
-        <translation>T R E A (스로틀, 러더, 엘리베이터, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="807"/>
-        <source>T R A E</source>
-        <translation>T R A E (스로틀, 러더, 에일러론, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="812"/>
-        <source>T E R A</source>
-        <translation>T E R A (스로틀, 엘리베이터, 러더, 에일러론)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="817"/>
-        <source>T E A R</source>
-        <translation>T E A R (스로틀, 엘리베이터, 에일러론, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="822"/>
-        <source>T A R E</source>
-        <translation>T A R E (스로틀, 에일러론, 러더, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="827"/>
-        <source>T A E R</source>
-        <translation>T A E R (스로틀, 에일러론, 엘리베이터, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="832"/>
-        <source>A R E T</source>
-        <translation>A R E T (에일러론, 러더, 엘리베이터, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="837"/>
-        <source>A R T E</source>
-        <translation>A R T E (에일러론, 러더, 스로틀, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="842"/>
-        <source>A E R T</source>
-        <translation>A E R T (에일러론, 엘리베이터, 러더, 스로틀)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="847"/>
-        <source>A E T R</source>
-        <translation>A E T R (에일러론, 엘리베이터, 스로틀, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="852"/>
-        <source>A T R E</source>
-        <translation>A T R E (에일러론, 스로틀, 러더, 엘리베이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="857"/>
-        <source>A T E R</source>
-        <translation>A T E R (에일러론, 스로틀, 엘리베이터, 러더)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="283"/>
-        <source>External Module</source>
-        <translation>외부 모듈</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="404"/>
-        <location filename="../apppreferencesdialog.ui" line="411"/>
-        <source>Select Colour</source>
-        <translation>색상 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1290"/>
-        <source>Remove empty model slots when deleting models (only applies for radios w/out labels)</source>
-        <translation>모델 삭제 시 빈 모델 슬롯 제거 (라벨 없는 송신기에만 적용됨)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="893"/>
-        <source>Radio Profiles</source>
-        <translation>송신기 프로파일</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1280"/>
-        <source>Move selected Radio Profile to the top of the list</source>
-        <translation>선택한 송신기 프로파일을 목록 맨 위로 이동</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1329"/>
-        <source>Display Scroll Buttons</source>
-        <translation>스크롤 버튼 표시</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1462"/>
-        <source>BackLight Color</source>
-        <translation>백라이트 색상</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1514"/>
-        <source>Enable for mouse without scroll wheel</source>
-        <translation>스크롤휠 없는 마우스를 위한 활성화</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1552"/>
-        <source>Position of Keys</source>
-        <translation>키 위치</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1559"/>
-        <source>Simulator controls</source>
-        <translation>시뮬레이터 조작</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1442"/>
-        <source>Save switch/pot positions on simulator exit</source>
-        <translation>시뮬레이터 종료 시 스위치/포트 위치 저장</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1449"/>
-        <source>Clear saved positions</source>
-        <translation>저장된 위치 초기화</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1416"/>
-        <source>Disable &apos;Cannot open joystick, joystick disabled&apos; warning</source>
-        <translation>&apos;조이스틱 열기 실패&apos; 경고 표시 안 함</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="260"/>
-        <source>Updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1050"/>
-        <source>Backup Folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1124"/>
-        <source>Prompt to backup current firmware before writing new firmware</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1297"/>
-        <source>Use radio settings backup for new models and settings files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1603"/>
-        <source>Update Settings</source>
-        <translation>업데이트 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1611"/>
-        <source>Check frequency</source>
-        <translation>업데이트 확인 주기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1634"/>
-        <source>Reset to Defaults</source>
-        <translation>기본값으로 초기화</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1643"/>
-        <source>Folders</source>
-        <translation>폴더</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1649"/>
-        <source>Download</source>
-        <translation>다운로드</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1670"/>
-        <source>Create sub-folders in Download folder</source>
-        <translation>다운로드 폴더 내에 하위 폴더 생성</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1690"/>
-        <source>Decompress</source>
-        <translation>압축 해제</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1697"/>
-        <source>Use Radio Profile SD Structure</source>
-        <translation>송신기 프로파일의 SD 구조 사용</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1747"/>
-        <source>Components</source>
-        <translation>구성 요소</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1760"/>
-        <source>Delete downloads</source>
-        <translation>다운로드 항목 삭제</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1767"/>
-        <source>Delete decompressions</source>
-        <translation>압축 해제 항목 삭제</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1787"/>
-        <source>Logging</source>
-        <translation>로그 기록</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1223"/>
-        <source>Action on New Model</source>
-        <translation>새 모델 생성 시 동작</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1478"/>
-        <source>Screenshot capture folder</source>
-        <translation>스크린샷 저장 폴더</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="555"/>
-        <source>Clear Image</source>
-        <translation>이미지 지우기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="511"/>
-        <source>Select Image</source>
-        <translation>이미지 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="351"/>
-        <location filename="../apppreferencesdialog.ui" line="421"/>
-        <location filename="../apppreferencesdialog.ui" line="935"/>
-        <location filename="../apppreferencesdialog.ui" line="972"/>
-        <location filename="../apppreferencesdialog.ui" line="1245"/>
-        <location filename="../apppreferencesdialog.ui" line="1566"/>
-        <location filename="../apppreferencesdialog.ui" line="1720"/>
-        <location filename="../apppreferencesdialog.ui" line="1730"/>
-        <location filename="../apppreferencesdialog.ui" line="1737"/>
-        <source>Select Folder</source>
-        <translation>폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="875"/>
-        <source>Application Settings</source>
-        <translation>애플리케이션 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1015"/>
-        <source>most recently used files</source>
-        <translation>최근 사용한 파일</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1273"/>
-        <source>Startup Settings</source>
-        <translation>시작 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="950"/>
-        <source>Remember</source>
-        <translation>기억하기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1260"/>
-        <source>Output Logs Folder</source>
-        <translation>출력 로그 폴더</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1287"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This option  maintains the behaviour from older OpenTx versions where empty model slots are preserved when a model is deleted or moved. &lt;/p&gt;&lt;p&gt;When this option is de-selected, the other models may be re-arranged to fill the gap left by the removed  model.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;이 옵션은 모델을 삭제하거나 이동할 때 빈 모델 슬롯을 유지하던 이전 OpenTX 버전의 동작을 유지합니다.&lt;/p&gt;&lt;p&gt;이 옵션을 선택 해제하면, 삭제된 모델의 자리를 채우기 위해 다른 모델들이 자동으로 재배열됩니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1037"/>
-        <source>Debug Output Logging</source>
-        <translation>디버그 출력 로그</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1065"/>
-        <source>Application (Companion/Simulator)</source>
-        <translation>애플리케이션 (Companion/시뮬레이터)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1072"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep a log of all messages generated by the radio firmware when running in Simulator. This is the same information one would also see in the Simulator &lt;span style=&quot; font-style:italic;&quot;&gt;Debug Output&lt;/span&gt; window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;시뮬레이터에서 실행 중일 때 조종기 펌웨어가 생성하는 모든 메시지를 기록합니다. 이 정보는 시뮬레이터의 &lt;span style=&quot; font-style:italic;&quot;&gt;디버그 출력&lt;/span&gt; 창에서 볼 수 있는 내용과 동일합니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1075"/>
-        <source>Radio Firmware (in Simulator)</source>
-        <translation>송신기 펌웨어 (시뮬레이터 내)</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1137"/>
-        <source>Splash Screen Library</source>
-        <translation>스플래시 화면 라이브러리</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1097"/>
-        <source>Google Earth Executable</source>
-        <translation>Google Earth 실행 파일</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1153"/>
-        <source>User Splash Screens</source>
-        <translation>사용자 스플래시 화면</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1177"/>
-        <source>Only show user splash images</source>
-        <translation>사용자 스플래시 이미지만 표시</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1182"/>
-        <source>Show user and companion splash images</source>
-        <translation>사용자 및 Companion 스플래시 이미지 표시</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1208"/>
-        <source>Select Executable</source>
-        <translation>실행 파일 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="501"/>
-        <source>Release channel</source>
-        <translation>릴리즈 채널</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1320"/>
-        <source>Simulator Settings</source>
-        <translation>시뮬레이터 설정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1374"/>
-        <source>Calibrate</source>
-        <translation>보정</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1388"/>
-        <source>Blue</source>
-        <translation>파란색</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="341"/>
-        <location filename="../apppreferencesdialog.ui" line="1754"/>
-        <location filename="../apppreferencesdialog.cpp" line="530"/>
-        <source>Options</source>
-        <translation>옵션</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="142"/>
-        <source>Default Int. Module</source>
-        <translation>기본 내부 모듈</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="149"/>
-        <source>Prompt to run SD Sync after update</source>
-        <translation>업데이트 후 SD 동기화를 실행할지 묻기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1062"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep a log of all debugging messages generated by the desktop Companion/Simulator applications. An EdgeTX developer may request this to help diagnose an issue.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;데스크톱 Companion/시뮬레이터 애플리케이션에서 생성된 모든 디버깅 메시지를 기록합니다. EdgeTX 개발자가 문제 진단을 위해 이 로그를 요청할 수 있습니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1160"/>
-        <source>Show splash screen</source>
-        <translation>스플래시 화면 표시</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1111"/>
-        <source>Prompt for radio profile</source>
-        <translation>송신기 프로파일 선택 요청</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="907"/>
-        <source>Prompt to run installer after update</source>
-        <translation>업데이트 후 설치 프로그램 실행 여부 묻기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="886"/>
-        <location filename="../apppreferencesdialog.ui" line="1663"/>
-        <source>Update</source>
-        <translation>업데이트</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1393"/>
-        <source>Green</source>
-        <translation>초록색</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1398"/>
-        <source>Red</source>
-        <translation>빨간색</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1403"/>
-        <source>Orange</source>
-        <translation>주황색</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1408"/>
-        <source>Yellow</source>
-        <translation>노란색</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1429"/>
-        <source>Only capture to clipboard</source>
-        <translation>클립보드에만 캡처</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1494"/>
-        <source>Enable</source>
-        <translation>활성화</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1595"/>
-        <source>Joystick</source>
-        <translation>조이스틱</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.ui" line="1507"/>
-        <source>Simulator Volume Gain</source>
-        <translation>시뮬레이터 볼륨 증폭</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="191"/>
-        <source>My Radio</source>
-        <translation>내 조종기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="201"/>
-        <source>&lt;p&gt;&lt;b&gt;You cannot switch Radio Type or change Build Options while there are unsaved file changes. What do you wish to do?&lt;/b&gt;&lt;/p&gt; &lt;ul&gt;&lt;li&gt;&lt;i&gt;Save All&lt;/i&gt; - Save any open file(s) before saving Settings.&lt;li&gt;&lt;li&gt;&lt;i&gt;Reset&lt;/i&gt; - Revert to the previous Radio Type and Build Options before saving Settings.&lt;/li&gt;&lt;li&gt;&lt;i&gt;Cancel&lt;/i&gt; - Return to the Settings editor dialog.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>&lt;p&gt;&lt;b&gt;저장되지 않은 파일 변경 사항이 있으므로 송신기 유형 변경이나 빌드 옵션 수정을 할 수 없습니다. 어떻게 하시겠습니까?&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;i&gt;모두 저장&lt;/i&gt; - 설정을 저장하기 전에 열린 파일을 모두 저장합니다.&lt;/li&gt;&lt;li&gt;&lt;i&gt;초기화&lt;/i&gt; - 설정 저장 전에 이전 라디오 유형 및 빌드 옵션으로 되돌립니다.&lt;/li&gt;&lt;li&gt;&lt;i&gt;취소&lt;/i&gt; - 설정 편집 화면으로 돌아갑니다.&lt;/li&gt;&lt;/ul&gt;</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="234"/>
-        <source>Select your snapshot folder</source>
-        <translation>스냅샷 저장 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="131"/>
-        <source>Update Settings: Download folder path missing!</source>
-        <translation>업데이트 설정: 다운로드 폴더 경로가 없습니다!</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="136"/>
-        <source>Update Settings: Decompress folder path missing!</source>
-        <translation>업데이트 설정: 압축 해제 폴더 경로가 없습니다!</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="141"/>
-        <source>Update Settings: Update folder path missing!</source>
-        <translation>업데이트 설정: 업데이트 폴더 경로가 없습니다!</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="147"/>
-        <source>Update Settings: Decompress and download folders have the same path!</source>
-        <translation>업데이트 설정: 압축 해제 폴더와 다운로드 폴더 경로가 동일합니다!</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="307"/>
-        <location filename="../apppreferencesdialog.cpp" line="667"/>
-        <source>No joysticks found</source>
-        <translation>조이스틱을 찾을 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="362"/>
-        <source>No backup available for this profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="367"/>
-        <source>Backup available of unknown age</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="369"/>
-        <source>Backup available dated %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="415"/>
-        <source>Reset all update settings to defaults. Are you sure?</source>
-        <translation>모든 업데이트 설정을 기본값으로 초기화합니다. 계속하시겠습니까?</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="419"/>
-        <source>Update settings have been reset. Please close and restart Companion to avoid unexpected behaviour!</source>
-        <translation>업데이트 설정이 초기화되었습니다. 예기치 않은 동작을 방지하려면 Companion을 종료 후 다시 실행해 주세요!</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="459"/>
-        <source>Select your download folder</source>
-        <translation>다운로드 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="466"/>
-        <source>Select your decompress folder</source>
-        <translation>압축 해제 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="473"/>
-        <source>Select your update destination folder</source>
-        <translation>업데이트 대상 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="498"/>
-        <source>Check</source>
-        <translation>확인</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="591"/>
-        <source>Select your library folder</source>
-        <translation>라이브러리 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="615"/>
-        <source>Select your global backup folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="633"/>
-        <source>Select your profile backup folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="642"/>
-        <source>Select a folder for application logs</source>
-        <translation>애플리케이션 로그 저장 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="650"/>
-        <source>Select Google Earth executable</source>
-        <translation>Google Earth 실행 파일 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="701"/>
-        <source>Select the folder replicating your SD structure</source>
-        <translation>SD 카드 구조를 복제할 폴더 선택</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="733"/>
-        <source>Open Image to load</source>
-        <translation>불러올 이미지 열기</translation>
-    </message>
-    <message>
-        <location filename="../apppreferencesdialog.cpp" line="733"/>
-        <source>Images (%1)</source>
-        <translation>이미지 (%1)</translation>
     </message>
 </context>
 <context>
@@ -989,66 +258,66 @@ Mode 4:
 <context>
     <name>BoardJson</name>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="57"/>
+        <location filename="../firmwares/boardjson.cpp" line="58"/>
         <source>Rud</source>
         <translation>러더</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="58"/>
+        <location filename="../firmwares/boardjson.cpp" line="59"/>
         <source>Ele</source>
         <translation>엘리베이터</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="59"/>
+        <location filename="../firmwares/boardjson.cpp" line="60"/>
         <source>Thr</source>
         <translation>스로틀</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="60"/>
+        <location filename="../firmwares/boardjson.cpp" line="61"/>
         <source>Ail</source>
         <translation>에일러론</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="61"/>
+        <location filename="../firmwares/boardjson.cpp" line="62"/>
         <source>ST</source>
         <translation>ST(조향)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="62"/>
+        <location filename="../firmwares/boardjson.cpp" line="63"/>
         <source>TH</source>
         <translation>TH(스로틀)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="968"/>
-        <location filename="../firmwares/boardjson.cpp" line="974"/>
-        <location filename="../firmwares/boardjson.cpp" line="983"/>
-        <location filename="../firmwares/boardjson.cpp" line="993"/>
+        <location filename="../firmwares/boardjson.cpp" line="1114"/>
+        <location filename="../firmwares/boardjson.cpp" line="1120"/>
+        <location filename="../firmwares/boardjson.cpp" line="1129"/>
+        <location filename="../firmwares/boardjson.cpp" line="1139"/>
         <source>Load Board Hardware Definition</source>
         <translation>보드 하드웨어 정의 불러오기</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="969"/>
+        <location filename="../firmwares/boardjson.cpp" line="1115"/>
         <source>Board: %1
 Error: Unable to load file %2</source>
         <translation>보드: %1
 오류: 파일 %2을(를) 불러올 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="975"/>
+        <location filename="../firmwares/boardjson.cpp" line="1121"/>
         <source>Board: %1
 Error: Unable to open file %2</source>
         <translation>보드: %1
 오류: 파일 %2을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="984"/>
+        <location filename="../firmwares/boardjson.cpp" line="1130"/>
         <source>Board: %1
 Error: Unable to read file %2</source>
         <translation>보드: %1
 오류: 파일 %2을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/boardjson.cpp" line="994"/>
+        <location filename="../firmwares/boardjson.cpp" line="1140"/>
         <source>Board: %1
 Error: %2 is not a valid json formatted file.
 Error code: %3
@@ -1062,279 +331,284 @@ Error description: %4</source>
 <context>
     <name>Boards</name>
     <message>
-        <location filename="../firmwares/boards.cpp" line="506"/>
+        <location filename="../firmwares/boards.cpp" line="430"/>
         <source>Left Horizontal</source>
         <translation>왼쪽 수평</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="507"/>
+        <location filename="../firmwares/boards.cpp" line="431"/>
         <source>Left Vertical</source>
         <translation>왼쪽 수직</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="508"/>
+        <location filename="../firmwares/boards.cpp" line="432"/>
         <source>Right Vertical</source>
         <translation>오른쪽 수직</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="509"/>
+        <location filename="../firmwares/boards.cpp" line="433"/>
         <source>Right Horizontal</source>
         <translation>오른쪽 수평</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="510"/>
+        <location filename="../firmwares/boards.cpp" line="434"/>
         <source>Aux. 1</source>
         <translation>Aux. 1(보조1)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="511"/>
+        <location filename="../firmwares/boards.cpp" line="435"/>
         <source>Aux. 2</source>
         <translation>Aux. 2(보조2)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="527"/>
+        <location filename="../firmwares/boards.cpp" line="451"/>
         <source>LH</source>
         <translation>LH(왼쪽 수평)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="528"/>
+        <location filename="../firmwares/boards.cpp" line="452"/>
         <source>LV</source>
         <translation>LV(왼쪽 수직)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="529"/>
+        <location filename="../firmwares/boards.cpp" line="453"/>
         <source>RV</source>
         <translation>RV(오른쪽 수직)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="530"/>
+        <location filename="../firmwares/boards.cpp" line="454"/>
         <source>RH</source>
         <translation>RH(오른쪽 수평)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="539"/>
-        <location filename="../firmwares/boards.cpp" line="541"/>
+        <location filename="../firmwares/boards.cpp" line="463"/>
+        <location filename="../firmwares/boards.cpp" line="465"/>
         <source>TILT_X</source>
         <translation>TILT_X(기울기X축)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="540"/>
-        <location filename="../firmwares/boards.cpp" line="542"/>
+        <location filename="../firmwares/boards.cpp" line="464"/>
+        <location filename="../firmwares/boards.cpp" line="466"/>
         <source>TILT_Y</source>
         <translation>TILT_Y(기울기Y축)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="547"/>
-        <location filename="../firmwares/boards.cpp" line="556"/>
-        <location filename="../firmwares/boards.cpp" line="586"/>
-        <location filename="../firmwares/boards.cpp" line="596"/>
-        <location filename="../firmwares/boards.cpp" line="604"/>
-        <location filename="../firmwares/boards.cpp" line="612"/>
-        <location filename="../firmwares/boards.cpp" line="628"/>
-        <location filename="../firmwares/boards.cpp" line="635"/>
+        <location filename="../firmwares/boards.cpp" line="467"/>
+        <source>G_FORCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/boards.cpp" line="472"/>
+        <location filename="../firmwares/boards.cpp" line="481"/>
+        <location filename="../firmwares/boards.cpp" line="511"/>
+        <location filename="../firmwares/boards.cpp" line="521"/>
+        <location filename="../firmwares/boards.cpp" line="529"/>
+        <location filename="../firmwares/boards.cpp" line="537"/>
+        <location filename="../firmwares/boards.cpp" line="553"/>
+        <location filename="../firmwares/boards.cpp" line="560"/>
         <source>SL1</source>
         <translation>SL1(슬라이더1)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="555"/>
-        <location filename="../firmwares/boards.cpp" line="594"/>
+        <location filename="../firmwares/boards.cpp" line="480"/>
+        <location filename="../firmwares/boards.cpp" line="519"/>
         <source>P4</source>
         <translation>P4(포트4)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="557"/>
-        <location filename="../firmwares/boards.cpp" line="587"/>
-        <location filename="../firmwares/boards.cpp" line="597"/>
-        <location filename="../firmwares/boards.cpp" line="605"/>
-        <location filename="../firmwares/boards.cpp" line="613"/>
-        <location filename="../firmwares/boards.cpp" line="629"/>
-        <location filename="../firmwares/boards.cpp" line="636"/>
+        <location filename="../firmwares/boards.cpp" line="482"/>
+        <location filename="../firmwares/boards.cpp" line="512"/>
+        <location filename="../firmwares/boards.cpp" line="522"/>
+        <location filename="../firmwares/boards.cpp" line="530"/>
+        <location filename="../firmwares/boards.cpp" line="538"/>
+        <location filename="../firmwares/boards.cpp" line="554"/>
+        <location filename="../firmwares/boards.cpp" line="561"/>
         <source>SL2</source>
         <translation>SL2(슬라이더2)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="558"/>
-        <location filename="../firmwares/boards.cpp" line="637"/>
+        <location filename="../firmwares/boards.cpp" line="483"/>
+        <location filename="../firmwares/boards.cpp" line="562"/>
         <source>SL3</source>
         <translation>SL3(슬라이더3)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="559"/>
-        <location filename="../firmwares/boards.cpp" line="638"/>
+        <location filename="../firmwares/boards.cpp" line="484"/>
+        <location filename="../firmwares/boards.cpp" line="563"/>
         <source>SL4</source>
         <translation>SL4(슬라이더4)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="595"/>
+        <location filename="../firmwares/boards.cpp" line="520"/>
         <source>P5</source>
         <translation>P5(포트5)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="792"/>
+        <location filename="../firmwares/boards.cpp" line="725"/>
         <source>Global</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1069"/>
+        <location filename="../firmwares/boards.cpp" line="1008"/>
         <source>Slider</source>
         <translation>슬라이더</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1071"/>
+        <location filename="../firmwares/boards.cpp" line="1010"/>
         <source>Multipos Switch</source>
         <translation>다단 스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1073"/>
+        <location filename="../firmwares/boards.cpp" line="1012"/>
         <source>Axis X</source>
         <translation>X축</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1075"/>
+        <location filename="../firmwares/boards.cpp" line="1014"/>
         <source>Axis Y</source>
         <translation>Y축</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1077"/>
+        <location filename="../firmwares/boards.cpp" line="1016"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1293"/>
+        <location filename="../firmwares/boards.cpp" line="1237"/>
         <source>Flight</source>
         <translation>비행</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1293"/>
+        <location filename="../firmwares/boards.cpp" line="1237"/>
         <source>Drive</source>
         <translation>주행</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="548"/>
-        <location filename="../firmwares/boards.cpp" line="552"/>
-        <location filename="../firmwares/boards.cpp" line="563"/>
-        <location filename="../firmwares/boards.cpp" line="568"/>
-        <location filename="../firmwares/boards.cpp" line="574"/>
-        <location filename="../firmwares/boards.cpp" line="578"/>
-        <location filename="../firmwares/boards.cpp" line="583"/>
-        <location filename="../firmwares/boards.cpp" line="591"/>
-        <location filename="../firmwares/boards.cpp" line="601"/>
-        <location filename="../firmwares/boards.cpp" line="609"/>
-        <location filename="../firmwares/boards.cpp" line="621"/>
-        <location filename="../firmwares/boards.cpp" line="633"/>
+        <location filename="../firmwares/boards.cpp" line="473"/>
+        <location filename="../firmwares/boards.cpp" line="477"/>
+        <location filename="../firmwares/boards.cpp" line="488"/>
+        <location filename="../firmwares/boards.cpp" line="493"/>
+        <location filename="../firmwares/boards.cpp" line="499"/>
+        <location filename="../firmwares/boards.cpp" line="503"/>
+        <location filename="../firmwares/boards.cpp" line="508"/>
+        <location filename="../firmwares/boards.cpp" line="516"/>
+        <location filename="../firmwares/boards.cpp" line="526"/>
+        <location filename="../firmwares/boards.cpp" line="534"/>
+        <location filename="../firmwares/boards.cpp" line="546"/>
+        <location filename="../firmwares/boards.cpp" line="558"/>
         <source>P1</source>
         <translation>P1(포트1)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="553"/>
-        <location filename="../firmwares/boards.cpp" line="564"/>
-        <location filename="../firmwares/boards.cpp" line="569"/>
-        <location filename="../firmwares/boards.cpp" line="579"/>
-        <location filename="../firmwares/boards.cpp" line="584"/>
-        <location filename="../firmwares/boards.cpp" line="592"/>
-        <location filename="../firmwares/boards.cpp" line="602"/>
-        <location filename="../firmwares/boards.cpp" line="610"/>
-        <location filename="../firmwares/boards.cpp" line="622"/>
-        <location filename="../firmwares/boards.cpp" line="634"/>
+        <location filename="../firmwares/boards.cpp" line="478"/>
+        <location filename="../firmwares/boards.cpp" line="489"/>
+        <location filename="../firmwares/boards.cpp" line="494"/>
+        <location filename="../firmwares/boards.cpp" line="504"/>
+        <location filename="../firmwares/boards.cpp" line="509"/>
+        <location filename="../firmwares/boards.cpp" line="517"/>
+        <location filename="../firmwares/boards.cpp" line="527"/>
+        <location filename="../firmwares/boards.cpp" line="535"/>
+        <location filename="../firmwares/boards.cpp" line="547"/>
+        <location filename="../firmwares/boards.cpp" line="559"/>
         <source>P2</source>
         <translation>P2(포트2)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="554"/>
-        <location filename="../firmwares/boards.cpp" line="570"/>
-        <location filename="../firmwares/boards.cpp" line="585"/>
-        <location filename="../firmwares/boards.cpp" line="593"/>
-        <location filename="../firmwares/boards.cpp" line="603"/>
-        <location filename="../firmwares/boards.cpp" line="611"/>
-        <location filename="../firmwares/boards.cpp" line="623"/>
+        <location filename="../firmwares/boards.cpp" line="479"/>
+        <location filename="../firmwares/boards.cpp" line="495"/>
+        <location filename="../firmwares/boards.cpp" line="510"/>
+        <location filename="../firmwares/boards.cpp" line="518"/>
+        <location filename="../firmwares/boards.cpp" line="528"/>
+        <location filename="../firmwares/boards.cpp" line="536"/>
+        <location filename="../firmwares/boards.cpp" line="548"/>
         <source>P3</source>
         <translation>P3(포트3)</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="535"/>
-        <location filename="../firmwares/boards.cpp" line="537"/>
+        <location filename="../firmwares/boards.cpp" line="459"/>
+        <location filename="../firmwares/boards.cpp" line="461"/>
         <source>JSx</source>
         <translation>조이스틱 X</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="536"/>
-        <location filename="../firmwares/boards.cpp" line="538"/>
+        <location filename="../firmwares/boards.cpp" line="460"/>
+        <location filename="../firmwares/boards.cpp" line="462"/>
         <source>JSy</source>
         <translation>조이스틱 Y</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="614"/>
-        <location filename="../firmwares/boards.cpp" line="624"/>
+        <location filename="../firmwares/boards.cpp" line="539"/>
+        <location filename="../firmwares/boards.cpp" line="549"/>
         <source>EXT1</source>
         <translation>확장1</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="615"/>
-        <location filename="../firmwares/boards.cpp" line="625"/>
+        <location filename="../firmwares/boards.cpp" line="540"/>
+        <location filename="../firmwares/boards.cpp" line="550"/>
         <source>EXT2</source>
         <translation>확장2</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="616"/>
-        <location filename="../firmwares/boards.cpp" line="626"/>
+        <location filename="../firmwares/boards.cpp" line="541"/>
+        <location filename="../firmwares/boards.cpp" line="551"/>
         <source>EXT3</source>
         <translation>확장3</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="617"/>
-        <location filename="../firmwares/boards.cpp" line="627"/>
+        <location filename="../firmwares/boards.cpp" line="542"/>
+        <location filename="../firmwares/boards.cpp" line="552"/>
         <source>EXT4</source>
         <translation>확장4</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="784"/>
-        <location filename="../firmwares/boards.cpp" line="1033"/>
-        <location filename="../firmwares/boards.cpp" line="1063"/>
+        <location filename="../firmwares/boards.cpp" line="717"/>
+        <location filename="../firmwares/boards.cpp" line="972"/>
+        <location filename="../firmwares/boards.cpp" line="1002"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1065"/>
+        <location filename="../firmwares/boards.cpp" line="1004"/>
         <source>Pot</source>
         <translation>가변 저항</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1067"/>
+        <location filename="../firmwares/boards.cpp" line="1006"/>
         <source>Pot with detent</source>
         <translation>중간 고정점 있는 가변 저항</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="786"/>
+        <location filename="../firmwares/boards.cpp" line="719"/>
         <source>2 Positions Toggle</source>
         <translation>2단 토글 스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="788"/>
+        <location filename="../firmwares/boards.cpp" line="721"/>
         <source>2 Positions</source>
         <translation>2단 스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="790"/>
+        <location filename="../firmwares/boards.cpp" line="723"/>
         <source>3 Positions</source>
         <translation>3단 스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="794"/>
+        <location filename="../firmwares/boards.cpp" line="727"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1035"/>
+        <location filename="../firmwares/boards.cpp" line="974"/>
         <source>Standard</source>
         <translation>표준</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1037"/>
+        <location filename="../firmwares/boards.cpp" line="976"/>
         <source>Small</source>
         <translation>소형</translation>
     </message>
     <message>
-        <location filename="../firmwares/boards.cpp" line="1039"/>
+        <location filename="../firmwares/boards.cpp" line="978"/>
         <source>Both</source>
         <translation>둘 다</translation>
     </message>
@@ -1342,132 +616,132 @@ Error description: %4</source>
 <context>
     <name>ChannelsPanel</name>
     <message>
-        <location filename="../modeledit/channels.cpp" line="114"/>
+        <location filename="../modeledit/channels.cpp" line="184"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="116"/>
+        <location filename="../modeledit/channels.cpp" line="186"/>
         <source>Subtrim</source>
         <translation>서브트림</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="116"/>
+        <location filename="../modeledit/channels.cpp" line="186"/>
         <source>Min</source>
         <translation>최소값</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="116"/>
+        <location filename="../modeledit/channels.cpp" line="186"/>
         <source>Max</source>
         <translation>최대값</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="116"/>
+        <location filename="../modeledit/channels.cpp" line="186"/>
         <source>Direction</source>
         <translation>방향</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="118"/>
+        <location filename="../modeledit/channels.cpp" line="187"/>
         <source>Curve</source>
         <translation>곡선</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="118"/>
+        <location filename="../modeledit/channels.cpp" line="187"/>
         <source>Plot</source>
         <translation>그래프</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="120"/>
+        <location filename="../modeledit/channels.cpp" line="189"/>
         <source>PPM Center</source>
         <translation>PPM 중심</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="122"/>
+        <location filename="../modeledit/channels.cpp" line="190"/>
         <source>Linear Subtrim</source>
         <translation>선형 서브트림</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="130"/>
+        <location filename="../modeledit/channels.cpp" line="198"/>
         <source>CH%1</source>
         <translation>채널%1</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="134"/>
+        <location filename="../modeledit/channels.cpp" line="202"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="160"/>
+        <location filename="../modeledit/channels.cpp" line="228"/>
         <source>---</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="160"/>
+        <location filename="../modeledit/channels.cpp" line="228"/>
         <source>INV</source>
         <translation>INV(역방향)</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="325"/>
+        <location filename="../modeledit/channels.cpp" line="389"/>
         <source>Delete Channel. Are you sure?</source>
         <translation>채널을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="347"/>
+        <location filename="../modeledit/channels.cpp" line="411"/>
         <source>Cut Channel. Are you sure?</source>
         <translation>채널을 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="361"/>
+        <location filename="../modeledit/channels.cpp" line="425"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="362"/>
+        <location filename="../modeledit/channels.cpp" line="426"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="363"/>
+        <location filename="../modeledit/channels.cpp" line="427"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="364"/>
+        <location filename="../modeledit/channels.cpp" line="428"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="366"/>
+        <location filename="../modeledit/channels.cpp" line="430"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="367"/>
+        <location filename="../modeledit/channels.cpp" line="431"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="368"/>
+        <location filename="../modeledit/channels.cpp" line="432"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="369"/>
+        <location filename="../modeledit/channels.cpp" line="433"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="371"/>
+        <location filename="../modeledit/channels.cpp" line="435"/>
         <source>Clear All</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="422"/>
+        <location filename="../modeledit/channels.cpp" line="486"/>
         <source>Clear Channel. Are you sure?</source>
         <translation>채널을 초기화하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/channels.cpp" line="433"/>
+        <location filename="../modeledit/channels.cpp" line="497"/>
         <source>Clear all Channels. Are you sure?</source>
         <translation>모든 채널을 초기화하시겠습니까?</translation>
     </message>
@@ -1564,87 +838,87 @@ Error description: %4</source>
 <context>
     <name>Companion</name>
     <message>
-        <location filename="../constants.h" line="63"/>
+        <location filename="../constants.h" line="66"/>
         <source>Information</source>
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="64"/>
+        <location filename="../constants.h" line="67"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="65"/>
+        <location filename="../constants.h" line="68"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="66"/>
+        <location filename="../constants.h" line="69"/>
         <source>Accept</source>
         <translation>수락</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="67"/>
+        <location filename="../constants.h" line="70"/>
         <source>Decline</source>
         <translation>거부</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="81"/>
+        <location filename="../constants.h" line="83"/>
         <source>Application Settings</source>
         <translation>애플리케이션 설정</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="69"/>
+        <location filename="../constants.h" line="72"/>
         <source>files</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="61"/>
+        <location filename="../constants.h" line="64"/>
         <source>EdgeTX Companion</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.h" line="62"/>
+        <location filename="../constants.h" line="65"/>
         <source>EdgeTX Simulator</source>
         <translation>EdgeTX 시뮬레이터</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="70"/>
+        <location filename="../constants.h" line="73"/>
         <source>Radio and Models settings</source>
         <translation>송신기 및 모델 설정</translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="269"/>
-        <source>Select or create a file for exported Settings:</source>
-        <translation>내보낼 설정 파일을 선택하거나 새로 만드세요:</translation>
+        <location filename="../helpers.cpp" line="272"/>
+        <source>Select or create a file for exported Preferences:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="279"/>
+        <location filename="../helpers.cpp" line="282"/>
         <source>Press the &apos;Retry&apos; button to choose another file.</source>
         <translation>다른 파일을 선택하려면 &apos;다시 시도&apos; 버튼을 누르세요.</translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="380"/>
+        <location filename="../helpers.cpp" line="411"/>
         <source>Simulator for this firmware is not yet available</source>
         <translation>이 펌웨어에 대한 시뮬레이터는 아직 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="407"/>
+        <location filename="../helpers.cpp" line="438"/>
         <source>Uknown error during Simulator startup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="416"/>
+        <location filename="../helpers.cpp" line="447"/>
         <source>Data Load Error</source>
         <translation type="unfinished">데이터 불러오기 오류</translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="416"/>
+        <location filename="../helpers.cpp" line="447"/>
         <source>Error occurred while starting simulator.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../helpers.cpp" line="408"/>
+        <location filename="../helpers.cpp" line="439"/>
         <source>Simulator Error</source>
         <translation>시뮬레이터 오류</translation>
     </message>
@@ -1664,81 +938,91 @@ Error description: %4</source>
         <translation>&lt;p&gt;선택한 프로필의 송신기 종류가 존재하지 않습니다. 기본 값으로 대체됩니다.&lt;/p&gt; &lt;p&gt;&lt;b&gt;프로필 설정을 업데이트해 주세요!&lt;/b&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="63"/>
+        <location filename="../companion.cpp" line="64"/>
         <source>The saved settings could not be imported, please try again or continue with current settings.</source>
         <translation>저장된 설정을 가져올 수 없습니다. 다시 시도하거나 현재 설정으로 계속 진행해 주세요.</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="77"/>
+        <location filename="../companion.cpp" line="78"/>
         <source>Import from File</source>
         <translation>파일에서 가져오기</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="78"/>
+        <location filename="../companion.cpp" line="79"/>
         <source>Do not import</source>
         <translation>가져오지 않기</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="83"/>
+        <location filename="../companion.cpp" line="84"/>
         <source>We have found possible Companion settings backup file(s).
 Do you want to import settings from a file?</source>
         <translation>Companion 설정 백업 파일이 감지되었습니다.
 파일에서 설정을 가져오시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="85"/>
+        <location filename="../companion.cpp" line="86"/>
         <source>Import settings from a file, or start with current values.</source>
         <translation>파일에서 설정을 가져오거나 현재 값으로 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="107"/>
+        <location filename="../companion.cpp" line="108"/>
         <source>Select %1:</source>
         <translation>%1을(를) 선택하세요:</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="128"/>
+        <location filename="../companion.cpp" line="129"/>
         <source>Save application settings to file...</source>
         <translation>애플리케이션 설정을 파일로 저장...</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="129"/>
+        <location filename="../companion.cpp" line="130"/>
         <source>Load application settings from file or previous version...</source>
         <translation>파일 또는 이전 버전에서 애플리케이션 설정 불러오기...</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="130"/>
+        <location filename="../companion.cpp" line="131"/>
         <source>Reset ALL application settings to default and remove radio profiles...</source>
         <translation>모든 애플리케이션 설정을 초기화하고 송신기 프로필 삭제...</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="131"/>
+        <location filename="../companion.cpp" line="132"/>
         <source>Exit before settings initialization and application startup.</source>
         <translation>설정 초기화 및 애플리케이션 시작 전에 종료합니다.</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="132"/>
+        <location filename="../companion.cpp" line="133"/>
+        <source>Launch the standalone simulator instead, passing it any other arguments.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../companion.cpp" line="134"/>
         <source>Print version number and exit.</source>
         <translation>버전 번호를 출력하고 종료합니다.</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="133"/>
+        <location filename="../companion.cpp" line="135"/>
         <source>Print this help text.</source>
         <translation>이 도움말을 출력합니다.</translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="176"/>
-        <source>Reset ALL application settings to default values and remove radio profiles, are you sure?</source>
-        <translation>모든 애플리케이션 설정을 초기화하고 송신기 프로필을 삭제하시겠습니까?</translation>
+        <location filename="../companion.cpp" line="159"/>
+        <source>Unable to launch the simulator: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../companion.cpp" line="181"/>
+        <location filename="../companion.cpp" line="194"/>
+        <source>Reset ALL application preferences to default values and remove radio profiles, are you sure?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../companion.cpp" line="206"/>
+        <source>Application preferences were reset and saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../companion.cpp" line="199"/>
         <source>Would you like to perform a backup first?</source>
         <translation>먼저 백업을 수행하시겠습니까?</translation>
-    </message>
-    <message>
-        <location filename="../companion.cpp" line="188"/>
-        <source>Application settings were reset and saved.</source>
-        <translation>애플리케이션 설정이 초기화되고 저장되었습니다.</translation>
     </message>
     <message>
         <location filename="../storage/appdata.h" line="60"/>
@@ -1802,17 +1086,17 @@ Do you want to import settings from a file?</source>
 <context>
     <name>ComponentData</name>
     <message>
-        <location filename="../storage/appdata.h" line="602"/>
+        <location filename="../storage/appdata.h" line="590"/>
         <source>Releases</source>
         <translation>정식 릴리즈</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="602"/>
+        <location filename="../storage/appdata.h" line="590"/>
         <source>Pre-release</source>
         <translation>프리릴리즈</translation>
     </message>
     <message>
-        <location filename="../storage/appdata.h" line="602"/>
+        <location filename="../storage/appdata.h" line="590"/>
         <source>Nightly</source>
         <translation>나이트리 빌드</translation>
     </message>
@@ -2187,34 +1471,39 @@ Do you want to import settings from a file?</source>
         <translation>%1 설정</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="98"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="96"/>
         <source>Lua Script</source>
         <translation>Lua 스크립트</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="114"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="112"/>
         <source>Set Failsafe</source>
         <translation>페일세이프 설정</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="116"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="114"/>
         <source>Range Check Int. Module</source>
         <translation>내장 모듈 범위 확인</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="118"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="116"/>
         <source>Range Check Ext. Module</source>
         <translation>외장 모듈 범위 확인</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="124"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="122"/>
         <source>Racing Mode</source>
         <translation>레이싱 모드</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="126"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="124"/>
         <source>Disable Touch</source>
         <translation>터치 비활성화</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/customfunctiondata.cpp" line="126"/>
+        <source>Disable Keys</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../firmwares/customfunctiondata.cpp" line="128"/>
@@ -2242,148 +1531,153 @@ Do you want to import settings from a file?</source>
         <translation>사용자 스위치 %1 누르기</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="231"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="226"/>
         <source>Played once, not during startup</source>
         <translation>한 번만 재생 (시작 시 제외)</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="231"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="226"/>
         <source>!1x</source>
         <translation>!1회</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="234"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="229"/>
         <source>No repeat</source>
         <translation>반복 없음</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="234"/>
-        <location filename="../firmwares/customfunctiondata.cpp" line="425"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="229"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="414"/>
         <source>1x</source>
         <translation>1회</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="237"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="232"/>
         <source>Repeat %1s</source>
         <translation>%1초마다 반복</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="237"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="232"/>
         <source>%1s</source>
         <translation>%1초</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="310"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="293"/>
+        <source>Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/customfunctiondata.cpp" line="299"/>
         <source>Trims</source>
         <translation>트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Beep 1</source>
         <translation>삑 1</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Beep 2</source>
         <translation>삑 2</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Beep 3</source>
         <translation>삑 3</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Warn 1</source>
         <translation>경고 1</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Warn 2</source>
         <translation>경고 2</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Cheep</source>
         <translation>짹</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Ratata</source>
         <translation>라타타</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="361"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="350"/>
         <source>Tick</source>
         <translation>틱</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Siren</source>
         <translation>사이렌</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Ring</source>
         <translation>벨소리</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Sci Fi</source>
         <translation>SF 효과음</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Robot</source>
         <translation>로봇</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Chirp</source>
         <translation>새소리</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Tada</source>
         <translation>짜잔</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Cricket</source>
         <translation>귀뚜라미</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="362"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="351"/>
         <source>Alarm Clock</source>
         <translation>알람시계</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="390"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="379"/>
         <source>Constant</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="392"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="381"/>
         <source>Source (%)</source>
         <translation>소스 (%)</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="394"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="383"/>
         <source>Source (value)</source>
         <translation>소스 (값)</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="396"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="385"/>
         <source>Global Variable</source>
         <translation>전역 변수</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="398"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="387"/>
         <source>Inc/Decrement</source>
         <translation>증가/감소</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="424"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="413"/>
         <source>On</source>
         <translation>켜짐</translation>
     </message>
@@ -2404,66 +1698,56 @@ Do you want to import settings from a file?</source>
     </message>
     <message>
         <location filename="../firmwares/customfunctiondata.cpp" line="94"/>
-        <source>Play Both</source>
-        <translation>모두 재생</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="96"/>
         <source>Play Value</source>
         <translation>값 읽기</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="100"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="98"/>
         <source>SD Logs</source>
         <translation>SD 로그</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="102"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="100"/>
         <source>Volume</source>
         <translation>볼륨</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="104"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="102"/>
         <source>Backlight</source>
         <translation>백라이트</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="106"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="104"/>
         <source>Screenshot</source>
         <translation>스크린샷</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="108"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="106"/>
         <source>Background Music</source>
         <translation>배경 음악</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="110"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="108"/>
         <source>Background Music Pause</source>
         <translation>배경 음악 일시정지</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="112"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="110"/>
         <source>Adjust %1</source>
         <translation>%1 조정</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="120"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="118"/>
         <source>Bind Int. Module</source>
         <translation>내장 모듈 바인딩</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="122"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="120"/>
         <source>Bind Ext. Module</source>
         <translation>외장 모듈 바인딩</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="304"/>
-        <source>Flight</source>
-        <translation>비행</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="307"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="296"/>
         <source>Telemetry</source>
         <translation>텔레메트리</translation>
     </message>
@@ -2473,7 +1757,7 @@ Do you want to import settings from a file?</source>
         <translation>초</translation>
     </message>
     <message>
-        <location filename="../firmwares/customfunctiondata.cpp" line="244"/>
+        <location filename="../firmwares/customfunctiondata.cpp" line="239"/>
         <source>DISABLED</source>
         <translation>비활성화됨</translation>
     </message>
@@ -2486,124 +1770,124 @@ Do you want to import settings from a file?</source>
 <context>
     <name>CustomFunctionsPanel</name>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="117"/>
+        <location filename="../modeledit/customfunctions.cpp" line="111"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="117"/>
+        <location filename="../modeledit/customfunctions.cpp" line="111"/>
         <source>Action</source>
         <translation>동작</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="117"/>
+        <location filename="../modeledit/customfunctions.cpp" line="111"/>
         <source>Parameters</source>
         <translation>매개변수</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="117"/>
+        <location filename="../modeledit/customfunctions.cpp" line="111"/>
         <source>Repeat</source>
         <translation>반복</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="117"/>
+        <location filename="../modeledit/customfunctions.cpp" line="111"/>
         <source>Enable</source>
         <translation>활성화</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="124"/>
+        <location filename="../modeledit/customfunctions.cpp" line="118"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="128"/>
+        <location filename="../modeledit/customfunctions.cpp" line="122"/>
         <source>SF%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="130"/>
+        <location filename="../modeledit/customfunctions.cpp" line="124"/>
         <source>GF%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="168"/>
+        <location filename="../modeledit/customfunctions.cpp" line="162"/>
         <source>GV</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="257"/>
+        <location filename="../modeledit/customfunctions.cpp" line="251"/>
         <source>Error occurred while trying to play sound, possibly the file is already opened. (Err: %1 [%2])</source>
         <translation>사운드 재생 중 오류가 발생했습니다. 파일이 이미 열려 있을 수 있습니다. (오류: %1 [%2])</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="284"/>
+        <location filename="../modeledit/customfunctions.cpp" line="273"/>
         <source>Unable to find or open sound file:
 %1</source>
         <translation>사운드 파일을 찾거나 열 수 없습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="651"/>
+        <location filename="../modeledit/customfunctions.cpp" line="605"/>
         <source>Delete Function. Are you sure?</source>
         <translation>기능을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="674"/>
+        <location filename="../modeledit/customfunctions.cpp" line="628"/>
         <source>Cut Special Function. Are you sure?</source>
         <translation>특수 기능을 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="687"/>
+        <location filename="../modeledit/customfunctions.cpp" line="641"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="688"/>
+        <location filename="../modeledit/customfunctions.cpp" line="642"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="689"/>
+        <location filename="../modeledit/customfunctions.cpp" line="643"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="690"/>
+        <location filename="../modeledit/customfunctions.cpp" line="644"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="692"/>
+        <location filename="../modeledit/customfunctions.cpp" line="646"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="693"/>
+        <location filename="../modeledit/customfunctions.cpp" line="647"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="694"/>
+        <location filename="../modeledit/customfunctions.cpp" line="648"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="695"/>
+        <location filename="../modeledit/customfunctions.cpp" line="649"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="697"/>
+        <location filename="../modeledit/customfunctions.cpp" line="651"/>
         <source>Clear All</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="772"/>
+        <location filename="../modeledit/customfunctions.cpp" line="726"/>
         <source>Clear Function. Are you sure?</source>
         <translation>기능을 지우시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/customfunctions.cpp" line="783"/>
+        <location filename="../modeledit/customfunctions.cpp" line="737"/>
         <source>Clear all Functions. Are you sure?</source>
         <translation>모든 기능을 지우시겠습니까?</translation>
     </message>
@@ -2991,19 +2275,6 @@ To &lt;b&gt;remove a remembered entry&lt;/b&gt; from the filter  list, first cho
     </message>
 </context>
 <context>
-    <name>EepeFormat</name>
-    <message>
-        <location filename="../storage/eepe.cpp" line="32"/>
-        <source>Unable to open %1: %2</source>
-        <translation>%1을(를) 열 수 없습니다: %2</translation>
-    </message>
-    <message>
-        <location filename="../storage/eepe.cpp" line="48"/>
-        <source>Invalid EEPROM file %1</source>
-        <translation>잘못된 EEPROM 파일: %1</translation>
-    </message>
-</context>
-<context>
     <name>ElevonsPage</name>
     <message>
         <location filename="../wizard/wizarddialog.cpp" line="634"/>
@@ -3019,42 +2290,77 @@ To &lt;b&gt;remove a remembered entry&lt;/b&gt; from the filter  list, first cho
 <context>
     <name>EtxFormat</name>
     <message>
-        <location filename="../storage/etx.cpp" line="32"/>
+        <location filename="../storage/etx.cpp" line="34"/>
         <source>Error opening file %1:
 %2.</source>
         <translation>파일 %1을(를) 여는 중 오류 발생: %2</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="43"/>
+        <location filename="../storage/etx.cpp" line="44"/>
         <source>Error opening EdgeTX archive %1</source>
         <translation>EdgeTX 아카이브 %1을(를) 여는 중 오류 발생</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="58"/>
+        <location filename="../storage/etx.cpp" line="59"/>
         <source>Error initializing EdgeTX archive writer</source>
         <translation>EdgeTX 아카이브 쓰기 초기화 오류</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="74"/>
+        <location filename="../storage/etx.cpp" line="79"/>
         <source>Error writing file %1:
 %2.</source>
         <translation>파일 %1 쓰기 오류: %2</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="79"/>
+        <location filename="../storage/etx.cpp" line="84"/>
         <source>Error creating EdgeTX file %1:
 %2.</source>
         <translation>EdgeTX 파일 %1 생성 오류: %2</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="84"/>
+        <location filename="../storage/etx.cpp" line="89"/>
         <source>Error creating EdgeTX archive</source>
         <translation>EdgeTX 아카이브 생성 오류</translation>
     </message>
     <message>
-        <location filename="../storage/etx.cpp" line="116"/>
-        <source>Error adding %1 to EdgeTX archive</source>
-        <translation>%1을(를) EdgeTX 아카이브에 추가하는 중 오류 발생</translation>
+        <location filename="../storage/etx.cpp" line="128"/>
+        <source>Image data written does not match expected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="134"/>
+        <source>Unable to write %1 to cache</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="138"/>
+        <source>Extracted image: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="145"/>
+        <source>Error adding %1 to archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="165"/>
+        <source>Unable to open image %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="172"/>
+        <source>Error adding file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="176"/>
+        <source>File written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/etx.cpp" line="180"/>
+        <source>Unable to find and write image file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3182,22 +2488,22 @@ To &lt;b&gt;remove a remembered entry&lt;/b&gt; from the filter  list, first cho
         <translation>%1 편집</translation>
     </message>
     <message>
-        <location filename="../modeledit/expodialog.cpp" line="95"/>
+        <location filename="../modeledit/expodialog.cpp" line="94"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/expodialog.cpp" line="255"/>
+        <location filename="../modeledit/expodialog.cpp" line="254"/>
         <source>Clear All</source>
         <translation>모두 초기화</translation>
     </message>
     <message>
-        <location filename="../modeledit/expodialog.cpp" line="256"/>
+        <location filename="../modeledit/expodialog.cpp" line="255"/>
         <source>Set All</source>
         <translation>모두 설정</translation>
     </message>
     <message>
-        <location filename="../modeledit/expodialog.cpp" line="257"/>
+        <location filename="../modeledit/expodialog.cpp" line="256"/>
         <source>Invert All</source>
         <translation>모두 반전</translation>
     </message>
@@ -3496,451 +2802,479 @@ Blank means include all. ?, *, and [...] wildcards accepted.</source>
 <context>
     <name>Firmware</name>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="427"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="301"/>
         <source>No OverrideCH functions available</source>
         <translation>OverrideCH 기능을 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="423"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="297"/>
         <source>Possibility to enable FAI MODE (no telemetry) at field</source>
         <translation>현장에서 FAI 모드(텔레메트리 없음)를 활성화할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="424"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="298"/>
         <source>FAI MODE (no telemetry) always enabled</source>
         <translation>FAI 모드(텔레메트리 없음)가 항상 활성화됩니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="440"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="314"/>
         <source>Removes D8 FrSky protocol support which is not legal for use in the EU on radios sold after Jan 1st, 2015</source>
         <translation>2015년 1월 1일 이후 판매된 송신기에서 EU 내에서 합법적이지 않은 D8 FrSky 프로토콜 지원을 제거합니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="466"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="490"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="671"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="688"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="698"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="708"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="718"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="728"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="738"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="810"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="820"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="839"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="850"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="860"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="906"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="340"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="364"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="561"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="577"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="588"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="599"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="610"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="621"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="632"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="725"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="736"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="756"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="767"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="777"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="834"/>
         <source>Disable HELI menu and cyclic mix support</source>
         <translation>HELI 메뉴 및 cyclic 믹스 지원 비활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="467"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="491"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="672"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="689"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="699"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="709"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="719"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="729"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="739"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="811"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="821"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="830"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="840"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="851"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="861"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="907"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="341"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="365"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="562"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="578"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="589"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="600"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="611"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="622"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="633"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="726"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="737"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="747"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="757"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="768"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="778"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="835"/>
         <source>Disable Global variables</source>
         <translation>글로벌 변수 비활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="468"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="492"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="673"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="690"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="700"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="710"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="720"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="730"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="740"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="812"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="822"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="831"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="841"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="852"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="862"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="908"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="342"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="366"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="563"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="579"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="590"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="601"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="612"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="623"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="634"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="727"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="738"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="748"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="758"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="769"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="779"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="836"/>
         <source>Enable Lua custom scripts screen</source>
         <translation>Lua 사용자 스크립트 화면 활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="460"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="334"/>
         <source>Use alternative SQT5 font</source>
         <translation>대체 SQT5 글꼴 사용</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="620"/>
-        <source>FrSky Taranis X9D+</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="441"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="315"/>
         <source>Enable non certified firmwares</source>
         <translation>인증되지 않은 펌웨어 허용</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="443"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="317"/>
         <source>Enable AFHDS3 support</source>
         <translation>AFHDS3 지원 활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="613"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="621"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="359"/>
+        <source>Disable internal GPS support</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="362"/>
+        <source>LiteRadio3 Pro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="373"/>
+        <source>F16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="382"/>
+        <source>NV14</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="389"/>
+        <source>EL18</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="396"/>
+        <source>PA01</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="402"/>
+        <source>PL18</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="409"/>
+        <source>PL18EV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="416"/>
+        <source>PL18U</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="423"/>
+        <source>ST16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="429"/>
+        <source>Horus X10 / X10S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="437"/>
+        <source>Horus X10 Express / X10S Express</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="443"/>
+        <source>Horus X12S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="452"/>
+        <source>Taranis X7 / X7S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="458"/>
+        <source>Taranis X7 / X7S Access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="464"/>
+        <source>Taranis X-Lite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="471"/>
+        <source>Taranis X-Lite S/PRO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="477"/>
+        <source>Taranis X9-Lite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="484"/>
+        <source>Taranis X9-Lite S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="490"/>
+        <source>Taranis X9D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="491"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="500"/>
         <source>Disable RAS (SWR)</source>
         <translation>RAS(SWR) 비활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="627"/>
-        <source>FrSky Taranis X9D+ 2019</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="499"/>
+        <source>Taranis X9D+</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="612"/>
-        <source>FrSky Taranis X9D</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="507"/>
+        <source>Taranis X9D+ 2019</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="614"/>
-        <source>Haptic module installed</source>
-        <translation>햅틱 모듈이 설치되어 있음</translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="513"/>
+        <source>Taranis X9E</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="633"/>
-        <source>FrSky Taranis X9E</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="521"/>
+        <source>V12</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="634"/>
-        <source>Confirmation before radio shutdown</source>
-        <translation>조종기 종료 전 확인 메시지 표시</translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="528"/>
+        <source>V14</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="635"/>
-        <source>Horus gimbals installed (Hall sensors)</source>
-        <translation>Horus 짐벌이 설치됨 (홀 센서 사용)</translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="536"/>
+        <source>V14LCD</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="600"/>
-        <source>FrSky Taranis X9-Lite</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="544"/>
+        <source>V15</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="551"/>
+        <source>V16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="559"/>
+        <source>Commando 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="569"/>
+        <source>Commando 14</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../firmwares/opentx/opentxinterface.cpp" line="575"/>
-        <source>FrSky Taranis X7 / X7S</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="594"/>
-        <source>FrSky Taranis X-Lite S/PRO</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="587"/>
-        <source>FrSky Taranis X-Lite</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="554"/>
-        <source>FrSky Horus X10 / X10S</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="561"/>
-        <source>FrSky Horus X10 Express / X10S Express</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="567"/>
-        <source>FrSky Horus X12S</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="570"/>
-        <source>Use ONLY with first DEV pcb version</source>
-        <translation>최초 DEV PCB 버전에서만 사용하십시오</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="736"/>
-        <source>Jumper T12 / T12 Pro</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="741"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="781"/>
-        <source>Support for MULTI internal module</source>
-        <translation>MULTI 내장 모듈 지원</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="686"/>
-        <source>Jumper T-Lite</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="696"/>
-        <source>Jumper T-Pro</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="779"/>
-        <source>Jumper T16 / T16+ / T16 Pro</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="484"/>
-        <source>Support for bluetooth module</source>
-        <translation>블루투스 모듈 지원</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="848"/>
-        <source>Radiomaster TX12</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="858"/>
-        <source>Radiomaster TX12 Mark II</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="897"/>
-        <source>Radiomaster TX16S MK3</source>
+        <source>T-Lite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="904"/>
-        <source>Radiomaster Zorro</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="749"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="756"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="796"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="803"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="909"/>
-        <source>Select if internal ELRS module is installed</source>
-        <translation>내장 ELRS 모듈이 설치된 경우 선택</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="520"/>
-        <source>FlySky PA01</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="586"/>
+        <source>T-Pro</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="533"/>
-        <source>FlySky PL18EV</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="540"/>
-        <source>FlySky PL18U</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="597"/>
+        <source>T-Pro V2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="547"/>
-        <source>FlySky ST16</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="608"/>
+        <source>T-Pro S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="641"/>
-        <source>HelloRadioSky V12</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="619"/>
+        <source>Bumblebee</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="648"/>
-        <source>HelloRadioSky V14</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="630"/>
+        <source>T12 / T12 Pro</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="655"/>
-        <source>HelloRadioSky V14LCD</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="642"/>
+        <source>T12 MAX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="662"/>
-        <source>HelloRadioSky V16</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="669"/>
-        <source>iFlight Commando 8</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="650"/>
+        <source>T14</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="679"/>
-        <source>iFlight Commando 14</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="658"/>
+        <source>T15</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="706"/>
-        <source>Jumper T-Pro V2</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="666"/>
+        <source>T15 Pro</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="716"/>
-        <source>Jumper T-Pro S</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="672"/>
+        <source>T15 H7</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="726"/>
-        <source>Jumper Bumblebee</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="678"/>
+        <source>T18 H7</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="747"/>
-        <source>Jumper T12 MAX</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="684"/>
+        <source>T22</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="690"/>
+        <source>T16 / T16+ / T16 Pro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="699"/>
+        <source>T18</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="707"/>
+        <source>T20</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="715"/>
+        <source>T20 V2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="723"/>
+        <source>Boxer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="734"/>
+        <source>Pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="745"/>
+        <source>MT12</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../firmwares/opentx/opentxinterface.cpp" line="754"/>
-        <source>Jumper T14</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="761"/>
-        <source>Jumper T15</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="767"/>
-        <source>Jumper T15 Pro</source>
+        <source>T8</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="773"/>
-        <source>Jumper T22</source>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="765"/>
+        <source>TX12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="775"/>
+        <source>TX12 Mark II</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="786"/>
+        <source>GX12</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../firmwares/opentx/opentxinterface.cpp" line="794"/>
-        <source>Jumper T20</source>
-        <translation></translation>
+        <source>TX15</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="801"/>
-        <source>Jumper T20 V2</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="802"/>
+        <source>GX15</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="808"/>
-        <source>Radiomaster Boxer</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="809"/>
+        <source>GX10</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="818"/>
-        <source>Radiomaster Pocket</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="815"/>
+        <source>TX16S / SE / Hall / Masterfire</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="828"/>
-        <source>Radiomaster MT12</source>
-        <translation></translation>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="824"/>
+        <source>TX16S MK3</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="832"/>
+        <source>Zorro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="844"/>
+        <source>H17</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="492"/>
+        <source>Haptic module installed</source>
+        <translation>햅틱 모듈이 설치되어 있음</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="514"/>
+        <source>Confirmation before radio shutdown</source>
+        <translation>조종기 종료 전 확인 메시지 표시</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="515"/>
+        <source>Horus gimbals installed (Hall sensors)</source>
+        <translation>Horus 짐벌이 설치됨 (홀 센서 사용)</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="446"/>
+        <source>Use ONLY with first DEV pcb version</source>
+        <translation>최초 DEV PCB 버전에서만 사용하십시오</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="635"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="692"/>
+        <source>Support for MULTI internal module</source>
+        <translation>MULTI 내장 모듈 지원</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="358"/>
+        <source>Support for bluetooth module</source>
+        <translation>블루투스 모듈 지원</translation>
+    </message>
+    <message>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="644"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="652"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="709"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="717"/>
         <location filename="../firmwares/opentx/opentxinterface.cpp" line="837"/>
-        <source>Radiomaster T8</source>
-        <translation></translation>
+        <source>Select if internal ELRS module is installed</source>
+        <translation>내장 ELRS 모듈이 설치된 경우 선택</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="845"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="762"/>
         <source>Allow bind using bind key</source>
         <translation>Bind 키를 사용하여 바인딩 허용</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="868"/>
-        <source>Radiomaster GX12</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="875"/>
-        <source>Radiomaster TX15</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="882"/>
-        <source>Radiomaster GX15</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="889"/>
-        <source>Radiomaster TX16S / SE / Hall / Masterfire</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="915"/>
-        <source>Senduwing H17</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="485"/>
-        <source>Support internal GPS</source>
-        <translation>내장 GPS 지원</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="502"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="893"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="376"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="818"/>
         <source>Support hardware mod: FlySky Paladin EV Gimbals</source>
         <translation>하드웨어 개조 지원: FlySky Paladin EV 짐벌</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="787"/>
-        <source>Jumper T18</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="506"/>
-        <source>FlySky NV14</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="488"/>
-        <source>BETAFPV LiteRadio3 Pro</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="442"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="316"/>
         <source>Enable AFHDS2A support</source>
         <translation>AFHDS2A 지원 활성화</translation>
     </message>
     <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="498"/>
-        <source>Fatfish F16</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="513"/>
-        <source>FlySky EL18</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="526"/>
-        <source>FlySky PL18</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="606"/>
-        <source>FrSky Taranis X9-Lite S</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="581"/>
-        <source>FrSky Taranis X7 / X7S Access</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="556"/>
-        <location filename="../firmwares/opentx/opentxinterface.cpp" line="569"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="431"/>
+        <location filename="../firmwares/opentx/opentxinterface.cpp" line="445"/>
         <source>Support for ACCESS internal module replacement</source>
         <translation>ACCESS 내장 모듈 교체 지원</translation>
+    </message>
+</context>
+<context>
+    <name>FirmwarePicker</name>
+    <message>
+        <location filename="../shared/firmwarepicker.ui" line="14"/>
+        <source>Available Firmware</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4458,7 +3792,7 @@ Incompatability - File: &apos;%2&apos; Profile: &apos;%3&apos;</source>
 <context>
     <name>FlexSwitchesItemModel</name>
     <message>
-        <location filename="../datamodels/compounditemmodels.cpp" line="638"/>
+        <location filename="../datamodels/compounditemmodels.cpp" line="657"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
@@ -4547,92 +3881,92 @@ Incompatability - File: &apos;%2&apos; Profile: &apos;%3&apos;</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="110"/>
+        <location filename="../modeledit/flightmodes.cpp" line="103"/>
         <source>Trim disabled</source>
         <translation>트림 비활성화</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="111"/>
+        <location filename="../modeledit/flightmodes.cpp" line="104"/>
         <source>3POS toggle switch</source>
         <translation>3단 토글 스위치</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="115"/>
+        <location filename="../modeledit/flightmodes.cpp" line="108"/>
         <source>Own Trim</source>
         <translation>고유 트림</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="118"/>
+        <location filename="../modeledit/flightmodes.cpp" line="111"/>
         <source>Use Trim from %1 Mode %2</source>
         <translation>%1 모드 %2의 트림 사용</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="120"/>
+        <location filename="../modeledit/flightmodes.cpp" line="112"/>
         <source>Use Trim from %1 Mode %2 + Own Trim as an offset</source>
         <translation>%1 모드 %2의 트림 + 고유 트림을 오프셋으로 사용</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="304"/>
+        <location filename="../modeledit/flightmodes.cpp" line="295"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="305"/>
+        <location filename="../modeledit/flightmodes.cpp" line="296"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="306"/>
+        <location filename="../modeledit/flightmodes.cpp" line="297"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="309"/>
+        <location filename="../modeledit/flightmodes.cpp" line="300"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="310"/>
+        <location filename="../modeledit/flightmodes.cpp" line="301"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="311"/>
+        <location filename="../modeledit/flightmodes.cpp" line="302"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="312"/>
+        <location filename="../modeledit/flightmodes.cpp" line="303"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="314"/>
+        <location filename="../modeledit/flightmodes.cpp" line="305"/>
         <source>Clear All</source>
         <translation>모두 초기화</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="351"/>
+        <location filename="../modeledit/flightmodes.cpp" line="342"/>
         <source>Clear %1 Mode. Are you sure?</source>
         <translation>%1 모드를 초기화하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="387"/>
+        <location filename="../modeledit/flightmodes.cpp" line="378"/>
         <source>Clear all %1 Modes. Are you sure?</source>
         <translation>모든 %1 모드를 초기화하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="421"/>
+        <location filename="../modeledit/flightmodes.cpp" line="412"/>
         <source>Cut %1 Mode. Are you sure?</source>
         <translation>%1 모드를 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="431"/>
+        <location filename="../modeledit/flightmodes.cpp" line="422"/>
         <source>Delete %1 Mode. Are you sure?</source>
         <translation>%1 모드를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="307"/>
+        <location filename="../modeledit/flightmodes.cpp" line="298"/>
         <source>Clear</source>
         <translation>초기화</translation>
     </message>
@@ -4640,17 +3974,17 @@ Incompatability - File: &apos;%2&apos; Profile: &apos;%3&apos;</source>
 <context>
     <name>FlightModesPanel</name>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="708"/>
+        <location filename="../modeledit/flightmodes.cpp" line="699"/>
         <source>%1 Mode %2</source>
         <translation>%1 모드 %2</translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="711"/>
+        <location filename="../modeledit/flightmodes.cpp" line="702"/>
         <source> (%1)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/flightmodes.cpp" line="714"/>
+        <location filename="../modeledit/flightmodes.cpp" line="705"/>
         <source> (default)</source>
         <translation> (기본값)</translation>
     </message>
@@ -4821,17 +4155,17 @@ Incompatability - File: &apos;%2&apos; Profile: &apos;%3&apos;</source>
     <name>GeneralEdit</name>
     <message>
         <location filename="../generaledit/generaledit.ui" line="20"/>
-        <location filename="../generaledit/generaledit.cpp" line="113"/>
-        <location filename="../generaledit/generaledit.cpp" line="123"/>
-        <location filename="../generaledit/generaledit.cpp" line="127"/>
-        <location filename="../generaledit/generaledit.cpp" line="140"/>
-        <location filename="../generaledit/generaledit.cpp" line="149"/>
-        <location filename="../generaledit/generaledit.cpp" line="153"/>
-        <location filename="../generaledit/generaledit.cpp" line="163"/>
-        <location filename="../generaledit/generaledit.cpp" line="168"/>
-        <location filename="../generaledit/generaledit.cpp" line="177"/>
-        <location filename="../generaledit/generaledit.cpp" line="182"/>
-        <location filename="../generaledit/generaledit.cpp" line="204"/>
+        <location filename="../generaledit/generaledit.cpp" line="114"/>
+        <location filename="../generaledit/generaledit.cpp" line="124"/>
+        <location filename="../generaledit/generaledit.cpp" line="128"/>
+        <location filename="../generaledit/generaledit.cpp" line="141"/>
+        <location filename="../generaledit/generaledit.cpp" line="150"/>
+        <location filename="../generaledit/generaledit.cpp" line="154"/>
+        <location filename="../generaledit/generaledit.cpp" line="164"/>
+        <location filename="../generaledit/generaledit.cpp" line="169"/>
+        <location filename="../generaledit/generaledit.cpp" line="178"/>
+        <location filename="../generaledit/generaledit.cpp" line="183"/>
+        <location filename="../generaledit/generaledit.cpp" line="205"/>
         <source>Radio Settings</source>
         <translation type="unfinished">송신기 설정</translation>
     </message>
@@ -4888,102 +4222,102 @@ These will be relevant for all models in the same EEPROM.</source>
 같은 EEPROM 내의 모든 모델에 적용됩니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="54"/>
+        <location filename="../generaledit/generaledit.cpp" line="55"/>
         <source>Setup</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="55"/>
+        <location filename="../generaledit/generaledit.cpp" line="56"/>
         <source>Global Functions</source>
         <translation>글로벌 기능</translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="56"/>
+        <location filename="../generaledit/generaledit.cpp" line="57"/>
         <source>Trainer</source>
         <translation>트레이너</translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="58"/>
+        <location filename="../generaledit/generaledit.cpp" line="59"/>
         <source>Hardware</source>
         <translation>하드웨어</translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="61"/>
+        <location filename="../generaledit/generaledit.cpp" line="62"/>
         <source>Favourites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="63"/>
+        <location filename="../generaledit/generaledit.cpp" line="64"/>
         <source>Key Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="114"/>
+        <location filename="../generaledit/generaledit.cpp" line="115"/>
         <source>WARNING: Restore settings from profile.
 
 Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="123"/>
-        <location filename="../generaledit/generaledit.cpp" line="128"/>
+        <location filename="../generaledit/generaledit.cpp" line="124"/>
+        <location filename="../generaledit/generaledit.cpp" line="129"/>
         <source>Unable to restore settings from profile!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="141"/>
+        <location filename="../generaledit/generaledit.cpp" line="142"/>
         <source>WARNING: Backup settings to profile.
 
 Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="149"/>
-        <location filename="../generaledit/generaledit.cpp" line="154"/>
+        <location filename="../generaledit/generaledit.cpp" line="150"/>
+        <location filename="../generaledit/generaledit.cpp" line="155"/>
         <source>Unable to backup settings to profile!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="169"/>
+        <location filename="../generaledit/generaledit.cpp" line="170"/>
         <source>WARNING: Delete settings backup from profile.
 
 Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="177"/>
+        <location filename="../generaledit/generaledit.cpp" line="178"/>
         <source>Settings backup deleted from profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="183"/>
+        <location filename="../generaledit/generaledit.cpp" line="184"/>
         <source>WARNING: Reset settings to defaults.
 
 Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="201"/>
+        <location filename="../generaledit/generaledit.cpp" line="202"/>
         <source>The internal module type has been changed and may trigger model updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="205"/>
+        <location filename="../generaledit/generaledit.cpp" line="206"/>
         <source>Default settings successfully applied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="207"/>
+        <location filename="../generaledit/generaledit.cpp" line="208"/>
         <source>The Radio Settings window will be closed and re-opened for the changes to take effect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="163"/>
+        <location filename="../generaledit/generaledit.cpp" line="164"/>
         <source>Settings saved to profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generaledit.cpp" line="59"/>
+        <location filename="../generaledit/generaledit.cpp" line="60"/>
         <source>Enabled Features</source>
         <translation>활성화된 기능</translation>
     </message>
@@ -4991,12 +4325,12 @@ Are you sure?</source>
 <context>
     <name>GeneralFavsPanel</name>
     <message>
-        <location filename="../generaledit/generalfavorites.cpp" line="44"/>
+        <location filename="../generaledit/generalfavorites.cpp" line="76"/>
         <source># %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalfavorites.cpp" line="56"/>
+        <location filename="../generaledit/generalfavorites.cpp" line="111"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5004,32 +4338,32 @@ Are you sure?</source>
 <context>
     <name>GeneralKeysPanel</name>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="47"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="79"/>
         <source>Short Press</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="50"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="82"/>
         <source>Long Press</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="54"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="87"/>
         <source>MDL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="54"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="87"/>
         <source>SYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="54"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="87"/>
         <source>TELE</source>
         <translation type="unfinished">텔레</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalkeyshortcuts.cpp" line="67"/>
+        <location filename="../generaledit/generalkeyshortcuts.cpp" line="114"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5159,380 +4493,390 @@ Are you sure?</source>
     </message>
     <message>
         <location filename="../firmwares/generalsettings.cpp" line="423"/>
-        <location filename="../firmwares/generalsettings.cpp" line="985"/>
+        <location filename="../firmwares/generalsettings.cpp" line="987"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="477"/>
+        <location filename="../firmwares/generalsettings.cpp" line="447"/>
+        <source>Backlight Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/generalsettings.cpp" line="449"/>
+        <source>Volume Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/generalsettings.cpp" line="483"/>
         <source>Internal</source>
         <translation>내장</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="479"/>
+        <location filename="../firmwares/generalsettings.cpp" line="485"/>
         <source>Ask</source>
         <translation>묻기</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="481"/>
+        <location filename="../firmwares/generalsettings.cpp" line="487"/>
         <source>Per model</source>
         <translation>모델별</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="484"/>
+        <location filename="../firmwares/generalsettings.cpp" line="490"/>
         <source>Internal + External</source>
         <translation>내장 + 외부</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="484"/>
+        <location filename="../firmwares/generalsettings.cpp" line="490"/>
         <source>External</source>
         <translation>외부</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="497"/>
-        <location filename="../firmwares/generalsettings.cpp" line="513"/>
-        <location filename="../firmwares/generalsettings.cpp" line="952"/>
+        <location filename="../firmwares/generalsettings.cpp" line="503"/>
+        <location filename="../firmwares/generalsettings.cpp" line="519"/>
+        <location filename="../firmwares/generalsettings.cpp" line="954"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="500"/>
+        <location filename="../firmwares/generalsettings.cpp" line="506"/>
         <source>Enabled</source>
         <translation>활성화됨</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="500"/>
+        <location filename="../firmwares/generalsettings.cpp" line="506"/>
         <source>Telemetry</source>
         <translation>텔레메트리</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="502"/>
+        <location filename="../firmwares/generalsettings.cpp" line="508"/>
         <source>Trainer</source>
         <translation>트레이너</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="515"/>
+        <location filename="../firmwares/generalsettings.cpp" line="521"/>
         <source>Telemetry Mirror</source>
         <translation>텔레메트리 미러</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="517"/>
+        <location filename="../firmwares/generalsettings.cpp" line="523"/>
         <source>Telemetry In</source>
         <translation>텔레메트리 입력</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="519"/>
+        <location filename="../firmwares/generalsettings.cpp" line="525"/>
         <source>SBUS Trainer</source>
         <translation>SBUS 트레이너</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="521"/>
-        <source>SBUS Trainer Inverted</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../firmwares/generalsettings.cpp" line="523"/>
+        <location filename="../firmwares/generalsettings.cpp" line="527"/>
         <source>LUA</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="525"/>
+        <location filename="../firmwares/generalsettings.cpp" line="529"/>
         <source>CLI</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="527"/>
+        <location filename="../firmwares/generalsettings.cpp" line="531"/>
         <source>GPS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="529"/>
+        <location filename="../firmwares/generalsettings.cpp" line="533"/>
         <source>Debug</source>
         <translation>디버그</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="531"/>
+        <location filename="../firmwares/generalsettings.cpp" line="535"/>
         <source>SpaceMouse</source>
         <translation>스페이스마우스</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="533"/>
+        <location filename="../firmwares/generalsettings.cpp" line="537"/>
         <source>External module</source>
         <translation>외부 모듈</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="566"/>
+        <location filename="../firmwares/generalsettings.cpp" line="570"/>
         <source>mA</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="667"/>
+        <location filename="../firmwares/generalsettings.cpp" line="669"/>
         <source>Normal</source>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="669"/>
+        <location filename="../firmwares/generalsettings.cpp" line="671"/>
         <source>OneBit</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="715"/>
+        <location filename="../firmwares/generalsettings.cpp" line="717"/>
         <source>Trims only</source>
         <translation>트림만</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="717"/>
+        <location filename="../firmwares/generalsettings.cpp" line="719"/>
         <source>Keys only</source>
         <translation>버튼만</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="719"/>
+        <location filename="../firmwares/generalsettings.cpp" line="721"/>
         <source>Switchable</source>
         <translation>전환 가능</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="721"/>
+        <location filename="../firmwares/generalsettings.cpp" line="723"/>
         <source>Global</source>
         <translation>글로벌</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="855"/>
+        <location filename="../firmwares/generalsettings.cpp" line="857"/>
         <source>Mode 1 (RUD ELE THR AIL)</source>
         <translation>모드 1 (RUD ELE THR AIL)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="857"/>
+        <location filename="../firmwares/generalsettings.cpp" line="859"/>
         <source>Mode 2 (RUD THR ELE AIL)</source>
         <translation>모드 2 (RUD THR ELE AIL)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="859"/>
+        <location filename="../firmwares/generalsettings.cpp" line="861"/>
         <source>Mode 3 (AIL ELE THR RUD)</source>
         <translation>모드 3 (AIL ELE THR RUD)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="861"/>
+        <location filename="../firmwares/generalsettings.cpp" line="863"/>
         <source>Mode 4 (AIL THR ELE RUD)</source>
         <translation>모드 4 (AIL THR ELE RUD)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="954"/>
+        <location filename="../firmwares/generalsettings.cpp" line="956"/>
         <source>Keys</source>
         <translation type="unfinished">키</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="956"/>
+        <location filename="../firmwares/generalsettings.cpp" line="958"/>
         <source>Controls</source>
         <translation type="unfinished">조작</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="958"/>
+        <location filename="../firmwares/generalsettings.cpp" line="960"/>
         <source>Keys + Controls</source>
         <translation type="unfinished">키 + 조작</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="960"/>
+        <location filename="../firmwares/generalsettings.cpp" line="962"/>
         <source>ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="987"/>
+        <location filename="../firmwares/generalsettings.cpp" line="989"/>
         <source>Open Quick Menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="989"/>
+        <location filename="../firmwares/generalsettings.cpp" line="991"/>
         <source>MANAGE MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="992"/>
+        <location filename="../firmwares/generalsettings.cpp" line="994"/>
         <source>Model Setup - Model Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="994"/>
+        <location filename="../firmwares/generalsettings.cpp" line="996"/>
         <source>Model Setup - Flight Modes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="996"/>
+        <location filename="../firmwares/generalsettings.cpp" line="998"/>
         <source>Model Setup - Inputs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="998"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1000"/>
         <source>Model Setup - Mixes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1000"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1002"/>
         <source>Model Setup - Outputs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1002"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1004"/>
         <source>Model Setup - Curves</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1004"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1006"/>
         <source>Model Setup - Global Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1006"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1008"/>
         <source>Model Setup - Logical Switches</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1008"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1010"/>
         <source>Model Setup - Special Functions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1010"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1012"/>
         <source>Model Setup - Mixer Scripts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1012"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1014"/>
         <source>Model Setup - Telemetry</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1014"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1016"/>
         <source>Model Setup - Notes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1017"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1019"/>
         <source>Radio Setup - Radio Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1019"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1021"/>
         <source>Radio Setup - Global Functions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1021"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1023"/>
         <source>Radio Setup - Trainer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1023"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1025"/>
         <source>Radio Setup - Hardware</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1025"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1027"/>
         <source>Radio Setup - About EdgeTX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1028"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1030"/>
         <source>UI Setup - Themes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1030"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1032"/>
         <source>UI Setup - Top Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1032"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1034"/>
         <source>UI Setup - Current Screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1032"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1034"/>
         <source>UI Setup - Screen 1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1034"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1036"/>
         <source>UI Setup - Screen 2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1036"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1038"/>
         <source>UI Setup - Screen 3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1038"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1040"/>
         <source>UI Setup - Screen 4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1040"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1042"/>
         <source>UI Setup - Screen 5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1042"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1044"/>
         <source>UI Setup - Screen 6</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1044"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1046"/>
         <source>UI Setup - Screen 7</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1046"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1048"/>
         <source>UI Setup - Screen 8</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1048"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1050"/>
         <source>UI Setup - Screen 9</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1050"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1052"/>
         <source>UI Setup - Screen 10</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1052"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1054"/>
         <source>UI Setup - Add Screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1055"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1057"/>
         <source>Tools - Apps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1057"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1059"/>
         <source>Tools - Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1059"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1061"/>
         <source>Tools - Flight Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1061"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1063"/>
         <source>Tools - Channel Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1063"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1065"/>
         <source>Tools - Logical Switch Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1065"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1067"/>
         <source>Tools - Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="1067"/>
+        <location filename="../firmwares/generalsettings.cpp" line="1069"/>
         <source>Tools - Debug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/generalsettings.cpp" line="1072"/>
+        <source>App</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5544,266 +4888,176 @@ Are you sure?</source>
         <translation>폼</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="20"/>
-        <source>Readonly Unlock</source>
-        <translation>읽기 전용 잠금 해제</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="44"/>
-        <source>SC</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="100"/>
-        <source>SE</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="374"/>
-        <source>SA</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="387"/>
-        <source>SF</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="400"/>
-        <source>SH</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="413"/>
-        <source>SD</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="426"/>
-        <source>SB</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="485"/>
-        <source>SG</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="961"/>
-        <source>Stick reverse</source>
-        <translation>조이스틱 반전</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="1230"/>
-        <source>Charge while radio on</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="2544"/>
-        <source>One log per day</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="2551"/>
-        <source>Key lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="910"/>
+        <location filename="../generaledit/generalsetup.ui" line="1789"/>
         <source>Country Code</source>
         <translation>국가 코드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="687"/>
+        <location filename="../generaledit/generalsetup.ui" line="1415"/>
         <source>FAI Mode</source>
         <translation>FAI 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="521"/>
+        <location filename="../generaledit/generalsetup.ui" line="1586"/>
         <source>Automatically adjust the radio&apos;s clock if a GPS is connected to telemetry.</source>
         <translation>GPS가 텔레메트리에 연결되어 있으면 조종기의 시계를 자동으로 조정합니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="527"/>
+        <location filename="../generaledit/generalsetup.ui" line="1592"/>
         <source>Adjust RTC</source>
         <translation>RTC 조정</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1156"/>
+        <location filename="../generaledit/generalsetup.ui" line="1622"/>
         <source>Speaker Volume</source>
         <translation>스피커 볼륨</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="798"/>
-        <location filename="../generaledit/generalsetup.ui" line="968"/>
+        <location filename="../generaledit/generalsetup.ui" line="1390"/>
+        <location filename="../generaledit/generalsetup.ui" line="1897"/>
         <source> Hz</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1185"/>
+        <location filename="../generaledit/generalsetup.ui" line="1560"/>
         <source>Vario pitch at max</source>
         <translation>최대 상승 시 바리오 피치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1049"/>
+        <location filename="../generaledit/generalsetup.ui" line="1862"/>
         <source>Backlight Switch</source>
         <translation>백라이트 스위치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="843"/>
+        <location filename="../generaledit/generalsetup.ui" line="1631"/>
         <source>Color 1</source>
         <translation>색상 1</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="860"/>
+        <location filename="../generaledit/generalsetup.ui" line="1648"/>
         <source>Color 2</source>
         <translation>색상 2</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1014"/>
-        <source>Sound Mode</source>
-        <translation>사운드 모드</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="1068"/>
+        <location filename="../generaledit/generalsetup.ui" line="1469"/>
         <source>If this value is not 0, any keypress will turn on the backlight and turn it off after the specified number of seconds.</source>
         <translation>값이 0이 아니면, 아무 키나 누를 때 백라이트가 켜지고 지정된 시간 후 꺼집니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1071"/>
+        <location filename="../generaledit/generalsetup.ui" line="1472"/>
         <source> sec</source>
         <translation> 초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1028"/>
+        <location filename="../generaledit/generalsetup.ui" line="1796"/>
         <source>Backlight color</source>
         <translation>백라이트 색상</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="931"/>
+        <location filename="../generaledit/generalsetup.ui" line="1775"/>
         <source>Speaker Pitch (spkr only)</source>
         <translation>스피커 음정 (스피커 전용)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="873"/>
-        <source>Beeper</source>
-        <translation>삐 소리</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="878"/>
-        <source>Speaker</source>
-        <translation>스피커</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="883"/>
-        <source>BeeperVoice</source>
-        <translation>비퍼 음성</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="888"/>
-        <source>SpeakerVoice</source>
-        <translation>스피커 음성</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="1035"/>
+        <location filename="../generaledit/generalsetup.ui" line="1664"/>
         <source>Beep volume</source>
         <translation>비프음 볼륨</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="575"/>
+        <location filename="../generaledit/generalsetup.ui" line="1671"/>
         <source>Wav volume</source>
         <translation>WAV 볼륨</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="896"/>
+        <location filename="../generaledit/generalsetup.ui" line="1376"/>
         <source>Vario volume</source>
         <translation>바리오 볼륨</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="613"/>
+        <location filename="../generaledit/generalsetup.ui" line="1436"/>
         <source>Background volume</source>
         <translation>배경음 볼륨</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="753"/>
-        <location filename="../generaledit/generalsetup.ui" line="1917"/>
+        <location filename="../generaledit/generalsetup.ui" line="662"/>
+        <location filename="../generaledit/generalsetup.ui" line="1923"/>
         <source> ms</source>
         <translation> 밀리초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1042"/>
+        <location filename="../generaledit/generalsetup.ui" line="1443"/>
         <source>Backlight flash on alarm</source>
         <translation>알람 시 백라이트 깜빡임</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="938"/>
+        <location filename="../generaledit/generalsetup.ui" line="1429"/>
         <source>Vario pitch at zero</source>
         <translation>바리오 음 높이 (0일 때)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="620"/>
+        <location filename="../generaledit/generalsetup.ui" line="1782"/>
         <source>Vario repeat at zero</source>
         <translation>바리오 반복 (0일 때)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="536"/>
+        <location filename="../generaledit/generalsetup.ui" line="1678"/>
         <source>Backlight  Auto OFF after</source>
         <translation>백라이트 자동 꺼짐 시간</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="741"/>
+        <location filename="../generaledit/generalsetup.ui" line="1491"/>
         <source>This is the switch selectrion for turning on the backlight (if installed).
 
 </source>
         <translation>이 스위치는 백라이트를 켜기 위한 선택입니다 (설치된 경우).</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="509"/>
+        <location filename="../generaledit/generalsetup.ui" line="1422"/>
         <source>Backlight Brightness</source>
         <translation>백라이트 밝기</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1085"/>
+        <location filename="../generaledit/generalsetup.ui" line="1834"/>
         <source>America</source>
         <translation>미국</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1090"/>
+        <location filename="../generaledit/generalsetup.ui" line="1839"/>
         <source>Japan</source>
         <translation>일본</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1095"/>
+        <location filename="../generaledit/generalsetup.ui" line="1844"/>
         <source>Europe</source>
         <translation>유럽</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="917"/>
+        <location filename="../generaledit/generalsetup.ui" line="1383"/>
         <source>Voice Language</source>
         <translation>음성 언어</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1021"/>
+        <location filename="../generaledit/generalsetup.ui" line="1450"/>
         <source>Timeshift from UTC</source>
         <translation>UTC로부터 시간차</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="728"/>
+        <location filename="../generaledit/generalsetup.ui" line="1553"/>
         <source>Backlight OFF Brightness</source>
         <translation>백라이트 꺼짐 밝기</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2326"/>
+        <location filename="../generaledit/generalsetup.ui" line="929"/>
         <source>RSSI Poweroff Warning</source>
         <translation>RSSI 전원 종료 경고</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2443"/>
+        <location filename="../generaledit/generalsetup.ui" line="693"/>
         <source>Low EEPROM Warning</source>
         <translation>EEPROM 용량 부족 경고</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2135"/>
+        <location filename="../generaledit/generalsetup.ui" line="223"/>
         <source>Mode selection:
 
 Mode 1:
@@ -5826,133 +5080,143 @@ Mode 4:
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2005"/>
+        <location filename="../generaledit/generalsetup.ui" line="853"/>
         <source>USB Mode</source>
         <translation>USB 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1207"/>
-        <location filename="../generaledit/generalsetup.ui" line="1477"/>
+        <location filename="../generaledit/generalsetup.ui" line="861"/>
+        <location filename="../generaledit/generalsetup.ui" line="880"/>
         <source>Ask on Connect</source>
         <translation>연결 시 선택</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1212"/>
+        <location filename="../generaledit/generalsetup.ui" line="885"/>
         <source>Joystick (HID)</source>
         <translation>조이스틱 (HID)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1217"/>
+        <location filename="../generaledit/generalsetup.ui" line="890"/>
         <source>USB Mass Storage</source>
         <translation>USB 대용량 저장장치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1222"/>
+        <location filename="../generaledit/generalsetup.ui" line="895"/>
         <source>USB Serial (CDC)</source>
         <translation>USB 시리얼 (CDC)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2469"/>
+        <location filename="../generaledit/generalsetup.ui" line="936"/>
         <source>Hats Mode</source>
         <translation>Hats 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1575"/>
+        <location filename="../generaledit/generalsetup.ui" line="776"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Channel order&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;Defines the order of the default mixes created on a new model.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;채널 순서&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;새 모델 생성 시 기본 믹스의 채널 배치를 정의합니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="788"/>
+        <location filename="../generaledit/generalsetup.ui" line="1765"/>
         <source>If you enable FAI, only RSSI and RxBt sensors will keep working. This function cannot be disabled by the radio.</source>
         <translation>FAI 모드를 활성화하면 RSSI 및 RxBt 센서만 작동합니다. 이 기능은 송신기에서 해제할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="634"/>
+        <location filename="../generaledit/generalsetup.ui" line="1883"/>
         <source>Label selection mode</source>
         <translation>레이블 선택 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="664"/>
+        <location filename="../generaledit/generalsetup.ui" line="1513"/>
         <source>Label matching</source>
         <translation>레이블 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="818"/>
+        <location filename="../generaledit/generalsetup.ui" line="1960"/>
         <source>Large image (2 columns)</source>
         <translation>큰 이미지 (2열)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="823"/>
+        <location filename="../generaledit/generalsetup.ui" line="1965"/>
         <source>Small image (3 columns)</source>
         <translation>작은 이미지 (3열)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="828"/>
+        <location filename="../generaledit/generalsetup.ui" line="1970"/>
         <source>Name only (2 columns)</source>
         <translation>이름만 (2열)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="833"/>
+        <location filename="../generaledit/generalsetup.ui" line="1975"/>
         <source>Name only (1 column)</source>
         <translation>이름만 (1열)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1103"/>
+        <location filename="../generaledit/generalsetup.ui" line="1736"/>
         <source>Manage Models layout</source>
         <translation>모델 관리 레이아웃</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="627"/>
+        <location filename="../generaledit/generalsetup.ui" line="1520"/>
         <source>Owner Registration ID</source>
         <translation>소유자 등록 ID</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1149"/>
+        <location filename="../generaledit/generalsetup.ui" line="1657"/>
         <source>Model quick select</source>
         <translation>모델 빠른 선택</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="596"/>
+        <location filename="../generaledit/generalsetup.ui" line="1543"/>
         <source>Enable this to quickly change model on the model select page (a long press can then be used to open the model edit menu).</source>
         <translation>이 기능을 활성화하면 모델 선택 페이지에서 빠르게 모델을 전환할 수 있습니다. 길게 누르면 모델 편집 메뉴가 열립니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1192"/>
+        <location filename="../generaledit/generalsetup.ui" line="1324"/>
+        <source>One log per day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="1338"/>
+        <source>Key lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="1574"/>
         <source>Favorites matching</source>
         <translation>즐겨찾기 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="695"/>
+        <location filename="../generaledit/generalsetup.ui" line="1870"/>
         <source>Multi select</source>
         <translation>다중 선택</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="700"/>
+        <location filename="../generaledit/generalsetup.ui" line="1875"/>
         <source>Single select</source>
         <translation>단일 선택</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="583"/>
+        <location filename="../generaledit/generalsetup.ui" line="1946"/>
         <source>Match all</source>
         <translation>모두 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="588"/>
+        <location filename="../generaledit/generalsetup.ui" line="1951"/>
         <source>Match any</source>
         <translation>하나라도 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1001"/>
+        <location filename="../generaledit/generalsetup.ui" line="1602"/>
         <source>Must match</source>
         <translation>반드시 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1006"/>
+        <location filename="../generaledit/generalsetup.ui" line="1607"/>
         <source>Optional match</source>
         <translation>선택적 일치</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1445"/>
+        <location filename="../generaledit/generalsetup.ui" line="481"/>
         <source>Battery warning voltage.
 This is the threshold where the battery warning sounds.
 
@@ -5963,327 +5227,357 @@ Acceptable values are 3v..12v</source>
 허용 범위: 3V ~ 12V</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1793"/>
+        <location filename="../generaledit/generalsetup.ui" line="38"/>
         <source>Power On Delay</source>
         <translation>전원 켜짐 지연</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1998"/>
+        <location filename="../generaledit/generalsetup.ui" line="975"/>
         <source>Jack Mode</source>
         <translation>잭 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2237"/>
+        <location filename="../generaledit/generalsetup.ui" line="359"/>
         <source>Play Startup Sound</source>
         <translation>시작음 재생</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1321"/>
+        <location filename="../generaledit/generalsetup.ui" line="512"/>
         <source>PPM Units</source>
         <translation>PPM 단위</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1631"/>
-        <location filename="../generaledit/generalsetup.ui" line="1635"/>
+        <location filename="../generaledit/generalsetup.ui" line="398"/>
+        <location filename="../generaledit/generalsetup.ui" line="402"/>
         <source>0.--</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1640"/>
+        <location filename="../generaledit/generalsetup.ui" line="407"/>
         <source>0.0</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1645"/>
+        <location filename="../generaledit/generalsetup.ui" line="412"/>
         <source>us</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1482"/>
+        <location filename="../generaledit/generalsetup.ui" line="866"/>
         <source>Audio</source>
         <translation>오디오</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1487"/>
+        <location filename="../generaledit/generalsetup.ui" line="871"/>
         <source>Trainer</source>
         <translation>트레이너</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2382"/>
+        <location filename="../generaledit/generalsetup.ui" line="424"/>
         <source>DMS</source>
         <translation>DMS (도/분/초)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2424"/>
+        <location filename="../generaledit/generalsetup.ui" line="352"/>
         <source>Stick Mode</source>
         <translation>조종기 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2012"/>
+        <location filename="../generaledit/generalsetup.ui" line="627"/>
         <source>Power Off Delay</source>
         <translation>전원 꺼짐 지연</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1360"/>
+        <location filename="../generaledit/generalsetup.ui" line="339"/>
         <source>Metric</source>
         <translation>미터법</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1365"/>
+        <location filename="../generaledit/generalsetup.ui" line="344"/>
         <source>Imperial</source>
         <translation>야드법</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1591"/>
+        <location filename="../generaledit/generalsetup.ui" line="1317"/>
         <source>Default Channel Order</source>
         <translation>기본 채널 순서</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2333"/>
+        <location filename="../generaledit/generalsetup.ui" line="846"/>
         <source>GPS Coordinates</source>
         <translation>GPS 좌표</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1938"/>
+        <location filename="../generaledit/generalsetup.ui" line="984"/>
         <source>Min</source>
         <translation>최소</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1945"/>
-        <location filename="../generaledit/generalsetup.ui" line="1974"/>
+        <location filename="../generaledit/generalsetup.ui" line="991"/>
+        <location filename="../generaledit/generalsetup.ui" line="1020"/>
         <source>v</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1967"/>
+        <location filename="../generaledit/generalsetup.ui" line="1013"/>
         <source>Max</source>
         <translation>최대</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1706"/>
+        <location filename="../generaledit/generalsetup.ui" line="798"/>
         <source>Inactivity Timer</source>
         <translation>비활성 타이머</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2194"/>
+        <location filename="../generaledit/generalsetup.ui" line="165"/>
         <source>Show Splash Screen on Startup</source>
         <translation>시작 시 스플래시 화면 표시</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1617"/>
+        <location filename="../generaledit/generalsetup.ui" line="331"/>
         <source>Contrast</source>
         <translation>명암 대비</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2352"/>
+        <location filename="../generaledit/generalsetup.ui" line="57"/>
         <source>Battery Meter Range</source>
         <translation>배터리 측정 범위</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1725"/>
+        <location filename="../generaledit/generalsetup.ui" line="1090"/>
         <source>Haptic Strength</source>
         <translation>진동 강도</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2462"/>
-        <source>LCD Display Type</source>
-        <translation>LCD 디스플레이 종류</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="2075"/>
+        <location filename="../generaledit/generalsetup.ui" line="391"/>
         <source>&quot;No Sound&quot; Warning</source>
         <translation>“무음” 경고</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2374"/>
+        <location filename="../generaledit/generalsetup.ui" line="146"/>
         <source>Battery Warning</source>
         <translation>배터리 경고</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1866"/>
+        <location filename="../generaledit/generalsetup.ui" line="968"/>
         <source>Haptic Length</source>
         <translation>진동 시간</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1501"/>
+        <location filename="../generaledit/generalsetup.ui" line="372"/>
         <source>MAVLink Baud Rate</source>
         <translation>MAVLink 통신 속도</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1298"/>
-        <location filename="../generaledit/generalsetup.ui" line="2514"/>
+        <location filename="../generaledit/generalsetup.ui" line="77"/>
+        <location filename="../generaledit/generalsetup.ui" line="747"/>
         <source>Quiet</source>
         <translation>조용함</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1303"/>
+        <location filename="../generaledit/generalsetup.ui" line="82"/>
         <source>Only Alarms</source>
         <translation>알람만</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1308"/>
-        <location filename="../generaledit/generalsetup.ui" line="2524"/>
+        <location filename="../generaledit/generalsetup.ui" line="87"/>
+        <location filename="../generaledit/generalsetup.ui" line="757"/>
         <source>No Keys</source>
         <translation>키음 없음</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1313"/>
-        <location filename="../generaledit/generalsetup.ui" line="2529"/>
+        <location filename="../generaledit/generalsetup.ui" line="92"/>
+        <location filename="../generaledit/generalsetup.ui" line="762"/>
         <source>All</source>
         <translation>전체</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1521"/>
-        <source>Standard</source>
-        <translation>표준</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="1526"/>
-        <source>Optrex</source>
-        <translation>옵트렉스</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/generalsetup.ui" line="1346"/>
+        <location filename="../generaledit/generalsetup.ui" line="118"/>
         <source>If not zero will sound beeps if the transmitter has been left without inputs for the specified number of minutes.</source>
         <translation>0이 아니면 설정된 시간 동안 조작이 없을 경우 경고음이 울립니다.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="606"/>
+        <location filename="../generaledit/generalsetup.ui" line="1803"/>
         <source>Keys Backlight</source>
         <translation>키 백라이트</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1126"/>
+        <location filename="../generaledit/generalsetup.ui" line="1503"/>
         <source>Rotary Encoder Mode</source>
         <translation>로터리 인코더 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1349"/>
-        <location filename="../generaledit/generalsetup.ui" line="2227"/>
+        <location filename="../generaledit/generalsetup.ui" line="121"/>
+        <location filename="../generaledit/generalsetup.ui" line="172"/>
         <source> min</source>
         <translation> 분</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1809"/>
+        <location filename="../generaledit/generalsetup.ui" line="267"/>
         <source>---</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="924"/>
+        <location filename="../generaledit/generalsetup.ui" line="1615"/>
+        <source>Backlight Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="1916"/>
         <source>Text Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2245"/>
-        <location filename="../generaledit/generalsetup.ui" line="2396"/>
+        <location filename="../generaledit/generalsetup.ui" line="1890"/>
+        <source>Volume Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="564"/>
+        <location filename="../generaledit/generalsetup.ui" line="1111"/>
         <source>0s</source>
         <translation>0초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2250"/>
-        <location filename="../generaledit/generalsetup.ui" line="2401"/>
+        <location filename="../generaledit/generalsetup.ui" line="569"/>
+        <location filename="../generaledit/generalsetup.ui" line="1116"/>
         <source>0.5s</source>
         <translation>0.5초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1814"/>
-        <location filename="../generaledit/generalsetup.ui" line="2260"/>
-        <location filename="../generaledit/generalsetup.ui" line="2411"/>
+        <location filename="../generaledit/generalsetup.ui" line="272"/>
+        <location filename="../generaledit/generalsetup.ui" line="579"/>
+        <location filename="../generaledit/generalsetup.ui" line="1126"/>
         <source>2s</source>
         <translation>2초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1819"/>
-        <location filename="../generaledit/generalsetup.ui" line="2265"/>
-        <location filename="../generaledit/generalsetup.ui" line="2416"/>
+        <location filename="../generaledit/generalsetup.ui" line="277"/>
+        <location filename="../generaledit/generalsetup.ui" line="584"/>
+        <location filename="../generaledit/generalsetup.ui" line="1131"/>
         <source>3s</source>
         <translation>3초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1824"/>
+        <location filename="../generaledit/generalsetup.ui" line="282"/>
         <source>4s</source>
         <translation>4초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1829"/>
+        <location filename="../generaledit/generalsetup.ui" line="287"/>
         <source>6s</source>
         <translation>6초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1834"/>
+        <location filename="../generaledit/generalsetup.ui" line="292"/>
         <source>8s</source>
         <translation>8초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1839"/>
+        <location filename="../generaledit/generalsetup.ui" line="297"/>
         <source>10s</source>
         <translation>10초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1844"/>
+        <location filename="../generaledit/generalsetup.ui" line="302"/>
         <source>15s</source>
         <translation>15초</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2201"/>
+        <location filename="../generaledit/generalsetup.ui" line="312"/>
         <source>Trainer Poweroff Warning</source>
         <translation>트레이너 전원 종료 경고</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2479"/>
+        <location filename="../generaledit/generalsetup.ui" line="251"/>
         <source>Power ON/OFF Haptic</source>
         <translation>전원 온/오프 진동</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2020"/>
+        <location filename="../generaledit/generalsetup.ui" line="520"/>
         <source>4800 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2025"/>
+        <location filename="../generaledit/generalsetup.ui" line="525"/>
         <source>9600 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2030"/>
+        <location filename="../generaledit/generalsetup.ui" line="530"/>
         <source>14400 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2035"/>
+        <location filename="../generaledit/generalsetup.ui" line="535"/>
         <source>19200 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2040"/>
+        <location filename="../generaledit/generalsetup.ui" line="540"/>
         <source>38400 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2045"/>
+        <location filename="../generaledit/generalsetup.ui" line="545"/>
         <source>57600 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2050"/>
+        <location filename="../generaledit/generalsetup.ui" line="550"/>
         <source>76800 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2055"/>
+        <location filename="../generaledit/generalsetup.ui" line="555"/>
         <source>115200 Baud</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1598"/>
+        <location filename="../generaledit/generalsetup.ui" line="903"/>
+        <source>Charge while radio on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="1139"/>
         <source>Power Auto Off</source>
         <translation>자동 전원 차단</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1391"/>
-        <location filename="../generaledit/generalsetup.ui" line="1546"/>
-        <location filename="../generaledit/generalsetup.ui" line="1671"/>
-        <location filename="../generaledit/generalsetup.ui" line="1885"/>
+        <location filename="../generaledit/generalsetup.ui" line="1990"/>
+        <source>Status LED brightness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="1997"/>
+        <source> %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="2013"/>
+        <source>Status LED control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="2023"/>
+        <source>Status LED error colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="2033"/>
+        <source>Status LED ready colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="2043"/>
+        <source>Status LED transmitting colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.ui" line="194"/>
+        <location filename="../generaledit/generalsetup.ui" line="604"/>
+        <location filename="../generaledit/generalsetup.ui" line="823"/>
+        <location filename="../generaledit/generalsetup.ui" line="1281"/>
         <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
@@ -6309,67 +5603,67 @@ p, li { white-space: pre-wrap; }
 </translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1765"/>
-        <location filename="../generaledit/generalsetup.ui" line="2286"/>
+        <location filename="../generaledit/generalsetup.ui" line="1159"/>
+        <location filename="../generaledit/generalsetup.ui" line="1200"/>
         <source>X-Short</source>
         <translation>매우 짧게</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1770"/>
-        <location filename="../generaledit/generalsetup.ui" line="2291"/>
+        <location filename="../generaledit/generalsetup.ui" line="1164"/>
+        <location filename="../generaledit/generalsetup.ui" line="1205"/>
         <source>Short</source>
         <translation>짧게</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1775"/>
-        <location filename="../generaledit/generalsetup.ui" line="2296"/>
+        <location filename="../generaledit/generalsetup.ui" line="1169"/>
+        <location filename="../generaledit/generalsetup.ui" line="1210"/>
         <source>Normal</source>
         <translation>보통</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1780"/>
-        <location filename="../generaledit/generalsetup.ui" line="2301"/>
+        <location filename="../generaledit/generalsetup.ui" line="1174"/>
+        <location filename="../generaledit/generalsetup.ui" line="1215"/>
         <source>Long</source>
         <translation>길게</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1785"/>
-        <location filename="../generaledit/generalsetup.ui" line="2306"/>
+        <location filename="../generaledit/generalsetup.ui" line="1179"/>
+        <location filename="../generaledit/generalsetup.ui" line="1220"/>
         <source>X-Long</source>
         <translation>매우 길게</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2387"/>
+        <location filename="../generaledit/generalsetup.ui" line="429"/>
         <source>NMEA</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1420"/>
+        <location filename="../generaledit/generalsetup.ui" line="949"/>
         <source>Play Delay (switch mid position)</source>
         <translation>재생 지연 (스위치 중간 위치)</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="1244"/>
+        <location filename="../generaledit/generalsetup.ui" line="1304"/>
         <source>Measurement Units</source>
         <translation>측정 단위</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2175"/>
+        <location filename="../generaledit/generalsetup.ui" line="712"/>
         <source>Haptic Mode</source>
         <translation>진동 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2220"/>
+        <location filename="../generaledit/generalsetup.ui" line="646"/>
         <source>Beeper Length</source>
         <translation>비퍼 길이</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2094"/>
+        <location filename="../generaledit/generalsetup.ui" line="449"/>
         <source>Beeper Mode</source>
         <translation>비퍼 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2504"/>
+        <location filename="../generaledit/generalsetup.ui" line="737"/>
         <source>Beeper volume
 
 0 - Quiet.  No beeps at all.
@@ -6386,14 +5680,14 @@ p, li { white-space: pre-wrap; }
 4 - 매우 큼: 최대 음량.</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2519"/>
+        <location filename="../generaledit/generalsetup.ui" line="752"/>
         <source>Alarms Only</source>
         <translation>알람만</translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.ui" line="2255"/>
-        <location filename="../generaledit/generalsetup.ui" line="2406"/>
-        <location filename="../generaledit/generalsetup.cpp" line="298"/>
+        <location filename="../generaledit/generalsetup.ui" line="574"/>
+        <location filename="../generaledit/generalsetup.ui" line="1121"/>
+        <location filename="../generaledit/generalsetup.cpp" line="232"/>
         <source>1s</source>
         <translation>1초</translation>
     </message>
@@ -6401,23 +5695,48 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>GeneralSetupPanel</name>
     <message>
-        <location filename="../generaledit/generalsetup.cpp" line="279"/>
+        <location filename="../generaledit/generalsetup.cpp" line="213"/>
         <source>Brightness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.cpp" line="283"/>
+        <location filename="../generaledit/generalsetup.cpp" line="217"/>
         <source>Flash display on alarm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.cpp" line="672"/>
-        <location filename="../generaledit/generalsetup.cpp" line="673"/>
+        <location filename="../generaledit/generalsetup.cpp" line="573"/>
+        <location filename="../generaledit/generalsetup.cpp" line="574"/>
         <source>Not available on this radio (no key combo defined)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/generalsetup.cpp" line="720"/>
+        <location filename="../generaledit/generalsetup.cpp" line="619"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="619"/>
+        <source>Inverted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="619"/>
+        <source>Vertical Inverted, Horizontal Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="619"/>
+        <source>Vertical Inverted, Horizontal Alternate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="619"/>
+        <source>Normal, Edit Inverted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="647"/>
         <source>If you enable FAI, only RSSI and RxBt sensors will keep working.
 This function cannot be disabled by the radio.
 Are you sure ?</source>
@@ -6650,43 +5969,58 @@ Are you sure ?</source>
         <translation>RTC 배터리 점검</translation>
     </message>
     <message>
+        <location filename="../generaledit/hardware.cpp" line="229"/>
+        <source>Trainer lead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../generaledit/hardware.cpp" line="231"/>
+        <source>Crossover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../generaledit/hardware.cpp" line="232"/>
+        <source>Standard</source>
+        <translation type="unfinished">표준</translation>
+    </message>
+    <message>
+        <location filename="../generaledit/hardware.cpp" line="239"/>
         <source>Bluetooth</source>
         <translation>블루투스</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="240"/>
+        <location filename="../generaledit/hardware.cpp" line="248"/>
         <source>Device Name:</source>
         <translation>장치 이름:</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="294"/>
+        <location filename="../generaledit/hardware.cpp" line="302"/>
         <source>Sample Mode</source>
         <translation>샘플 모드</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="309"/>
+        <location filename="../generaledit/hardware.cpp" line="317"/>
         <source>Serial ports</source>
         <translation>시리얼 포트</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="321"/>
-        <location filename="../generaledit/hardware.cpp" line="340"/>
+        <location filename="../generaledit/hardware.cpp" line="329"/>
+        <location filename="../generaledit/hardware.cpp" line="348"/>
         <source>Power</source>
         <translation>전원</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="350"/>
+        <location filename="../generaledit/hardware.cpp" line="358"/>
         <source>USB-VCP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="615"/>
+        <location filename="../generaledit/hardware.cpp" line="627"/>
         <source></source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="215"/>
+        <location filename="../generaledit/hardware.cpp" line="214"/>
         <source>ADC Filter</source>
         <translation>ADC 필터</translation>
     </message>
@@ -6696,12 +6030,12 @@ Are you sure ?</source>
         <translation>축</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="223"/>
+        <location filename="../generaledit/hardware.cpp" line="221"/>
         <source>Mute if no sound</source>
         <translation>소리가 없으면 음소거</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="252"/>
+        <location filename="../generaledit/hardware.cpp" line="260"/>
         <source>Internal RF</source>
         <translation>내장 RF</translation>
     </message>
@@ -6710,7 +6044,7 @@ Are you sure ?</source>
         <location filename="../generaledit/hardware.cpp" line="149"/>
         <location filename="../generaledit/hardware.cpp" line="168"/>
         <location filename="../generaledit/hardware.cpp" line="188"/>
-        <location filename="../generaledit/hardware.cpp" line="253"/>
+        <location filename="../generaledit/hardware.cpp" line="261"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
@@ -6724,42 +6058,37 @@ Are you sure ?</source>
         <translation type="unfinished">이름</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="262"/>
+        <location filename="../generaledit/hardware.cpp" line="270"/>
         <source>Baudrate:</source>
         <translation>보레이트:</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="276"/>
+        <location filename="../generaledit/hardware.cpp" line="284"/>
         <source>Antenna:</source>
         <translation>안테나:</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="293"/>
+        <location filename="../generaledit/hardware.cpp" line="301"/>
         <source>External RF</source>
         <translation>외장 RF</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="312"/>
+        <location filename="../generaledit/hardware.cpp" line="320"/>
         <source>AUX1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="331"/>
+        <location filename="../generaledit/hardware.cpp" line="339"/>
         <source>AUX2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="362"/>
+        <location filename="../generaledit/hardware.cpp" line="370"/>
         <source>S.Port Power</source>
         <translation>S.Port 전원</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="370"/>
-        <source>Current Offset</source>
-        <translation>전류 오프셋</translation>
-    </message>
-    <message>
-        <location filename="../generaledit/hardware.cpp" line="380"/>
+        <location filename="../generaledit/hardware.cpp" line="378"/>
         <source>Screen</source>
         <translation>화면</translation>
     </message>
@@ -6767,12 +6096,12 @@ Are you sure ?</source>
         <location filename="../generaledit/hardware.cpp" line="94"/>
         <location filename="../generaledit/hardware.cpp" line="113"/>
         <location filename="../generaledit/hardware.cpp" line="136"/>
-        <location filename="../generaledit/hardware.cpp" line="382"/>
+        <location filename="../generaledit/hardware.cpp" line="380"/>
         <source>Invert</source>
         <translation>반전</translation>
     </message>
     <message>
-        <location filename="../generaledit/hardware.cpp" line="402"/>
+        <location filename="../generaledit/hardware.cpp" line="404"/>
         <source>Warning: Changing the Internal module may invalidate the internal module protocol of the models!</source>
         <translation>경고: 내부 모듈을 변경하면 모델의 내부 모듈 프로토콜이 무효화될 수 있습니다!</translation>
     </message>
@@ -6871,28 +6200,6 @@ Are you sure ?</source>
         <location filename="../wizard/wizarddialog.cpp" line="896"/>
         <source>Roll Channel:</source>
         <translation>롤 채널:</translation>
-    </message>
-</context>
-<context>
-    <name>HexEepromFormat</name>
-    <message>
-        <location filename="../storage/hexeeprom.cpp" line="40"/>
-        <source>Invalid EEPROM File %1</source>
-        <translation>잘못된 EEPROM 파일: %1</translation>
-    </message>
-    <message>
-        <location filename="../storage/hexeeprom.cpp" line="52"/>
-        <source>Cannot open file %1:
-%2.</source>
-        <translation>파일 %1을(를) 열 수 없습니다:
-%2.</translation>
-    </message>
-    <message>
-        <location filename="../storage/hexeeprom.cpp" line="58"/>
-        <source>Error writing file %1:
-%2.</source>
-        <translation>파일 %1 쓰기 오류:
-%2.</translation>
     </message>
 </context>
 <context>
@@ -7066,132 +6373,50 @@ Are you sure ?</source>
 <context>
     <name>LabelsModel</name>
     <message>
-        <location filename="../labels.cpp" line="74"/>
+        <location filename="../datamodels/labels.cpp" line="74"/>
         <source>Unable to add label &quot;%1&quot; to model &quot;%2&quot; not enough room</source>
         <translation>모델 &quot;%2&quot;에 라벨 &quot;%1&quot;을(를) 추가할 수 없습니다. 공간이 부족합니다.</translation>
     </message>
     <message>
-        <location filename="../labels.cpp" line="95"/>
+        <location filename="../datamodels/labels.cpp" line="95"/>
         <source>Unable to rename &quot;%1&quot; to &quot;%2&quot; not enough room in model %3</source>
         <translation>모델 %3에서 &quot;%1&quot;을(를) &quot;%2&quot;(으)로 이름을 바꿀 수 없습니다. 공간이 부족합니다.</translation>
     </message>
     <message>
-        <location filename="../labels.cpp" line="107"/>
+        <location filename="../datamodels/labels.cpp" line="107"/>
         <source>Unable to rename &quot;%1&quot; to &quot;%2&quot; the label already exists</source>
         <translation>&quot;%1&quot;을(를) &quot;%2&quot;(으)로 이름을 바꿀 수 없습니다. 동일한 라벨이 이미 존재합니다.</translation>
     </message>
     <message>
-        <location filename="../labels.cpp" line="176"/>
+        <location filename="../datamodels/labels.cpp" line="176"/>
         <source>Labels</source>
         <translation>라벨</translation>
     </message>
     <message>
-        <location filename="../labels.cpp" line="190"/>
+        <location filename="../datamodels/labels.cpp" line="190"/>
         <source>New%1</source>
         <translation>새 라벨%1</translation>
     </message>
     <message>
-        <location filename="../labels.cpp" line="192"/>
+        <location filename="../datamodels/labels.cpp" line="192"/>
         <source>New</source>
         <translation>새 라벨</translation>
     </message>
 </context>
 <context>
-    <name>LabelsStorageFormat</name>
-    <message>
-        <location filename="../storage/labeled.cpp" line="169"/>
-        <source>Favorites</source>
-        <translation>즐겨찾기</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="44"/>
-        <source>Cannot find %1/RADIO/radio.yml</source>
-        <translation>%1/RADIO/radio.yml 파일을 찾을 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="46"/>
-        <source>Found %1/RADIO/radio.yml</source>
-        <translation>%1/RADIO/radio.yml 파일을 찾았습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="49"/>
-        <source>Cannot find %1/MODELS/models.yml</source>
-        <translation>%1/MODELS/models.yml 파일을 찾을 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="51"/>
-        <source>Found %1/MODELS/models.yml</source>
-        <translation>%1/MODELS/models.yml 파일을 찾았습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="55"/>
-        <source>Cannot find %1</source>
-        <translation>%1을(를) 찾을 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="57"/>
-        <source>Found %1</source>
-        <translation>%1을(를) 찾았습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="289"/>
-        <source>Cannot write </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="305"/>
-        <source>Cannot extract %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="311"/>
-        <location filename="../storage/labeled.cpp" line="315"/>
-        <source>Cannot load %1</source>
-        <translation type="unfinished">%1을(를) 불러올 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="77"/>
-        <location filename="../storage/labeled.cpp" line="80"/>
-        <source>Can&apos;t load MODELS/labels.yml</source>
-        <translation>MODELS/labels.yml을(를) 불러올 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="131"/>
-        <source>Cannot extract </source>
-        <translation>다음을 추출할 수 없습니다: </translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="142"/>
-        <location filename="../storage/labeled.cpp" line="146"/>
-        <location filename="../storage/labeled.cpp" line="274"/>
-        <source>Cannot load </source>
-        <translation>다음을 불러올 수 없습니다: </translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="217"/>
-        <source>Cannot list files</source>
-        <translation>파일 목록을 가져올 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../storage/labeled.cpp" line="228"/>
-        <source>Error deleting files</source>
-        <translation>파일 삭제 중 오류가 발생했습니다</translation>
-    </message>
-</context>
-<context>
     <name>LimitData</name>
     <message>
-        <location filename="../firmwares/output_data.cpp" line="51"/>
+        <location filename="../firmwares/output_data.cpp" line="56"/>
         <source>INV</source>
         <translation>반전</translation>
     </message>
     <message>
-        <location filename="../firmwares/output_data.cpp" line="51"/>
+        <location filename="../firmwares/output_data.cpp" line="56"/>
         <source>NOR</source>
         <translation>정방향</translation>
     </message>
     <message>
-        <location filename="../firmwares/output_data.cpp" line="56"/>
+        <location filename="../firmwares/output_data.cpp" line="61"/>
         <source>CH</source>
         <translation>채널</translation>
     </message>
@@ -7199,9 +6424,9 @@ Are you sure ?</source>
 <context>
     <name>LimitsGroup</name>
     <message>
-        <location filename="../modeledit/channels.cpp" line="52"/>
-        <source>GV</source>
-        <translation>글로벌 변수</translation>
+        <location filename="../modeledit/channels.cpp" line="34"/>
+        <source>SRC</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7330,122 +6555,122 @@ Are you sure ?</source>
 <context>
     <name>LogicalSwitchesPanel</name>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="45"/>
         <source>Function</source>
         <translation>함수</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="45"/>
         <source>V1</source>
         <translation>입력 V1</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="45"/>
         <source>V2</source>
         <translation>입력 V2</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="45"/>
         <source>AND Switch</source>
         <translation>AND 스위치</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="47"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
         <source>Duration</source>
         <translation>지속 시간</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="47"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
         <source>Delay</source>
         <translation>지연 시간</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="47"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="46"/>
         <source>Persistent</source>
         <translation>지속 유지</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="58"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="57"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="154"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="153"/>
         <source></source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="438"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="437"/>
         <source> (infinite)</source>
         <translation> (무한)</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="534"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="533"/>
         <source>Delete Logical Switch. Are you sure?</source>
         <translation>논리 스위치를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="557"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="556"/>
         <source>Cut Logical Switch. Are you sure?</source>
         <translation>논리 스위치를 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="570"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="569"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="571"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="570"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="572"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="571"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="573"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="572"/>
         <source>Clear</source>
         <translation>초기화</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="575"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="574"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="576"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="575"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="577"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="576"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="578"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="577"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="580"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="579"/>
         <source>Clear All</source>
         <translation>전체 초기화</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="625"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="624"/>
         <source>Clear Logical Switch. Are you sure?</source>
         <translation>논리 스위치를 초기화하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="638"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="637"/>
         <source>Clear all Logical Switches. Are you sure?</source>
         <translation>모든 논리 스위치를 초기화하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/logicalswitches.cpp" line="111"/>
+        <location filename="../modeledit/logicalswitches.cpp" line="110"/>
         <source>(instant)</source>
         <translation>(즉시)</translation>
     </message>
@@ -7632,24 +6857,24 @@ The columns for altitude &quot;GAlt&quot; and for speed &quot;GSpd&quot; are opt
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.cpp" line="129"/>
-        <location filename="../mainwindow.cpp" line="359"/>
+        <location filename="../mainwindow.cpp" line="130"/>
+        <location filename="../mainwindow.cpp" line="360"/>
         <source>File loaded</source>
         <translation>파일이 로드되었습니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="280"/>
+        <location filename="../mainwindow.cpp" line="281"/>
         <source>The new theme will be loaded the next time you start Companion.</source>
         <translation>새 테마는 Companion을 다음에 실행할 때 적용됩니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="370"/>
+        <location filename="../mainwindow.cpp" line="371"/>
         <source>Open Models and Settings file</source>
         <translation>모델 및 설정 파일 열기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="377"/>
-        <location filename="../mainwindow.cpp" line="384"/>
+        <location filename="../mainwindow.cpp" line="378"/>
+        <location filename="../mainwindow.cpp" line="385"/>
         <source>File saved</source>
         <translation>파일이 저장되었습니다</translation>
     </message>
@@ -7659,613 +6884,609 @@ The columns for altitude &quot;GAlt&quot; and for speed &quot;GSpd&quot; are opt
         <translation>SD 동기화</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="526"/>
-        <source>Writing models and settings to radio</source>
-        <translation>모델 및 설정을 송신기로 쓰는 중</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="526"/>
-        <location filename="../mainwindow.cpp" line="1531"/>
-        <source>In progress...</source>
-        <translation>진행 중...</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="556"/>
-        <location filename="../mainwindow.cpp" line="827"/>
+        <location filename="../mainwindow.cpp" line="546"/>
+        <location filename="../mainwindow.cpp" line="822"/>
         <source>Read Firmware from Radio</source>
         <translation>송신기에서 펌웨어 읽기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="569"/>
-        <location filename="../mainwindow.cpp" line="830"/>
+        <location filename="../mainwindow.cpp" line="559"/>
+        <location filename="../mainwindow.cpp" line="825"/>
         <source>Read Models and Settings from Radio</source>
         <translation>송신기에서 모델 및 설정 읽기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="577"/>
-        <location filename="../mainwindow.cpp" line="1512"/>
+        <location filename="../mainwindow.cpp" line="1389"/>
+        <source>Please save or close all modified files before importing preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1392"/>
+        <source>&lt;html&gt;&lt;p&gt;%1 and Simulator preferences can be imported (restored) from a previosly saved export (backup) file. This will replace current preferences with any preferences found in the file.&lt;/p&gt;&lt;p&gt;An automatic backup of the current preferences will be attempted. But if the current preferences are useful then it is recommended that you make a manual backup first.&lt;/p&gt;&lt;p&gt;For best results when importing preferences, &lt;b&gt;close any other %1 windows you may have open, and make sure the standalone Simulator application is not running.&lt;/p&gt;&lt;p&gt;Do you wish to continue?&lt;/p&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1400"/>
+        <source>Confirm Preferences Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1422"/>
+        <source>The preferences could not be imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1425"/>
+        <source>&lt;html&gt;&lt;p&gt;New preferences have been imported from:&lt;br&gt; %1.&lt;/p&gt;&lt;p&gt;%2 will now re-initialize.&lt;/p&gt;&lt;p&gt;Note that you may need to close and restart %2 before some preferences like language and icon theme take effect.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1432"/>
+        <source>&lt;p&gt;The previous preferences were backed up to:&lt;br&gt; %1&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1484"/>
+        <source>Read Models and Settings from Profile SD Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1494"/>
         <source>Models and Settings read</source>
         <translation>모델 및 설정이 읽혔습니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="584"/>
+        <location filename="../mainwindow.cpp" line="579"/>
         <source>This function is not yet implemented</source>
         <translation>이 기능은 아직 구현되지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="645"/>
+        <location filename="../mainwindow.cpp" line="640"/>
         <source>The EdgeTX project was originally forked from &lt;a href=&apos;%1&apos;&gt;OpenTX&lt;/a&gt;</source>
         <translation>EdgeTX 프로젝트는 원래 &lt;a href=&apos;%1&apos;&gt;OpenTX&lt;/a&gt;에서 포크되었습니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="647"/>
+        <location filename="../mainwindow.cpp" line="642"/>
         <source>If you&apos;ve found this program useful, please support by &lt;a href=&apos;%1&apos;&gt;donating&lt;/a&gt;</source>
         <translation>이 프로그램이 유용했다면 &lt;a href=&apos;%1&apos;&gt;기부&lt;/a&gt;를 통해 후원해 주세요</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="812"/>
+        <location filename="../mainwindow.cpp" line="807"/>
         <source>New</source>
         <translation>새로 만들기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="812"/>
+        <location filename="../mainwindow.cpp" line="807"/>
         <source>Create a new Models and Settings file</source>
         <translation>새 모델 및 설정 파일 생성</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="813"/>
+        <location filename="../mainwindow.cpp" line="808"/>
         <source>Open...</source>
         <translation>열기...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="814"/>
+        <location filename="../mainwindow.cpp" line="809"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="815"/>
+        <location filename="../mainwindow.cpp" line="810"/>
         <source>Save As...</source>
         <translation>다른 이름으로 저장...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="820"/>
+        <location filename="../mainwindow.cpp" line="815"/>
         <source>Exit</source>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="820"/>
+        <location filename="../mainwindow.cpp" line="815"/>
         <source>Exit the application</source>
         <translation>애플리케이션 종료</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="856"/>
+        <location filename="../mainwindow.cpp" line="851"/>
         <source>Check for updates...</source>
         <translation>업데이트 확인...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="856"/>
+        <location filename="../mainwindow.cpp" line="851"/>
         <source>Check for updates to EdgeTX and supporting resources</source>
         <translation>EdgeTX 및 관련 리소스의 업데이트 확인</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="841"/>
+        <location filename="../mainwindow.cpp" line="836"/>
         <source>Create a new Radio Settings Profile</source>
         <translation>새 송신기 설정 프로필 생성</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="842"/>
+        <location filename="../mainwindow.cpp" line="837"/>
         <source>Copy Current Radio Profile</source>
         <translation>현재 송신기 프로필 복사</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="842"/>
+        <location filename="../mainwindow.cpp" line="837"/>
         <source>Duplicate current Radio Settings Profile</source>
         <translation>현재 송신기 설정 프로필 복제</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="843"/>
+        <location filename="../mainwindow.cpp" line="838"/>
         <source>Delete the current Radio Settings Profile</source>
         <translation>현재 송신기 설정 프로필 삭제</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="823"/>
-        <source>Save all the current %1 and Simulator settings (including radio profiles) to a file.</source>
-        <translation>현재 %1 및 시뮬레이터 설정(송신기 프로필 포함)을 파일로 저장합니다.</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="601"/>
+        <location filename="../mainwindow.cpp" line="596"/>
         <source>Detect Radio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="602"/>
+        <location filename="../mainwindow.cpp" line="597"/>
         <source>Radio could not be detected by DFU or UF2 modes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="603"/>
+        <location filename="../mainwindow.cpp" line="598"/>
         <source>Check cable is securely connected and radio lights are illuminated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="604"/>
+        <location filename="../mainwindow.cpp" line="599"/>
         <source>Note: USB mode is not suitable for reading firmware.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="608"/>
+        <location filename="../mainwindow.cpp" line="603"/>
         <source>Read Firmware From Radio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="618"/>
+        <location filename="../mainwindow.cpp" line="613"/>
         <source>Could not read radio firmware: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="824"/>
-        <source>Load %1 and Simulator settings from a prevously exported settings file.</source>
-        <translation>이전에 내보낸 설정 파일에서 %1 및 시뮬레이터 설정을 불러옵니다.</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="833"/>
-        <location filename="../mainwindow.cpp" line="1591"/>
+        <location filename="../mainwindow.cpp" line="828"/>
+        <location filename="../mainwindow.cpp" line="1564"/>
         <source>Connected Radios</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="833"/>
+        <location filename="../mainwindow.cpp" line="828"/>
         <source>Get a list of connected radios</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="977"/>
+        <location filename="../mainwindow.cpp" line="972"/>
         <source>Classical</source>
         <translation>클래식</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="977"/>
+        <location filename="../mainwindow.cpp" line="972"/>
         <source>The classic companion9x icon theme</source>
         <translation>클래식 companion9x 아이콘 테마</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="978"/>
+        <location filename="../mainwindow.cpp" line="973"/>
         <source>Yerico</source>
         <translation>예리코</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="978"/>
+        <location filename="../mainwindow.cpp" line="973"/>
         <source>Yellow round honey sweet icon theme</source>
         <translation>노란색 둥근 꿀 느낌의 아이콘 테마</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="979"/>
+        <location filename="../mainwindow.cpp" line="974"/>
         <source>Monochrome</source>
         <translation>모노크롬</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="979"/>
+        <location filename="../mainwindow.cpp" line="974"/>
         <source>A monochrome black icon theme</source>
         <translation>흑백 모노크롬 아이콘 테마</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="981"/>
+        <location filename="../mainwindow.cpp" line="976"/>
         <source>MonoWhite</source>
         <translation>모노화이트</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="981"/>
+        <location filename="../mainwindow.cpp" line="976"/>
         <source>A monochrome white icon theme</source>
         <translation>백색 모노크롬 아이콘 테마</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1318"/>
+        <location filename="../mainwindow.cpp" line="1313"/>
         <source>Cannot add profile</source>
         <translation>프로필을 추가할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1318"/>
+        <location filename="../mainwindow.cpp" line="1313"/>
         <source>There is no space left to add a new profile. Delete an exsting profile before adding a new one.</source>
         <translation>새 프로필을 추가할 공간이 없습니다. 기존 프로필을 삭제한 후 추가해 주세요.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1394"/>
-        <source>Please save or close all modified files before importing settings</source>
-        <translation>설정을 가져오기 전에 모든 수정된 파일을 저장하거나 닫아 주세요</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1397"/>
-        <source>&lt;html&gt;&lt;p&gt;%1 and Simulator settings can be imported (restored) from a previosly saved export (backup) file. This will replace current settings with any settings found in the file.&lt;/p&gt;&lt;p&gt;An automatic backup of the current settings will be attempted. But if the current settings are useful then it is recommended that you make a manual backup first.&lt;/p&gt;&lt;p&gt;For best results when importing settings, &lt;b&gt;close any other %1 windows you may have open, and make sure the standalone Simulator application is not running.&lt;/p&gt;&lt;p&gt;Do you wish to continue?&lt;/p&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;p&gt;%1 및 시뮬레이터 설정은 이전에 저장된 내보내기(백업) 파일에서 가져올 수 있습니다. 가져온 설정은 현재 설정을 대체합니다.&lt;/p&gt;&lt;p&gt;현재 설정은 자동으로 백업됩니다. 하지만 중요한 설정이라면 수동 백업을 먼저 권장합니다.&lt;/p&gt;&lt;p&gt;가져오기를 성공적으로 수행하려면, &lt;b&gt;열려 있는 %1 창을 모두 닫고 독립 실행형 시뮬레이터가 종료되어 있는지 확인하세요.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;계속하시겠습니까?&lt;/p&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
         <location filename="../mainwindow.cpp" line="1405"/>
-        <source>Confirm Settings Import</source>
-        <translation>설정 가져오기 확인</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1410"/>
         <source>Select %1:</source>
         <translation>%1 선택:</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1415"/>
+        <location filename="../mainwindow.cpp" line="1410"/>
         <source>backup</source>
         <translation>백업</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1417"/>
+        <location filename="../mainwindow.cpp" line="1412"/>
         <source>Press the &apos;Ignore&apos; button to continue anyway.</source>
         <translation>계속하려면 &apos;무시&apos; 버튼을 누르세요.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1427"/>
-        <source>The settings could not be imported.</source>
-        <translation>설정을 가져올 수 없습니다.</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1430"/>
-        <source>&lt;html&gt;&lt;p&gt;New settings have been imported from:&lt;br&gt; %1.&lt;/p&gt;&lt;p&gt;%2 will now re-initialize.&lt;/p&gt;&lt;p&gt;Note that you may need to close and restart %2 before some settings like language and icon theme take effect.&lt;/p&gt;</source>
-        <translation>&lt;html&gt;&lt;p&gt;새 설정이 아래에서 가져왔습니다:&lt;br&gt; %1&lt;/p&gt;&lt;p&gt;%2가 다시 초기화됩니다.&lt;/p&gt;&lt;p&gt;언어 및 아이콘 테마와 같은 일부 설정은 %2를 다시 시작해야 적용될 수 있습니다.&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1437"/>
-        <source>&lt;p&gt;The previous settings were backed up to:&lt;br&gt; %1&lt;/p&gt;</source>
-        <translation>&lt;p&gt;이전 설정은 아래 위치에 백업되었습니다:&lt;br&gt; %1&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="851"/>
+        <location filename="../mainwindow.cpp" line="846"/>
         <source>Tabbed Windows</source>
         <translation>탭 방식 창</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="663"/>
+        <location filename="../mainwindow.cpp" line="563"/>
+        <source>Initialising</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="569"/>
+        <source>Finished %1</source>
+        <translation type="unfinished">%1 완료됨</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="569"/>
+        <source>successfully</source>
+        <translation type="unfinished">성공적으로</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="569"/>
+        <source>with errors</source>
+        <translation type="unfinished">오류 발생</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="658"/>
         <source>About EdgeTX Companion</source>
         <translation>EdgeTX Companion 정보</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="742"/>
+        <location filename="../mainwindow.cpp" line="737"/>
         <source>%1 %2 - Radio: %3 - Profile: %4</source>
         <translation>%1 %2 - 송신기: %3 - 프로필: %4</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="813"/>
+        <location filename="../mainwindow.cpp" line="808"/>
         <source>Open an existing Models and Settings file</source>
         <translation>기존 모델 및 설정 파일 열기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="814"/>
+        <location filename="../mainwindow.cpp" line="809"/>
         <source>Save to Models and Settings file</source>
         <translation>모델 및 설정 파일에 저장</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="815"/>
+        <location filename="../mainwindow.cpp" line="810"/>
         <source>Save Models and Settings to another file name</source>
         <translation>모델 및 설정을 다른 이름으로 저장</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="818"/>
-        <location filename="../mainwindow.cpp" line="1523"/>
+        <location filename="../mainwindow.cpp" line="813"/>
         <source>Write Models and Settings to SD Path</source>
         <translation>모델 및 설정을 SD 경로에 기록</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="819"/>
+        <location filename="../mainwindow.cpp" line="814"/>
         <source>Read Models and Settings from SD Path</source>
         <translation>SD 경로에서 모델 및 설정 읽기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="822"/>
-        <source>Edit Settings...</source>
-        <translation>설정 편집...</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="822"/>
-        <source>Edit %1 and Simulator settings (including radio profiles) settings</source>
-        <translation>%1 및 시뮬레이터 설정(송신기 프로필 포함) 편집</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="823"/>
+        <location filename="../mainwindow.cpp" line="818"/>
         <source>Export Settings...</source>
         <translation>설정 내보내기...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="824"/>
+        <location filename="../mainwindow.cpp" line="818"/>
+        <source>Save all the current %1 and Simulator preferences (including radio profiles) to a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="819"/>
         <source>Import Settings...</source>
         <translation>설정 가져오기...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="835"/>
+        <location filename="../mainwindow.cpp" line="819"/>
+        <source>Load %1 and Simulator preferences from a prevously exported settings file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="830"/>
         <source>Compare Models</source>
         <translation>모델 비교</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="836"/>
+        <location filename="../mainwindow.cpp" line="831"/>
         <source>Update components...</source>
         <translation>구성 요소 업데이트...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="836"/>
+        <location filename="../mainwindow.cpp" line="831"/>
         <source>Download and update EdgeTX components and supporting resources</source>
         <translation>EdgeTX 구성 요소 및 지원 리소스를 다운로드 및 업데이트</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="837"/>
+        <location filename="../mainwindow.cpp" line="832"/>
         <source>Synchronize SD card...</source>
         <translation>SD 카드 동기화...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="845"/>
+        <location filename="../mainwindow.cpp" line="840"/>
         <source>File Toolbar</source>
         <translation>파일 도구 모음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="845"/>
+        <location filename="../mainwindow.cpp" line="840"/>
         <source>Configure File toolbar visibility</source>
         <translation>파일 도구 모음 표시 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="846"/>
+        <location filename="../mainwindow.cpp" line="841"/>
         <source>Models Toolbar</source>
         <translation>모델 도구 모음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="846"/>
+        <location filename="../mainwindow.cpp" line="841"/>
         <source>Configure Models toolbar visibility</source>
         <translation>모델 도구 모음 표시 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="847"/>
+        <location filename="../mainwindow.cpp" line="842"/>
         <source>Radio Toolbar</source>
         <translation>라디오 도구 모음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="847"/>
+        <location filename="../mainwindow.cpp" line="842"/>
         <source>Configure Radio toolbar visibility</source>
         <translation>라디오 도구 모음 표시 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="848"/>
+        <location filename="../mainwindow.cpp" line="843"/>
         <source>Settings Toolbar</source>
         <translation>설정 도구 모음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="848"/>
+        <location filename="../mainwindow.cpp" line="843"/>
         <source>Configure Settings toolbar visibility</source>
         <translation>설정 도구 모음 표시 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="849"/>
+        <location filename="../mainwindow.cpp" line="844"/>
         <source>Tools Toolbar</source>
         <translation>도구 도구 모음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="849"/>
+        <location filename="../mainwindow.cpp" line="844"/>
         <source>Configure Tools toolbar visibility</source>
         <translation>도구 도구 모음 표시 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="852"/>
+        <location filename="../mainwindow.cpp" line="847"/>
         <source>Tile Windows</source>
         <translation>창 타일 배열</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="853"/>
+        <location filename="../mainwindow.cpp" line="848"/>
         <source>Cascade Windows</source>
         <translation>창 계단식 배열</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="854"/>
+        <location filename="../mainwindow.cpp" line="849"/>
         <source>Close All Windows</source>
         <translation>모든 창 닫기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="858"/>
+        <location filename="../mainwindow.cpp" line="853"/>
         <source>About</source>
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="861"/>
+        <location filename="../mainwindow.cpp" line="856"/>
         <source>View</source>
         <translation>보기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="862"/>
-        <location filename="../mainwindow.cpp" line="872"/>
+        <location filename="../mainwindow.cpp" line="857"/>
+        <location filename="../mainwindow.cpp" line="867"/>
         <source>Models</source>
         <translation>모델</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="866"/>
-        <location filename="../mainwindow.cpp" line="873"/>
+        <location filename="../mainwindow.cpp" line="861"/>
+        <location filename="../mainwindow.cpp" line="868"/>
         <source>Radio</source>
         <translation>라디오</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="867"/>
-        <location filename="../mainwindow.cpp" line="875"/>
+        <location filename="../mainwindow.cpp" line="862"/>
+        <location filename="../mainwindow.cpp" line="870"/>
         <source>Tools</source>
         <translation>도구</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1246"/>
+        <location filename="../mainwindow.cpp" line="1241"/>
         <source>Alt+%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1349"/>
+        <location filename="../mainwindow.cpp" line="1344"/>
         <source> - Copy</source>
         <translation> - 복사본</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1358"/>
+        <location filename="../mainwindow.cpp" line="1353"/>
         <source>Companion :: Open files warning</source>
         <translation>Companion :: 파일 열기 경고</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1358"/>
+        <location filename="../mainwindow.cpp" line="1353"/>
         <source>Please save or close modified file(s) before deleting the active profile.</source>
         <translation>활성 프로필을 삭제하기 전에 수정된 파일을 저장하거나 닫아주세요.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1366"/>
+        <location filename="../mainwindow.cpp" line="1361"/>
         <source>Not possible to remove profile</source>
         <translation>프로필을 삭제할 수 없음</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1366"/>
+        <location filename="../mainwindow.cpp" line="1361"/>
         <source>The default profile can not be removed.</source>
         <translation>기본 프로필은 삭제할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1371"/>
+        <location filename="../mainwindow.cpp" line="1366"/>
         <source>Confirm Delete Profile</source>
         <translation>프로필 삭제 확인</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1372"/>
+        <location filename="../mainwindow.cpp" line="1367"/>
         <source>Are you sure you wish to delete the &quot;%1&quot; radio profile? There is no way to undo this action!</source>
         <translation>&quot;%1&quot; 라디오 프로필을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다!</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1504"/>
-        <source>Read Models and Settings from SD path</source>
-        <translation>SD 경로에서 모델 및 설정 읽기</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1524"/>
-        <source>Operation aborted: %1 models have errors that may affect operation.
-%2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="1531"/>
-        <source>Writing models and settings to SD path</source>
-        <translation>모델 및 설정을 SD 경로에 쓰는 중</translation>
-    </message>
-    <message>
-        <location filename="../mainwindow.cpp" line="980"/>
+        <location filename="../mainwindow.cpp" line="975"/>
         <source>MonoBlue</source>
         <translation>모노블루</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="244"/>
-        <location filename="../mainwindow.cpp" line="251"/>
+        <location filename="../mainwindow.cpp" line="245"/>
+        <location filename="../mainwindow.cpp" line="252"/>
         <source>Checking for updates...</source>
         <translation>업데이트 확인 중...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="643"/>
+        <location filename="../mainwindow.cpp" line="638"/>
         <source>EdgeTX Home Page: &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt;</source>
         <translation>EdgeTX 홈페이지: &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="657"/>
+        <location filename="../mainwindow.cpp" line="652"/>
         <source>File new &lt;a href=&apos;%1&apos;&gt;Issue or Request&lt;/a&gt;</source>
         <translation>새 &lt;a href=&apos;%1&apos;&gt;이슈 또는 요청&lt;/a&gt; 등록</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="659"/>
+        <location filename="../mainwindow.cpp" line="654"/>
         <source>Copyright</source>
         <translation>저작권</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="843"/>
+        <location filename="../mainwindow.cpp" line="817"/>
+        <source>Edit Preferences...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="817"/>
+        <source>Edit %1 and Simulator preferences (including radio profiles) settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="838"/>
         <source>Delete Current Radio Profile...</source>
         <translation>현재 라디오 프로필 삭제...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="851"/>
+        <location filename="../mainwindow.cpp" line="846"/>
         <source>Use tabs to arrange open windows.</source>
         <translation>열려 있는 창을 탭으로 정렬합니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="852"/>
+        <location filename="../mainwindow.cpp" line="847"/>
         <source>Arrange open windows across all the available space.</source>
         <translation>열려 있는 창을 전체 화면에 분산 배치합니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="853"/>
+        <location filename="../mainwindow.cpp" line="848"/>
         <source>Arrange all open windows in a stack.</source>
         <translation>모든 창을 계단식으로 정렬합니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="854"/>
+        <location filename="../mainwindow.cpp" line="849"/>
         <source>Closes all open files (prompts to save if necessary.</source>
         <translation>열린 모든 파일을 닫습니다 (필요 시 저장 여부 확인).</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="868"/>
+        <location filename="../mainwindow.cpp" line="863"/>
         <source>Window</source>
         <translation>창</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="888"/>
+        <location filename="../mainwindow.cpp" line="883"/>
         <source>Ctrl+Shift+S</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="910"/>
+        <location filename="../mainwindow.cpp" line="905"/>
         <source>Ctrl+Alt+L</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="902"/>
+        <location filename="../mainwindow.cpp" line="897"/>
         <source>Ctrl+Alt+D</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="901"/>
+        <location filename="../mainwindow.cpp" line="896"/>
         <source>Ctrl+Alt+R</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="980"/>
+        <location filename="../mainwindow.cpp" line="975"/>
         <source>A monochrome blue icon theme</source>
         <translation>단색 파란색 아이콘 테마</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="987"/>
+        <location filename="../mainwindow.cpp" line="982"/>
         <source>Small</source>
         <translation>작게</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="987"/>
+        <location filename="../mainwindow.cpp" line="982"/>
         <source>Use small toolbar icons</source>
         <translation>작은 도구 아이콘 사용</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="988"/>
+        <location filename="../mainwindow.cpp" line="983"/>
         <source>Normal</source>
         <translation>보통</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="988"/>
+        <location filename="../mainwindow.cpp" line="983"/>
         <source>Use normal size toolbar icons</source>
         <translation>보통 크기 도구 아이콘 사용</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="989"/>
+        <location filename="../mainwindow.cpp" line="984"/>
         <source>Big</source>
         <translation>크게</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="989"/>
+        <location filename="../mainwindow.cpp" line="984"/>
         <source>Use big toolbar icons</source>
         <translation>큰 도구 아이콘 사용</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="990"/>
+        <location filename="../mainwindow.cpp" line="985"/>
         <source>Huge</source>
         <translation>매우 크게</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="990"/>
+        <location filename="../mainwindow.cpp" line="985"/>
         <source>Use huge toolbar icons</source>
         <translation>매우 큰 도구 아이콘 사용</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1149"/>
+        <location filename="../mainwindow.cpp" line="1144"/>
         <source>System language</source>
         <translation>시스템 언어</translation>
     </message>
@@ -8280,57 +7501,57 @@ The columns for altitude &quot;GAlt&quot; and for speed &quot;GSpd&quot; are opt
         <translation>라디오 폴더</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="858"/>
+        <location filename="../mainwindow.cpp" line="853"/>
         <source>Show the application&apos;s About box</source>
         <translation>프로그램 정보 창 보기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="838"/>
+        <location filename="../mainwindow.cpp" line="833"/>
         <source>View Log File...</source>
         <translation>로그 파일 보기...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="838"/>
+        <location filename="../mainwindow.cpp" line="833"/>
         <source>Open and view log file</source>
         <translation>로그 파일 열기 및 보기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="835"/>
+        <location filename="../mainwindow.cpp" line="830"/>
         <source>Compare models</source>
         <translation>모델 비교</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="826"/>
+        <location filename="../mainwindow.cpp" line="821"/>
         <source>Edit Radio Splash Image...</source>
         <translation>라디오 시작 이미지 편집...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="826"/>
+        <location filename="../mainwindow.cpp" line="821"/>
         <source>Edit the splash image of your Radio</source>
         <translation>라디오의 시작 이미지를 편집합니다</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="827"/>
+        <location filename="../mainwindow.cpp" line="822"/>
         <source>Read firmware from Radio</source>
         <translation>라디오에서 펌웨어 읽기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="828"/>
+        <location filename="../mainwindow.cpp" line="823"/>
         <source>Write Firmware to Radio</source>
         <translation>라디오에 펌웨어 쓰기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="828"/>
+        <location filename="../mainwindow.cpp" line="823"/>
         <source>Write firmware to Radio</source>
         <translation>라디오에 펌웨어 쓰기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="841"/>
+        <location filename="../mainwindow.cpp" line="836"/>
         <source>Add Radio Profile</source>
         <translation>라디오 프로필 추가</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="430"/>
+        <location filename="../mainwindow.cpp" line="431"/>
         <source>There are unsaved file changes which you may lose when switching radio types.
 
 Do you wish to continue?</source>
@@ -8349,129 +7570,129 @@ Do you wish to continue?</source>
         <translation>라디오 또는 SD 카드가 감지되지 않았습니다!</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="816"/>
+        <location filename="../mainwindow.cpp" line="811"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="816"/>
+        <location filename="../mainwindow.cpp" line="811"/>
         <source>Close Models and Settings file</source>
         <translation>모델 및 설정 파일 닫기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="817"/>
+        <location filename="../mainwindow.cpp" line="812"/>
         <source>List of recently used files</source>
         <translation>최근 사용한 파일 목록</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="840"/>
+        <location filename="../mainwindow.cpp" line="835"/>
         <source>Radio Profiles</source>
         <translation>라디오 프로필</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="840"/>
+        <location filename="../mainwindow.cpp" line="835"/>
         <source>Create or Select Radio Profiles</source>
         <translation>라디오 프로필 생성 또는 선택</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="857"/>
+        <location filename="../mainwindow.cpp" line="852"/>
         <source>Release notes...</source>
         <translation>릴리스 노트...</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="857"/>
+        <location filename="../mainwindow.cpp" line="852"/>
         <source>Show release notes</source>
         <translation>릴리스 노트 보기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="829"/>
+        <location filename="../mainwindow.cpp" line="824"/>
         <source>Write Models and Settings to Radio</source>
         <translation>모델 및 설정을 라디오에 쓰기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="831"/>
+        <location filename="../mainwindow.cpp" line="826"/>
         <source>Write Backup to Radio</source>
         <translation>백업을 라디오에 쓰기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="831"/>
+        <location filename="../mainwindow.cpp" line="826"/>
         <source>Write Backup from file to Radio</source>
         <translation>파일에서 백업을 라디오에 쓰기</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="832"/>
+        <location filename="../mainwindow.cpp" line="827"/>
         <source>Backup Radio to File</source>
         <translation>라디오 백업을 파일로 저장</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="832"/>
+        <location filename="../mainwindow.cpp" line="827"/>
         <source>Save a complete backup file of all settings and model data in the Radio</source>
         <translation>라디오의 모든 설정과 모델 데이터를 포함한 전체 백업 파일 저장</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="837"/>
+        <location filename="../mainwindow.cpp" line="832"/>
         <source>SD card synchronization</source>
         <translation>SD 카드 동기화</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1149"/>
+        <location filename="../mainwindow.cpp" line="1144"/>
         <source>Use default system language.</source>
         <translation>시스템 기본 언어 사용</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1153"/>
+        <location filename="../mainwindow.cpp" line="1148"/>
         <source>Use %1 language (some translations may not be complete).</source>
         <translation>%1 언어 사용 (일부 번역이 완전하지 않을 수 있음)</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="817"/>
+        <location filename="../mainwindow.cpp" line="812"/>
         <source>Recent Files</source>
         <translation>최근 파일</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1145"/>
+        <location filename="../mainwindow.cpp" line="1140"/>
         <source>Set Menu Language</source>
         <translation>메뉴 언어 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="864"/>
+        <location filename="../mainwindow.cpp" line="859"/>
         <source>Set Icon Theme</source>
         <translation>아이콘 테마 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="865"/>
+        <location filename="../mainwindow.cpp" line="860"/>
         <source>Set Icon Size</source>
         <translation>아이콘 크기 설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="860"/>
-        <location filename="../mainwindow.cpp" line="871"/>
+        <location filename="../mainwindow.cpp" line="855"/>
+        <location filename="../mainwindow.cpp" line="866"/>
         <source>File</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="880"/>
+        <location filename="../mainwindow.cpp" line="875"/>
         <source>Some text will not be translated until the next time you start Companion. Please note that some translations may not be complete.</source>
         <translation>일부 텍스트는 Companion을 다시 시작해야 번역이 적용됩니다. 일부 번역이 완전하지 않을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="863"/>
-        <location filename="../mainwindow.cpp" line="874"/>
+        <location filename="../mainwindow.cpp" line="858"/>
+        <location filename="../mainwindow.cpp" line="869"/>
         <source>Settings</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="869"/>
+        <location filename="../mainwindow.cpp" line="864"/>
         <source>Help</source>
         <translation>도움말</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1165"/>
+        <location filename="../mainwindow.cpp" line="1160"/>
         <source>Ready</source>
         <translation>준비 완료</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="1218"/>
+        <location filename="../mainwindow.cpp" line="1213"/>
         <source>%2</source>
         <translation></translation>
     </message>
@@ -8479,286 +7700,296 @@ Do you wish to continue?</source>
 <context>
     <name>MdiChild</name>
     <message>
-        <location filename="../mdichild.cpp" line="239"/>
+        <location filename="../mdichild.cpp" line="241"/>
         <source>Alt+S</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="998"/>
+        <location filename="../mdichild.cpp" line="1000"/>
         <source>Model already exists! Do you want to overwrite it or insert into a new slot?</source>
         <translation>모델이 이미 존재합니다! 덮어쓰시겠습니까, 아니면 새로운 슬롯에 삽입하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="999"/>
-        <location filename="../mdichild.cpp" line="2055"/>
+        <location filename="../mdichild.cpp" line="1001"/>
+        <location filename="../mdichild.cpp" line="2090"/>
         <source>Overwrite</source>
         <translation>덮어쓰기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1087"/>
+        <location filename="../mdichild.cpp" line="1089"/>
         <source>Unable to Edit Radio Settings whilst models are open for editing.</source>
         <translation>모델이 열려 있는 동안에는 라디오 설정을 편집할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mdichild.cpp" line="1182"/>
+        <location filename="../mdichild.cpp" line="1184"/>
         <source>Delete %n selected model(s)?</source>
         <translation>
             <numerusform>%n개의 선택된 모델을 삭제하시겠습니까?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="397"/>
+        <location filename="../mdichild.cpp" line="399"/>
         <source>Edit Radio Settings</source>
         <translation>라디오 설정 편집</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="226"/>
+        <location filename="../mdichild.cpp" line="228"/>
         <source>Alt+Shift+E</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="380"/>
-        <location filename="../mdichild.cpp" line="415"/>
+        <location filename="../mdichild.cpp" line="382"/>
+        <location filename="../mdichild.cpp" line="417"/>
         <source>Export</source>
         <translation>내보내기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="398"/>
+        <location filename="../mdichild.cpp" line="400"/>
         <source>Copy Radio Settings</source>
         <translation>라디오 설정 복사</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="227"/>
+        <location filename="../mdichild.cpp" line="229"/>
         <source>Ctrl+Alt+C</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="399"/>
+        <location filename="../mdichild.cpp" line="401"/>
         <source>Paste Radio Settings</source>
         <translation>라디오 설정 붙여넣기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="228"/>
+        <location filename="../mdichild.cpp" line="230"/>
         <source>Ctrl+Alt+V</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="400"/>
-        <location filename="../mdichild.cpp" line="1303"/>
+        <location filename="../mdichild.cpp" line="402"/>
+        <location filename="../mdichild.cpp" line="1305"/>
         <source>Simulate Radio</source>
         <translation>라디오 시뮬레이션</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="229"/>
+        <location filename="../mdichild.cpp" line="231"/>
         <source>Alt+Shift+S</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="234"/>
+        <location filename="../mdichild.cpp" line="236"/>
         <source>Alt+R</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="233"/>
+        <location filename="../mdichild.cpp" line="235"/>
         <source>Alt+A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="235"/>
+        <location filename="../mdichild.cpp" line="237"/>
         <source>Alt+W</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="406"/>
+        <location filename="../mdichild.cpp" line="408"/>
         <source>Add</source>
         <translation>추가</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="408"/>
+        <location filename="../mdichild.cpp" line="410"/>
         <source>Rename</source>
         <translation>이름 변경</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="409"/>
+        <location filename="../mdichild.cpp" line="411"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="410"/>
+        <location filename="../mdichild.cpp" line="412"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="414"/>
+        <location filename="../mdichild.cpp" line="416"/>
         <source>Export Model</source>
         <translation>모델 내보내기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="423"/>
+        <location filename="../mdichild.cpp" line="425"/>
         <source>Duplicate Model</source>
         <translation>모델 복제</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="237"/>
+        <location filename="../mdichild.cpp" line="239"/>
         <source>Alt+U</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="421"/>
+        <location filename="../mdichild.cpp" line="423"/>
         <source>Print Model</source>
         <translation>모델 인쇄</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="413"/>
+        <location filename="../mdichild.cpp" line="415"/>
         <source>Model</source>
         <translation>모델</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="426"/>
+        <location filename="../mdichild.cpp" line="428"/>
         <source>Show Radio Actions Toolbar</source>
         <translation>라디오 동작 도구 모음 표시</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="427"/>
+        <location filename="../mdichild.cpp" line="429"/>
         <source>Show Model Actions Toolbar</source>
         <translation>모델 동작 도구 모음 표시</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="428"/>
+        <location filename="../mdichild.cpp" line="430"/>
         <source>Show Labels Actions Toolbar</source>
         <translation>레이블 동작 도구 모음 표시</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="737"/>
+        <location filename="../mdichild.cpp" line="739"/>
         <source>read only</source>
         <translation>읽기 전용</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="805"/>
+        <location filename="../mdichild.cpp" line="807"/>
         <source>Cannot insert model, last model in list would be deleted.</source>
         <translation>모델을 삽입할 수 없습니다. 리스트의 마지막 모델이 삭제됩니다.</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="975"/>
+        <location filename="../mdichild.cpp" line="977"/>
         <source>Cannot paste model, out of available model slots.</source>
         <translation>모델을 붙여넣을 수 없습니다. 사용 가능한 모델 슬롯이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1078"/>
+        <location filename="../mdichild.cpp" line="1080"/>
         <source>Do you want to overwrite radio general settings?</source>
         <translation>라디오 일반 설정을 덮어쓰시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="849"/>
+        <location filename="../mdichild.cpp" line="851"/>
         <source>Cannot add model, could not find an available model slot.</source>
         <translation>모델을 추가할 수 없습니다. 사용 가능한 모델 슬롯을 찾을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="372"/>
+        <location filename="../mdichild.cpp" line="374"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="254"/>
-        <location filename="../mdichild.cpp" line="255"/>
+        <location filename="../mdichild.cpp" line="256"/>
+        <location filename="../mdichild.cpp" line="257"/>
         <source>Alt-L</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="256"/>
+        <location filename="../mdichild.cpp" line="258"/>
         <source>Alt-R</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="257"/>
+        <location filename="../mdichild.cpp" line="259"/>
         <source>Alt-+</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="258"/>
+        <location filename="../mdichild.cpp" line="260"/>
         <source>Alt--</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="246"/>
+        <location filename="../mdichild.cpp" line="248"/>
         <source>Ctrl+Alt+S</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="269"/>
+        <location filename="../mdichild.cpp" line="271"/>
         <source>Labels Management</source>
         <translation>레이블 관리</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="374"/>
+        <location filename="../mdichild.cpp" line="376"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="376"/>
+        <location filename="../mdichild.cpp" line="378"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="378"/>
-        <location filename="../mdichild.cpp" line="1000"/>
-        <location filename="../mdichild.cpp" line="2056"/>
+        <location filename="../mdichild.cpp" line="380"/>
+        <location filename="../mdichild.cpp" line="1002"/>
+        <location filename="../mdichild.cpp" line="2091"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1583"/>
+        <location filename="../mdichild.cpp" line="1616"/>
         <source>Operation aborted as %1 models have significant errors that may affect model operation.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1734"/>
+        <location filename="../mdichild.cpp" line="1642"/>
+        <source>Unable to find radio SD card!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1649"/>
+        <source>Unable to find SD path &apos;%1&apos;!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1769"/>
         <source>Internal module protocol changed to &lt;b&gt;OFF&lt;/b&gt; for %1 models!</source>
         <translation>%1 모델에 대해 내부 모듈 프로토콜이 &lt;b&gt;OFF&lt;/b&gt;로 변경되었습니다!</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1746"/>
+        <location filename="../mdichild.cpp" line="1781"/>
         <source>Select a model template file</source>
         <translation>모델 템플릿 파일 선택</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1788"/>
+        <location filename="../mdichild.cpp" line="1823"/>
         <source>Add a new model using</source>
         <translation>다음 항목을 사용하여 새 모델 추가</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1789"/>
+        <location filename="../mdichild.cpp" line="1824"/>
         <source>Defaults</source>
         <translation>기본값</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1790"/>
+        <location filename="../mdichild.cpp" line="1825"/>
         <source>Edit</source>
         <translation>편집</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1791"/>
+        <location filename="../mdichild.cpp" line="1826"/>
         <source>Wizard</source>
         <translation>마법사</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1792"/>
+        <location filename="../mdichild.cpp" line="1827"/>
         <source>Template</source>
         <translation>템플릿</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1799"/>
+        <location filename="../mdichild.cpp" line="1834"/>
         <source>Failed to remove temporary model!</source>
         <translation>임시 모델을 삭제하지 못했습니다!</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1897"/>
+        <location filename="../mdichild.cpp" line="1932"/>
         <source>Export model</source>
         <translation>모델 내보내기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mdichild.cpp" line="350"/>
+        <location filename="../mdichild.cpp" line="352"/>
         <source>%n Model(s)</source>
         <comment>As in &quot;Copy 3 Models&quot; or &quot;Cut 1 Model&quot; or &quot;Delete 3 Models&quot; action).</comment>
         <translation>
@@ -8766,7 +7997,7 @@ Do you wish to continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mdichild.cpp" line="351"/>
+        <location filename="../mdichild.cpp" line="353"/>
         <source>%n Model(s)</source>
         <comment>As in &quot;Paste 3 Models&quot; or &quot;Insert 1 Model.&quot;</comment>
         <translation>
@@ -8774,264 +8005,280 @@ Do you wish to continue?</source>
         </translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="352"/>
+        <location filename="../mdichild.cpp" line="354"/>
         <source>Nothing selected</source>
         <translation>선택된 항목 없음</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="401"/>
+        <location filename="../mdichild.cpp" line="403"/>
         <source>Radio Models Order</source>
         <translation>라디오 모델 순서</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="403"/>
+        <location filename="../mdichild.cpp" line="405"/>
         <source>Edit Model</source>
         <translation>모델 편집</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="370"/>
-        <location filename="../mdichild.cpp" line="407"/>
+        <location filename="../mdichild.cpp" line="372"/>
+        <location filename="../mdichild.cpp" line="409"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="247"/>
+        <location filename="../mdichild.cpp" line="249"/>
         <source>Ctrl+Alt+O</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="248"/>
+        <location filename="../mdichild.cpp" line="250"/>
         <source>Ctrl+Alt+E</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="382"/>
-        <location filename="../mdichild.cpp" line="417"/>
+        <location filename="../mdichild.cpp" line="384"/>
+        <location filename="../mdichild.cpp" line="419"/>
         <source>Import</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="404"/>
+        <location filename="../mdichild.cpp" line="406"/>
         <source>Delete Model</source>
         <translation>모델 삭제</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="412"/>
+        <location filename="../mdichild.cpp" line="414"/>
         <source>Add Model</source>
         <translation>모델 추가</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="416"/>
+        <location filename="../mdichild.cpp" line="418"/>
         <source>Import Model</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="418"/>
+        <location filename="../mdichild.cpp" line="420"/>
         <source>Restore from Backup</source>
         <translation>백업에서 복원</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="419"/>
+        <location filename="../mdichild.cpp" line="421"/>
         <source>Model Wizard</source>
         <translation>모델 마법사</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="420"/>
+        <location filename="../mdichild.cpp" line="422"/>
         <source>Set as Default</source>
         <translation>기본값으로 설정</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="422"/>
-        <location filename="../mdichild.cpp" line="1318"/>
+        <location filename="../mdichild.cpp" line="424"/>
+        <location filename="../mdichild.cpp" line="1320"/>
         <source>Simulate Model</source>
         <translation>모델 시뮬레이션</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="424"/>
+        <location filename="../mdichild.cpp" line="426"/>
         <source>Show Model Errors</source>
         <translation>모델 오류 표시</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1002"/>
+        <location filename="../mdichild.cpp" line="1004"/>
         <source>Apply to all remaining models</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1213"/>
+        <location filename="../mdichild.cpp" line="1215"/>
         <source>Cannot duplicate model, could not find an available model slot.</source>
         <translation>모델을 복제할 수 없습니다. 사용 가능한 모델 슬롯이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1260"/>
+        <location filename="../mdichild.cpp" line="1262"/>
         <source>Editing model %1: </source>
         <translation>모델 %1 편집 중: </translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1304"/>
+        <location filename="../mdichild.cpp" line="1306"/>
         <source>Operation aborted: %1 models have errors that may affect simulation.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1319"/>
+        <location filename="../mdichild.cpp" line="1321"/>
         <source>Operation aborted: selected model has errors that may affect simulation.
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1337"/>
+        <location filename="../mdichild.cpp" line="1339"/>
         <source>Favorites</source>
         <translation>즐겨찾기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1345"/>
+        <location filename="../mdichild.cpp" line="1347"/>
         <source>New File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1345"/>
+        <location filename="../mdichild.cpp" line="1347"/>
         <source>Unable to load settings from profile!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1416"/>
+        <location filename="../mdichild.cpp" line="1418"/>
         <source>Save As</source>
         <translation>다른 이름으로 저장</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1420"/>
-        <location filename="../mdichild.cpp" line="1903"/>
+        <location filename="../mdichild.cpp" line="1422"/>
+        <location filename="../mdichild.cpp" line="1938"/>
         <source>Invalid file extension!</source>
         <translation>잘못된 파일 확장자입니다!</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1466"/>
+        <location filename="../mdichild.cpp" line="1472"/>
+        <source>Initialising</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1479"/>
+        <source>Finished %1</source>
+        <translation type="unfinished">%1 완료됨</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1479"/>
+        <source>successfully</source>
+        <translation type="unfinished">성공적으로</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1479"/>
+        <source>with errors</source>
+        <translation type="unfinished">오류 발생</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1499"/>
         <source>%1 has been modified.
 Do you want to save your changes?</source>
         <translation>%1이(가) 수정되었습니다.
 변경 내용을 저장하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1516"/>
+        <location filename="../mdichild.cpp" line="1549"/>
         <source>&lt;p&gt;&lt;b&gt;Currently selected radio type (%1) is not compatible with file %3 (from %2), models and settings need to be converted.&lt;/b&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;&lt;b&gt;현재 선택된 라디오 유형(%1)은 파일 %3(%2에서 가져옴)과 호환되지 않으며, 모델과 설정을 변환해야 합니다.&lt;/b&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1518"/>
+        <location filename="../mdichild.cpp" line="1551"/>
         <source>Do you wish to continue with the conversion?</source>
         <translation>변환을 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1523"/>
+        <location filename="../mdichild.cpp" line="1556"/>
         <source>Choose &lt;i&gt;Apply&lt;/i&gt; to convert the file, or &lt;i&gt;Close&lt;/i&gt; to close it without conversion.</source>
         <translation>변환하려면 &lt;i&gt;적용&lt;/i&gt;을 선택하고, 변환하지 않으려면 &lt;i&gt;닫기&lt;/i&gt;를 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1550"/>
+        <location filename="../mdichild.cpp" line="1583"/>
         <source>&lt;b&gt;The conversion generated some important messages, please review them below.&lt;/b&gt;</source>
         <translation>&lt;b&gt;변환 중 중요한 메시지가 생성되었습니다. 아래 내용을 확인해 주세요.&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1557"/>
+        <location filename="../mdichild.cpp" line="1590"/>
         <source>Companion :: Conversion Result for %1</source>
         <translation>Companion :: %1에 대한 변환 결과</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1582"/>
-        <source>Write Models and Settings</source>
-        <translation>모델 및 설정 쓰기</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="2000"/>
+        <location filename="../mdichild.cpp" line="2035"/>
         <source>Double click to display errors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="2002"/>
+        <location filename="../mdichild.cpp" line="2037"/>
         <source>Models Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1591"/>
-        <source>You are about to overwrite ALL models.</source>
-        <translation>모든 모델을 덮어쓰려 합니다.</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1592"/>
-        <source>Continue?</source>
-        <translation>계속하시겠습니까?</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1597"/>
-        <source>Do not show this message again</source>
-        <translation>이 메시지를 다시 표시하지 않음</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1617"/>
-        <source>Unable to find SD card!</source>
-        <translation>SD 카드를 찾을 수 없습니다!</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1623"/>
-        <source>Models and settings written</source>
-        <translation>모델 및 설정이 저장되었습니다</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1626"/>
-        <source>Error writing models and settings!</source>
-        <translation>모델 및 설정 저장 중 오류가 발생했습니다!</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1981"/>
-        <source>Models status</source>
-        <translation>모델 상태</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="1997"/>
-        <source>No errors</source>
-        <translation>오류 없음</translation>
-    </message>
-    <message>
-        <location filename="../mdichild.cpp" line="2014"/>
+        <location filename="../mdichild.cpp" line="2049"/>
         <source>Open Model file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="2046"/>
+        <location filename="../mdichild.cpp" line="2081"/>
         <source>Cannot import model, out of available model slots.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="2054"/>
+        <location filename="../mdichild.cpp" line="2089"/>
         <source>Model slot in use! Do you want to overwrite or insert into a new slot?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1632"/>
+        <location filename="../mdichild.cpp" line="1466"/>
+        <location filename="../mdichild.cpp" line="1615"/>
+        <source>Write Models and Settings</source>
+        <translation>모델 및 설정 쓰기</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1624"/>
+        <source>You are about to overwrite ALL models.</source>
+        <translation>모든 모델을 덮어쓰려 합니다.</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1625"/>
+        <source>Continue?</source>
+        <translation>계속하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1630"/>
+        <source>Do not show this message again</source>
+        <translation>이 메시지를 다시 표시하지 않음</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1659"/>
+        <source>Models and settings written</source>
+        <translation>모델 및 설정이 저장되었습니다</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1661"/>
+        <source>Error writing models and settings!</source>
+        <translation>모델 및 설정 저장 중 오류가 발생했습니다!</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="2016"/>
+        <source>Models status</source>
+        <translation>모델 상태</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="2032"/>
+        <source>No errors</source>
+        <translation>오류 없음</translation>
+    </message>
+    <message>
+        <location filename="../mdichild.cpp" line="1667"/>
         <source>Open backup Models and Settings file</source>
         <translation>백업된 모델 및 설정 파일 열기</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1638"/>
+        <location filename="../mdichild.cpp" line="1673"/>
         <source>Unable to find file %1!</source>
         <translation>파일 %1을(를) 찾을 수 없습니다!</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1647"/>
+        <location filename="../mdichild.cpp" line="1682"/>
         <source>Error opening file %1:
 %2.</source>
         <translation>파일 %1 열기 오류:
 %2</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1658"/>
+        <location filename="../mdichild.cpp" line="1693"/>
         <source>Error reading file %1:
 %2.</source>
         <translation>파일 %1 읽기 오류:
 %2</translation>
     </message>
     <message>
-        <location filename="../mdichild.cpp" line="1668"/>
+        <location filename="../mdichild.cpp" line="1703"/>
         <source>Invalid binary backup File %1</source>
         <translation>잘못된 이진 백업 파일: %1</translation>
     </message>
@@ -9206,67 +8453,67 @@ Do you want to save your changes?</source>
         <translation>믹서 설정</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="256"/>
+        <location filename="../modeledit/mixerdialog.ui" line="399"/>
         <source>image</source>
         <translation>이미지</translation>
     </message>
     <message>
+        <location filename="../modeledit/mixerdialog.ui" line="648"/>
         <location filename="../modeledit/mixerdialog.ui" line="662"/>
-        <location filename="../modeledit/mixerdialog.ui" line="676"/>
         <source>0.0</source>
         <translation></translation>
     </message>
     <message>
+        <location filename="../modeledit/mixerdialog.ui" line="653"/>
         <location filename="../modeledit/mixerdialog.ui" line="667"/>
-        <location filename="../modeledit/mixerdialog.ui" line="681"/>
         <source>0.00</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="536"/>
+        <location filename="../modeledit/mixerdialog.ui" line="522"/>
         <source>Delay</source>
         <translation>지연</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="278"/>
+        <location filename="../modeledit/mixerdialog.ui" line="358"/>
         <source>Modes</source>
         <translation>모드</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="296"/>
+        <location filename="../modeledit/mixerdialog.ui" line="59"/>
         <source>2 Beeps</source>
         <translation>2회 비프음</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="301"/>
+        <location filename="../modeledit/mixerdialog.ui" line="64"/>
         <source>3 Beeps</source>
         <translation>3회 비프음</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="529"/>
+        <location filename="../modeledit/mixerdialog.ui" line="515"/>
         <source>Slow</source>
         <translation>느리게</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="543"/>
+        <location filename="../modeledit/mixerdialog.ui" line="529"/>
         <source>Up</source>
         <translation>상승</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="553"/>
+        <location filename="../modeledit/mixerdialog.ui" line="539"/>
         <source>Down</source>
         <translation>하강</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="651"/>
+        <location filename="../modeledit/mixerdialog.ui" line="637"/>
         <source>Precision</source>
         <translation>정밀도</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="506"/>
-        <location filename="../modeledit/mixerdialog.ui" line="570"/>
-        <location filename="../modeledit/mixerdialog.ui" line="599"/>
-        <location filename="../modeledit/mixerdialog.ui" line="622"/>
+        <location filename="../modeledit/mixerdialog.ui" line="492"/>
+        <location filename="../modeledit/mixerdialog.ui" line="556"/>
+        <location filename="../modeledit/mixerdialog.ui" line="585"/>
+        <location filename="../modeledit/mixerdialog.ui" line="608"/>
         <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
@@ -9292,102 +8539,97 @@ p, li { white-space: pre-wrap; }
 </translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="72"/>
+        <location filename="../modeledit/mixerdialog.ui" line="351"/>
         <source>Include Trim</source>
         <translation>트림 포함</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="479"/>
+        <location filename="../modeledit/mixerdialog.ui" line="35"/>
         <source>Offset</source>
         <translation>오프셋</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="123"/>
+        <location filename="../modeledit/mixerdialog.ui" line="458"/>
         <source>Weight</source>
         <translation>가중치</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="215"/>
+        <location filename="../modeledit/mixerdialog.ui" line="79"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="37"/>
-        <location filename="../modeledit/mixerdialog.ui" line="84"/>
-        <location filename="../modeledit/mixerdialog.ui" line="163"/>
-        <location filename="../modeledit/mixerdialog.ui" line="224"/>
+        <location filename="../modeledit/mixerdialog.ui" line="319"/>
+        <location filename="../modeledit/mixerdialog.ui" line="367"/>
+        <location filename="../modeledit/mixerdialog.ui" line="423"/>
+        <location filename="../modeledit/mixerdialog.ui" line="465"/>
         <source>Source</source>
         <translation>입력 소스</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="170"/>
+        <location filename="../modeledit/mixerdialog.ui" line="86"/>
         <source>Multiplex</source>
         <translation>멀티플렉스</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="116"/>
+        <location filename="../modeledit/mixerdialog.ui" line="93"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="201"/>
+        <location filename="../modeledit/mixerdialog.ui" line="72"/>
         <source>The curve used by the mix</source>
         <translation>믹서에 사용되는 곡선</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="156"/>
-        <source>Include DR/Expo</source>
-        <translation>DR/Expo 포함</translation>
-    </message>
-    <message>
-        <location filename="../modeledit/mixerdialog.ui" line="130"/>
+        <location filename="../modeledit/mixerdialog.ui" line="100"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="286"/>
+        <location filename="../modeledit/mixerdialog.ui" line="49"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="291"/>
+        <location filename="../modeledit/mixerdialog.ui" line="54"/>
         <source>1 Beep</source>
         <translation>1회 비프음</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="188"/>
+        <location filename="../modeledit/mixerdialog.ui" line="134"/>
         <source>No</source>
         <translation>아니오</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="193"/>
+        <location filename="../modeledit/mixerdialog.ui" line="139"/>
         <source>Yes</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="44"/>
-        <location filename="../modeledit/mixerdialog.ui" line="91"/>
-        <location filename="../modeledit/mixerdialog.ui" line="231"/>
+        <location filename="../modeledit/mixerdialog.ui" line="326"/>
+        <location filename="../modeledit/mixerdialog.ui" line="374"/>
+        <location filename="../modeledit/mixerdialog.ui" line="430"/>
         <source>The source for the mixer</source>
         <translation>믹서에 사용할 입력 소스</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="138"/>
+        <location filename="../modeledit/mixerdialog.ui" line="115"/>
         <source>ADD</source>
         <translation>더하기</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="143"/>
+        <location filename="../modeledit/mixerdialog.ui" line="120"/>
         <source>MULTIPLY</source>
         <translation>곱하기</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="148"/>
+        <location filename="../modeledit/mixerdialog.ui" line="125"/>
         <source>REPLACE</source>
         <translation>대체</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.ui" line="177"/>
+        <location filename="../modeledit/mixerdialog.ui" line="107"/>
         <source>Curve</source>
         <translation>곡선</translation>
     </message>
@@ -9397,22 +8639,22 @@ p, li { white-space: pre-wrap; }
         <translation>출력 -&gt; %1</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.cpp" line="129"/>
+        <location filename="../modeledit/mixerdialog.cpp" line="121"/>
         <source>Click to access popup menu</source>
         <translation>클릭하여 팝업 메뉴 열기</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.cpp" line="301"/>
+        <location filename="../modeledit/mixerdialog.cpp" line="286"/>
         <source>Clear All</source>
         <translation>전체 초기화</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.cpp" line="302"/>
+        <location filename="../modeledit/mixerdialog.cpp" line="287"/>
         <source>Set All</source>
         <translation>전체 설정</translation>
     </message>
     <message>
-        <location filename="../modeledit/mixerdialog.cpp" line="303"/>
+        <location filename="../modeledit/mixerdialog.cpp" line="288"/>
         <source>Invert All</source>
         <translation>전체 반전</translation>
     </message>
@@ -9580,140 +8822,140 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>ModelData</name>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="601"/>
+        <location filename="../firmwares/modeldata.cpp" line="608"/>
         <source>Model: </source>
         <translation>모델: </translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="605"/>
+        <location filename="../firmwares/modeldata.cpp" line="612"/>
         <source>Throttle Source</source>
         <translation>스로틀 소스</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1690"/>
+        <location filename="../firmwares/modeldata.cpp" line="1740"/>
         <source>THR</source>
         <translation>스로틀</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1690"/>
+        <location filename="../firmwares/modeldata.cpp" line="1740"/>
         <source>TH</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1806"/>
+        <location filename="../firmwares/modeldata.cpp" line="1856"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1808"/>
+        <location filename="../firmwares/modeldata.cpp" line="1858"/>
         <source>Master/Jack</source>
         <translation>마스터 / 잭</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1810"/>
+        <location filename="../firmwares/modeldata.cpp" line="1860"/>
         <source>Slave/Jack</source>
         <translation>슬레이브 / 잭</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1812"/>
+        <location filename="../firmwares/modeldata.cpp" line="1862"/>
         <source>Master/SBUS Module</source>
         <translation>마스터 / SBUS 모듈</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1814"/>
+        <location filename="../firmwares/modeldata.cpp" line="1864"/>
         <source>Master/CPPM Module</source>
         <translation>마스터 / CPPM 모듈</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1816"/>
+        <location filename="../firmwares/modeldata.cpp" line="1866"/>
         <source>Master/Serial</source>
         <translation>마스터 / 시리얼</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1818"/>
+        <location filename="../firmwares/modeldata.cpp" line="1868"/>
         <source>Master/Bluetooth</source>
         <translation>마스터 / 블루투스</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1820"/>
+        <location filename="../firmwares/modeldata.cpp" line="1870"/>
         <source>Slave/Bluetooth</source>
         <translation>슬레이브 / 블루투스</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1822"/>
+        <location filename="../firmwares/modeldata.cpp" line="1872"/>
         <source>Master/Multi</source>
         <translation>마스터 / 멀티</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1824"/>
+        <location filename="../firmwares/modeldata.cpp" line="1874"/>
         <source>Master/CRSF</source>
         <translation>마스터 / CRSF</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1913"/>
+        <location filename="../firmwares/modeldata.cpp" line="1961"/>
         <source>NONE</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1915"/>
+        <location filename="../firmwares/modeldata.cpp" line="1963"/>
         <source>TOGGLE</source>
         <translation>토글</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1917"/>
+        <location filename="../firmwares/modeldata.cpp" line="1965"/>
         <source>2POS</source>
         <translation>2단 스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1919"/>
+        <location filename="../firmwares/modeldata.cpp" line="1967"/>
         <source>Global</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1944"/>
+        <location filename="../firmwares/modeldata.cpp" line="1992"/>
         <source>SW</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1946"/>
-        <location filename="../firmwares/modeldata.cpp" line="2080"/>
+        <location filename="../firmwares/modeldata.cpp" line="1994"/>
+        <location filename="../firmwares/modeldata.cpp" line="2128"/>
         <source>Off</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1957"/>
+        <location filename="../firmwares/modeldata.cpp" line="2005"/>
         <source>---</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1959"/>
+        <location filename="../firmwares/modeldata.cpp" line="2007"/>
         <source>Group </source>
         <translation>그룹 </translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="2082"/>
+        <location filename="../firmwares/modeldata.cpp" line="2130"/>
         <source>On</source>
         <translation>켜짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="2141"/>
+        <location filename="../firmwares/modeldata.cpp" line="2189"/>
         <source>Error - Input %1 Line %2 %3</source>
         <translation>오류 - 입력 %1 줄 %2 %3</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="2141"/>
-        <location filename="../firmwares/modeldata.cpp" line="2146"/>
+        <location filename="../firmwares/modeldata.cpp" line="2189"/>
+        <location filename="../firmwares/modeldata.cpp" line="2194"/>
         <source>has no source</source>
         <translation>소스가 없습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="2146"/>
+        <location filename="../firmwares/modeldata.cpp" line="2194"/>
         <source>Error - Mix %1 Line %2 %3</source>
         <translation>오류 - 믹스 %1 줄 %2 %3</translation>
     </message>
     <message>
-        <location filename="../firmwares/modeldata.cpp" line="1942"/>
-        <location filename="../firmwares/modeldata.cpp" line="2084"/>
+        <location filename="../firmwares/modeldata.cpp" line="1990"/>
+        <location filename="../firmwares/modeldata.cpp" line="2132"/>
         <source>Restore</source>
         <translation>복원</translation>
     </message>
@@ -9781,28 +9023,28 @@ p, li { white-space: pre-wrap; }
         <translation>특수 기능</translation>
     </message>
     <message>
-        <location filename="../modeledit/modeledit.cpp" line="116"/>
+        <location filename="../modeledit/modeledit.cpp" line="115"/>
         <source>Telemetry</source>
         <translation>텔레메트리</translation>
     </message>
     <message>
-        <location filename="../modeledit/modeledit.cpp" line="121"/>
-        <location filename="../modeledit/modeledit.cpp" line="125"/>
+        <location filename="../modeledit/modeledit.cpp" line="119"/>
+        <location filename="../modeledit/modeledit.cpp" line="123"/>
         <source>Custom Screens</source>
         <translation>사용자 화면</translation>
     </message>
     <message>
-        <location filename="../modeledit/modeledit.cpp" line="129"/>
+        <location filename="../modeledit/modeledit.cpp" line="127"/>
         <source>Enabled Features</source>
         <translation>활성화된 기능</translation>
     </message>
     <message>
-        <location filename="../modeledit/modeledit.cpp" line="174"/>
+        <location filename="../modeledit/modeledit.cpp" line="172"/>
         <source>Simulate Model</source>
         <translation type="unfinished">모델 시뮬레이션</translation>
     </message>
     <message>
-        <location filename="../modeledit/modeledit.cpp" line="175"/>
+        <location filename="../modeledit/modeledit.cpp" line="173"/>
         <source>Operation aborted: model has errors that may affect simulation.
 %1</source>
         <translation type="unfinished"></translation>
@@ -9894,614 +9136,609 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>ModelPrinter</name>
     <message>
-        <location filename="../print/modelprinter.cpp" line="171"/>
+        <location filename="../print/modelprinter.cpp" line="174"/>
         <source>Exponential</source>
         <translation>지수 곡선</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="173"/>
+        <location filename="../print/modelprinter.cpp" line="176"/>
         <source>Extra Fine</source>
         <translation>초정밀</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="175"/>
+        <location filename="../print/modelprinter.cpp" line="178"/>
         <source>Fine</source>
         <translation>정밀</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="177"/>
+        <location filename="../print/modelprinter.cpp" line="180"/>
         <source>Medium</source>
         <translation>보통</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="179"/>
+        <location filename="../print/modelprinter.cpp" line="182"/>
         <source>Coarse</source>
         <translation>거침</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="181"/>
+        <location filename="../print/modelprinter.cpp" line="184"/>
         <source>Unknown</source>
         <translation>알 수 없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="143"/>
+        <location filename="../print/modelprinter.cpp" line="146"/>
         <source>Enable</source>
         <translation>사용</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="143"/>
+        <location filename="../print/modelprinter.cpp" line="146"/>
         <source>Disable</source>
         <translation>사용 안 함</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="145"/>
+        <location filename="../print/modelprinter.cpp" line="148"/>
         <source>True</source>
         <translation>참</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="145"/>
+        <location filename="../print/modelprinter.cpp" line="148"/>
         <source>False</source>
         <translation>거짓</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="147"/>
+        <location filename="../print/modelprinter.cpp" line="150"/>
         <source>Yes</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="147"/>
+        <location filename="../print/modelprinter.cpp" line="150"/>
         <source>No</source>
         <translation>아니오</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="149"/>
+        <location filename="../print/modelprinter.cpp" line="152"/>
         <source>Y</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="149"/>
+        <location filename="../print/modelprinter.cpp" line="152"/>
         <source>N</source>
         <translation>아니오</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="151"/>
+        <location filename="../print/modelprinter.cpp" line="154"/>
         <source>ON</source>
         <translation>켜짐</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="151"/>
-        <location filename="../print/modelprinter.cpp" line="295"/>
-        <location filename="../print/modelprinter.cpp" line="798"/>
+        <location filename="../print/modelprinter.cpp" line="154"/>
+        <location filename="../print/modelprinter.cpp" line="296"/>
+        <location filename="../print/modelprinter.cpp" line="793"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="191"/>
-        <location filename="../print/modelprinter.cpp" line="778"/>
+        <location filename="../print/modelprinter.cpp" line="194"/>
+        <location filename="../print/modelprinter.cpp" line="773"/>
         <source>Mode</source>
         <translation>모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="194"/>
-        <location filename="../print/modelprinter.cpp" line="207"/>
+        <location filename="../print/modelprinter.cpp" line="196"/>
+        <location filename="../print/modelprinter.cpp" line="208"/>
         <source>Channels</source>
         <translation>채널</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="195"/>
-        <location filename="../print/modelprinter.cpp" line="209"/>
+        <location filename="../print/modelprinter.cpp" line="197"/>
+        <location filename="../print/modelprinter.cpp" line="210"/>
         <source>Frame length</source>
         <translation>프레임 길이</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="196"/>
+        <location filename="../print/modelprinter.cpp" line="198"/>
         <source>PPM delay</source>
         <translation>PPM 지연</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="197"/>
-        <location filename="../print/modelprinter.cpp" line="210"/>
+        <location filename="../print/modelprinter.cpp" line="199"/>
+        <location filename="../print/modelprinter.cpp" line="211"/>
         <source>Polarity</source>
         <translation>극성</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="203"/>
+        <location filename="../print/modelprinter.cpp" line="204"/>
         <source>Protocol</source>
         <translation>프로토콜</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="212"/>
-        <location filename="../print/modelprinter.cpp" line="641"/>
+        <location filename="../print/modelprinter.cpp" line="213"/>
+        <location filename="../print/modelprinter.cpp" line="640"/>
         <source>Delay</source>
         <translation>지연</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="217"/>
-        <location filename="../print/modelprinter.cpp" line="845"/>
+        <location filename="../print/modelprinter.cpp" line="218"/>
+        <location filename="../print/modelprinter.cpp" line="840"/>
         <source>Receiver</source>
         <translation>수신기</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="220"/>
+        <location filename="../print/modelprinter.cpp" line="221"/>
         <source>Radio protocol</source>
         <translation>라디오 프로토콜</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="221"/>
+        <location filename="../print/modelprinter.cpp" line="222"/>
         <source>Subtype</source>
         <translation>하위 유형</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="222"/>
+        <location filename="../print/modelprinter.cpp" line="223"/>
         <source>Option value</source>
         <translation>옵션 값</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="206"/>
-        <location filename="../print/modelprinter.cpp" line="225"/>
+        <location filename="../print/modelprinter.cpp" line="207"/>
+        <location filename="../print/modelprinter.cpp" line="226"/>
         <source>Sub Type</source>
         <translation>하위 유형</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="226"/>
+        <location filename="../print/modelprinter.cpp" line="227"/>
         <source>RF Output Power</source>
         <translation>RF 출력 전력</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="235"/>
+        <location filename="../print/modelprinter.cpp" line="236"/>
         <source>Raw 12 bits</source>
         <translation>원시 12비트</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="238"/>
+        <location filename="../print/modelprinter.cpp" line="239"/>
         <source>Enable AETR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="241"/>
+        <location filename="../print/modelprinter.cpp" line="242"/>
         <source>Arming mode</source>
         <translation>무장 모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="243"/>
+        <location filename="../print/modelprinter.cpp" line="244"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="260"/>
+        <location filename="../print/modelprinter.cpp" line="261"/>
         <source>90</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="262"/>
+        <location filename="../print/modelprinter.cpp" line="263"/>
         <source>120</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="264"/>
+        <location filename="../print/modelprinter.cpp" line="265"/>
         <source>120X</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="266"/>
+        <location filename="../print/modelprinter.cpp" line="267"/>
         <source>140</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="268"/>
+        <location filename="../print/modelprinter.cpp" line="269"/>
         <source>Off</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="287"/>
-        <location filename="../print/modelprinter.cpp" line="495"/>
-        <location filename="../print/modelprinter.cpp" line="772"/>
-        <location filename="../print/modelprinter.cpp" line="1008"/>
-        <location filename="../print/modelprinter.cpp" line="1038"/>
+        <location filename="../print/modelprinter.cpp" line="288"/>
+        <location filename="../print/modelprinter.cpp" line="494"/>
+        <location filename="../print/modelprinter.cpp" line="767"/>
+        <location filename="../print/modelprinter.cpp" line="1003"/>
+        <location filename="../print/modelprinter.cpp" line="1033"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="297"/>
+        <location filename="../print/modelprinter.cpp" line="298"/>
         <source>3POS</source>
         <translation>3단 스위치</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="441"/>
+        <location filename="../print/modelprinter.cpp" line="440"/>
         <source>Slow precision(0.00)</source>
         <translation>느린 정밀도 (0.00)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="469"/>
+        <location filename="../print/modelprinter.cpp" line="468"/>
         <source>Disabled in all drive modes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="478"/>
+        <location filename="../print/modelprinter.cpp" line="477"/>
         <source>Flight modes</source>
         <translation>비행 모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="478"/>
+        <location filename="../print/modelprinter.cpp" line="477"/>
         <source>Flight mode</source>
         <translation>비행 모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="481"/>
+        <location filename="../print/modelprinter.cpp" line="480"/>
         <source>Drive modes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="481"/>
+        <location filename="../print/modelprinter.cpp" line="480"/>
         <source>Drive mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="508"/>
+        <location filename="../print/modelprinter.cpp" line="507"/>
         <source>All</source>
         <translation>전체</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="528"/>
+        <location filename="../print/modelprinter.cpp" line="527"/>
         <source>Edge</source>
         <translation>엣지</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="529"/>
+        <location filename="../print/modelprinter.cpp" line="528"/>
         <source>infinite</source>
         <translation>무한</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="534"/>
+        <location filename="../print/modelprinter.cpp" line="533"/>
         <source>Sticky</source>
         <translation>스티키</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="536"/>
+        <location filename="../print/modelprinter.cpp" line="535"/>
         <source> Persistent</source>
         <translation> 지속</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="539"/>
+        <location filename="../print/modelprinter.cpp" line="538"/>
         <source>Timer</source>
         <translation>타이머</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="566"/>
+        <location filename="../print/modelprinter.cpp" line="565"/>
         <source> missing</source>
         <translation> 누락됨</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="639"/>
+        <location filename="../print/modelprinter.cpp" line="637"/>
         <source>Duration</source>
         <translation>지속 시간</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="748"/>
+        <location filename="../print/modelprinter.cpp" line="744"/>
         <source>Extended Limits</source>
         <translation>확장 제한</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="750"/>
+        <location filename="../print/modelprinter.cpp" line="745"/>
         <source>Display Checklist</source>
         <translation>체크리스트 표시</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="752"/>
+        <location filename="../print/modelprinter.cpp" line="747"/>
         <source>Global Functions</source>
         <translation>글로벌 기능</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="800"/>
+        <location filename="../print/modelprinter.cpp" line="795"/>
         <source>Manual</source>
         <translation>수동</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="802"/>
+        <location filename="../print/modelprinter.cpp" line="797"/>
         <source>Auto</source>
         <translation>자동</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="812"/>
+        <location filename="../print/modelprinter.cpp" line="807"/>
         <source>Failsafe Mode</source>
         <translation>페일세이프 모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="825"/>
-        <location filename="../print/modelprinter.cpp" line="839"/>
+        <location filename="../print/modelprinter.cpp" line="820"/>
+        <location filename="../print/modelprinter.cpp" line="834"/>
         <source>Hold</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="827"/>
+        <location filename="../print/modelprinter.cpp" line="822"/>
         <source>No Pulse</source>
         <translation>펄스 없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="837"/>
+        <location filename="../print/modelprinter.cpp" line="832"/>
         <source>Not set</source>
         <translation>설정 안됨</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="843"/>
+        <location filename="../print/modelprinter.cpp" line="838"/>
         <source>No pulses</source>
         <translation>펄스 없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="854"/>
+        <location filename="../print/modelprinter.cpp" line="849"/>
         <source>Step</source>
         <translation>단계</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="855"/>
+        <location filename="../print/modelprinter.cpp" line="850"/>
         <source>Display</source>
         <translation>표시</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="856"/>
+        <location filename="../print/modelprinter.cpp" line="851"/>
         <source>Extended</source>
         <translation>확장됨</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="859"/>
+        <location filename="../print/modelprinter.cpp" line="854"/>
         <source>Hats Mode</source>
         <translation>Hats 모드</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="883"/>
+        <location filename="../print/modelprinter.cpp" line="878"/>
         <source>Never</source>
         <translation>절대 안 함</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="885"/>
+        <location filename="../print/modelprinter.cpp" line="880"/>
         <source>On Change</source>
         <translation>변경 시</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="887"/>
+        <location filename="../print/modelprinter.cpp" line="882"/>
         <source>Always</source>
         <translation>항상</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="897"/>
+        <location filename="../print/modelprinter.cpp" line="892"/>
         <source>Trims only</source>
         <translation>트림만</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="899"/>
+        <location filename="../print/modelprinter.cpp" line="894"/>
         <source>Keys only</source>
         <translation>키만</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="901"/>
+        <location filename="../print/modelprinter.cpp" line="896"/>
         <source>Switchable</source>
         <translation>전환 가능</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="903"/>
+        <location filename="../print/modelprinter.cpp" line="898"/>
         <source>Global</source>
         <translation>글로벌</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="925"/>
-        <location filename="../print/modelprinter.cpp" line="1060"/>
-        <location filename="../print/modelprinter.cpp" line="1070"/>
+        <location filename="../print/modelprinter.cpp" line="920"/>
+        <location filename="../print/modelprinter.cpp" line="1055"/>
+        <location filename="../print/modelprinter.cpp" line="1065"/>
         <source>Source</source>
         <translation>소스</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="926"/>
+        <location filename="../print/modelprinter.cpp" line="921"/>
         <source>Trim idle only</source>
         <translation>유휴 상태에서만 트림</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="927"/>
+        <location filename="../print/modelprinter.cpp" line="922"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="928"/>
+        <location filename="../print/modelprinter.cpp" line="923"/>
         <source>Reversed</source>
         <translation>반전</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="932"/>
+        <location filename="../print/modelprinter.cpp" line="927"/>
         <source>Trim source</source>
         <translation>트림 소스</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="946"/>
+        <location filename="../print/modelprinter.cpp" line="941"/>
         <source>FrSky S.PORT</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="948"/>
+        <location filename="../print/modelprinter.cpp" line="943"/>
         <source>FrSky D</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="950"/>
+        <location filename="../print/modelprinter.cpp" line="945"/>
         <source>FrSky D (cable)</source>
         <translation>FrSky D (케이블)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="965"/>
+        <location filename="../print/modelprinter.cpp" line="960"/>
         <source>Alti</source>
         <translation>고도</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="967"/>
+        <location filename="../print/modelprinter.cpp" line="962"/>
         <source>Alti+</source>
         <translation>고도+</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="969"/>
+        <location filename="../print/modelprinter.cpp" line="964"/>
         <source>VSpeed</source>
         <translation>수직속도</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="971"/>
-        <location filename="../print/modelprinter.cpp" line="988"/>
-        <location filename="../print/modelprinter.cpp" line="1010"/>
+        <location filename="../print/modelprinter.cpp" line="966"/>
+        <location filename="../print/modelprinter.cpp" line="983"/>
+        <location filename="../print/modelprinter.cpp" line="1005"/>
         <source>A1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="973"/>
-        <location filename="../print/modelprinter.cpp" line="990"/>
-        <location filename="../print/modelprinter.cpp" line="1012"/>
+        <location filename="../print/modelprinter.cpp" line="968"/>
+        <location filename="../print/modelprinter.cpp" line="985"/>
+        <location filename="../print/modelprinter.cpp" line="1007"/>
         <source>A2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="992"/>
-        <location filename="../print/modelprinter.cpp" line="1014"/>
+        <location filename="../print/modelprinter.cpp" line="987"/>
+        <location filename="../print/modelprinter.cpp" line="1009"/>
         <source>A3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="994"/>
-        <location filename="../print/modelprinter.cpp" line="1016"/>
+        <location filename="../print/modelprinter.cpp" line="989"/>
+        <location filename="../print/modelprinter.cpp" line="1011"/>
         <source>A4</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="996"/>
-        <location filename="../print/modelprinter.cpp" line="1018"/>
+        <location filename="../print/modelprinter.cpp" line="991"/>
+        <location filename="../print/modelprinter.cpp" line="1013"/>
         <source>FAS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="998"/>
+        <location filename="../print/modelprinter.cpp" line="993"/>
         <source>Cells</source>
         <translation>셀</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1070"/>
+        <location filename="../print/modelprinter.cpp" line="1065"/>
         <source>Min</source>
         <translation>최소</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1070"/>
+        <location filename="../print/modelprinter.cpp" line="1065"/>
         <source>Max</source>
         <translation>최대</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1040"/>
+        <location filename="../print/modelprinter.cpp" line="1035"/>
         <source>Numbers</source>
         <translation>숫자</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1042"/>
+        <location filename="../print/modelprinter.cpp" line="1037"/>
         <source>Bars</source>
         <translation>막대</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1044"/>
+        <location filename="../print/modelprinter.cpp" line="1039"/>
         <source>Script</source>
         <translation>스크립트</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="1091"/>
+        <location filename="../print/modelprinter.cpp" line="1086"/>
         <source>Filename</source>
         <translation>파일 이름</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="305"/>
-        <location filename="../print/modelprinter.cpp" line="327"/>
+        <location filename="../print/modelprinter.cpp" line="306"/>
+        <location filename="../print/modelprinter.cpp" line="328"/>
         <source>FM%1</source>
         <translation>플라이트모드%1</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="309"/>
+        <location filename="../print/modelprinter.cpp" line="310"/>
         <source>FM%1%2</source>
         <translation>플라이트모드%1%2</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="311"/>
+        <location filename="../print/modelprinter.cpp" line="312"/>
         <source>FM%1+%2</source>
         <translation>플라이트모드%1+%2</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="419"/>
+        <location filename="../print/modelprinter.cpp" line="420"/>
         <source>NoTrim</source>
         <translation>트림 없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="381"/>
-        <location filename="../print/modelprinter.cpp" line="426"/>
+        <location filename="../print/modelprinter.cpp" line="382"/>
+        <location filename="../print/modelprinter.cpp" line="425"/>
         <source>Offset(%1)</source>
         <translation>오프셋(%1)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="229"/>
+        <location filename="../print/modelprinter.cpp" line="230"/>
         <source>Options</source>
         <translation>옵션</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="232"/>
+        <location filename="../print/modelprinter.cpp" line="233"/>
         <source>Type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="358"/>
+        <location filename="../print/modelprinter.cpp" line="359"/>
         <source>Scale(%1)</source>
         <translation>스케일(%1)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="361"/>
-        <location filename="../print/modelprinter.cpp" line="409"/>
+        <location filename="../print/modelprinter.cpp" line="362"/>
+        <location filename="../print/modelprinter.cpp" line="410"/>
         <source>Weight(%1)</source>
         <translation>가중치(%1)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="370"/>
-        <location filename="../print/modelprinter.cpp" line="416"/>
+        <location filename="../print/modelprinter.cpp" line="371"/>
+        <location filename="../print/modelprinter.cpp" line="417"/>
         <source>Switch(%1)</source>
         <translation>스위치(%1)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="375"/>
+        <location filename="../print/modelprinter.cpp" line="376"/>
         <source>No Trim</source>
         <translation>트림 없음</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="424"/>
-        <source>No DR/Expo</source>
-        <translation>DR/Expo 없음</translation>
-    </message>
-    <message>
-        <location filename="../print/modelprinter.cpp" line="433"/>
+        <location filename="../print/modelprinter.cpp" line="432"/>
         <source>Delay precision(0.00)</source>
         <translation>딜레이 정밀도(0.00)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="436"/>
+        <location filename="../print/modelprinter.cpp" line="435"/>
         <source>Delay(u%1:d%2)</source>
         <translation>딜레이(상향 %1 : 하향 %2)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="444"/>
+        <location filename="../print/modelprinter.cpp" line="443"/>
         <source>Slow(u%1:d%2)</source>
         <translation>느림(상향 %1 : 하향 %2)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="446"/>
+        <location filename="../print/modelprinter.cpp" line="445"/>
         <source>Warn(%1)</source>
         <translation>경고(%1)</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="468"/>
+        <location filename="../print/modelprinter.cpp" line="467"/>
         <source>Disabled in all flight modes</source>
         <translation>모든 플라이트모드에서 비활성화됨</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="529"/>
+        <location filename="../print/modelprinter.cpp" line="528"/>
         <source>instant</source>
         <translation>즉시</translation>
     </message>
     <message>
-        <location filename="../print/modelprinter.cpp" line="841"/>
+        <location filename="../print/modelprinter.cpp" line="836"/>
         <source>Custom</source>
         <translation>사용자 지정</translation>
     </message>
@@ -10537,27 +9774,27 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>ModelsListModel</name>
     <message>
-        <location filename="../modelslist.cpp" line="139"/>
+        <location filename="../datamodels/modelslist.cpp" line="139"/>
         <source>Index</source>
         <translation>번호</translation>
     </message>
     <message>
-        <location filename="../modelslist.cpp" line="140"/>
+        <location filename="../datamodels/modelslist.cpp" line="140"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../modelslist.cpp" line="141"/>
+        <location filename="../datamodels/modelslist.cpp" line="141"/>
         <source>RX #</source>
         <translation>수신기 번호</translation>
     </message>
     <message>
-        <location filename="../modelslist.cpp" line="143"/>
+        <location filename="../datamodels/modelslist.cpp" line="143"/>
         <source>Labels</source>
         <translation>라벨</translation>
     </message>
     <message>
-        <location filename="../modelslist.cpp" line="723"/>
+        <location filename="../datamodels/modelslist.cpp" line="723"/>
         <source>Model %1</source>
         <extracomment>Translators: do NOT use accents here, this is a default model name.</extracomment>
         <translation>모델 %1</translation>
@@ -10843,292 +10080,287 @@ p, li { white-space: pre-wrap; }
         <translation>현재 펌웨어 보드가 변환 대상 보드와 일치하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="237"/>
-        <location filename="../firmwares/moduledata.cpp" line="243"/>
+        <location filename="../firmwares/moduledata.cpp" line="220"/>
+        <location filename="../firmwares/moduledata.cpp" line="226"/>
         <source>No Telemetry</source>
         <translation>텔레메트리 없음</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="238"/>
+        <location filename="../firmwares/moduledata.cpp" line="221"/>
         <source>MLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="239"/>
-        <location filename="../firmwares/moduledata.cpp" line="244"/>
+        <location filename="../firmwares/moduledata.cpp" line="222"/>
+        <location filename="../firmwares/moduledata.cpp" line="227"/>
         <source>SPort</source>
         <translation>S포트</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="274"/>
+        <location filename="../firmwares/moduledata.cpp" line="257"/>
         <source>Trainer Port</source>
         <translation>트레이너 포트</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="278"/>
+        <location filename="../firmwares/moduledata.cpp" line="260"/>
         <source>Internal Radio System</source>
         <translation>내장 라디오 시스템</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="278"/>
+        <location filename="../firmwares/moduledata.cpp" line="260"/>
         <source>External Radio Module</source>
         <translation>외장 라디오 모듈</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="280"/>
-        <source>Extra Radio System</source>
-        <translation>추가 라디오 시스템</translation>
-    </message>
-    <message>
-        <location filename="../firmwares/moduledata.cpp" line="282"/>
+        <location filename="../firmwares/moduledata.cpp" line="262"/>
         <source>Radio System</source>
         <translation>라디오 시스템</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="289"/>
+        <location filename="../firmwares/moduledata.cpp" line="269"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="290"/>
+        <location filename="../firmwares/moduledata.cpp" line="270"/>
         <source>PPM</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="291"/>
+        <location filename="../firmwares/moduledata.cpp" line="271"/>
         <source>Silverlit A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="291"/>
+        <location filename="../firmwares/moduledata.cpp" line="271"/>
         <source>Silverlit B</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="291"/>
+        <location filename="../firmwares/moduledata.cpp" line="271"/>
         <source>Silverlit C</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="292"/>
+        <location filename="../firmwares/moduledata.cpp" line="272"/>
         <source>CTP1009</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="293"/>
+        <location filename="../firmwares/moduledata.cpp" line="273"/>
         <source>LP45</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="293"/>
+        <location filename="../firmwares/moduledata.cpp" line="273"/>
         <source>DSM2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="293"/>
+        <location filename="../firmwares/moduledata.cpp" line="273"/>
         <source>DSMX</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="294"/>
+        <location filename="../firmwares/moduledata.cpp" line="274"/>
         <source>PPM16</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="294"/>
+        <location filename="../firmwares/moduledata.cpp" line="274"/>
         <source>PPMsim</source>
         <translation>PPM 시뮬레이터</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="295"/>
+        <location filename="../firmwares/moduledata.cpp" line="275"/>
         <source>FrSky XJT (D16)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="295"/>
+        <location filename="../firmwares/moduledata.cpp" line="275"/>
         <source>FrSky XJT (D8)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="295"/>
+        <location filename="../firmwares/moduledata.cpp" line="275"/>
         <source>FrSky XJT (LR12)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="295"/>
+        <location filename="../firmwares/moduledata.cpp" line="275"/>
         <source>FrSky DJT</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="296"/>
+        <location filename="../firmwares/moduledata.cpp" line="276"/>
         <source>Crossfire</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="297"/>
+        <location filename="../firmwares/moduledata.cpp" line="277"/>
         <source>Multi</source>
         <translation>멀티 프로토콜</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="298"/>
+        <location filename="../firmwares/moduledata.cpp" line="278"/>
         <source>FrSky R9M</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="299"/>
+        <location filename="../firmwares/moduledata.cpp" line="279"/>
         <source>FrSky R9M Lite</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="300"/>
+        <location filename="../firmwares/moduledata.cpp" line="280"/>
         <source>FrSky R9M Lite Pro</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="301"/>
+        <location filename="../firmwares/moduledata.cpp" line="281"/>
         <source>SBUS output at VBat</source>
         <translation>VBat 전압의 SBUS 출력</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="302"/>
+        <location filename="../firmwares/moduledata.cpp" line="282"/>
         <source>FrSky ACCESS ISRM</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="302"/>
+        <location filename="../firmwares/moduledata.cpp" line="282"/>
         <source>FrSky ACCST ISRM D16</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="303"/>
+        <location filename="../firmwares/moduledata.cpp" line="283"/>
         <source>FrSky ACCESS R9M 2019</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="304"/>
+        <location filename="../firmwares/moduledata.cpp" line="284"/>
         <source>FrSky ACCESS R9M Lite</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="305"/>
+        <location filename="../firmwares/moduledata.cpp" line="285"/>
         <source>FrSky ACCESS R9M Lite Pro</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="306"/>
+        <location filename="../firmwares/moduledata.cpp" line="286"/>
         <source>FrSky XJT lite (D16)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="306"/>
+        <location filename="../firmwares/moduledata.cpp" line="286"/>
         <source>FrSky XJT lite (D8)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="306"/>
+        <location filename="../firmwares/moduledata.cpp" line="286"/>
         <source>FrSky XJT lite (LR12)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="307"/>
+        <location filename="../firmwares/moduledata.cpp" line="287"/>
         <source>Flysky AFHDS2A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="307"/>
+        <location filename="../firmwares/moduledata.cpp" line="287"/>
         <source>Flysky AFHDS3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="308"/>
+        <location filename="../firmwares/moduledata.cpp" line="288"/>
         <source>Ghost</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="309"/>
+        <location filename="../firmwares/moduledata.cpp" line="289"/>
         <source>Lemon-Rx DSMP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="319"/>
+        <location filename="../firmwares/moduledata.cpp" line="299"/>
         <source>10mW - 16CH</source>
         <translation>10mW - 16채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="319"/>
-        <location filename="../firmwares/moduledata.cpp" line="321"/>
+        <location filename="../firmwares/moduledata.cpp" line="299"/>
+        <location filename="../firmwares/moduledata.cpp" line="301"/>
         <source>100mW - 16CH</source>
         <translation>100mW - 16채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="319"/>
+        <location filename="../firmwares/moduledata.cpp" line="299"/>
         <source>500mW - 16CH</source>
         <translation>500mW - 16채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="319"/>
+        <location filename="../firmwares/moduledata.cpp" line="299"/>
         <source>Auto &lt;= 1W - 16CH</source>
         <translation>자동 &lt;= 1W - 16채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="320"/>
-        <location filename="../firmwares/moduledata.cpp" line="322"/>
+        <location filename="../firmwares/moduledata.cpp" line="300"/>
+        <location filename="../firmwares/moduledata.cpp" line="302"/>
         <source>25mW - 8CH</source>
         <translation>25mW - 8채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="320"/>
-        <location filename="../firmwares/moduledata.cpp" line="322"/>
+        <location filename="../firmwares/moduledata.cpp" line="300"/>
+        <location filename="../firmwares/moduledata.cpp" line="302"/>
         <source>25mW - 16CH</source>
         <translation>25mW - 16채널</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="320"/>
+        <location filename="../firmwares/moduledata.cpp" line="300"/>
         <source>200mW - 16CH (no telemetry)</source>
         <translation>200mW - 16채널 (텔레메트리 없음)</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="320"/>
+        <location filename="../firmwares/moduledata.cpp" line="300"/>
         <source>500mW - 16CH (no telemetry)</source>
         <translation>500mW - 16채널 (텔레메트리 없음)</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="322"/>
+        <location filename="../firmwares/moduledata.cpp" line="302"/>
         <source>100mW - 16CH (no telemetry)</source>
         <translation>100mW - 16채널 (텔레메트리 없음)</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="325"/>
+        <location filename="../firmwares/moduledata.cpp" line="305"/>
         <source>25 mW</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="325"/>
+        <location filename="../firmwares/moduledata.cpp" line="305"/>
         <source>100 mW</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="325"/>
+        <location filename="../firmwares/moduledata.cpp" line="305"/>
         <source>500 mW</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="325"/>
+        <location filename="../firmwares/moduledata.cpp" line="305"/>
         <source>1 W</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="325"/>
+        <location filename="../firmwares/moduledata.cpp" line="305"/>
         <source>2 W</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="744"/>
+        <location filename="../firmwares/moduledata.cpp" line="704"/>
         <source>CH5</source>
         <translation>CH5</translation>
     </message>
     <message>
-        <location filename="../firmwares/moduledata.cpp" line="746"/>
+        <location filename="../firmwares/moduledata.cpp" line="706"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
@@ -11136,57 +10368,57 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>ModulePanel</name>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="103"/>
+        <location filename="../modeledit/setup_module.cpp" line="99"/>
         <source>internal</source>
         <translation>내부</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="103"/>
+        <location filename="../modeledit/setup_module.cpp" line="99"/>
         <source>external</source>
         <translation>외부</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="104"/>
+        <location filename="../modeledit/setup_module.cpp" line="100"/>
         <source>hardware</source>
         <translation>하드웨어</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="104"/>
+        <location filename="../modeledit/setup_module.cpp" line="100"/>
         <source>profile</source>
         <translation>프로파일</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="106"/>
+        <location filename="../modeledit/setup_module.cpp" line="102"/>
         <source>Warning: The %1 module protocol &lt;b&gt;%2&lt;/b&gt; is incompatible with the &lt;b&gt;%3 %1 module %4&lt;/b&gt; and has been set to &lt;b&gt;OFF&lt;/b&gt;!</source>
         <translation>경고: %1 모듈 프로토콜 &lt;b&gt;%2&lt;/b&gt; 은(는) &lt;b&gt;%3 %1 모듈 %4&lt;/b&gt; 와(과) 호환되지 않으며 &lt;b&gt;OFF&lt;/b&gt;로 설정되었습니다!</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="253"/>
+        <location filename="../modeledit/setup_module.cpp" line="249"/>
         <source>Value</source>
         <translation>값</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="254"/>
+        <location filename="../modeledit/setup_module.cpp" line="250"/>
         <source>Hold</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="255"/>
+        <location filename="../modeledit/setup_module.cpp" line="251"/>
         <source>No Pulse</source>
         <translation>펄스 없음</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="561"/>
+        <location filename="../modeledit/setup_module.cpp" line="566"/>
         <source>Bind on channel</source>
         <translation>채널 바인딩</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="654"/>
+        <location filename="../modeledit/setup_module.cpp" line="659"/>
         <source>Options</source>
         <translation>옵션</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="662"/>
+        <location filename="../modeledit/setup_module.cpp" line="667"/>
         <source>Type</source>
         <translation>종류</translation>
     </message>
@@ -11194,462 +10426,455 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>MultiModelPrinter</name>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="404"/>
+        <location filename="../print/multimodelprinter.cpp" line="397"/>
         <source>Input</source>
         <translation>입력</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="404"/>
+        <location filename="../print/multimodelprinter.cpp" line="397"/>
         <source>Weight</source>
         <translation>가중치</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="405"/>
+        <location filename="../print/multimodelprinter.cpp" line="398"/>
         <source>Long. cyc</source>
         <translation>전진 싸이클</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="410"/>
+        <location filename="../print/multimodelprinter.cpp" line="403"/>
         <source>Lateral cyc</source>
         <translation>측면 싸이클</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="415"/>
+        <location filename="../print/multimodelprinter.cpp" line="408"/>
         <source>Collective</source>
         <translation>집단 피치</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="428"/>
+        <location filename="../print/multimodelprinter.cpp" line="421"/>
         <source>Flight modes</source>
         <translation>플라이트 모드</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="436"/>
-        <location filename="../print/multimodelprinter.cpp" line="512"/>
+        <location filename="../print/multimodelprinter.cpp" line="429"/>
+        <location filename="../print/multimodelprinter.cpp" line="500"/>
         <source>Flight mode</source>
         <translation>플라이트 모드</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
-        <location filename="../print/multimodelprinter.cpp" line="438"/>
-        <location filename="../print/multimodelprinter.cpp" line="740"/>
-        <location filename="../print/multimodelprinter.cpp" line="912"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
+        <location filename="../print/multimodelprinter.cpp" line="431"/>
+        <location filename="../print/multimodelprinter.cpp" line="696"/>
+        <location filename="../print/multimodelprinter.cpp" line="860"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="314"/>
+        <location filename="../print/multimodelprinter.cpp" line="309"/>
         <source>General</source>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="320"/>
+        <location filename="../print/multimodelprinter.cpp" line="315"/>
         <source>Model Image</source>
         <translation>모델 이미지</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="322"/>
+        <location filename="../print/multimodelprinter.cpp" line="317"/>
         <source>Throttle</source>
         <translation>스로틀</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="323"/>
+        <location filename="../print/multimodelprinter.cpp" line="318"/>
         <source>Trims</source>
         <translation>트림</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="324"/>
+        <location filename="../print/multimodelprinter.cpp" line="319"/>
         <source>Center Beep</source>
         <translation>중앙 비프음</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="325"/>
+        <location filename="../print/multimodelprinter.cpp" line="320"/>
         <source>Switch Warnings</source>
         <translation>스위치 경고</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="327"/>
+        <location filename="../print/multimodelprinter.cpp" line="321"/>
         <source>Pot Warnings</source>
         <translation>포텐셔미터 경고</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="329"/>
+        <location filename="../print/multimodelprinter.cpp" line="322"/>
         <source>Other</source>
         <translation>기타</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Timers</source>
         <translation>타이머</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Time</source>
         <translation>시간</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Countdown</source>
         <translation>카운트다운</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Mode</source>
         <translation>모드</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
-        <location filename="../print/multimodelprinter.cpp" line="995"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
+        <location filename="../print/multimodelprinter.cpp" line="943"/>
         <source>Start</source>
         <translation>시작</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="364"/>
+        <location filename="../print/multimodelprinter.cpp" line="357"/>
         <source>Modules</source>
         <translation>모듈</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="376"/>
+        <location filename="../print/multimodelprinter.cpp" line="369"/>
         <source>Trainer port</source>
         <translation>트레이너 포트</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="395"/>
+        <location filename="../print/multimodelprinter.cpp" line="388"/>
         <source>Helicopter</source>
         <translation>헬리콥터</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="398"/>
+        <location filename="../print/multimodelprinter.cpp" line="391"/>
         <source>Swash</source>
         <translation>스와시</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="399"/>
-        <location filename="../print/multimodelprinter.cpp" line="844"/>
-        <location filename="../print/multimodelprinter.cpp" line="988"/>
+        <location filename="../print/multimodelprinter.cpp" line="392"/>
+        <location filename="../print/multimodelprinter.cpp" line="792"/>
+        <location filename="../print/multimodelprinter.cpp" line="936"/>
         <source>Type</source>
         <translation>종류</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="400"/>
+        <location filename="../print/multimodelprinter.cpp" line="393"/>
         <source>Ring</source>
         <translation>링</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="429"/>
+        <location filename="../print/multimodelprinter.cpp" line="422"/>
         <source>Drive modes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="437"/>
-        <location filename="../print/multimodelprinter.cpp" line="513"/>
+        <location filename="../print/multimodelprinter.cpp" line="430"/>
+        <location filename="../print/multimodelprinter.cpp" line="501"/>
         <source>Drive mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="740"/>
-        <location filename="../print/multimodelprinter.cpp" line="912"/>
+        <location filename="../print/multimodelprinter.cpp" line="696"/>
+        <location filename="../print/multimodelprinter.cpp" line="860"/>
         <source>Function</source>
         <translation>기능</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="740"/>
-        <location filename="../print/multimodelprinter.cpp" line="912"/>
+        <location filename="../print/multimodelprinter.cpp" line="696"/>
+        <location filename="../print/multimodelprinter.cpp" line="860"/>
         <source>Repeat</source>
         <translation>반복</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="740"/>
-        <location filename="../print/multimodelprinter.cpp" line="912"/>
+        <location filename="../print/multimodelprinter.cpp" line="696"/>
+        <location filename="../print/multimodelprinter.cpp" line="860"/>
         <source>Enabled</source>
         <translation>활성화됨</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="776"/>
+        <location filename="../print/multimodelprinter.cpp" line="732"/>
         <source>Protocol</source>
         <translation>프로토콜</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="784"/>
+        <location filename="../print/multimodelprinter.cpp" line="740"/>
         <source>Low</source>
         <translation>낮음</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="787"/>
+        <location filename="../print/multimodelprinter.cpp" line="743"/>
         <source>Critical</source>
         <translation>치명적</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="790"/>
+        <location filename="../print/multimodelprinter.cpp" line="746"/>
         <source>Telemetry audio</source>
         <translation>텔레메트리 오디오</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="797"/>
+        <location filename="../print/multimodelprinter.cpp" line="753"/>
         <source>Altimetry</source>
         <translation>고도계</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="799"/>
-        <location filename="../print/multimodelprinter.cpp" line="802"/>
+        <location filename="../print/multimodelprinter.cpp" line="754"/>
         <source>Vario source</source>
         <translation>바리오 소스</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="807"/>
+        <location filename="../print/multimodelprinter.cpp" line="758"/>
         <source>Vario limits &gt;</source>
         <translation>바리오 제한 &gt;</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="809"/>
+        <location filename="../print/multimodelprinter.cpp" line="760"/>
         <source>Sink max</source>
         <translation>하강 최대</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="810"/>
+        <location filename="../print/multimodelprinter.cpp" line="761"/>
         <source>Sink min</source>
         <translation>하강 최소</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="812"/>
+        <location filename="../print/multimodelprinter.cpp" line="763"/>
         <source>Climb min</source>
         <translation>상승 최소</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="813"/>
+        <location filename="../print/multimodelprinter.cpp" line="764"/>
         <source>Climb max</source>
         <translation>상승 최대</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="814"/>
+        <location filename="../print/multimodelprinter.cpp" line="765"/>
         <source>Center silent</source>
         <translation>중앙 무음</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="821"/>
+        <location filename="../print/multimodelprinter.cpp" line="771"/>
         <source>Top Bar</source>
         <translation>상단 바</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="823"/>
+        <location filename="../print/multimodelprinter.cpp" line="773"/>
         <source>Volts source</source>
         <translation>전압 소스</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="824"/>
+        <location filename="../print/multimodelprinter.cpp" line="774"/>
         <source>Altitude source</source>
         <translation>고도 소스</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="829"/>
+        <location filename="../print/multimodelprinter.cpp" line="777"/>
         <source>Multi sensors</source>
         <translation>다중 센서</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="830"/>
+        <location filename="../print/multimodelprinter.cpp" line="778"/>
         <source>Show Instance IDs</source>
         <translation>인스턴스 ID 표시</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="975"/>
+        <location filename="../print/multimodelprinter.cpp" line="923"/>
         <source>Customizable Switches</source>
         <translation>사용자 정의 스위치</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="977"/>
+        <location filename="../print/multimodelprinter.cpp" line="925"/>
         <source>Switch %1</source>
         <translation>스위치 %1</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="1002"/>
+        <location filename="../print/multimodelprinter.cpp" line="950"/>
         <source>Group</source>
         <translation>그룹</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="1009"/>
+        <location filename="../print/multimodelprinter.cpp" line="957"/>
         <source>Always On</source>
         <translation>항상 켜짐</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="740"/>
-        <location filename="../print/multimodelprinter.cpp" line="844"/>
-        <location filename="../print/multimodelprinter.cpp" line="912"/>
+        <location filename="../print/multimodelprinter.cpp" line="696"/>
+        <location filename="../print/multimodelprinter.cpp" line="792"/>
+        <location filename="../print/multimodelprinter.cpp" line="860"/>
         <source>Parameters</source>
         <translation>매개변수</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="866"/>
+        <location filename="../print/multimodelprinter.cpp" line="814"/>
         <source>Telemetry Sensors</source>
         <translation>텔레메트리 센서</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="898"/>
+        <location filename="../print/multimodelprinter.cpp" line="846"/>
         <source>Telemetry Screens</source>
         <translation>텔레메트리 화면</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="928"/>
+        <location filename="../print/multimodelprinter.cpp" line="876"/>
         <source>GF%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="939"/>
+        <location filename="../print/multimodelprinter.cpp" line="887"/>
         <source>Global Functions</source>
         <translation>글로벌 기능</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="959"/>
+        <location filename="../print/multimodelprinter.cpp" line="907"/>
         <source>Checklist</source>
         <translation>체크리스트</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="472"/>
-        <location filename="../print/multimodelprinter.cpp" line="594"/>
+        <location filename="../print/multimodelprinter.cpp" line="463"/>
         <source>GV%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="540"/>
+        <location filename="../print/multimodelprinter.cpp" line="525"/>
         <source>Channel</source>
         <translation>채널</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="318"/>
-        <location filename="../print/multimodelprinter.cpp" line="478"/>
-        <location filename="../print/multimodelprinter.cpp" line="844"/>
-        <location filename="../print/multimodelprinter.cpp" line="981"/>
+        <location filename="../print/multimodelprinter.cpp" line="313"/>
+        <location filename="../print/multimodelprinter.cpp" line="467"/>
+        <location filename="../print/multimodelprinter.cpp" line="792"/>
+        <location filename="../print/multimodelprinter.cpp" line="929"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="488"/>
+        <location filename="../print/multimodelprinter.cpp" line="477"/>
         <source>Prec</source>
         <translation>정밀도</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="503"/>
+        <location filename="../print/multimodelprinter.cpp" line="492"/>
         <source>Popup</source>
         <translation>팝업</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="537"/>
+        <location filename="../print/multimodelprinter.cpp" line="522"/>
         <source>Outputs</source>
         <translation>출력</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="540"/>
+        <location filename="../print/multimodelprinter.cpp" line="525"/>
         <source>Subtrim</source>
         <translation>서브트림</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="540"/>
+        <location filename="../print/multimodelprinter.cpp" line="525"/>
         <source>Direct</source>
         <translation>직접</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="542"/>
+        <location filename="../print/multimodelprinter.cpp" line="526"/>
         <source>Curve</source>
         <translation>커브</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="544"/>
+        <location filename="../print/multimodelprinter.cpp" line="528"/>
         <source>PPM</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="546"/>
+        <location filename="../print/multimodelprinter.cpp" line="529"/>
         <source>Linear</source>
         <translation>선형</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="771"/>
+        <location filename="../print/multimodelprinter.cpp" line="727"/>
         <source>Telemetry</source>
         <translation>텔레메트리</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="493"/>
-        <location filename="../print/multimodelprinter.cpp" line="540"/>
+        <location filename="../print/multimodelprinter.cpp" line="482"/>
+        <location filename="../print/multimodelprinter.cpp" line="525"/>
         <source>Min</source>
         <translation>최소</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Min.call</source>
         <translation>최소 호출</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="340"/>
+        <location filename="../print/multimodelprinter.cpp" line="333"/>
         <source>Persist</source>
         <translation>지속</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="438"/>
+        <location filename="../print/multimodelprinter.cpp" line="431"/>
         <source>F.In</source>
         <translation>입력 필터</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="438"/>
+        <location filename="../print/multimodelprinter.cpp" line="431"/>
         <source>F.Out</source>
         <translation>출력 필터</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="469"/>
+        <location filename="../print/multimodelprinter.cpp" line="461"/>
         <source>Global vars</source>
         <translation>글로벌 변수</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="498"/>
-        <location filename="../print/multimodelprinter.cpp" line="540"/>
+        <location filename="../print/multimodelprinter.cpp" line="487"/>
+        <location filename="../print/multimodelprinter.cpp" line="525"/>
         <source>Max</source>
         <translation>최대</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="588"/>
-        <source>Global Variables</source>
-        <translation>글로벌 변수</translation>
-    </message>
-    <message>
-        <location filename="../print/multimodelprinter.cpp" line="609"/>
+        <location filename="../print/multimodelprinter.cpp" line="565"/>
         <source>Inputs</source>
         <translation>입력</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="639"/>
+        <location filename="../print/multimodelprinter.cpp" line="595"/>
         <source>Mixers</source>
         <translation>믹서</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="699"/>
+        <location filename="../print/multimodelprinter.cpp" line="655"/>
         <source>Curves</source>
         <translation>커브</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="721"/>
+        <location filename="../print/multimodelprinter.cpp" line="677"/>
         <source>L%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="728"/>
+        <location filename="../print/multimodelprinter.cpp" line="684"/>
         <source>Logical Switches</source>
         <translation>논리 스위치</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="752"/>
+        <location filename="../print/multimodelprinter.cpp" line="708"/>
         <source>SF%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="763"/>
+        <location filename="../print/multimodelprinter.cpp" line="719"/>
         <source>Special Functions</source>
         <translation>특수 기능</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="483"/>
+        <location filename="../print/multimodelprinter.cpp" line="472"/>
         <source>Unit</source>
         <translation>단위</translation>
     </message>
     <message>
-        <location filename="../print/multimodelprinter.cpp" line="782"/>
+        <location filename="../print/multimodelprinter.cpp" line="738"/>
         <source>RF Quality Alarms</source>
         <translation>RF 품질 경고</translation>
     </message>
@@ -11657,7 +10882,7 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>Multiprotocols</name>
     <message>
-        <location filename="../modeledit/setup_module.cpp" line="603"/>
+        <location filename="../modeledit/setup_module.cpp" line="608"/>
         <source>Servo update rate</source>
         <translation>서보 업데이트 주기</translation>
     </message>
@@ -11701,6 +10926,617 @@ p, li { white-space: pre-wrap; }
         <location filename="../wizard/wizarddialog.cpp" line="960"/>
         <source>Flight Timer</source>
         <translation>비행 타이머</translation>
+    </message>
+</context>
+<context>
+    <name>PrefsApp</name>
+    <message>
+        <location filename="../prefsedit/prefs_app.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsAppPanel</name>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="57"/>
+        <source>Folders</source>
+        <translation type="unfinished">폴더</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="60"/>
+        <source>Backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="71"/>
+        <source>Select backups folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="75"/>
+        <source>Logs</source>
+        <translation type="unfinished">로그 기록</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="86"/>
+        <source>Select logs folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="111"/>
+        <source>General</source>
+        <translation type="unfinished">일반</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="113"/>
+        <source>Show splash screen</source>
+        <translation type="unfinished">스플래시 화면 표시</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="123"/>
+        <source>Prompt for radio profile on startup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="133"/>
+        <source>Expand all preference sections on open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="143"/>
+        <source>Most recently used files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="154"/>
+        <source>New models action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="166"/>
+        <source>B&amp;W remove empty slot on delete)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="179"/>
+        <source>Google Earth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="182"/>
+        <source>Executable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="193"/>
+        <source>Select Google Earth executable</source>
+        <translation type="unfinished">Google Earth 실행 파일 선택</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="201"/>
+        <source>Logging</source>
+        <translation type="unfinished">로그 기록</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="204"/>
+        <source>Application (Companion/Simulator)</source>
+        <translation type="unfinished">애플리케이션 (Companion/시뮬레이터)</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="215"/>
+        <source>Radio Firmware (in Simulator)</source>
+        <translation type="unfinished">송신기 펌웨어 (시뮬레이터 내)</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="230"/>
+        <source>Radio Profiles</source>
+        <translation type="unfinished">라디오 프로필</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="233"/>
+        <source>Move selected profile to the top of the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="241"/>
+        <source>Prompt to backup current firmware before flashing new firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="249"/>
+        <source>Use radio settings backup for new models and settings files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="257"/>
+        <source>Do not prompt to delete exisiting models on write to radio or SD path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="269"/>
+        <source>Splash Screens (B&amp;&amp;W radios)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="272"/>
+        <source>Libraries</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="284"/>
+        <source>User folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_app.cpp" line="295"/>
+        <source>Select user splash folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsEdit</name>
+    <message>
+        <location filename="../prefsedit/prefs_edit.ui" line="14"/>
+        <source>Preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsEditDialog</name>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="47"/>
+        <source>Radio Profile</source>
+        <translation type="unfinished">조종기 프로파일</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="53"/>
+        <source>Application</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="54"/>
+        <source>Simulator</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="57"/>
+        <source>Update</source>
+        <translation type="unfinished">업데이트</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="110"/>
+        <source>Edit Preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="111"/>
+        <source>Preferences have been modified.
+Do you want to save your changes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_edit.cpp" line="129"/>
+        <source>&lt;p&gt;&lt;b&gt;You cannot change Radio Types while there are unsaved model file changes. What do you wish to do?&lt;/b&gt;&lt;/p&gt; &lt;ul&gt;&lt;li&gt;&lt;i&gt;Save All&lt;/i&gt; - save all open model file(s) before saving preferences.&lt;li&gt;&lt;li&gt;&lt;i&gt;Reset&lt;/i&gt; - revert Radio Type and Build Options before saving all other preferences.&lt;/li&gt;&lt;li&gt;&lt;i&gt;Cancel&lt;/i&gt; - return to the editing preferences.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsProfile</name>
+    <message>
+        <location filename="../prefsedit/prefs_profile.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.ui" line="73"/>
+        <source>Firmware Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.ui" line="101"/>
+        <source>...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.ui" line="132"/>
+        <source>Name</source>
+        <translation type="unfinished">이름</translation>
+    </message>
+</context>
+<context>
+    <name>PrefsProfilePanel</name>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="50"/>
+        <location filename="../prefsedit/prefs_profile.cpp" line="58"/>
+        <source>My Radio</source>
+        <translation type="unfinished">내 조종기</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="268"/>
+        <source>Firmware Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="272"/>
+        <source>Language</source>
+        <translation type="unfinished">언어</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="290"/>
+        <source>Build</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="298"/>
+        <source>Flashing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="301"/>
+        <source>prompt to backup current firmware before flashing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="313"/>
+        <source>Folders</source>
+        <translation type="unfinished">폴더</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="316"/>
+        <source>SD Path</source>
+        <translation type="unfinished">SD 경로</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="331"/>
+        <source>Select SD path folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="335"/>
+        <source>Backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="346"/>
+        <source>Select backups folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="371"/>
+        <source>New Models and Settings Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="374"/>
+        <source>Use backup settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="388"/>
+        <source>No backup available for this profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="392"/>
+        <source>Backup available of unknown age</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="394"/>
+        <source>Backup available dated %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="401"/>
+        <source>Default Stick Mode</source>
+        <translation type="unfinished">기본 스틱 모드</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="425"/>
+        <source>Default Channel Order</source>
+        <translation type="unfinished">기본 채널 순서</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="447"/>
+        <source>Default Internal Module</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="458"/>
+        <source>External Module Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="474"/>
+        <source>Splash Screen</source>
+        <translation type="unfinished">시작 화면</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="488"/>
+        <source>Open Image to load</source>
+        <translation type="unfinished">불러올 이미지 열기</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="489"/>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_profile.cpp" line="507"/>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsSimu</name>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="14"/>
+        <source>Simulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="26"/>
+        <source>Screenshot Capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="39"/>
+        <source>Only to clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="71"/>
+        <source>Folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="81"/>
+        <source>Controls</source>
+        <translation type="unfinished">조작</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="94"/>
+        <source>Save switch and pot positions on exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="101"/>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="127"/>
+        <source>Disable &apos;Cannot open joystick, joystick disabled&apos; warning</source>
+        <translation type="unfinished">&apos;조이스틱 열기 실패&apos; 경고 표시 안 함</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="140"/>
+        <source>Display Scroll Buttons (mouse without scroll wheel)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="155"/>
+        <source>Keys</source>
+        <translation type="unfinished">키</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="193"/>
+        <source>Volume Gain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="237"/>
+        <source>BackLight Colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="263"/>
+        <source>Case Colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="283"/>
+        <location filename="../prefsedit/prefs_simu.ui" line="327"/>
+        <source>Colour...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="290"/>
+        <source>Button Clicked Colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="299"/>
+        <source>Operating System theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="340"/>
+        <source>Joystick</source>
+        <translation type="unfinished">조이스틱</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="358"/>
+        <source>Enable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.ui" line="387"/>
+        <source>Calibrate...</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrefsSimuPanel</name>
+    <message>
+        <location filename="../prefsedit/prefs_simu.cpp" line="57"/>
+        <source>Select snapshot folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_simu.cpp" line="168"/>
+        <source>No joysticks found</source>
+        <translation type="unfinished">조이스틱이 발견되지 않았습니다</translation>
+    </message>
+</context>
+<context>
+    <name>PrefsUpdate</name>
+    <message>
+        <location filename="../prefsedit/prefs_update.ui" line="14"/>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.ui" line="63"/>
+        <source>Check frequency</source>
+        <translation type="unfinished">업데이트 확인 주기</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.ui" line="86"/>
+        <source>Reset to Defaults</source>
+        <translation type="unfinished">기본값으로 초기화</translation>
+    </message>
+</context>
+<context>
+    <name>PrefsUpdatePanel</name>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="48"/>
+        <source>Reset ALL update settings to defaults. Are you sure?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="54"/>
+        <source>Please save changed preferences.
+Then close and restart Companion to avoid unexpected behaviour!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="90"/>
+        <source>Download folder path missing!</source>
+        <translation type="unfinished">다운로드 폴더 경로가 없습니다!</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="93"/>
+        <source>Decompress folder path missing!</source>
+        <translation type="unfinished">압축 해제 폴더 경로가 없습니다!</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="96"/>
+        <source>Update folder path missing!</source>
+        <translation type="unfinished">업데이트 폴더 경로가 없습니다!</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="100"/>
+        <source>Decompress and download folders have the same path!</source>
+        <translation type="unfinished">압축 해제 폴더와 다운로드 폴더 경로가 동일합니다!</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="103"/>
+        <source>Update Preferences:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="111"/>
+        <source>Components</source>
+        <translation type="unfinished">구성 요소</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="114"/>
+        <source>Check</source>
+        <translation type="unfinished">확인</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="117"/>
+        <source>Release channel</source>
+        <translation type="unfinished">릴리즈 채널</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="152"/>
+        <location filename="../prefsedit/prefs_update.cpp" line="275"/>
+        <source>Options</source>
+        <translation type="unfinished">옵션</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="174"/>
+        <source>Folders</source>
+        <translation type="unfinished">폴더</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="177"/>
+        <source>Download</source>
+        <translation type="unfinished">다운로드</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="197"/>
+        <source>Select download folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="202"/>
+        <source>Decompress</source>
+        <translation type="unfinished">압축 해제</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="205"/>
+        <source>create sub-folders in Download folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="231"/>
+        <source>Select decompression folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="236"/>
+        <source>Update</source>
+        <translation type="unfinished">업데이트</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="239"/>
+        <source>use Radio Profile SD path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="266"/>
+        <source>Select update folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="278"/>
+        <source>Delete downloads</source>
+        <translation type="unfinished">다운로드 삭제</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="292"/>
+        <source>Delete decompressions</source>
+        <translation type="unfinished">압축 해제 파일 삭제</translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="313"/>
+        <source>Log level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="328"/>
+        <source>Post Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="331"/>
+        <source>Prompt to flash firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="338"/>
+        <source>Prompt to run SD Sync</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../prefsedit/prefs_update.cpp" line="345"/>
+        <source>Prompt to run Companion installer</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -11784,7 +11620,7 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../storage/firmwareinterface.cpp" line="378"/>
+        <location filename="../storage/firmwareinterface.cpp" line="380"/>
         <source>Compressed image size exceeds reserved space.</source>
         <translation>압축된 이미지 크기가 예약된 공간을 초과했습니다.</translation>
     </message>
@@ -11792,6 +11628,26 @@ p, li { white-space: pre-wrap; }
         <location filename="../warnings.h" line="96"/>
         <source>Show this message again at next startup?</source>
         <translation>다음 시작 시 이 메시지를 다시 표시하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="40"/>
+        <source>Default</source>
+        <translation type="unfinished">기본값</translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="41"/>
+        <source>Red</source>
+        <translation type="unfinished">빨강</translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="42"/>
+        <source>Green</source>
+        <translation type="unfinished">초록색</translation>
+    </message>
+    <message>
+        <location filename="../generaledit/generalsetup.cpp" line="43"/>
+        <source>Blue</source>
+        <translation type="unfinished">파란색</translation>
     </message>
 </context>
 <context>
@@ -12050,183 +11906,193 @@ s</source>
     </message>
     <message>
         <location filename="../firmwares/rawsource.cpp" line="146"/>
-        <location filename="../firmwares/rawsource.cpp" line="158"/>
+        <location filename="../firmwares/rawsource.cpp" line="172"/>
         <source>s</source>
         <translation>초</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
+        <location filename="../firmwares/rawsource.cpp" line="157"/>
+        <source>A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/rawsource.cpp" line="164"/>
+        <source>W</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
         <source>Trim Rud</source>
         <translation>러더 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
         <source>Trim Ele</source>
         <translation>엘리베이터 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
         <source>Trim Thr</source>
         <translation>스로틀 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
         <source>Trim Ail</source>
         <translation>엘러론 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 5</source>
         <translation>트림 5</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 6</source>
         <translation>트림 6</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 7</source>
         <translation>트림 7</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="184"/>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="198"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 8</source>
         <translation>트림 8</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim ST</source>
         <translation>조향 트림(ST)</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim TH</source>
         <translation>스로틀 트림(TH)</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 3</source>
         <translation>트림 3</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="188"/>
+        <location filename="../firmwares/rawsource.cpp" line="202"/>
         <source>Trim 4</source>
         <translation>트림 4</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="192"/>
+        <location filename="../firmwares/rawsource.cpp" line="206"/>
         <source>TrmH</source>
         <translation>수평 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="192"/>
+        <location filename="../firmwares/rawsource.cpp" line="206"/>
         <source>TrmV</source>
         <translation>수직 트림</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
         <source>Batt</source>
         <translation>배터리</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
         <source>Time</source>
         <translation>시간</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
         <source>GPS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
-        <source>Reserved1</source>
-        <translation>예약됨1</translation>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
+        <source>VGR</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
-        <source>Reserved2</source>
-        <translation>예약됨2</translation>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
+        <source>VFL</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
-        <source>Reserved3</source>
-        <translation>예약됨3</translation>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
+        <source>BatI</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="196"/>
-        <source>Reserved4</source>
-        <translation>예약됨4</translation>
+        <location filename="../firmwares/rawsource.cpp" line="210"/>
+        <source>BatP</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="199"/>
+        <location filename="../firmwares/rawsource.cpp" line="213"/>
         <source>REa</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="199"/>
+        <location filename="../firmwares/rawsource.cpp" line="213"/>
         <source>REb</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="214"/>
+        <location filename="../firmwares/rawsource.cpp" line="228"/>
         <source>I</source>
         <comment>as in Input</comment>
         <translation>입력</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="220"/>
+        <location filename="../firmwares/rawsource.cpp" line="234"/>
         <source>LUA%1%2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="235"/>
+        <location filename="../firmwares/rawsource.cpp" line="249"/>
         <source>MIN</source>
         <translation>최소</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="238"/>
+        <location filename="../firmwares/rawsource.cpp" line="252"/>
         <source>MAX</source>
         <translation>최대</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="261"/>
+        <location filename="../firmwares/rawsource.cpp" line="275"/>
         <source>CYC%1</source>
         <translation>사이클%1</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="264"/>
+        <location filename="../firmwares/rawsource.cpp" line="278"/>
         <source>TR</source>
         <comment>as in Trainer</comment>
         <translation>트레이너</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="305"/>
+        <location filename="../firmwares/rawsource.cpp" line="319"/>
         <source>sm%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="308"/>
+        <location filename="../firmwares/rawsource.cpp" line="322"/>
         <source>GR%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="443"/>
+        <location filename="../firmwares/rawsource.cpp" line="480"/>
         <source>Source</source>
         <translation>소스</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawsource.cpp" line="455"/>
+        <location filename="../firmwares/rawsource.cpp" line="492"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../constants.h" line="93"/>
+        <location filename="../constants.h" line="95"/>
         <source>-</source>
         <translation></translation>
     </message>
@@ -12234,22 +12100,22 @@ s</source>
 <context>
     <name>RawSwitch</name>
     <message>
-        <location filename="../constants.h" line="88"/>
+        <location filename="../constants.h" line="90"/>
         <source>↑</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.h" line="89"/>
+        <location filename="../constants.h" line="91"/>
         <source>↓</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.h" line="90"/>
+        <location filename="../constants.h" line="92"/>
         <source>-</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../constants.h" line="91"/>
+        <location filename="../constants.h" line="93"/>
         <source>!</source>
         <translation></translation>
     </message>
@@ -12413,13 +12279,13 @@ s</source>
     </message>
     <message>
         <location filename="../firmwares/rawswitch.cpp" line="68"/>
-        <location filename="../firmwares/rawswitch.cpp" line="141"/>
+        <location filename="../firmwares/rawswitch.cpp" line="136"/>
         <source>OFF</source>
         <translation>끔</translation>
     </message>
     <message>
         <location filename="../firmwares/rawswitch.cpp" line="68"/>
-        <location filename="../firmwares/rawswitch.cpp" line="138"/>
+        <location filename="../firmwares/rawswitch.cpp" line="133"/>
         <source>ON</source>
         <translation>켬</translation>
     </message>
@@ -12439,37 +12305,37 @@ s</source>
         <translation>스로틀 타이머</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="144"/>
+        <location filename="../firmwares/rawswitch.cpp" line="139"/>
         <source>One</source>
         <translation>1회</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="147"/>
+        <location filename="../firmwares/rawswitch.cpp" line="142"/>
         <source>Act</source>
         <translation>동작</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="156"/>
+        <location filename="../firmwares/rawswitch.cpp" line="151"/>
         <source>----</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="168"/>
+        <location filename="../firmwares/rawswitch.cpp" line="163"/>
         <source>Telemetry</source>
         <translation>텔레메트리</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="171"/>
+        <location filename="../firmwares/rawswitch.cpp" line="166"/>
         <source>Trn</source>
         <translation>트레이너</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="223"/>
+        <location filename="../firmwares/rawswitch.cpp" line="218"/>
         <source>Switch</source>
         <translation>스위치</translation>
     </message>
     <message>
-        <location filename="../firmwares/rawswitch.cpp" line="240"/>
+        <location filename="../firmwares/rawswitch.cpp" line="235"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
@@ -12503,356 +12369,421 @@ s</source>
 <context>
     <name>SdcardFormat</name>
     <message>
-        <location filename="../storage/sdcard.cpp" line="48"/>
+        <location filename="../storage/sdcard.cpp" line="46"/>
         <source>Error opening file %1:
 %2.</source>
         <translation>파일 %1을 여는 중 오류 발생:
 %2.</translation>
     </message>
     <message>
-        <location filename="../storage/sdcard.cpp" line="61"/>
+        <location filename="../storage/sdcard.cpp" line="53"/>
+        <source>File empty: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="57"/>
+        <source>File loaded: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="77"/>
+        <source>Unable to delete cached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="85"/>
+        <source>Failed to cache image: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="90"/>
+        <source>Application image cache directory not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="103"/>
         <source>Error opening file %1 in write mode:
 %2.</source>
         <translation>파일 %1을 쓰기 모드로 여는 중 오류 발생:
 %2.</translation>
     </message>
     <message>
-        <location filename="../storage/sdcard.cpp" line="87"/>
-        <source>Error deleting file %1</source>
-        <translation>파일 %1 삭제 중 오류 발생</translation>
+        <location filename="../storage/sdcard.cpp" line="111"/>
+        <source>Error writing file %1: wrote %2 of %3 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="115"/>
+        <source>File written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="131"/>
+        <source>Duplicate image file: %1 skipped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="136"/>
+        <source>Error removing existing image file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="142"/>
+        <source>Error writing image file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="146"/>
+        <source>Image written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="150"/>
+        <source>Unable to find and write image file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="176"/>
+        <source>Error deleting file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/sdcard.cpp" line="180"/>
+        <source>Deleted file: %1</source>
+        <translation type="unfinished">삭제된 파일: %1</translation>
     </message>
 </context>
 <context>
     <name>SensorData</name>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="133"/>
+        <location filename="../firmwares/sensordata.cpp" line="136"/>
         <source>Formula</source>
         <translation>수식</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="136"/>
+        <location filename="../firmwares/sensordata.cpp" line="139"/>
         <source>Id</source>
         <translation>식별자</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="137"/>
+        <location filename="../firmwares/sensordata.cpp" line="140"/>
         <source>Instance</source>
         <translation>인스턴스</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="141"/>
-        <location filename="../firmwares/sensordata.cpp" line="155"/>
+        <location filename="../firmwares/sensordata.cpp" line="144"/>
+        <location filename="../firmwares/sensordata.cpp" line="158"/>
         <source>Sensor</source>
         <translation>센서</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="146"/>
+        <location filename="../firmwares/sensordata.cpp" line="149"/>
         <source>Sources</source>
         <translation>소스</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="158"/>
+        <location filename="../firmwares/sensordata.cpp" line="161"/>
         <source>GPS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="159"/>
+        <location filename="../firmwares/sensordata.cpp" line="162"/>
         <source>Alt</source>
         <translation>고도</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="163"/>
+        <location filename="../firmwares/sensordata.cpp" line="166"/>
         <source>Unit</source>
         <translation>단위</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="166"/>
+        <location filename="../firmwares/sensordata.cpp" line="169"/>
         <source>Precision</source>
         <translation>정밀도</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="171"/>
+        <location filename="../firmwares/sensordata.cpp" line="174"/>
         <source>Ratio</source>
         <translation>비율</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="172"/>
+        <location filename="../firmwares/sensordata.cpp" line="175"/>
         <source>Offset</source>
         <translation>오프셋</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="173"/>
+        <location filename="../firmwares/sensordata.cpp" line="176"/>
         <source>Auto Offset</source>
         <translation>자동 오프셋</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="176"/>
+        <location filename="../firmwares/sensordata.cpp" line="179"/>
         <source>Blades</source>
         <translation>날개 수</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="177"/>
+        <location filename="../firmwares/sensordata.cpp" line="180"/>
         <source>Multiplier</source>
         <translation>곱셈 계수</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="182"/>
+        <location filename="../firmwares/sensordata.cpp" line="185"/>
         <source>Filter</source>
         <translation>필터</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="185"/>
+        <location filename="../firmwares/sensordata.cpp" line="188"/>
         <source>Persist</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="188"/>
+        <location filename="../firmwares/sensordata.cpp" line="191"/>
         <source>Positive</source>
         <translation>양수</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="190"/>
+        <location filename="../firmwares/sensordata.cpp" line="193"/>
         <source>Log</source>
         <translation>로그</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="270"/>
+        <location filename="../firmwares/sensordata.cpp" line="273"/>
         <source>Custom</source>
         <translation>사용자 정의</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="272"/>
+        <location filename="../firmwares/sensordata.cpp" line="275"/>
         <source>Calculated</source>
         <translation>계산됨</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="283"/>
+        <location filename="../firmwares/sensordata.cpp" line="286"/>
         <source>Add</source>
         <translation>추가</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="285"/>
+        <location filename="../firmwares/sensordata.cpp" line="288"/>
         <source>Average</source>
         <translation>평균</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="287"/>
+        <location filename="../firmwares/sensordata.cpp" line="290"/>
         <source>Minimum</source>
         <translation>최소</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="289"/>
+        <location filename="../firmwares/sensordata.cpp" line="292"/>
         <source>Maximum</source>
         <translation>최대</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="291"/>
+        <location filename="../firmwares/sensordata.cpp" line="294"/>
         <source>Multiply</source>
         <translation>곱하기</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="293"/>
+        <location filename="../firmwares/sensordata.cpp" line="296"/>
         <source>Totalize</source>
         <translation>합계</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="295"/>
+        <location filename="../firmwares/sensordata.cpp" line="298"/>
         <source>Cell</source>
         <translation>셀</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="297"/>
+        <location filename="../firmwares/sensordata.cpp" line="300"/>
         <source>Consumption</source>
         <translation>소모량</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="299"/>
+        <location filename="../firmwares/sensordata.cpp" line="302"/>
         <source>Distance</source>
         <translation>거리</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="309"/>
+        <location filename="../firmwares/sensordata.cpp" line="312"/>
         <source>Lowest</source>
         <translation>최저</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="311"/>
+        <location filename="../firmwares/sensordata.cpp" line="314"/>
         <source>Cell %1</source>
         <translation>셀 %1</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="313"/>
+        <location filename="../firmwares/sensordata.cpp" line="316"/>
         <source>Highest</source>
         <translation>최고</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="315"/>
+        <location filename="../firmwares/sensordata.cpp" line="318"/>
         <source>Delta</source>
         <translation>차이</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="350"/>
+        <location filename="../firmwares/sensordata.cpp" line="367"/>
         <source>Raw (-)</source>
         <translation>원시값 (-)</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="352"/>
-        <location filename="../firmwares/sensordata.cpp" line="412"/>
+        <location filename="../firmwares/sensordata.cpp" line="369"/>
+        <location filename="../firmwares/sensordata.cpp" line="429"/>
         <source>V</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="354"/>
+        <location filename="../firmwares/sensordata.cpp" line="371"/>
         <source>A</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="356"/>
+        <location filename="../firmwares/sensordata.cpp" line="373"/>
         <source>mA</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="358"/>
+        <location filename="../firmwares/sensordata.cpp" line="375"/>
         <source>kts</source>
         <translation>노트</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="360"/>
+        <location filename="../firmwares/sensordata.cpp" line="377"/>
         <source>m/s</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="362"/>
+        <location filename="../firmwares/sensordata.cpp" line="379"/>
         <source>f/s</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="364"/>
+        <location filename="../firmwares/sensordata.cpp" line="381"/>
         <source>km/h</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="366"/>
+        <location filename="../firmwares/sensordata.cpp" line="383"/>
         <source>mph</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="368"/>
+        <location filename="../firmwares/sensordata.cpp" line="385"/>
         <source>m</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="370"/>
+        <location filename="../firmwares/sensordata.cpp" line="387"/>
         <source>f</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="372"/>
+        <location filename="../firmwares/sensordata.cpp" line="389"/>
         <source>°C</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="374"/>
+        <location filename="../firmwares/sensordata.cpp" line="391"/>
         <source>°F</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="376"/>
+        <location filename="../firmwares/sensordata.cpp" line="393"/>
         <source>%</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="378"/>
+        <location filename="../firmwares/sensordata.cpp" line="395"/>
         <source>mAh</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="380"/>
+        <location filename="../firmwares/sensordata.cpp" line="397"/>
         <source>W</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="382"/>
+        <location filename="../firmwares/sensordata.cpp" line="399"/>
         <source>mW</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="384"/>
+        <location filename="../firmwares/sensordata.cpp" line="401"/>
         <source>dB</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="386"/>
+        <location filename="../firmwares/sensordata.cpp" line="403"/>
         <source>rpms</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="388"/>
+        <location filename="../firmwares/sensordata.cpp" line="405"/>
         <source>g</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="390"/>
+        <location filename="../firmwares/sensordata.cpp" line="407"/>
         <source>°</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="392"/>
+        <location filename="../firmwares/sensordata.cpp" line="409"/>
         <source>Rad</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="394"/>
+        <location filename="../firmwares/sensordata.cpp" line="411"/>
         <source>ml</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="396"/>
+        <location filename="../firmwares/sensordata.cpp" line="413"/>
         <source>fl.oz</source>
         <translation>액량 온스(fl.oz)</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="406"/>
+        <location filename="../firmwares/sensordata.cpp" line="423"/>
         <source>hours</source>
         <translation>시간</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="408"/>
+        <location filename="../firmwares/sensordata.cpp" line="425"/>
         <source>minutes</source>
         <translation>분</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="410"/>
+        <location filename="../firmwares/sensordata.cpp" line="427"/>
         <source>seconds</source>
         <translation>초</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="398"/>
+        <location filename="../firmwares/sensordata.cpp" line="415"/>
         <source>ml/minute</source>
         <translation>ml/분</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="400"/>
+        <location filename="../firmwares/sensordata.cpp" line="417"/>
         <source>Hertz</source>
         <translation>헤르츠</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="402"/>
+        <location filename="../firmwares/sensordata.cpp" line="419"/>
         <source>mS</source>
         <translation>밀리초</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="404"/>
+        <location filename="../firmwares/sensordata.cpp" line="421"/>
         <source>uS</source>
         <translation>마이크로초</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="469"/>
+        <location filename="../firmwares/sensordata.cpp" line="486"/>
         <source>(default)</source>
         <translation>(기본값)</translation>
     </message>
     <message>
-        <location filename="../firmwares/sensordata.cpp" line="37"/>
+        <location filename="../firmwares/sensordata.cpp" line="40"/>
         <source>TELE</source>
         <translation>텔레</translation>
     </message>
@@ -12954,6 +12885,7 @@ s</source>
     </message>
     <message>
         <location filename="../modeledit/setup.ui" line="603"/>
+        <location filename="../modeledit/setup.ui" line="640"/>
         <source>Global</source>
         <translation>전역</translation>
     </message>
@@ -12968,17 +12900,42 @@ s</source>
         <translation>켬</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="630"/>
+        <location filename="../modeledit/setup.ui" line="626"/>
+        <source>USB mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../modeledit/setup.ui" line="645"/>
+        <source>Ask on Connect</source>
+        <translation type="unfinished">연결 시 선택</translation>
+    </message>
+    <message>
+        <location filename="../modeledit/setup.ui" line="650"/>
+        <source>Joystick (HID)</source>
+        <translation type="unfinished">조이스틱 (HID)</translation>
+    </message>
+    <message>
+        <location filename="../modeledit/setup.ui" line="655"/>
+        <source>USB Mass Storage</source>
+        <translation type="unfinished">USB 대용량 저장장치</translation>
+    </message>
+    <message>
+        <location filename="../modeledit/setup.ui" line="660"/>
+        <source>USB Serial (CDC)</source>
+        <translation type="unfinished">USB 시리얼 (CDC)</translation>
+    </message>
+    <message>
+        <location filename="../modeledit/setup.ui" line="677"/>
         <source>Edit Checklist...</source>
         <translation>체크리스트 편집...</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="663"/>
+        <location filename="../modeledit/setup.ui" line="710"/>
         <source>Throttle trim switch</source>
         <translation>스로틀 트림 스위치</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="673"/>
+        <location filename="../modeledit/setup.ui" line="720"/>
         <source>Extended Trims</source>
         <translation>확장 트림</translation>
     </message>
@@ -12988,12 +12945,12 @@ s</source>
         <translation>체크리스트 표시</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="683"/>
+        <location filename="../modeledit/setup.ui" line="730"/>
         <source>Extended Limits</source>
         <translation>확장 제한값</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="647"/>
+        <location filename="../modeledit/setup.ui" line="694"/>
         <source>Reverse throttle operation.
 If this is checked the throttle will be reversed.  Idle will be forward, trim will also be reversed and the throttle warning will be reversed as well.
 
@@ -13002,12 +12959,12 @@ If this is checked the throttle will be reversed.  Idle will be forward, trim wi
 이 항목을 선택하면 스로틀이 반전됩니다. 아이들은 전방, 트림 및 스로틀 경고도 반전됩니다.</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="656"/>
+        <location filename="../modeledit/setup.ui" line="703"/>
         <source>Reverse Throttle</source>
         <translation>스로틀 반전</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.ui" line="640"/>
+        <location filename="../modeledit/setup.ui" line="687"/>
         <source>Throttle Trim Idle Only</source>
         <translation>스로틀 트림(아이들 상태에서만)</translation>
     </message>
@@ -13110,77 +13067,77 @@ If this is checked the throttle will be reversed.  Idle will be forward, trim wi
 <context>
     <name>SetupPanel</name>
     <message>
-        <location filename="../modeledit/setup.cpp" line="169"/>
+        <location filename="../modeledit/setup.cpp" line="146"/>
         <source>Timer %1</source>
         <translation>타이머 %1</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="153"/>
+        <location filename="../modeledit/setup.cpp" line="130"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴 사용 가능</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="662"/>
+        <location filename="../modeledit/setup.cpp" line="615"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="663"/>
+        <location filename="../modeledit/setup.cpp" line="616"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="664"/>
+        <location filename="../modeledit/setup.cpp" line="617"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="665"/>
+        <location filename="../modeledit/setup.cpp" line="618"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="667"/>
+        <location filename="../modeledit/setup.cpp" line="620"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="668"/>
+        <location filename="../modeledit/setup.cpp" line="621"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="669"/>
+        <location filename="../modeledit/setup.cpp" line="622"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="670"/>
+        <location filename="../modeledit/setup.cpp" line="623"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="672"/>
+        <location filename="../modeledit/setup.cpp" line="625"/>
         <source>Clear All</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="707"/>
+        <location filename="../modeledit/setup.cpp" line="660"/>
         <source>Clear Timer. Are you sure?</source>
         <translation>타이머를 지우시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="719"/>
+        <location filename="../modeledit/setup.cpp" line="672"/>
         <source>Clear all Timers. Are you sure?</source>
         <translation>모든 타이머를 지우시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="741"/>
+        <location filename="../modeledit/setup.cpp" line="694"/>
         <source>Cut Timer. Are you sure?</source>
         <translation>타이머를 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/setup.cpp" line="749"/>
+        <location filename="../modeledit/setup.cpp" line="702"/>
         <source>Delete Timer. Are you sure?</source>
         <translation>타이머를 삭제하시겠습니까?</translation>
     </message>
@@ -13202,17 +13159,17 @@ If this is checked the throttle will be reversed.  Idle will be forward, trim wi
         <translation>스크린샷</translation>
     </message>
     <message>
-        <location filename="../simulation/simulateduiwidget.cpp" line="399"/>
+        <location filename="../simulation/simulateduiwidget.cpp" line="406"/>
         <source>Scrl Up</source>
         <translation>위로 스크롤</translation>
     </message>
     <message>
-        <location filename="../simulation/simulateduiwidget.cpp" line="400"/>
+        <location filename="../simulation/simulateduiwidget.cpp" line="407"/>
         <source>Scrl Dn</source>
         <translation>아래로 스크롤</translation>
     </message>
     <message>
-        <location filename="../simulation/simulateduiwidget.cpp" line="413"/>
+        <location filename="../simulation/simulateduiwidget.cpp" line="420"/>
         <source>Shortcut: %1</source>
         <translation>단축키: %1</translation>
     </message>
@@ -13491,126 +13448,126 @@ If this is checked the throttle will be reversed.  Idle will be forward, trim wi
 <context>
     <name>SimulatorMain</name>
     <message>
-        <location filename="../simulator.cpp" line="68"/>
+        <location filename="../simulator.cpp" line="69"/>
         <source>EdgeTx Simulator</source>
         <translation>EdgeTX 시뮬레이터</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="77"/>
+        <location filename="../simulator.cpp" line="78"/>
         <source>Available profiles:</source>
         <translation>사용 가능한 프로필:</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="81"/>
+        <location filename="../simulator.cpp" line="82"/>
         <source>ID: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="81"/>
+        <location filename="../simulator.cpp" line="82"/>
         <source>Name: </source>
         <translation>이름: </translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="84"/>
+        <location filename="../simulator.cpp" line="85"/>
         <source>Available radios:</source>
         <translation>사용 가능한 송신기:</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="119"/>
+        <location filename="../simulator.cpp" line="120"/>
         <source>Radio profile ID or Name to use for simulator.</source>
         <translation>시뮬레이터에서 사용할 송신기 프로필 ID 또는 이름입니다.</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="120"/>
+        <location filename="../simulator.cpp" line="121"/>
         <source>profile</source>
         <translation>프로필</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="123"/>
+        <location filename="../simulator.cpp" line="124"/>
         <source>Radio type to simulate (usually defined in profile).</source>
         <translation>시뮬레이션할 송신기 종류 (일반적으로 프로필에 정의됨).</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="124"/>
+        <location filename="../simulator.cpp" line="125"/>
         <source>radio</source>
         <translation>송신기</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="127"/>
+        <location filename="../simulator.cpp" line="128"/>
         <source>Directory containing the SD card image to use. The default is configured in the chosen Radio Profile.</source>
         <translation>사용할 SD 카드 이미지가 포함된 디렉터리입니다. 기본 경로는 선택한 송신기 프로필에 설정되어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="128"/>
+        <location filename="../simulator.cpp" line="129"/>
         <source>path</source>
         <translation>경로</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="131"/>
+        <location filename="../simulator.cpp" line="132"/>
         <source>Data source type to use. One of:</source>
         <translation>사용할 데이터 소스 유형 (다음 중 하나):</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="135"/>
+        <location filename="../simulator.cpp" line="136"/>
         <source>Flags passed from Companion</source>
         <translation>Companion에서 전달된 플래그</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="136"/>
+        <location filename="../simulator.cpp" line="137"/>
         <source>flags</source>
         <translation>플래그</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="374"/>
+        <location filename="../simulator.cpp" line="392"/>
         <source>Unknown error during Simulator startup.</source>
         <translation>시뮬레이터 시작 중 알 수 없는 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="132"/>
+        <location filename="../simulator.cpp" line="133"/>
         <source>type</source>
         <translation>유형</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="138"/>
+        <location filename="../simulator.cpp" line="139"/>
         <source>data-source</source>
         <translation>데이터 소스</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="139"/>
+        <location filename="../simulator.cpp" line="140"/>
         <source>Radio data (.bin/.eeprom/.etx) image file to use OR data folder path (for Horus-style radios).
 NOTE: any existing EEPROM data incompatible with the selected radio type may be overwritten!</source>
         <translation>사용할 라디오 데이터 (.bin/.eeprom/.etx) 이미지 파일 또는 데이터 폴더 경로 (Horus 계열 송신기용).
 참고: 선택한 송신기와 호환되지 않는 기존 EEPROM 데이터는 덮어써질 수 있습니다!</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="141"/>
+        <location filename="../simulator.cpp" line="142"/>
         <source>[data-source]</source>
         <translation>[데이터 소스]</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="180"/>
+        <location filename="../simulator.cpp" line="181"/>
         <source>Error: Profile ID %1 was not found.</source>
         <translation>오류: 프로필 ID %1 을(를) 찾을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="230"/>
+        <location filename="../simulator.cpp" line="231"/>
         <source>Unrecognized startup data source type: %1</source>
         <translation>알 수 없는 시작 데이터 소스 유형: %1</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="287"/>
+        <location filename="../simulator.cpp" line="288"/>
         <source>WARNING: couldn&apos;t initialize SDL:
 %1</source>
         <translation>경고: SDL을 초기화할 수 없습니다:
 %1</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="298"/>
+        <location filename="../simulator.cpp" line="299"/>
         <source>ERROR: No simulator libraries available.</source>
         <translation>오류: 사용 가능한 시뮬레이터 라이브러리가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="344"/>
+        <location filename="../simulator.cpp" line="345"/>
         <source>ERROR: Couldn&apos;t start simulator, missing radio/profile/data file/folder.
   Profile ID: [%1]; Radio ID: [%2];
 Data File: [%3]</source>
@@ -13619,7 +13576,7 @@ Data File: [%3]</source>
 데이터 파일: [%3]</translation>
     </message>
     <message>
-        <location filename="../simulator.cpp" line="350"/>
+        <location filename="../simulator.cpp" line="351"/>
         <source>ERROR: Radio profile or simulator firmware not found.
 Profile ID: [%1]; Radio ID: [%2]</source>
         <translation>오류: 송신기 프로필 또는 시뮬레이터 펌웨어를 찾을 수 없습니다.
@@ -13804,119 +13761,119 @@ Profile ID: [%1]; Radio ID: [%2]</source>
         <translation>송신기 배터리 전압 설정 대화상자를 엽니다</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="74"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="77"/>
         <source>ERROR: Failed to create simulator interface, possibly missing or bad library.</source>
         <translation>오류: 시뮬레이터 인터페이스 생성 실패 - 라이브러리 누락 또는 손상 가능성</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="115"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="118"/>
         <source>Alt+T</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="300"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="309"/>
         <source>Radio Outputs</source>
         <translation>송신기 출력</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="304"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="313"/>
         <source>F2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="309"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="318"/>
         <source>Telemetry Simulator</source>
         <translation>텔레메트리 시뮬레이터</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="313"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="322"/>
         <source>F4</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="318"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="327"/>
         <source>Trainer Simulator</source>
         <translation>트레이너 시뮬레이터</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="322"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="331"/>
         <source>F5</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="327"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="336"/>
         <source>Debug Output</source>
         <translation>디버그 출력</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="331"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="340"/>
         <source>F6</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="511"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="520"/>
         <source>&lt;b&gt;Simulator Controls:&lt;/b&gt;</source>
         <translation>&lt;b&gt;시뮬레이터 조작법:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="513"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="522"/>
         <source>&lt;tr&gt;&lt;th&gt;Key/Mouse&lt;/th&gt;&lt;th&gt;Action&lt;/th&gt;&lt;/tr&gt;</source>
         <comment>note: must match html layout of each table row (keyTemplate).</comment>
         <translation>&lt;tr&gt;&lt;th&gt;키/마우스&lt;/th&gt;&lt;th&gt;동작&lt;/th&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="515"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="524"/>
         <source>&lt;tr&gt;&lt;td&gt;&lt;kbd&gt;%1&lt;/kbd&gt;&lt;/td&gt;&lt;td&gt;%2&lt;/td&gt;&lt;/tr&gt;</source>
         <comment>note: must match html layout of help text table header.</comment>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="531"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="540"/>
         <source>Simulator Help</source>
         <translation>시뮬레이터 도움말</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="541"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="550"/>
         <source>EdgeTX Home Page: &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt;</source>
         <translation>EdgeTX 홈페이지: &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="543"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="552"/>
         <source>The EdgeTX project was originally forked from &lt;a href=&apos;%1&apos;&gt;OpenTX&lt;/a&gt;</source>
         <translation>EdgeTX 프로젝트는 원래 &lt;a href=&apos;%1&apos;&gt;OpenTX&lt;/a&gt;에서 분기되었습니다</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="545"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="554"/>
         <source>If you&apos;ve found this program useful, please support by &lt;a href=&apos;%1&apos;&gt;donating&lt;/a&gt;</source>
         <translation>이 프로그램이 유용했다면 &lt;a href=&apos;%1&apos;&gt;기부&lt;/a&gt;로 후원해 주세요</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="555"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="564"/>
         <source>File new &lt;a href=&apos;%1&apos;&gt;Issue or Request&lt;/a&gt;</source>
         <translation>새로운 &lt;a href=&apos;%1&apos;&gt;이슈 또는 요청&lt;/a&gt;을 등록하세요</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="557"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="566"/>
         <source>Copyright</source>
         <translation>저작권</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="561"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="570"/>
         <source>About EdgeTX Simulator</source>
         <translation>EdgeTX 시뮬레이터 정보</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="578"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="587"/>
         <source>Set voltage</source>
         <translation>전압 설정</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="585"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="594"/>
         <source>V</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../simulation/simulatormainwindow.cpp" line="597"/>
+        <location filename="../simulation/simulatormainwindow.cpp" line="606"/>
         <source>Battery</source>
         <translation>배터리</translation>
     </message>
@@ -14084,67 +14041,67 @@ The default is configured in the chosen Radio Profile.</source>
         <translation>무선 시뮬레이터 (%1)</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="219"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="218"/>
         <source>Unable to handle byte array.</source>
         <translation>바이트 배열을 처리할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="225"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="224"/>
         <source>Could not determine startup data source.</source>
         <translation>시작 시 사용할 데이터 소스를 확인할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="230"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="229"/>
         <source>Could not load data, possibly wrong format.</source>
         <translation>데이터를 불러올 수 없습니다. 형식이 잘못되었을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="231"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="230"/>
         <source>Data Load Error</source>
         <translation>데이터 불러오기 오류</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="289"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="288"/>
         <source>Invalid startup data provided. Plese specify a proper file/path.</source>
         <translation>잘못된 시작 데이터가 제공되었습니다. 올바른 파일 또는 경로를 지정해 주세요.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="290"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="289"/>
         <source>Simulator Startup Error</source>
         <translation>시뮬레이터 시작 오류</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="350"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="349"/>
         <source>Error saving data: could open file for writing: &apos;%1&apos;</source>
         <translation>데이터 저장 오류: 파일을 쓰기 모드로 열 수 없습니다: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="382"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="381"/>
         <source>An unexpected error occurred while attempting to save radio data to file &apos;%1&apos;.</source>
         <translation>무선기 데이터를 파일 &apos;%1&apos;에 저장하는 중 예기치 않은 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="383"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="382"/>
         <source>Data Save Error</source>
         <translation>데이터 저장 오류</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="660"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="659"/>
         <source>Cannot open joystick, joystick disabled</source>
         <translation>조이스틱을 열 수 없습니다. 조이스틱 기능이 비활성화되어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="756"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="755"/>
         <source>Radio firmware error: %1</source>
         <translation>무선기 펌웨어 오류: %1</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="761"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="760"/>
         <source>Flight Mode</source>
         <translation>비행 모드</translation>
     </message>
     <message>
-        <location filename="../simulation/simulatorwidget.cpp" line="761"/>
+        <location filename="../simulation/simulatorwidget.cpp" line="760"/>
         <source>Drive Mode</source>
         <translation>주행 모드</translation>
     </message>
@@ -14197,7 +14154,7 @@ The default is configured in the chosen Radio Profile.</source>
 <context>
     <name>Storage</name>
     <message>
-        <location filename="../storage/storage.cpp" line="117"/>
+        <location filename="../storage/storage.cpp" line="164"/>
         <source>Unable to find file %1!</source>
         <translation>파일 %1을(를) 찾을 수 없습니다!</translation>
     </message>
@@ -14824,27 +14781,22 @@ Too many errors, giving up.</source>
 <context>
     <name>TelemetryPanel</name>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="515"/>
+        <location filename="../modeledit/telemetry.cpp" line="548"/>
         <source>Low Alarm</source>
         <translation>저전압 경고</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="516"/>
+        <location filename="../modeledit/telemetry.cpp" line="549"/>
         <source>Critical Alarm</source>
         <translation>치명적 경고</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="548"/>
+        <location filename="../modeledit/telemetry.cpp" line="579"/>
         <source>Winged Shadow How High</source>
         <translation>Winged Shadow 고도계</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="551"/>
-        <source>Winged Shadow How High (not supported)</source>
-        <translation>Winged Shadow 고도계 (지원되지 않음)</translation>
-    </message>
-    <message>
-        <location filename="../modeledit/telemetry.cpp" line="679"/>
+        <location filename="../modeledit/telemetry.cpp" line="705"/>
         <source>Delete Sensor. Are you sure?</source>
         <translation>센서를 삭제하시겠습니까?</translation>
     </message>
@@ -15904,72 +15856,72 @@ hh:mm:ss</source>
 <context>
     <name>TelemetrySensorPanel</name>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="58"/>
+        <location filename="../modeledit/telemetry.cpp" line="93"/>
         <source>TELE%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="67"/>
+        <location filename="../modeledit/telemetry.cpp" line="102"/>
         <source>Popup menu available</source>
         <translation>팝업 메뉴를 사용할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="255"/>
+        <location filename="../modeledit/telemetry.cpp" line="292"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="256"/>
+        <location filename="../modeledit/telemetry.cpp" line="293"/>
         <source>Cut</source>
         <translation>잘라내기</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="257"/>
+        <location filename="../modeledit/telemetry.cpp" line="294"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="258"/>
+        <location filename="../modeledit/telemetry.cpp" line="295"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="260"/>
+        <location filename="../modeledit/telemetry.cpp" line="297"/>
         <source>Insert</source>
         <translation>삽입</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="261"/>
+        <location filename="../modeledit/telemetry.cpp" line="298"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="262"/>
+        <location filename="../modeledit/telemetry.cpp" line="299"/>
         <source>Move Up</source>
         <translation>위로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="263"/>
+        <location filename="../modeledit/telemetry.cpp" line="300"/>
         <source>Move Down</source>
         <translation>아래로 이동</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="265"/>
+        <location filename="../modeledit/telemetry.cpp" line="302"/>
         <source>Clear All</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="308"/>
+        <location filename="../modeledit/telemetry.cpp" line="345"/>
         <source>Cut Telemetry Sensor. Are you sure?</source>
         <translation>텔레메트리 센서를 잘라내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="327"/>
+        <location filename="../modeledit/telemetry.cpp" line="364"/>
         <source>Clear Telemetry Sensor. Are you sure?</source>
         <translation>텔레메트리 센서를 지우시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../modeledit/telemetry.cpp" line="338"/>
+        <location filename="../modeledit/telemetry.cpp" line="375"/>
         <source>Clear all Telemetry Sensors. Are you sure?</source>
         <translation>모든 텔레메트리 센서를 지우시겠습니까?</translation>
     </message>
@@ -16032,6 +15984,12 @@ hh:mm:ss</source>
         <translation></translation>
     </message>
     <message>
+        <location filename="../simulation/telemetrysimu.ui" line="330"/>
+        <source>Row #
+Timestamp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../simulation/telemetrysimu.ui" line="349"/>
         <source>1/5x</source>
         <translation>1/5배속</translation>
@@ -16086,12 +16044,6 @@ hh:mm:ss</source>
         <translation>RSSI를 0으로 설정하면 텔레메트리 및 무선 링크 손실을 시뮬레이션합니다.</translation>
     </message>
     <message>
-        <location filename="../simulation/telemetrysimu.ui" line="330"/>
-        <source>Row #
-Timestamp</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../simulation/telemetrysimu.ui" line="391"/>
         <source>Set RSSI to zero when paused.</source>
         <translation>일시정지 시 RSSI를 0으로 설정</translation>
@@ -16107,17 +16059,17 @@ Timestamp</source>
         <translation>창이 숨겨졌을 때 시뮬레이션 일시정지</translation>
     </message>
     <message>
-        <location filename="../simulation/telemetrysimu.cpp" line="459"/>
+        <location filename="../simulation/telemetrysimu.cpp" line="481"/>
         <source>Log File</source>
         <translation>로그 파일</translation>
     </message>
     <message>
-        <location filename="../simulation/telemetrysimu.cpp" line="459"/>
+        <location filename="../simulation/telemetrysimu.cpp" line="481"/>
         <source>LOG Files (*.csv)</source>
         <translation>LOG 파일 (*.csv)</translation>
     </message>
     <message>
-        <location filename="../simulation/telemetrysimu.cpp" line="480"/>
+        <location filename="../simulation/telemetrysimu.cpp" line="502"/>
         <source>ERROR - invalid file</source>
         <translation>오류 - 유효하지 않은 파일</translation>
     </message>
@@ -16300,22 +16252,22 @@ Timestamp</source>
 <context>
     <name>TrainerMix</name>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="801"/>
+        <location filename="../firmwares/generalsettings.cpp" line="803"/>
         <source>OFF</source>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="803"/>
+        <location filename="../firmwares/generalsettings.cpp" line="805"/>
         <source>+= (Sum)</source>
         <translation>+= (합산)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="805"/>
+        <location filename="../firmwares/generalsettings.cpp" line="807"/>
         <source>:= (Replace)</source>
         <translation>:= (대체)</translation>
     </message>
     <message>
-        <location filename="../firmwares/generalsettings.cpp" line="814"/>
+        <location filename="../firmwares/generalsettings.cpp" line="816"/>
         <source>CH%1</source>
         <translation>채널 %1</translation>
     </message>
@@ -16354,6 +16306,175 @@ Timestamp</source>
         <location filename="../simulation/trainersimu.ui" line="20"/>
         <source>Trainer simulator</source>
         <translation>트레이너 시뮬레이터</translation>
+    </message>
+</context>
+<context>
+    <name>TreeStorageFormat</name>
+    <message>
+        <location filename="../storage/tree.cpp" line="52"/>
+        <source>Cannot find %1/RADIO/radio.yml</source>
+        <translation type="unfinished">%1/RADIO/radio.yml 파일을 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="54"/>
+        <source>Found %1/RADIO/radio.yml</source>
+        <translation type="unfinished">%1/RADIO/radio.yml 파일을 찾았습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="57"/>
+        <source>Cannot find %1/MODELS/models.yml</source>
+        <translation type="unfinished">%1/MODELS/models.yml 파일을 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="59"/>
+        <source>Found %1/MODELS/models.yml</source>
+        <translation type="unfinished">%1/MODELS/models.yml 파일을 찾았습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="62"/>
+        <source>Cannot find %1</source>
+        <translation type="unfinished">%1을(를) 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="64"/>
+        <source>Found %1</source>
+        <translation type="unfinished">%1을(를) 찾았습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="70"/>
+        <source>Scanning for models...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="109"/>
+        <location filename="../storage/tree.cpp" line="112"/>
+        <source>Can&apos;t load MODELS/labels.yml</source>
+        <translation type="unfinished">MODELS/labels.yml을(를) 불러올 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="135"/>
+        <source>Warning: file %1 skipped as slot %2 already used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="140"/>
+        <source>Warning: file %1 skipped as slot %2 not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="150"/>
+        <source>Cannot load %1</source>
+        <translation type="unfinished">%1을(를) 불러올 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="161"/>
+        <location filename="../storage/tree.cpp" line="418"/>
+        <source>Cannot convert to yaml %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="165"/>
+        <location filename="../storage/tree.cpp" line="422"/>
+        <source>Cannot convert to yaml %1:
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="189"/>
+        <source>Loaded: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="192"/>
+        <source>Loading model images...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="201"/>
+        <source>Loading labels...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="206"/>
+        <source>Favorites</source>
+        <translation type="unfinished">즐겨찾기</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="244"/>
+        <source>Deleting existing models...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="254"/>
+        <source>Unable to delete file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="257"/>
+        <source>Deleted file: %1</source>
+        <translation type="unfinished">삭제된 파일: %1</translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="272"/>
+        <source>Preserve radio calibration...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="283"/>
+        <source>Error reading radio calibration from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="292"/>
+        <source>Writing radio settings...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="296"/>
+        <source>Error converting radio settings to yaml</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="301"/>
+        <location filename="../storage/tree.cpp" line="332"/>
+        <location filename="../storage/tree.cpp" line="371"/>
+        <source>Error writing: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="306"/>
+        <source>Writing models...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="327"/>
+        <source>Error converting model to yaml: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="347"/>
+        <source>Model written: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="351"/>
+        <source>Writing model images...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="361"/>
+        <source>Writing labels...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="365"/>
+        <source>Error converting labels to yaml</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../storage/tree.cpp" line="412"/>
+        <source>Cannot read %1</source>
+        <translation type="unfinished">%1을(를) 읽을 수 없습니다</translation>
     </message>
 </context>
 <context>
@@ -17604,42 +17725,42 @@ Process now?</source>
 <context>
     <name>VirtualJoystickWidget</name>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="450"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="454"/>
         <source>Hld Y</source>
         <translation>Y 고정</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="451"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="455"/>
         <source>Hold Vertical position.</source>
         <translation>수직 위치 고정</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="456"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="460"/>
         <source>Prevent Vertical movement.</source>
         <translation>수직 이동 차단</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="461"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="465"/>
         <source>Prevent Horizontal movement.</source>
         <translation>수평 이동 차단</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="466"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="470"/>
         <source>Hold Horizontal position.</source>
         <translation>수평 위치 고정</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="455"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="459"/>
         <source>Fix Y</source>
         <translation>Y 차단</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="460"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="464"/>
         <source>Fix X</source>
         <translation>X 차단</translation>
     </message>
     <message>
-        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="465"/>
+        <location filename="../simulation/widgets/virtualjoystickwidget.cpp" line="469"/>
         <source>Hld X</source>
         <translation>X 고정</translation>
     </message>
@@ -17660,37 +17781,37 @@ Process now?</source>
 <context>
     <name>WizMix</name>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="74"/>
+        <location filename="../wizard/wizarddata.cpp" line="73"/>
         <source>FlapUp</source>
         <translation>플랩 업</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="75"/>
+        <location filename="../wizard/wizarddata.cpp" line="74"/>
         <source>FlapDn</source>
         <translation>플랩 다운</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="79"/>
+        <location filename="../wizard/wizarddata.cpp" line="78"/>
         <source>ArbkOf</source>
         <translation>에어브레이크 해제</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="80"/>
+        <location filename="../wizard/wizarddata.cpp" line="79"/>
         <source>ArbkOn</source>
         <translation>에어브레이크 작동</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="123"/>
+        <location filename="../wizard/wizarddata.cpp" line="120"/>
         <source>Cut</source>
         <translation>스로틀 컷</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="131"/>
+        <location filename="../wizard/wizarddata.cpp" line="128"/>
         <source>Flt</source>
         <translation>플라이트 모드</translation>
     </message>
     <message>
-        <location filename="../wizard/wizarddata.cpp" line="139"/>
+        <location filename="../wizard/wizarddata.cpp" line="136"/>
         <source>Thr</source>
         <translation>스로틀</translation>
     </message>
@@ -18058,19 +18179,19 @@ Process now?</source>
 <context>
     <name>YamlGeneralSettings</name>
     <message>
-        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="439"/>
+        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="472"/>
         <source>Warning: File version %1 is not supported by Companion %2!
 
 Model and radio settings may be corrupted if you continue.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="442"/>
+        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="475"/>
         <source>Read Radio Settings</source>
         <translation>송신기 설정 읽기</translation>
     </message>
     <message>
-        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="480"/>
+        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="513"/>
         <source>Warning: Radio settings file is missing the board entry!
 
 Current firmware profile board will be used.
@@ -18081,7 +18202,7 @@ Do you wish to continue?</source>
 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="491"/>
+        <location filename="../firmwares/edgetx/yaml_generalsettings.cpp" line="524"/>
         <source>Settings file board (%1) does not match current profile board (%2).
 
 Do you wish to continue?</source>
@@ -18092,14 +18213,14 @@ Do you wish to continue?</source>
 <context>
     <name>YamlModelSettings</name>
     <message>
-        <location filename="../firmwares/edgetx/yaml_modeldata.cpp" line="1357"/>
+        <location filename="../firmwares/edgetx/yaml_modeldata.cpp" line="1352"/>
         <source>Warning: &apos;%1&apos; has settings version %2 that is not supported by Companion %3!
 
 Model settings may be corrupted if you continue.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../firmwares/edgetx/yaml_modeldata.cpp" line="1360"/>
+        <location filename="../firmwares/edgetx/yaml_modeldata.cpp" line="1355"/>
         <source>Read Model Settings</source>
         <translation>모델 설정 읽기</translation>
     </message>

@@ -33,6 +33,7 @@ class Nb4UsbTransitions(unittest.TestCase):
         model=r"""
 constexpr uint32_t ARC_None=0, ARC_Watchdog=1, ARC_Software=2;
 constexpr uint32_t _REBOOT_CAUSE_DEFAULT=0xffffffff, REBOOT_CMD_RESUME=0x52534d45;
+constexpr uint32_t REBOOT_CMD_POWER_ON=0x4e4f5750;
 uint32_t _reboot_cause=_REBOOT_CAUSE_DEFAULT, _reboot_cmd=0, flags=3;
 bool LL_RCC_IsActiveFlag_IWDGRST(){return flags&1;}
 bool LL_RCC_IsActiveFlag_SFTRST(){return flags&2;}

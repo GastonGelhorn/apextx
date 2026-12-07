@@ -24,6 +24,7 @@
 #include <algorithm>
 
 #include "colors.h"
+#include "static.h"
 #include "debug.h"
 #include "edgetx.h"
 #include "sdcard.h"

@@ -120,6 +120,8 @@ uint32_t Boards::getFourCC(Type board)
       return 0x3E78746F;
     case BOARD_BETAFPV_LR3PRO:
       return 0x4578746F;
+    case BOARD_BETAFPV_N14:
+      return 0x5378746F;
     case BOARD_IFLIGHT_COMMANDO8:
       return 0x4B78746F;
     case BOARD_JUMPER_T12:
@@ -137,9 +139,11 @@ uint32_t Boards::getFourCC(Type board)
       return 0x3878746F;
     case BOARD_RADIOMASTER_TX15:
       return 0x4978746F;
-    case BOARD_RADIOMASTER_TX16SMK3:
-      return 0x4978746F;
     case BOARD_RADIOMASTER_GX15:
+      return 0x4978746F;
+    case BOARD_RADIOMASTER_GX10:
+      return 0x5278746F;
+    case BOARD_RADIOMASTER_TX16SMK3:
       return 0x4978746F;
     case BOARD_RADIOMASTER_TX12:
       return 0x4178746F;
@@ -163,8 +167,10 @@ uint32_t Boards::getFourCC(Type board)
       return 0x4A78746F;
     case BOARD_FLYSKY_ST16:
       return 0x4C78746F;
-    case BOARD_HELLORADIOSKY_V12:
+    case BOARD_IFLIGHT_COMMANDO14:
       return 0x4F78746F;
+    case BOARD_HELLORADIOSKY_V12:
+      return 0x4478746F;
     case BOARD_HELLORADIOSKY_V14:
       return 0x4D78746F;
     case BOARD_HELLORADIOSKY_V14LCD:
@@ -173,8 +179,6 @@ uint32_t Boards::getFourCC(Type board)
       return 0x5178746F;
     case BOARD_HELLORADIOSKY_V16:
       return 0x4E78746F;
-    case BOARD_IFLIGHT_COMMANDO14:
-      return 0x4F78746F;
     case BOARD_SENDUWING_H17:
       return 0x5078746F;
     default:
@@ -196,6 +200,7 @@ int Boards::getEEpromSize(Board::Type board)
     case BOARD_TARANIS_X9DP_2019:
     case BOARD_TARANIS_X9E:
     case BOARD_BETAFPV_LR3PRO:
+    case BOARD_BETAFPV_N14:
     case BOARD_IFLIGHT_COMMANDO8:
     case BOARD_JUMPER_T12:
     case BOARD_JUMPER_T12MAX:
@@ -234,7 +239,6 @@ int Boards::getEEpromSize(Board::Type board)
     case BOARD_RADIOMASTER_TX16S:
     case BOARD_RADIOMASTER_TX16SMK3:
     case BOARD_RADIOMASTER_TX15:
-    case BOARD_RADIOMASTER_GX15:
     case BOARD_FLYSKY_NV14:
     case BOARD_FLYSKY_EL18:
     case BOARD_FLYSKY_PA01:
@@ -243,12 +247,12 @@ int Boards::getEEpromSize(Board::Type board)
     case BOARD_FLYSKY_PL18U:
     case BOARD_FLYSKY_NB4P:
     case BOARD_FLYSKY_ST16:
+    case BOARD_IFLIGHT_COMMANDO14:
+    case BOARD_SENDUWING_H17:
     case BOARD_FATFISH_F16:
     case BOARD_HELLORADIOSKY_V12:
     case BOARD_HELLORADIOSKY_V15:
     case BOARD_HELLORADIOSKY_V16:
-    case BOARD_IFLIGHT_COMMANDO14:
-    case BOARD_SENDUWING_H17:
       return 0;
     default:
       return 0;
@@ -307,6 +311,7 @@ int Boards::getFlashSize(Type board)
     case BOARD_RADIOMASTER_TX16SMK3:
     case BOARD_RADIOMASTER_TX15:
     case BOARD_RADIOMASTER_GX15:
+    case BOARD_RADIOMASTER_GX10:
     case BOARD_FLYSKY_NV14:
     case BOARD_FLYSKY_EL18:
     case BOARD_FLYSKY_PA01: // 8MB SDRAM
@@ -315,12 +320,13 @@ int Boards::getFlashSize(Type board)
     case BOARD_FLYSKY_PL18U:
     case BOARD_FLYSKY_NB4P:
     case BOARD_FLYSKY_ST16: // 8MB SDRAM
+    case BOARD_IFLIGHT_COMMANDO14: // 8MB SDRAM
+    case BOARD_SENDUWING_H17: // 8MB SDRAM
+    case BOARD_BETAFPV_N14:
     case BOARD_FATFISH_F16:
     case BOARD_HELLORADIOSKY_V12: // 8MB SDRAM
     case BOARD_HELLORADIOSKY_V15:
     case BOARD_HELLORADIOSKY_V16:
-    case BOARD_IFLIGHT_COMMANDO14:
-    case BOARD_SENDUWING_H17: // 8MB SDRAM
       return FSIZE_2MB;
     case BOARD_UNKNOWN:
       return FSIZE_MAX;
@@ -335,173 +341,89 @@ int Boards::getCapability(Board::Type board, Board::Capability capability)
   // TODO investigate usage of any that should be covered in BoardJson::getCapability or are no longer required
   //      some could be used when importing pre v2.10 configurations
   switch (capability) {
-    case Air:
-      return !getCapability(board, Surface);
-
-    case FactoryInstalledPots:
-      if (IS_TARANIS_X9(board))
-        return 2;
-      else
-        return getCapability(board, Pots);
-
-    case FactoryInstalledSwitches:
-      if (IS_TARANIS_X9E(board))
-        return 8;
-      else if (IS_JUMPER_TPROV2(board))
-        return 6;
-      else if (IS_JUMPER_TLITE(board) || IS_JUMPER_TPROV1(board) || IS_BETAFPV_LR3PRO(board) || IS_IFLIGHT_COMMANDO8(board) || IS_JUMPER_BUMBLEBEE(board))
-        return 4;
-      else if(IS_RADIOMASTER_ZORRO(board))
-        return 8;
-      else if (IS_RADIOMASTER_POCKET(board))
+    case BacklightLevelMin:
+      if (IS_HORUS_X12S(board)) {
         return 5;
-      else if (IS_FAMILY_T12(board))
-        return 6;
-      else if (IS_HORUS_X12S(board))
-        return 8;
-      else
-        return getCapability(board, Board::Switches);
-
-    case FunctionSwitchGroups:
-      if (getCapability(board, FunctionSwitches)) {
-        return IS_RADIOMASTER_GX12(board) ? CPN_MAX_CUSTOMSWITCH_GROUPS : 3;
+      } else if (IS_FAMILY_T16(board) || IS_FLYSKY_EL18(board) || IS_FLYSKY_NV14(board)
+              || IS_FLYSKY_ST16(board) || IS_FAMILY_PL18(board)) {
+        return 1;
+      } else {
+        return 46;
       }
-      return 0;
-
-    case HasAudioMuteGPIO:
-      // All color lcd (including NV14 and EL18) except Horus X12S
-      // TX12, TX12MK2, ZORRO, BOXER, T8, TLITE, TPRO, LR3PRO, COMMANDO8
-      return (IS_FAMILY_HORUS_OR_T16(board) && !IS_HORUS_X12S(board)) || IS_FAMILY_T12(board);
-
-    case HasAuxSerialMode:
-      return (IS_FAMILY_HORUS_OR_T16(board) &&
-              !(IS_FLYSKY_NV14(board) || IS_FLYSKY_EL18(board) ||
-                IS_FAMILY_PL18(board) || IS_FLYSKY_ST16(board))) ||
-             (IS_TARANIS_X9(board) && !IS_TARANIS_X9DP_2019(board)) ||
-             IS_RADIOMASTER_ZORRO(board) || IS_RADIOMASTER_TX12_MK2(board) ||
-             IS_RADIOMASTER_MT12(board);
-
-    case HasAux2SerialMode:
-      return IS_FAMILY_T16(board);
-
-    case HasBacklightColor:
-      return IS_TARANIS_PLUS(board) || IS_TARANIS_X9DP_2019(board);
-
-    case HasColorLcd:
-      return IS_FAMILY_HORUS_OR_T16(board);
 
     case HasExternalAntenna:
       return IS_FAMILY_HORUS(board) || IS_TARANIS_XLITE(board) ||
              getCapability(board, HasHardwareAntennaSwitch);
 
-    case HasExternalModuleSupport:
-      return (IS_STM32(board) && !IS_RADIOMASTER_T8(board));
-
     case HasHardwareAntennaSwitch:
       return IS_HELLORADIOSKY_V12(board);
 
     case HasIMU:
-      return (IS_TARANIS_XLITES(board) || IS_FAMILY_HORUS_OR_T16(board) ||
-              IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_TX16SMK3(board) ||
-              IS_FLYSKY_PA01(board));
+      return (IS_FAMILY_HORUS_OR_T16(board) || IS_TARANIS(board) ||
+              IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_GX15(board) || IS_RADIOMASTER_TX16SMK3(board));
 
-    case HasInternalModuleSupport:
-      return (IS_STM32(board) && !IS_TARANIS_X9(board));
-
-    case HasInternalGPS:
-      return ((IS_FAMILY_HORUS_OR_T16(board) && getCapability(board, HasAuxSerialMode)) ||
-              IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_TX16SMK3(board));
-
-    case HasKeyLockCombo:
-      return !(IS_HELLORADIOSKY_V12(board) || IS_TARANIS_XLITE(board) ||
-               IS_FLYSKY_PA01(board) || IS_FLYSKY_NV14(board) ||
-               IS_FLYSKY_EL18(board) || IS_FAMILY_PL18(board) ||
-               board == Board::BOARD_FLYSKY_NB4P);
-
-    case HasLedStripGPIO:
-      return (IS_RADIOMASTER_MT12(board) || IS_FAMILY_PL18(board) ||
-              IS_HELLORADIOSKY_V16(board));
-
-    case HasSDCard:
-      return true;
+    case HasSwitchableJack:
+      return IS_TARANIS_XLITES(board);
 
     case HasTrainerModuleCPPM:
-      return (getCapability(board, HasTrainerModuleSBUS) || IS_FAMILY_HORUS_OR_T16(board));
+      return (getCapability(board, HasTrainerModuleSBUS) ||
+              IS_FAMILY_HORUS_OR_T16(board));
 
     case HasTrainerModuleSBUS:
-      return ((IS_TARANIS_X9LITE(board) || (IS_TARANIS_XLITE(board) && !IS_TARANIS_X9LITES(board)) ||
-              IS_TARANIS_X9DP_2019(board) || IS_TARANIS_X7_ACCESS(board) || IS_RADIOMASTER_ZORRO(board) ||
-              IS_RADIOMASTER_TX12_MK2(board) || IS_RADIOMASTER_BOXER(board) || IS_RADIOMASTER_POCKET(board) ||
-              IS_RADIOMASTER_MT12(board) || IS_RADIOMASTER_GX12(board) || IS_JUMPER_T20(board) ||
-              IS_JUMPER_BUMBLEBEE(board)) || IS_FAMILY_T16(board) || IS_FAMILY_HORUS(board) ||
-              (getCapability(board, HasExternalModuleSupport) && (IS_TARANIS(board) && !IS_FAMILY_T12(board))));
+      return ((IS_TARANIS_X9LITE(board) ||
+               (IS_TARANIS_XLITE(board) && !IS_TARANIS_X9LITES(board)) ||
+               IS_TARANIS_X9DP_2019(board) || IS_TARANIS_X7_ACCESS(board) ||
+               IS_RADIOMASTER_ZORRO(board) || IS_RADIOMASTER_TX12_MK2(board) ||
+               IS_RADIOMASTER_BOXER(board) || IS_RADIOMASTER_POCKET(board) ||
+               IS_RADIOMASTER_MT12(board) || IS_RADIOMASTER_GX12(board) ||
+               IS_JUMPER_T20(board) || IS_JUMPER_BUMBLEBEE(board) ||
+               IS_BETAFPV_N14(board)) ||
+               IS_FAMILY_T16(board) || IS_FAMILY_HORUS(board) ||
+              (getCapability(board, HasExternalModuleSupport) &&
+               (IS_TARANIS(board) && !IS_FAMILY_T12(board))));
 
     case HasVCPSerialMode:
       return IS_FAMILY_HORUS_OR_T16(board) || IS_JUMPER_TPRO(board) ||
              IS_RADIOMASTER_BOXER(board) || IS_RADIOMASTER_MT12(board) ||
              IS_RADIOMASTER_POCKET(board) || IS_RADIOMASTER_TX12_MK2(board) ||
-             IS_RADIOMASTER_ZORRO(board);
+             IS_RADIOMASTER_ZORRO(board) || IS_BETAFPV_N14(board);
 
-    case LcdOLED:
-      return IS_BETAFPV_LR3PRO(board) || IS_JUMPER_TPROV2(board) || IS_JUMPER_TPROS(board) || IS_JUMPER_T20(board) ||
-             IS_JUMPER_T14(board) || IS_JUMPER_BUMBLEBEE(board) || IS_RADIOMASTER_GX12(board) ||
-             IS_HELLORADIOSKY_V14(board);
-
-    case LcdDepth:
-      if (IS_FAMILY_HORUS_OR_T16(board))
-        return 16;
+    case MaxContrast:
+      if (getCapability(board, LcdOLED))
+        return 254;
       else if (IS_TARANIS_SMALL(board))
-        return 1;
-      else if (IS_TARANIS(board))
-        return 4;
+        return 30;
       else
-        return 1;
+        return 45;
 
-    case LcdHeight:
-      if (IS_FLYSKY_NV14(board) || IS_FLYSKY_EL18(board) || IS_RADIOMASTER_TX16SMK3(board))
-        return 480;
-      else if (IS_FAMILY_PL18(board) || IS_JUMPER_T15(board) || IS_JUMPER_T15PRO(board) || IS_JUMPER_T15H7(board) || IS_JUMPER_T22(board) || IS_FLYSKY_ST16(board) || IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_GX15(board))
-        return 320;
-      else if (IS_FLYSKY_PA01(board) || IS_HELLORADIOSKY_V12(board))
-        return 240;
-      else if (IS_FAMILY_HORUS_OR_T16(board))
-        return 272;
-      else
-        return 64;
+    case MaxVolume:
+      return 23;
 
-    case LcdWidth:
-      if (IS_RADIOMASTER_TX16SMK3(board))
-        return 800;
-      else if (IS_FLYSKY_NV14(board) || IS_FLYSKY_EL18(board) || IS_FLYSKY_PA01(board) || IS_HELLORADIOSKY_V12(board))
-        return 320;
-      else if (IS_FAMILY_HORUS_OR_T16(board) || IS_RADIOMASTER_TX15(board) || IS_FAMILY_PL18(board) || IS_FLYSKY_ST16(board))
-        return 480;
-      else if (IS_TARANIS(board) && !IS_TARANIS_SMALL(board))
-        return 212;
-      else
-        return 128;
-
-    case MaxAnalogs:
-      return getCapability(board, Board::Sticks) + getCapability(board, Board::Pots) + getCapability(board, Board::Sliders) +
-             getCapability(board, Board::JoystickAxes) + getCapability(board, Board::GyroAxes);
-
-    case SportMaxBaudRate:
-      if (IS_STM32H7(board))
+    case MinContrast:
+      if (getCapability(board, LcdOLED))
+        return 2;
+      else if (IS_TARANIS_X9(board))
         return 0;
-      else if (IS_FAMILY_T16(board) || IS_FLYSKY_NV14(board) || IS_FLYSKY_EL18(board) || IS_TARANIS_X7_ACCESS(board) ||
-         (IS_TARANIS(board) && !IS_TARANIS_XLITE(board) && !IS_TARANIS_X7(board) && !IS_TARANIS_X9LITE(board)))
-        return 400000;  //  400K and higher
       else
-        return 250000;  //  less than 400K
+        return 10;
 
-    case Surface:
-      return IS_RADIOMASTER_MT12(board);
+    case PwrButtonPress:
+      return (board != Board::BOARD_TARANIS_X9D && board != Board::BOARD_TARANIS_X9DP);
 
-    case FunctionSwitchColors:
-      return IS_RADIOMASTER_GX12(board) || IS_FLYSKY_ST16(board) ||
-             IS_FLYSKY_PA01(board) || IS_RADIOMASTER_TX15(board) ||
-             IS_RADIOMASTER_TX16SMK3(board) || IS_HELLORADIOSKY_V12(board) ||
-             IS_RADIOMASTER_GX15(board);
+    case RotaryEncoderNavigation:
+      return (IS_TARANIS_X7(board) || IS_TARANIS_X9DP_2019(board) ||
+              IS_TARANIS_X9E(board) || IS_TARANIS_X9LITE(board) ||
+              IS_JUMPER_T15(board) || IS_JUMPER_T18(board) || IS_JUMPER_T20(board)||
+              IS_JUMPER_TPRO(board) || IS_RADIOMASTER_BOXER(board) ||
+              IS_RADIOMASTER_GX12(board) || IS_RADIOMASTER_MT12(board) ||
+              IS_RADIOMASTER_POCKET(board) || IS_RADIOMASTER_TX12(board) ||
+              IS_RADIOMASTER_TX12_MK2(board) || IS_RADIOMASTER_TX16S(board) ||
+              IS_RADIOMASTER_ZORRO(board) || IS_RADIOMASTER_TX15(board) ||
+              IS_JUMPER_T15PRO(board) || IS_JUMPER_T15H7(board) || IS_JUMPER_T18H7(board) ||
+              IS_FLYSKY_PA01(board) || IS_FLYSKY_ST16(board) ||
+              IS_RADIOMASTER_TX16SMK3(board) || IS_IFLIGHT_C14(board) ||
+              IS_RADIOMASTER_GX15(board) || IS_RADIOMASTER_GX10(board) || IS_SENDUWING_H17(board) ||
+              IS_BETAFPV_N14(board));
 
     default:
       return getBoardJson(board)->getCapability(capability);
@@ -548,6 +470,7 @@ StringTagMappingTable Boards::getLegacyAnalogsLookupTable(Board::Type board)
                               {tr("TILT_Y").toStdString(), "TILT_Y"},
                               {tr("TILT_X").toStdString(), "GYRO1"},
                               {tr("TILT_Y").toStdString(), "GYRO2"},
+                              {tr("G_FORCE").toStdString(), "G_FORCE"},
   });
 
   if (IS_TARANIS_X9LITE(board)) {
@@ -712,7 +635,7 @@ QString Boards::getBoardName(Board::Type board)
     case BOARD_JUMPER_T15PRO:
       return "Jumper T15 Pro";
     case BOARD_JUMPER_T15H7:
-      return "Jumper T15-H7";
+      return "Jumper T15 H7";
     case BOARD_JUMPER_T22:
       return "Jumper T22";
     case BOARD_JUMPER_T16:
@@ -720,7 +643,7 @@ QString Boards::getBoardName(Board::Type board)
     case BOARD_JUMPER_T18:
       return "Jumper T18";
     case BOARD_JUMPER_T18H7:
-      return "Jumper T18H7";
+      return "Jumper T18 H7";
     case BOARD_JUMPER_T20:
       return "Jumper T20";
     case BOARD_JUMPER_T20V2:
@@ -745,6 +668,8 @@ QString Boards::getBoardName(Board::Type board)
       return "Radiomaster TX15";
     case BOARD_RADIOMASTER_GX15:
       return "Radiomaster GX15";
+    case BOARD_RADIOMASTER_GX10:
+      return "Radiomaster GX10";
     case BOARD_RADIOMASTER_ZORRO:
       return "Radiomaster Zorro";
     case BOARD_RADIOMASTER_GX12:
@@ -767,6 +692,8 @@ QString Boards::getBoardName(Board::Type board)
       return "FlySky ST16";
     case BOARD_BETAFPV_LR3PRO:
       return "BETAFPV LR3PRO";
+    case BOARD_BETAFPV_N14:
+      return "BETAFPV NexRadio 14";
     case BOARD_IFLIGHT_COMMANDO8:
       return "iFlight Commando 8";
     case BOARD_IFLIGHT_COMMANDO14:
@@ -840,7 +767,13 @@ QList<int> Boards::getSupportedInternalModules(Board::Type board)
   } else if (IS_RADIOMASTER_MT12(board)) {
     modules.append((int)MODULE_TYPE_CROSSFIRE);
     modules.append((int)MODULE_TYPE_MULTIMODULE);
-  } else if (IS_IFLIGHT_C14(board) || IS_JUMPER_T15PRO(board) || IS_JUMPER_T15H7(board)) {
+  } else if (IS_BETAFPV_N14(board) || IS_HELLORADIOSKY_V12(board) ||
+             IS_HELLORADIOSKY_V15(board) || IS_IFLIGHT_C14(board) ||
+             IS_JUMPER_T15PRO(board) || IS_JUMPER_T15H7(board) ||
+             IS_JUMPER_T18H7(board) || IS_JUMPER_T22(board) ||
+             IS_RADIOMASTER_GX10(board) || IS_RADIOMASTER_GX15(board) ||
+             IS_RADIOMASTER_TX15(board) || IS_RADIOMASTER_TX16SMK3(board) ||
+             IS_SENDUWING_H17(board)) {
     modules.append((int)MODULE_TYPE_CROSSFIRE);
   } else if (IS_FAMILY_HORUS_OR_T16(board) || IS_FAMILY_T12(board) ||
              (IS_TARANIS_SMALL(board) && IS_ACCESS_RADIO(board))) {
@@ -891,6 +824,7 @@ int Boards::getDefaultInternalModules(Board::Type board)
     return (int)MODULE_TYPE_MULTIMODULE;
 
   case BOARD_BETAFPV_LR3PRO:
+  case BOARD_BETAFPV_N14:
   case BOARD_FATFISH_F16:
   case BOARD_HELLORADIOSKY_V12:
   case BOARD_HELLORADIOSKY_V14:
@@ -899,6 +833,7 @@ int Boards::getDefaultInternalModules(Board::Type board)
   case BOARD_HELLORADIOSKY_V16:
   case BOARD_RADIOMASTER_TX15:
   case BOARD_RADIOMASTER_GX15:
+  case BOARD_RADIOMASTER_GX10:
   case BOARD_RADIOMASTER_TX16SMK3:
   case BOARD_IFLIGHT_COMMANDO8:
   case BOARD_IFLIGHT_COMMANDO14:
@@ -978,10 +913,12 @@ void Boards::getBattRange(Board::Type board, int& vmin, int& vmax, unsigned int&
     case BOARD_RADIOMASTER_TX16SMK3:
     case BOARD_RADIOMASTER_TX15:
     case BOARD_RADIOMASTER_GX15:
+    case BOARD_RADIOMASTER_GX10:
     case BOARD_JUMPER_T16:
     case BOARD_JUMPER_T18:
     case BOARD_JUMPER_T20:
     case BOARD_JUMPER_T20V2:
+    case BOARD_BETAFPV_N14:
       BR(67, 83, 66)
       break;
     case BOARD_JUMPER_TLITE:
@@ -1021,9 +958,9 @@ int Boards::getDefaultExternalModuleSize(Board::Type board)
     return EXTMODSIZE_NONE;
 
   if (getCapability(board, HasColorLcd)) {
-    if (IS_FLYSKY_EL18(board) || IS_IFLIGHT_C14(board))
+    if (IS_FLYSKY_EL18(board))
       return EXTMODSIZE_BOTH;
-    else if (IS_HELLORADIOSKY_V12(board))
+    else if (IS_HELLORADIOSKY_V12(board) || IS_RADIOMASTER_GX10(board))
       return EXTMODSIZE_SMALL;
     else
       return EXTMODSIZE_STD;
@@ -1037,7 +974,8 @@ int Boards::getDefaultExternalModuleSize(Board::Type board)
       IS_JUMPER_TPRO(board)        ||
       IS_JUMPER_T20(board)         ||
       IS_JUMPER_BUMBLEBEE(board)  ||
-      IS_BETAFPV_LR3PRO(board))
+      IS_BETAFPV_LR3PRO(board)     ||
+      IS_BETAFPV_N14(board))
     return EXTMODSIZE_SMALL;
 
   return EXTMODSIZE_STD;
@@ -1276,6 +1214,11 @@ bool Boards::isInputConfigurable(int index, Board::Type board)
   return getBoardJson(board)->isInputConfigurable(index);
 }
 
+bool Boards::isInputGyroAxis(int index, Board::Type board)
+{
+  return getBoardJson(board)->isInputFlexGyroAxis(index);
+}
+
 bool Boards::isInputIgnored(int index, Board::Type board)
 {
   return getBoardJson(board)->isInputIgnored(index);
@@ -1319,4 +1262,19 @@ bool Boards::isAir(Board::Type board)
 bool Boards::isSurface(Board::Type board)
 {
   return getCapability(board == Board::BOARD_UNKNOWN ? getCurrentBoard() : board, Board::Surface);
+}
+
+void Boards::tests()
+{
+  qDebug() << "**** Board checks ****";
+}
+
+QString Boards::getCapabilityStr(Board::Type board, Board::Capability capability)
+{
+  return getBoardJson(board)->getCapabilityStr(capability);
+}
+
+QString Boards::getManufacturer(Board::Type board)
+{
+  return getCapabilityStr(board, Board::Manufacturer);
 }

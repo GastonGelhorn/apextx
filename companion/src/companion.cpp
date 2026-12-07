@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
+#include <QProcess>
 #include <QSplashScreen>
 
 #if defined(USE_SDL)
@@ -129,6 +130,7 @@ void printHelpText()
   printf(tmpl, "--import",   QCoreApplication::translate("Companion", "Load application settings from file or previous version...").toUtf8().constData());
   printf(tmpl, "--defaults", QCoreApplication::translate("Companion", "Reset ALL application settings to default and remove radio profiles...").toUtf8().constData());
   printf(tmpl, "--quit  ",   QCoreApplication::translate("Companion", "Exit before settings initialization and application startup.").toUtf8().constData());
+  printf(tmpl, "--simulator", QCoreApplication::translate("Companion", "Launch the standalone simulator instead, passing it any other arguments.").toUtf8().constData());
   printf(tmpl, "--version",  QCoreApplication::translate("Companion", "Print version number and exit.").toUtf8().constData());
   printf(tmpl, "--help|-h",  QCoreApplication::translate("Companion", "Print this help text.").toUtf8().constData());
   fflush(stdout);
@@ -143,6 +145,22 @@ int main(int argc, char *argv[])
   app.setAttribute(Qt::AA_DontShowIconsInMenus, false);
 
   const QStringList args(QApplication::arguments());
+
+  // hand off to the standalone simulator installed next to Companion
+  if (args.contains("--simulator")) {
+    QString simuExe = QCoreApplication::applicationDirPath() % "/" % SIMULATOR_EXE_NAME;
+#if defined(_WIN32)
+    simuExe.append(".exe");
+#endif
+    QStringList simuArgs = args.mid(1);
+    simuArgs.removeAll("--simulator");
+    if (!QProcess::startDetached(simuExe, simuArgs)) {
+      QMessageBox::critical(nullptr, APP_COMPANION,
+                            QCoreApplication::translate("Companion", "Unable to launch the simulator: %1").arg(simuExe));
+      exit(1);
+    }
+    exit(0);
+  }
 
   if (args.contains("--help") || args.contains("-h") || args.contains("/?")) {
     printHelpText();
@@ -169,11 +187,11 @@ int main(int argc, char *argv[])
   bool doReset = args.contains("--defaults");
 
   if (doExport)
-    Helpers::exportAppSettings();
+    Helpers::exportPreferences();
 
   if (doReset) {
     char ok;
-    printf("%s [Y/N] ", QCoreApplication::translate("Companion", "Reset ALL application settings to default values and remove radio profiles, are you sure?").toUtf8().constData());
+    printf("%s [Y/N] ", QCoreApplication::translate("Companion", "Reset ALL application preferences to default values and remove radio profiles, are you sure?").toUtf8().constData());
     std::cin >> ok;
     if (ok != 'Y' && ok != 'y')
       exit(0);
@@ -181,11 +199,11 @@ int main(int argc, char *argv[])
       printf("%s [Y/N] ", QCoreApplication::translate("Companion", "Would you like to perform a backup first?").toUtf8().constData());
       std::cin >> ok;
       if (ok == 'Y' || ok == 'y')
-        Helpers::exportAppSettings();
+        Helpers::exportPreferences();
     }
     g.resetAllSettings();
     g.storeAllSettings();
-    std::cout << QCoreApplication::translate("Companion", "Application settings were reset and saved.").toUtf8().constData() << std::endl;
+    std::cout << QCoreApplication::translate("Companion", "Application preferences were reset and saved.").toUtf8().constData() << std::endl;
   }
 
   if (doImport)
@@ -232,13 +250,28 @@ int main(int argc, char *argv[])
   registerOpenTxFirmwares();
   SimulatorLoader::registerSimulators();
 
+  QTemporaryDir tempDir(QDir::tempPath() % "/etx-cpn-XXXXXX");
+
+  if (!tempDir.isValid()) {
+    qDebug() << "Unable to create application temporary directory";
+    gAppTempPath.clear();
+  } else {
+    gAppTempPath = tempDir.path();
+
+    if (!QDir(gAppTempPath).mkdir("IMAGES"))
+      qDebug() << "Unable to create images cache directory:" << Helpers::getImagesCacheDir();
+    else
+      qDebug() << "Created images cache directory:" << Helpers::getImagesCacheDir();
+  }
+
   Profile & profile = g.currentProfile();
   if (profile.fwType().isEmpty()){
     profile.fwType(Firmware::getDefaultVariant()->getId());
     profile.fwName("");
   }
 
-  Firmware::setCurrentVariant(Firmware::getFirmwareForId(g.profile[g.id()].fwType()));
+  // force the Board definition to load by appending "-xxx"
+  Firmware::setCurrentVariant(Firmware::getFirmwareForId(g.profile[g.id()].fwVariantId() % "-xxx"));
 
   MainWindow *mainWin = new MainWindow();
   mainWin->show();
