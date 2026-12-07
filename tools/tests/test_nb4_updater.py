@@ -307,23 +307,27 @@ class Discovery(unittest.TestCase):
         self.assertIsNotNone(selection)
 
     def test_stalled_language_list_still_requires_exact_update_descriptors(self):
-        radio = self.device(serial='A')
-        foreign = self.device(serial='B', interface='unrecognized alternate setting')
-        for device in (radio, foreign):
-            device.idVendor, device.idProduct = 0x0483, 0xdf11
-        core, util, disposed = self.modules([radio, foreign])
+        for read_error in (OSError(errno.EOVERFLOW, 'language list temporarily unreadable'),
+                           ValueError('The device has no langid')):
+            with self.subTest(read_error=read_error):
+                radio = self.device(serial='A')
+                foreign = self.device(serial='B', interface='unrecognized alternate setting')
+                for device in (radio, foreign):
+                    device.idVendor, device.idProduct = 0x0483, 0xdf11
+                    device.langids = ()
+                core, util, disposed = self.modules([radio, foreign])
 
-        def get_string(device, index, *, langid=None):
-            if langid is None:
-                raise OSError(errno.EOVERFLOW, 'language list temporarily unreadable')
-            self.assertEqual(langid, 0x0409)
-            return device.strings[index]
+                def get_string(device, index, *, langid=None):
+                    if langid is None:
+                        raise read_error
+                    self.assertEqual(langid, 0x0409)
+                    return device.strings[index]
 
-        with patch.object(util, 'get_string', side_effect=get_string), \
-                patch.object(usb_update, 'usb_modules', return_value=(core, util, None)):
-            selection = usb_update.discover()
-        self.assertEqual((selection.device, selection.serial, selection.target), (radio, 'A', 1))
-        self.assertEqual(disposed, [foreign])
+                with patch.object(util, 'get_string', side_effect=get_string), \
+                        patch.object(usb_update, 'usb_modules', return_value=(core, util, None)):
+                    selection = usb_update.discover()
+                self.assertEqual((selection.device, selection.serial, selection.target), (radio, 'A', 1))
+                self.assertEqual(disposed, [foreign])
 
     def test_the_serial_filter_selects_one_radio(self):
         core, util, disposed = self.modules([self.device(serial='A'), self.device(serial='B')])

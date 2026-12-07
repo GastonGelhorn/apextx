@@ -48,11 +48,16 @@ class InstallationUnconfirmed(UpdateError):
 def usb_string(util, device, index):
     try:
         return util.get_string(device, index)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         # The STM32 Update transport can stall on the list of language IDs
-        # around a flash write, even when its English descriptors still work.
-        if ((device.idVendor, device.idProduct) != (0x0483, 0xdf11) or
-                error.errno not in (errno.EIO, errno.EPIPE, errno.ETIMEDOUT, errno.EOVERFLOW)):
+        # even when its English descriptors still work. PyUSB caches an empty
+        # list after a USB read error and raises ValueError for the string read.
+        if (device.idVendor, device.idProduct) != (0x0483, 0xdf11):
+            raise
+        if isinstance(error, OSError):
+            if error.errno not in (errno.EIO, errno.EPIPE, errno.ETIMEDOUT, errno.EOVERFLOW):
+                raise
+        elif device.langids:
             raise
         return util.get_string(device, index, langid=0x0409)
 
