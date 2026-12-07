@@ -44,8 +44,11 @@ TEST(Nb4Maintenance, RebootIntoUpdateIsAcknowledgedBeforeTheRestart) {
   char output[1024];
   ASSERT_GT(nb4MaintenanceTestExchange(1, nullptr, 0, output, sizeof(output)), 0u);
   EXPECT_NE(std::string(output).find("\"assets\":true,\"reboot_update\":true"), std::string::npos) << output;
+  EXPECT_NE(std::string(output).find("\"storage_info\":true"), std::string::npos) << output;
   EXPECT_NE(std::string(output).find("\"rf_build\":\"production\""), std::string::npos) << output;
   const uint8_t payload = 0;
+  ASSERT_GT(nb4MaintenanceTestExchange(25, &payload, 1, output, sizeof(output)), 0u);
+  EXPECT_STREQ(output, "{\"error\":\"unexpected_payload\"}");
   ASSERT_GT(nb4MaintenanceTestExchange(24, &payload, 1, output, sizeof(output)), 0u);
   EXPECT_STREQ(output, "{\"error\":\"unexpected_payload\"}");
   EXPECT_FALSE(nb4MaintenanceTestRebootRequested());

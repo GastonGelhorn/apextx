@@ -18,6 +18,7 @@ RECOVER = 21
 # Catalog assets stored on the card for the radio's own installer, and the
 # restart into ApexTX Update. Neither command writes an RF component.
 ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE = 22, 23, 24
+STORAGE_INFO = 25
 TARGETS = {1: 'nb4', 2: 'nb4plus'}
 
 

@@ -6,22 +6,24 @@ const vm = require('node:vm');
 const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../apextx-updater.html'), 'utf8');
 const elements = new Map();
-function element() {return {dataset:{},style:{},files:[],classList:{values:new Set(),toggle(k,on){on?this.values.add(k):this.values.delete(k);}},setAttribute(k,v){this[k]=v;},appendChild(child){child.parentElement=this;},textContent:'',hidden:false,disabled:false,checked:false};}
+function element() {return {dataset:{},style:{},files:[],children:[],classList:{values:new Set(),toggle(k,on){on?this.values.add(k):this.values.delete(k);}},setAttribute(k,v){this[k]=v;},appendChild(child){child.parentElement=this;this.children.push(child);},replaceChildren(...children){this.children=children;this.firstElementChild=children[0];},textContent:'',hidden:false,disabled:false,checked:false};}
 for (const match of html.matchAll(/id="([^"]+)"/g)) elements.set('#'+match[1],element());
+elements.get('#copyRfAssets').checked=true;
 const translations = [...html.matchAll(/data-k="([^"]+)"/g)].map(m=>Object.assign(element(),{dataset:{k:m[1]}}));
 const langs = ['en','es','de','cn'].map(lang=>Object.assign(element(),{dataset:{lang}}));
 const modes = ['update','components','recover'].map(mode=>Object.assign(element(),{dataset:{mode}}));
 const radios = ['NB4','NB4+'].map(value=>Object.assign(element(),{value}));
 const document = {documentElement:{dataset:{platform:'darwin'}},
+ createElement:element,
  getElementById(id) {return elements.get('#'+id);},
  querySelector(selector) {return elements.get(selector)||(selector.endsWith(':checked')?radios.find(r=>r.checked):null);},
  querySelectorAll(selector) {
   return selector==='[data-k]'?translations:selector==='#lang button'?langs:selector==='#tabs button'?modes:
    selector==='input[name="radioVariant"]'?radios:[...modes,...radios,elements.get('#rconfirm')];
  }};
-let calls=[],pickedPath=null;
+let calls=[],pickedPath=null,storageView=null,confirmRemoval=false;
 const context=vm.createContext({document,navigator:{language:'es'},localStorage:{getItem(){return null;},setItem(){}},
- TextDecoder,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url==='/api/components/pick'?{path:pickedPath}:{}};}});
+ TextDecoder,URLSearchParams,confirm:()=>confirmRemoval,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url==='/api/components/pick'?{path:pickedPath}:url.startsWith('/api/storage?')?storageView:url==='/api/storage/remove'?{backup:'/private/backup/es'}:{}};}});
 const script=html.split('<script>')[1].split('</script>')[0].replace('applyLang(pick());poll();','applyLang(pick());');
 vm.runInContext(script,context);
 const run=code=>vm.runInContext(code,context);
@@ -314,6 +316,22 @@ for(const language of ['en','es','de']) {
  assert.deepEqual(JSON.parse(calls[0].options.body),{serial:'A',target:1,release_id:42});
  assert.equal(get('upgrade').disabled,true);
  calls=[];
+ const maintenance={...device,state:'normal',maintenance:true};
+ const receiverFiles=[{index:9,label:'FGr4B',bytes:32768}];
+ state(maintenance,offer,{receiver_files:receiverFiles});
+ assert.equal(get('receiverPanel').hidden,false);
+ get('copyRfAssets').checked=false;
+ await get('upgrade').onclick();
+ assert.equal(JSON.parse(calls[0].options.body).copy_rf_assets,false);
+ state(maintenance,{...offer,decision:'current'},{receiver_files:receiverFiles});
+ get('receiverFile').value='9';get('receiverFile').onchange();
+ assert.equal(get('upgrade').disabled,true);
+ assert.equal(get('copyReceiverFile').disabled,false);
+ await get('copyReceiverFile').onclick();
+ assert.equal(calls.at(-1).url,'/api/receiver-file');
+ assert.deepEqual(JSON.parse(calls.at(-1).options.body),{serial:'A',target:1,image:9});
+ get('copyRfAssets').checked=true;
+ calls=[];
  state(device,bootOffer);
  await get('upgrade').onclick();
  assert.equal(calls.length,1);
@@ -418,6 +436,29 @@ for(const language of ['en','es','de']) {
  state(device,offer,{app_update:{...appOffer,checks:6,hidden:true}});
  assert.equal(get('appDialog').open,false);
  assert.equal(get('start').disabled,false,'An app update check failure preserves local radio updating');
+ calls=[];
+ storageView={path:'SOUNDS',parent:'',total:8388608,free:524288,can_upload:true,radio:{serial:'A',target:'nb4'},
+  entries:[{name:'es',path:'SOUNDS/es',folder:true,bytes:4194304,editable:true,stamp:'original'}]};
+ state({...device,state:'normal',mode:'storage'},null);
+ await get('storageTab').onclick();
+ assert.equal(run('mode'),'storage');
+ assert.match(get('storageCapacity').textContent,/512 KiB/);
+ const remove=get('storageRows').children[0].children[2].children[0];
+ await remove.onclick();
+ assert.equal(calls.some(c=>c.url==='/api/storage/remove'),false,'Removing a file requires explicit confirmation');
+ confirmRemoval=true;
+ await remove.onclick();
+ assert.deepEqual(JSON.parse(calls.find(c=>c.url==='/api/storage/remove').options.body),{serial:'A',target:'nb4',path:'SOUNDS/es',stamp:'original',confirmed:true});
+ assert.match(get('storageResult').textContent,/backup\/es/);
+ const uploadBytes=new ArrayBuffer(16);
+ get('storageFile').files=[{name:'voice.wav',arrayBuffer:async()=>uploadBytes}];
+ get('storageFile').onchange();
+ await get('storageUpload').onclick();
+ const upload=calls.find(c=>c.url.startsWith('/api/storage/upload?'));
+ assert.match(upload.url,/folder=SOUNDS&name=voice\.wav$/);
+ assert.equal(upload.options.body,uploadBytes);
+ get('firmwareNav').onclick();
+ assert.equal(run('mode'),'update');
  const trialElements = new Map([...elements].map(([key])=>[key,element()]));
  const trialContext = vm.createContext({document:{...document,
   getElementById:id=>trialElements.get('#'+id),querySelector:selector=>trialElements.get(selector)},
@@ -427,6 +468,7 @@ for(const language of ['en','es','de']) {
  const trial = id=>trialElements.get('#'+id);
  assert.equal(trial('workspaceTitle').textContent,'Probar ApexTX v2');
  assert.equal(trial('appCheck').hidden,true);
+ assert.equal(trial('storageTab').hidden,true);
  assert.equal(trial('componentPackage').disabled,true);
  const prepared={...components,trial:true,first_installation:false,
   selected:{application:true,module:false,receiver:false,resources:false,audio:false},

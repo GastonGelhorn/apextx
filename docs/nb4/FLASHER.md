@@ -119,7 +119,7 @@ The executable is not currently Authenticode-signed, so Windows SmartScreen may
 show an unknown-publisher warning. Download it only from the ApexTX release and
 verify the release checksum/provenance; do not use copies from third parties.
 
-## Two modes
+## Flasher workspaces
 
 ### Update
 Application-only update through **Settings → System → Update** on the radio.
@@ -144,6 +144,13 @@ Keeps the installed bootloader. This is the normal path once ApexTX is installed
    transfer. A swapped radio, ambiguous connection or invalid image stops the
    operation. Transfer read-back and the existing on-radio verification remain
    mandatory. Wait for the verified completion and restart instructions.
+
+When updating from **ApexTX Flasher** mode, the app can copy compatible receiver
+files for later installation from the radio menu. Firmware with storage reporting
+checks the space needed for the planned copy before file transfer. Older builds
+check space when each file is opened for copying. If space is limited, the radio
+firmware update continues and Flasher reports the skipped files. The receiver
+picker can copy one compatible file independently.
 
 Brief USB status stalls during internal-flash writes are retried with a bounded
 wait. Only status reads are repeated; the firmware is not resent or installed
@@ -236,6 +243,15 @@ timeouts, a five-minute release cache and serialised USB access while writing.
 No radio contents, USB serials or firmware are uploaded. The app supports one
 connected radio per operation. ROM DFU is detected separately and cannot be used
 by the automatic Update path.
+
+### Storage
+
+Connect the radio and select **USB Storage**, then open **Storage** in the
+Flasher. The explorer shows the capacity, free space and folder sizes of the
+identified radio. Copy files into an existing data folder or remove an unused
+file or subfolder. Removed files are backed up to `ApexTX-Backups/removed-files`
+on the computer before removal. Cars and radio settings are available for
+browsing. Unused language folders in `SOUNDS` are a common way to recover space.
 
 ### Install / Recovery (new)
 Writes the **complete 2 MiB image** (bootloader + application) over **STM32 ROM

@@ -44,7 +44,8 @@ html[data-workspace="editor"] .workspace-heading{flex:none;margin-bottom:14px}
 html[data-workspace="editor"] .workspace-heading h1{font-size:22px}
 html[data-workspace="editor"] #editorPanel{flex:1;display:flex}
 html[data-workspace="editor"] #editorFrame{flex:1;min-width:0}
-html[data-workspace="editor"] #tabs,html[data-workspace="editor"] #firmwareNote,html[data-workspace="editor"] footer{display:none}
+html[data-workspace="editor"] #tabs,html[data-workspace="editor"] #firmwareNote,html[data-workspace="editor"] footer,
+html[data-workspace="storage"] #tabs,html[data-workspace="storage"] #firmwareNote{display:none}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}.workspace-nav{flex-direction:row;padding:10px 18px;border-right:0;border-bottom:1px solid var(--line)}.workspace-nav button{width:auto}.workspace-content{padding:22px 18px}.topbar{padding:14px 18px}html[data-workspace="editor"] main{grid-template-rows:auto auto minmax(0,1fr)}html[data-workspace="editor"] .workspace-content{padding:14px 12px 0}}
 @media(max-width:620px){.workspace-nav button{flex:1;font-size:12px;padding:10px 8px}.workspace-nav{gap:4px;padding:8px 12px}.topbar{gap:8px;flex-wrap:wrap}.brand span{display:none}.topbar-right{gap:6px}.workspace-heading .intro{font-size:12px}html[data-workspace="editor"] .workspace-heading{margin-bottom:8px}}
 a{color:var(--accent)}
@@ -109,6 +110,15 @@ button.cta:disabled{background:var(--surface2);color:var(--muted);border:1px sol
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .actions .cta,.actions .quiet{width:auto;margin:0}
 .actions .cta{min-height:36px;padding:7px 16px;font-size:14px}
+.storage-table{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px}
+.storage-table th,.storage-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.storage-table th{color:var(--muted);font-weight:500}
+.storage-table td:nth-child(2){white-space:nowrap}
+.storage-table td:last-child{text-align:right}
+.storage-path{color:var(--text);overflow-wrap:anywhere}
+.storage-upload{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#storageUsed{display:block;width:100%;margin-top:8px}
+#storageFileName{color:var(--text2);overflow-wrap:anywhere}
 
 /* Form elements */
 .channel{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text2);margin:14px 0 0;cursor:pointer;line-height:1.45}
@@ -238,6 +248,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 <nav class="workspace-nav" id="workspaceNav" aria-label="Workspace">
 <button id="firmwareNav" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h8M10 17h4"/></svg><span id="firmwareNavLabel" data-k="navFirmware">Firmware & resources</span></button>
 <button id="editorTab" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z"/></svg><span data-k="navEditor">Personalization</span></button>
+<button id="storageTab" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-k="storageTitle">Storage</span></button>
 </nav>
 <div class="workspace-content">
 <div class="workspace-heading"><h1 id="workspaceTitle">Update your radio</h1>
@@ -261,6 +272,26 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 </div>
 
 <section class="panel hide" id="editorPanel"><iframe id="editorFrame" title="ApexTX Editor"></iframe></section>
+<section class="panel hide" id="storagePanel" aria-labelledby="workspaceTitle">
+  <p class="device-help" data-k="storageHelp"></p>
+  <div class="actions">
+    <button class="quiet" id="storageRefresh" data-k="refresh"></button>
+    <button class="quiet" id="storageUp" data-k="storageUp" disabled></button>
+    <strong class="storage-path" id="storagePath"></strong>
+  </div>
+  <p class="device-help" id="storageCapacity" role="status"></p>
+  <progress id="storageUsed" aria-labelledby="storageCapacity" hidden></progress>
+  <p class="device-help" id="storageResult" role="status"></p>
+  <div id="storageFiles" hidden>
+    <div class="storage-upload" id="storageUploadControls" hidden>
+      <button class="quiet" id="storageChoose" data-k="storageChooseFile"></button>
+      <input id="storageFile" type="file" hidden>
+      <span id="storageFileName"></span>
+      <button class="quiet" id="storageUpload" data-k="storageUpload" disabled></button>
+    </div>
+    <table class="storage-table"><thead><tr><th scope="col" data-k="storageName"></th><th scope="col" data-k="storageSize"></th><th scope="col" data-k="storageActions"></th></tr></thead><tbody id="storageRows"></tbody></table>
+  </div>
+</section>
 <!-- UPDATE -->
 <section class="panel" id="updatePanel">
   <div class="device-head"><span class="device-dot" id="deviceDot" aria-hidden="true"></span><strong id="deviceTitle"></strong><button class="quiet" id="refresh" data-k="refresh">Check again</button></div>
@@ -291,6 +322,18 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
     <div class="guide-actions"><button class="cta" id="bootloaderInstall" disabled></button><button class="quiet" id="bootloaderCancel" data-k="dfuCancel"></button></div>
   </section>
   <div id="updateTransferSlot"></div>
+  <details class="manual" id="receiverPanel" hidden>
+    <summary data-k="receiverFilesTitle"></summary>
+    <p class="device-help" data-k="receiverFilesHelp"></p>
+    <label class="channel"><input id="copyRfAssets" type="checkbox" checked><span data-k="copyRfOnUpdate"></span></label>
+    <div class="actions">
+      <label for="receiverFile" data-k="receiverLabel"></label>
+      <select id="receiverFile"></select>
+      <button class="quiet" id="copyReceiverFile" data-k="receiverFileCopy" disabled></button>
+    </div>
+    <p class="device-help" id="receiverFileSize"></p>
+    <button class="quiet" id="receiverStorage" data-k="receiverStorage" hidden></button>
+  </details>
   <details class="manual" id="componentsPanel">
     <summary data-k="componentsTitle">Components</summary>
     <p class="device-help" data-k="componentsHelp" style="margin-top:0"></p>
@@ -547,7 +590,7 @@ en:{
  "rverify":"Verifying everything that was written…",
  "rfinish":"Verified. Starting your radio…",
  "maintenanceConnected":"ApexTX Flasher mode connected",
- "maintenanceHelp":"Your radio is ready for a one-click update. The app copies the receiver updates to the radio, restarts it in update mode and installs the firmware. You can also read the component versions below.",
+ "maintenanceHelp":"The Flasher checks space for optional receiver files, then restarts the radio to install the firmware.",
  "bootloaderTitle":"Start-up program update needed",
  "bootloaderHelp":"This version also updates the radio's start-up program (bootloader), which a normal update cannot change. The app downloads the complete firmware and guides you through recovery mode.",
  "bootloaderUpdate":"Prepare complete installation · {version}",
@@ -835,7 +878,7 @@ es:{
  "rverify":"Verificando todo lo escrito…",
  "rfinish":"Verificado. Arrancando tu emisora…",
  "maintenanceConnected":"Modo ApexTX Flasher conectado",
- "maintenanceHelp":"Tu emisora está lista para actualizarse con un clic. La aplicación copia las actualizaciones de receptores a la emisora, la reinicia en modo actualización e instala el firmware. Debajo también puedes consultar las versiones de los componentes.",
+ "maintenanceHelp":"El Flasher comprueba el espacio para los archivos opcionales de receptores y reinicia la emisora para instalar el firmware.",
  "bootloaderTitle":"Hace falta actualizar el programa de arranque",
  "bootloaderHelp":"Esta versión también actualiza el programa de arranque de la emisora (bootloader), algo que una actualización normal no puede cambiar. La aplicación descarga el firmware completo y te guía por el modo recuperación.",
  "bootloaderUpdate":"Preparar instalación completa · {version}",
@@ -1123,7 +1166,7 @@ de:{
  "rverify":"Alles Geschriebene wird geprüft…",
  "rfinish":"Geprüft. Sender wird gestartet…",
  "maintenanceConnected":"ApexTX-Flasher-Modus verbunden",
- "maintenanceHelp":"Dein Sender ist bereit für das Update mit einem Klick. Die App kopiert die Empfänger-Updates auf den Sender, startet ihn im Update-Modus neu und installiert die Firmware. Unten kannst du auch die Komponentenversionen lesen.",
+ "maintenanceHelp":"Der Flasher prüft den Platz für optionale Empfängerdateien und startet den Sender zur Firmware-Installation neu.",
  "bootloaderTitle":"Update des Startprogramms nötig",
  "bootloaderHelp":"Diese Version aktualisiert auch das Startprogramm des Senders (Bootloader), das ein normales Update nicht ändern kann. Die App lädt die vollständige Firmware herunter und führt dich durch den Wiederherstellungsmodus.",
  "bootloaderUpdate":"Vollständige Installation vorbereiten · {version}",
@@ -1411,7 +1454,7 @@ cn:{
  "rverify":"正在校验已写入内容…",
  "rfinish":"已校验。正在启动遥控器…",
  "maintenanceConnected":"ApexTX Flasher 模式已连接",
- "maintenanceHelp":"遥控器已可一键更新。应用会把接收机更新复制到遥控器，让它重启进入更新模式并安装固件。你也可以在下方读取组件版本。",
+ "maintenanceHelp":"Flasher 会先检查可选接收机文件所需的空间，然后重启遥控器并安装固件。",
  "bootloaderTitle":"需要更新启动程序",
  "bootloaderHelp":"此版本还会更新遥控器的启动程序（引导程序），普通更新无法更改它。应用会下载完整固件并引导你完成恢复模式操作。",
  "bootloaderUpdate":"准备完整安装 · {version}",
@@ -1612,6 +1655,8 @@ const token='__SESSION_TOKEN__';
 const file=$('#file'),start=$('#start'),message=$('#message'),bar=$('#bar'),percent=$('#percent'),fileinfo=$('#fileinfo');
 const rfile=$('#rfile'),rstart=$('#rstart'),rfileinfo=$('#rfileinfo'),rmodel=$('#rmodel'),rconfirm=$('#rconfirm'),rconfirmWrap=$('#rconfirmWrap'),rconfirmLabel=$('#rconfirmLabel');
 let running=false,lang='en',mode='update',rVariant=null,snapshot=null,requesting=false,localError=null;
+let storageContents=null,storageBusy=false,storageNote='',storageError='',storageDeviceKey='';
+let receiverOptionsKey='';
 const trialBuild = "__TRIAL_BUILD__" === "1";
 Object.assign(T.en, {"trialTitle": "Try ApexTX v2", "trialIntro": "Choose the trial ZIP for your radio. Flasher verifies a copy of both memories before installing.", "trialPackage": "Choose trial ZIP", "trialCheckpoint": "Checkpoint verified. Start the radio in ApexTX Update and read its version to continue.", "trialCreate": "Choose the trial ZIP in ROM DFU to create a checkpoint.", "trialRestore": "Restore the previous ApexTX", "trialContinue": "Continue restoring previous ApexTX", "trialInstall": "Install trial", "trialBuild": "Trial build", "trialOpenHelp": "Open the checkpoint ZIP from the computer that prepared the trial."});
 Object.assign(T.es, {"trialTitle": "Probar ApexTX v2", "trialIntro": "Elige el ZIP de prueba de tu emisora. Flasher verifica una copia de ambas memorias antes de instalar.", "trialPackage": "Elegir ZIP de prueba", "trialCheckpoint": "Copia verificada. Arranca la emisora en ApexTX Update y lee su versión para continuar.", "trialCreate": "Elige el ZIP de prueba en modo ROM DFU para crear la copia.", "trialRestore": "Restaurar el ApexTX anterior", "trialContinue": "Continuar la restauración de ApexTX", "trialInstall": "Instalar versión de prueba", "trialBuild": "Versión de prueba", "trialOpenHelp": "Abre el ZIP de la copia en el ordenador que preparó la prueba."});
@@ -1621,34 +1666,196 @@ Object.assign(T.en, {betaAvailable:'Available preview versions', betaPublic:'Ape
 Object.assign(T.es, {betaAvailable:'Versiones preliminares disponibles', betaPublic:'ApexTX v1 · Beta pública', betaTrial:'ApexTX v2 · Beta de prueba', trialPrepare:'Crear copia y preparar v2', trialPackagedIntro:'Flasher verifica una copia completa antes de instalar el firmware de prueba.', trialEnterRom:'Conecta la emisora en modo ROM DFU para crear una copia completa.', trialReadyRom:'Flasher identificará la emisora, elegirá el firmware compatible y copiará ambas memorias.', verifyReconnect:'Cuando la emisora confirme la verificación, reiníciala y vuelve a conectarla en modo ApexTX Flasher. La aplicación comprobará el firmware instalado.', installedVerified:'Firmware instalado verificado.', installedMismatch:'El firmware instalado difiere de la versión elegida. Revisa la emisora antes de reintentar.'});
 Object.assign(T.de, {betaAvailable:'Verfügbare Vorschauversionen', betaPublic:'ApexTX v1 · Öffentliche Beta', betaTrial:'ApexTX v2 · Testbeta', trialPrepare:'Sicherung erstellen und v2 vorbereiten', trialPackagedIntro:'Flasher prüft vor der Installation der Testfirmware eine vollständige Sicherung.', trialEnterRom:'Verbinde die Fernsteuerung im ROM-DFU-Modus für eine vollständige Sicherung.', trialReadyRom:'Flasher erkennt die Fernsteuerung, wählt die passende Firmware und sichert beide Speicher.', verifyReconnect:'Starte die Fernsteuerung nach der Bestätigung neu und verbinde sie im ApexTX-Flasher-Modus. Flasher prüft die installierte Firmware.', installedVerified:'Installierte Firmware geprüft.', installedMismatch:'Die installierte Firmware weicht von der ausgewählten Version ab. Prüfe das Gerät vor einem neuen Versuch.'});
 Object.assign(T.cn, {betaAvailable:'可用的预览版本', betaPublic:'ApexTX v1 · 公开测试版', betaTrial:'ApexTX v2 · 试用版', trialPrepare:'创建备份并准备 v2', trialPackagedIntro:'安装试用固件之前，Flasher 会校验完整备份。', trialEnterRom:'请以 ROM DFU 模式连接遥控器以创建完整备份。', trialReadyRom:'Flasher 将识别遥控器、选择兼容固件并备份两块存储器。', verifyReconnect:'遥控器确认验证后，请重启并在 ApexTX Flasher 模式下重新连接。Flasher 将检查安装的固件。', installedVerified:'已验证安装的固件。', installedMismatch:'已安装的固件与所选版本不同。请检查遥控器后重试。'});
+Object.assign(T.en, {
+ storageTitle:'Storage', storageIntro:'Browse the radio files and check how much space is available.',
+ storageHelp:'Connect the radio and choose USB Storage. To free space, remove unused sounds, backgrounds or themes. Keep the voice language you use in SOUNDS.',
+ storageUp:'Parent folder', storageChooseFile:'Choose a file', storageUpload:'Upload', storageName:'Name', storageSize:'Size', storageActions:'Actions',
+ storageCapacity:'{free} free of {total}', storageRemove:'Remove', storageUploaded:'File uploaded to the radio.',
+ storageRemoveConfirm:'Remove {name} from the radio? The Flasher saves a copy on this computer first.', storageRemoved:'Removed from the radio. Backup saved to {path}.', storageEmpty:'This folder is empty.',
+ receiverFilesTitle:'Receiver files', receiverFilesHelp:'Select a compatible receiver to copy its update file separately. Start the receiver update from the radio when you need it.',
+ copyRfOnUpdate:'Copy compatible receiver files when updating firmware', receiverLabel:'Receiver', receiverSelect:'Choose a receiver',
+ receiverFileCopy:'Copy receiver file', receiverFileSize:'{size} KiB for the file. The radio also needs space for staging.',
+ receiverStorage:'Check radio storage', receiverReady:'Receiver file is ready. Start the receiver update from the radio.', receiverNoSpace:'There is not enough free space to copy the receiver file.',
+ checkingStorage:'Checking storage space…', storageShortfall:'{free} available. {required} needed for the planned copy.'
+});
+Object.assign(T.es, {
+ storageTitle:'Almacenamiento', storageIntro:'Explora los archivos de la emisora y comprueba el espacio disponible.',
+ storageHelp:'Conecta la emisora y elige Almacenamiento USB. Para liberar espacio, retira voces, fondos o temas que no uses. Conserva en SOUNDS el idioma de voz que utilizas.',
+ storageUp:'Subir un nivel', storageChooseFile:'Elegir archivo', storageUpload:'Subir', storageName:'Nombre', storageSize:'Tamaño', storageActions:'Acciones',
+ storageCapacity:'{free} libres de {total}', storageRemove:'Quitar', storageUploaded:'Archivo subido a la emisora.',
+ storageRemoveConfirm:'¿Quitar {name} de la emisora? El Flasher guarda primero una copia en este ordenador.', storageRemoved:'Archivo retirado de la emisora. Copia guardada en {path}.', storageEmpty:'Esta carpeta está vacía.',
+ receiverFilesTitle:'Archivos de receptores', receiverFilesHelp:'Elige un receptor compatible para copiar su archivo por separado. Cuando lo necesites, inicia la actualización del receptor desde la emisora.',
+ copyRfOnUpdate:'Copiar archivos de receptores compatibles al actualizar el firmware', receiverLabel:'Receptor', receiverSelect:'Elegir un receptor',
+ receiverFileCopy:'Copiar archivo del receptor', receiverFileSize:'{size} KiB para el archivo. La emisora también necesita espacio para preparar la copia.',
+ receiverStorage:'Revisar el almacenamiento de la emisora', receiverReady:'Archivo listo. Puedes iniciar la actualización del receptor desde la emisora.', receiverNoSpace:'Falta espacio libre para copiar el archivo del receptor.',
+ checkingStorage:'Comprobando el espacio disponible…', storageShortfall:'{free} disponibles. La copia prevista necesita {required}.'
+});
+Object.assign(T.de, {
+ storageTitle:'Speicher', storageIntro:'Durchsuche die Senderdateien und prüfe den verfügbaren Speicherplatz.',
+ storageHelp:'Schließe den Sender an und wähle USB-Speicher. Entferne ungenutzte Sprachpakete, Hintergrundbilder oder Designs, um Platz freizugeben. Behalte deine verwendete Ansagesprache in SOUNDS.',
+ storageUp:'Übergeordneter Ordner', storageChooseFile:'Datei wählen', storageUpload:'Hochladen', storageName:'Name', storageSize:'Größe', storageActions:'Aktionen',
+ storageCapacity:'{free} frei von {total}', storageRemove:'Entfernen', storageUploaded:'Datei auf den Sender hochgeladen.',
+ storageRemoveConfirm:'{name} vom Sender entfernen? Der Flasher speichert zuerst eine Kopie auf diesem Computer.', storageRemoved:'Vom Sender entfernt. Sicherung unter {path} gespeichert.', storageEmpty:'Dieser Ordner ist leer.',
+ receiverFilesTitle:'Empfängerdateien', receiverFilesHelp:'Wähle einen kompatiblen Empfänger, um seine Update-Datei einzeln zu kopieren. Starte das Empfänger-Update bei Bedarf am Sender.',
+ copyRfOnUpdate:'Kompatible Empfängerdateien beim Firmware-Update kopieren', receiverLabel:'Empfänger', receiverSelect:'Empfänger wählen',
+ receiverFileCopy:'Empfängerdatei kopieren', receiverFileSize:'{size} KiB für die Datei. Der Sender benötigt zusätzlichen Platz zum Zwischenspeichern.',
+ receiverStorage:'Senderspeicher prüfen', receiverReady:'Empfängerdatei ist bereit. Starte das Empfänger-Update am Sender.', receiverNoSpace:'Zu wenig freier Speicherplatz für die Empfängerdatei.',
+ checkingStorage:'Freier Speicherplatz wird geprüft…', storageShortfall:'{free} verfügbar. Für die geplante Kopie werden {required} benötigt.'
+});
+Object.assign(T.cn, {
+ storageTitle:'存储', storageIntro:'浏览遥控器文件并查看可用空间。',
+ storageHelp:'连接遥控器并选择 USB 存储。清理不使用的语音包、背景或主题可释放空间。请在 SOUNDS 中保留正在使用的语音语言。',
+ storageUp:'上一级', storageChooseFile:'选择文件', storageUpload:'上传', storageName:'名称', storageSize:'大小', storageActions:'操作',
+ storageCapacity:'可用 {free}，共 {total}', storageRemove:'移除', storageUploaded:'文件已上传到遥控器。',
+ storageRemoveConfirm:'要从遥控器移除 {name} 吗？Flasher 会先在此电脑上保存副本。', storageRemoved:'已从遥控器移除。备份已保存至 {path}。', storageEmpty:'此文件夹为空。',
+ receiverFilesTitle:'接收机文件', receiverFilesHelp:'选择兼容的接收机以单独复制其更新文件。需要更新时，在遥控器上启动接收机更新。',
+ copyRfOnUpdate:'更新固件时复制兼容的接收机文件', receiverLabel:'接收机', receiverSelect:'选择接收机',
+ receiverFileCopy:'复制接收机文件', receiverFileSize:'文件大小为 {size} KiB。遥控器还需要额外的临时空间。',
+ receiverStorage:'查看遥控器存储', receiverReady:'接收机文件已就绪。请在遥控器上启动接收机更新。', receiverNoSpace:'剩余空间不足，无法复制接收机文件。',
+ checkingStorage:'正在检查可用存储空间…', storageShortfall:'可用 {free}，计划复制需要 {required}。'
+});
 const IMG=2097152;
 function pick(){try{const s=localStorage.getItem('apextxLang');if(s&&T[s])return s;}catch(e){}const raw=(navigator.language||'en').slice(0,2).toLowerCase(),n=raw==='zh'?'cn':raw;return T[n]?n:'en';}
 let lastFirmwareMode=trialBuild?'trial':'update';
 function renderNavigation(){
- const editor=mode==='editor',factory=mode==='factory',d=T[lang];
- document.documentElement.dataset.workspace=editor?'editor':'firmware';
+ const editor=mode==='editor',storage=mode==='storage',factory=mode==='factory',d=T[lang];
+ document.documentElement.dataset.workspace=editor?'editor':storage?'storage':'firmware';
  $('#firmwareNavLabel').textContent=d.navFirmware;
- $('#firmwareNav').classList.toggle('on',!editor);$('#editorTab').classList.toggle('on',editor);
- $('#firmwareNav').setAttribute('aria-pressed',String(!editor));$('#editorTab').setAttribute('aria-pressed',String(editor));
- $('#workspaceTitle').textContent=d[editor?'editorTitle':mode==='trial'?'trialTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
- $('#workspaceIntro').textContent=d[editor?'editorIntro':mode==='trial'?(snapshot?.trial_offer?'trialPackagedIntro':'trialIntro'):factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
+ $('#firmwareNav').classList.toggle('on',!editor&&!storage);$('#editorTab').classList.toggle('on',editor);$('#storageTab').classList.toggle('on',storage);
+ $('#firmwareNav').setAttribute('aria-pressed',String(!editor&&!storage));$('#editorTab').setAttribute('aria-pressed',String(editor));$('#storageTab').setAttribute('aria-pressed',String(storage));
+ $('#workspaceTitle').textContent=d[editor?'editorTitle':storage?'storageTitle':mode==='trial'?'trialTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
+ $('#workspaceIntro').textContent=d[editor?'editorIntro':storage?'storageIntro':mode==='trial'?(snapshot?.trial_offer?'trialPackagedIntro':'trialIntro'):factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
 }
 function setMode(m){
- if(running||requesting||snapshot?.bootloader_install||!(trialBuild?['trial','update','editor']:['editor','update','components','recover','factory']).includes(m))return;
- mode=m;if(m!=='editor')lastFirmwareMode=m;
+ if(running||requesting||storageBusy||snapshot?.bootloader_install||!(trialBuild?['trial','update','editor']:['editor','storage','update','components','recover','factory']).includes(m))return;
+ mode=m;if(!['editor','storage'].includes(m))lastFirmwareMode=m;
  $('#editorPanel').classList.toggle('hide',m!=='editor');
+ $('#storagePanel').classList.toggle('hide',m!=='storage');
  if(m==='editor'&&!$('#editorFrame').src)$('#editorFrame').src='/editor?embedded=1&token='+encodeURIComponent('__SESSION_TOKEN__');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(m==='factory'?'recover':m)));
  $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory','trial'].includes(m));
  renderNavigation();
  render();
+ if(m==='storage'){
+  if(storageConnection()!==storageDeviceKey)storageContents=null;
+  renderStorage();
+  if(snapshot?.device?.mode==='storage')return loadStorage('');
+ }
  if((m==='factory'||m==='trial'&&!snapshot?.trial_offer)&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
 }
 function applyLang(l){lang=l;const d=T[l];document.documentElement.lang=l==='cn'?'zh-CN':l;
  document.querySelectorAll('[data-k]').forEach(el=>{if(d[el.dataset.k]!=null)el.textContent=d[el.dataset.k];});
  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
  const uf=file.files[0],rf=rfile.files[0];fileinfo.textContent=uf?`${uf.name} · ${(uf.size/1048576).toFixed(2)} MiB`:d.fileinfo;rfileinfo.textContent=rf?`${rf.name} · ${(rf.size/1048576).toFixed(2)} MiB`:d.rfileinfo;
- renderNavigation();refreshModel();render();try{localStorage.setItem('apextxLang',l);}catch(e){}
+ renderNavigation();refreshModel();render();renderStorage();try{localStorage.setItem('apextxLang',l);}catch(e){}
+}
+
+function renderReceiverFiles(s,device,maintenance){
+ const d=T[lang],files=s.receiver_files||[],selected=$('#receiverFile'),busy=running||requesting;
+ const key=files.length?JSON.stringify([device.serial,device.target,files]):'';
+ if(key!==receiverOptionsKey){
+  selected.replaceChildren(...[{index:'',label:d.receiverSelect},...files].map(file=>{
+   const option=document.createElement('option');option.value=String(file.index);option.textContent=file.label;return option;
+  }));
+  selected.value='';receiverOptionsKey=key;
+ }
+ if(selected.firstElementChild)selected.firstElementChild.textContent=d.receiverSelect;
+ const file=files.find(item=>String(item.index)===selected.value);
+ $('#receiverPanel').hidden=trialBuild||!!s.bootloader_install||(!maintenance&&!s.rf_assets_skipped_for_space);
+ selected.disabled=busy||!maintenance||!files.length;
+ $('#copyRfAssets').disabled=busy||!maintenance;
+ $('#copyReceiverFile').disabled=selected.disabled||!file||!!s.application_verification;
+ $('#receiverFileSize').textContent=file?d.receiverFileSize.replace('{size}',Math.ceil(file.bytes/1024)):'';
+ $('#receiverStorage').hidden=!s.rf_assets_skipped_for_space;
+ $('#receiverStorage').disabled=busy;
+}
+
+function storageSize(bytes){
+ return bytes>=1048576?(bytes/1048576).toFixed(2)+' MiB':Math.ceil(bytes/1024)+' KiB';
+}
+function renderStorage(){
+ if(mode!=='storage')return;
+ const d=T[lang],view=storageContents;
+ $('#storageRefresh').disabled=storageBusy;
+ $('#storageUp').disabled=storageBusy||!view?.path;
+ $('#storagePath').textContent=view?'/'+view.path:'';
+ $('#storageCapacity').textContent=view?d.storageCapacity.replace('{free}',storageSize(view.free)).replace('{total}',storageSize(view.total)):'';
+ $('#storageUsed').hidden=!view;
+ if(view){$('#storageUsed').max=view.total;$('#storageUsed').value=view.total-view.free;}
+ $('#storageResult').textContent=[storageNote,storageError,view&&!view.entries.length?d.storageEmpty:''].filter(Boolean).join(' ');
+ $('#storageResult').className=storageError?'device-help error':'device-help';
+ $('#storageFiles').hidden=!view;
+ $('#storageUploadControls').hidden=!view?.can_upload;
+ $('#storageFile').disabled=$('#storageChoose').disabled=storageBusy||!view?.can_upload;
+ $('#storageFileName').textContent=$('#storageFile').files[0]?.name||'';
+ $('#storageUpload').disabled=$('#storageFile').disabled||!$('#storageFile').files[0];
+ const rows=(view?.entries||[]).map(entry=>{
+  const row=document.createElement('tr'),name=document.createElement('td'),size=document.createElement('td'),action=document.createElement('td');
+  if(entry.folder){
+   const open=document.createElement('button');open.className='quiet';open.textContent=entry.name;
+   open.disabled=storageBusy;open.onclick=()=>loadStorage(entry.path);name.appendChild(open);
+  }else name.textContent=entry.name;
+  size.textContent=storageSize(entry.bytes);
+  if(entry.editable){
+   const remove=document.createElement('button');remove.className='quiet';remove.textContent=d.storageRemove;
+   remove.setAttribute('aria-label',`${d.storageRemove} ${entry.name}`);
+   remove.disabled=storageBusy;remove.onclick=()=>removeStorageEntry(entry);action.appendChild(remove);
+  }
+  row.appendChild(name);row.appendChild(size);row.appendChild(action);
+  return row;
+ });
+ $('#storageRows').replaceChildren(...rows);
+}
+function storageConnection(){
+ const device=snapshot?.device;
+ return device?.mode==='storage'?`${device.serial}:${device.target}`:'';
+}
+async function storageRequest(path,options={}){
+ const response=await fetch(path,{...options,headers:{'X-ApexTX-Token':token,...options.headers}});
+ const value=await response.json();
+ if(!response.ok)throw Error(value.error);
+ return value;
+}
+async function storageAction(work){
+ if(storageBusy||running||requesting)return;
+ storageBusy=true;storageError='';storageNote='';render();renderStorage();
+ try{await work();}catch(error){storageError=error.message;}
+ finally{storageBusy=false;render();renderStorage();}
+}
+async function readStorage(folder){
+ storageDeviceKey=storageConnection();
+ storageContents=null;
+ const view=await storageRequest('/api/storage?'+new URLSearchParams({folder}));
+ if(storageConnection()!==storageDeviceKey)return;
+ storageContents=view;
+}
+function loadStorage(folder){
+ $('#storageFile').value='';
+ return storageAction(()=>readStorage(folder));
+}
+function uploadStorageFile(){
+ const view=storageContents,file=$('#storageFile').files[0];
+ if(!view||!file||$('#storageUpload').disabled)return;
+ if(file.size>view.free){
+  storageNote='';storageError=T[lang].storageShortfall.replace('{free}',storageSize(view.free)).replace('{required}',storageSize(file.size));
+  renderStorage();return;
+ }
+ return storageAction(async()=>{
+  const query=new URLSearchParams({...view.radio,folder:view.path,name:file.name});
+  await storageRequest('/api/storage/upload?'+query,{method:'POST',body:await file.arrayBuffer()});
+  storageNote=T[lang].storageUploaded;$('#storageFile').value='';
+  await readStorage(view.path);
+ });
+}
+function removeStorageEntry(entry){
+ const view=storageContents;
+ if(!view||storageBusy||!entry.editable||!confirm(T[lang].storageRemoveConfirm.replace('{name}',entry.name)))return;
+ return storageAction(async()=>{
+  const result=await storageRequest('/api/storage/remove',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...view.radio,path:entry.path,stamp:entry.stamp,confirmed:true})});
+  storageNote=T[lang].storageRemoved.replace('{path}',result.backup);
+  await readStorage(view.path);
+ });
 }
 function refreshModel(){const d=T[lang];if(!rfile.files[0]){rmodel.style.display='none';rconfirmWrap.style.display='none';return;}
  rmodel.style.display='block';rconfirmWrap.style.display='flex';rmodel.textContent=rVariant?d.rmodelFor+'Noble '+rVariant:d.rmodelUnknown;
@@ -1656,7 +1863,7 @@ function refreshModel(){const d=T[lang];if(!rfile.files[0]){rmodel.style.display
 }
 function selectedRadio(){const picked=document.querySelector('input[name="radioVariant"]:checked');return picked?picked.value:null;}
 function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'searching'},offer=s.release,state=device.state,plan=s.bootloader_install,maintenance=state==='normal'&&device.maintenance===true;
- if(!s.operation&&!localError&&!requesting)$('#transfer').hidden=true;
+ if((!s.operation||s.operation==='storage')&&!localError&&!requesting)$('#transfer').hidden=true;
  $('#deviceTitle').textContent=(d[maintenance?'maintenanceConnected':state==='ready'?'connected':state==='error'?'usbError':state]||d.searching).replace('{model}',device.model||'');
  $('#deviceDot').classList.toggle('connected',state==='ready'||state==='normal');
  $('#installedVersion').textContent=device.version?(device.version+(device.development?' · dev':'')):state==='ready'||state==='normal'?d.unknown:'—';
@@ -1708,8 +1915,10 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  rstart.textContent=running&&s.operation==='recover'?d.rworking:d.rbtn;
  rstart.disabled=running||requesting||!!plan||!rfile.files[0]||rfile.files[0].size!==IMG||!selectedRadio()||!rconfirm.checked;
  renderComponents();
+ renderReceiverFiles(s,device,maintenance);
  document.querySelectorAll('#tabs button,input[name="radioVariant"],#rconfirm').forEach(el=>el.disabled=running||!!plan);
- $('#firmwareNav').disabled=$('#editorTab').disabled=running||requesting||!!plan;
+ $('#storageTab').hidden=trialBuild;
+ $('#firmwareNav').disabled=$('#editorTab').disabled=$('#storageTab').disabled=running||requesting||storageBusy||!!plan;
 }
 function renderComponents(){
  const saved=snapshot?.integrated,device=snapshot?.device||{},busy=running||requesting,d=T[lang],maintenance=device.state==='normal'&&device.maintenance===true,rom=device.state==='recovery',storage=device.mode==='storage';
@@ -1963,6 +2172,12 @@ for(const key of componentKeys){
 document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>applyLang(b.dataset.lang));
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('#firmwareNav').onclick=()=>setMode(lastFirmwareMode);$('#editorTab').onclick=()=>setMode('editor');
+$('#storageTab').onclick=$('#receiverStorage').onclick=()=>setMode('storage');
+$('#storageRefresh').onclick=()=>loadStorage(storageContents?.path||'');
+$('#storageUp').onclick=()=>{if(storageContents?.path)loadStorage(storageContents.parent);};
+$('#storageFile').onchange=renderStorage;
+$('#storageChoose').onclick=()=>$('#storageFile').click();
+$('#storageUpload').onclick=uploadStorageFile;
 document.querySelectorAll('input[name="radioVariant"]').forEach(b=>b.onchange=()=>{rconfirm.checked=false;refreshModel();render();});
 file.onchange=()=>{clearError();const d=T[lang],f=file.files[0];fileinfo.textContent=f?`${f.name} · ${(f.size/1048576).toFixed(2)} MiB`:d.fileinfo;if(f&&f.size!==IMG)showError(d.sizeerr);render();};
 start.onclick=()=>send('/api/update',file.files[0],{'X-ApexTX-Serial':snapshot.device.serial});
@@ -2048,7 +2263,20 @@ $('#bundledTrialPrepare').onclick=()=>{
  if(offer&&device?.state==='recovery'&&!$('#bundledTrialPrepare').disabled)
   return request('/api/components/prepare-trial',{serial:device.serial,revision:offer.revision});
 };
-$('#upgrade').onclick=async()=>{if(running||requesting||!snapshot?.release||$('#upgrade').disabled)return;const s=snapshot;running=true;render();if(!await request(s.release.decision==='bootloader'?'/api/bootloader/prepare':'/api/upgrade',{serial:s.device.serial,target:s.device.target,release_id:s.release.id})){running=false;render();}};
+$('#upgrade').onclick=async()=>{
+ if(running||requesting||!snapshot?.release||$('#upgrade').disabled)return;
+ const s=snapshot,prepare=s.release.decision==='bootloader',data={serial:s.device.serial,target:s.device.target,release_id:s.release.id};
+ if(!prepare&&!$('#copyRfAssets').checked)data.copy_rf_assets=false;
+ running=true;render();
+ if(!await request(prepare?'/api/bootloader/prepare':'/api/upgrade',data)){running=false;render();}
+};
+$('#receiverFile').onchange=render;
+$('#copyReceiverFile').onclick=async()=>{
+ if($('#copyReceiverFile').disabled||!snapshot?.device)return;
+ const {serial,target}=snapshot.device,image=Number($('#receiverFile').value);
+ running=true;render();
+ if(!await request('/api/receiver-file',{serial,target,image})){running=false;render();}
+};
 $('#bootloaderInstall').onclick=async()=>{if(running||requesting||!snapshot?.bootloader_install?.ready)return;const s=snapshot,p=s.bootloader_install;running=true;render();if(!await request('/api/bootloader/install',{serial:p.serial,target:p.target,release_id:s.release.id})){running=false;render();}};
 $('#bootloaderCancel').onclick=()=>request('/api/bootloader/cancel');
 async function send(url,f,extra={}){if(!f||running)return;localError=null;requesting=true;running=true;render();message.className='';message.textContent=T[lang].validating;$('#transfer').hidden=false;
@@ -2076,7 +2304,15 @@ function componentError(text){const d=T[lang],m=text||'';
  return d.wizardErrorGeneric;
 }
 function operationMessage(s){const d=T[lang],m=s.message||'';
- const spaceNote=s.operation==='upgrade'&&s.progress===100&&!s.error&&s.rf_assets_skipped_for_space?' '+d.rfAssetsSkippedForSpace:'';
+ const shortage=s.rf_storage_shortfall;
+ const amounts=shortage?' '+d.storageShortfall.replace('{free}',storageSize(shortage.free)).replace('{required}',storageSize(shortage.required)):'';
+ const spaceNote=s.operation==='upgrade'&&s.progress===100&&!s.error&&s.rf_assets_skipped_for_space?' '+d.rfAssetsSkippedForSpace+amounts:'';
+ if(s.operation==='receiver_file'){
+  if(s.rf_assets_skipped_for_space)return d.receiverNoSpace+amounts;
+  if(s.error)return m;
+  if(m.startsWith('Checking radio storage space'))return d.checkingStorage;
+  return s.progress===100?d.receiverReady:d.publishingRf;
+ }
  if(m==='Installed firmware verified.')return d.installedVerified+spaceNote;
  if(m==='The installed application does not match the selected firmware.')return d.installedMismatch;
  if(s.application_verification&&!s.running&&!s.error)return d.verifyReconnect;
@@ -2094,14 +2330,18 @@ function operationMessage(s){const d=T[lang],m=s.message||'';
   const phases=[['Reading the current firmware',d.rbackup],['Backing up',d.rbackup],['Backup saved',d.rwrite],['Erasing flash',d.rerase],['Writing',d.rwrite],['Reading the image back',d.rverify],['Verifying',d.rverify],['Verified.',d.rfinish]];
   return phases.find(([prefix])=>m.startsWith(prefix))?.[1]||m;
  }
- const stages=[['Downloading firmware',d.downloading],['Firmware download verified',d.downloadVerified],['Publishing RF image',d.publishingRf],['Restarting the radio into ApexTX Update',d.rebooting],['Waiting for ApexTX Update',d.waiting],['Transferring firmware',d.transferring],['Verifying the transfer',d.transferCheck],['Installing and verifying firmware',d.installing],['Waiting for the radio to finish writing flash',d.flashBusy],['Firmware verified. Restarting',d.restarting]];
+ const stages=[['Downloading firmware',d.downloading],['Firmware download verified',d.downloadVerified],['Checking radio storage space',d.checkingStorage],['Publishing RF image',d.publishingRf],['Restarting the radio into ApexTX Update',d.rebooting],['Waiting for ApexTX Update',d.waiting],['Transferring firmware',d.transferring],['Verifying the transfer',d.transferCheck],['Installing and verifying firmware',d.installing],['Waiting for the radio to finish writing flash',d.flashBusy],['Firmware verified. Restarting',d.restarting]];
  return stages.find(([prefix])=>m.startsWith(prefix))?.[1]||m;
 }
 async function poll(){try{const r=await fetch('/api/status',{headers:{'X-ApexTX-Token':token}});if(!r.ok)throw Error();const hadGuide=!!snapshot?.bootloader_install;snapshot=await r.json();
  running=snapshot.running||snapshot.app_updating||requesting;
  renderNavigation();
- if(snapshot.operation&&!localError&&!requesting){$('#transfer').hidden=false;message.textContent=operationMessage(snapshot);message.className=snapshot.error?'error':snapshot.progress===100?'good':'';bar.value=snapshot.progress;percent.textContent=`${snapshot.progress}%`;}
+ if(snapshot.operation&&snapshot.operation!=='storage'&&!localError&&!requesting){$('#transfer').hidden=false;message.textContent=operationMessage(snapshot);message.className=snapshot.error?'error':snapshot.progress===100?'good':'';bar.value=snapshot.progress;percent.textContent=`${snapshot.progress}%`;}
  render();
+ if(mode==='storage'&&!storageBusy&&storageConnection()!==storageDeviceKey){
+  storageDeviceKey=storageConnection();storageContents=null;storageError='';renderStorage();
+  if(storageDeviceKey)void loadStorage('');
+ }
  if(snapshot.bootloader_install&&!hadGuide){$('#bootloaderGuideTitle').focus({preventScroll:true});$('#bootloaderGuide').scrollIntoView({block:'start',behavior:'smooth'});}
  }catch(e){if(snapshot?.app_update?.state==='restarting'){$('#appUpdateStatus').textContent=$('#appDialogState').textContent=T[lang].appRestarting;return;}showError(T[lang].unavailable);start.disabled=rstart.disabled=$('#upgrade').disabled=$('#bootloaderInstall').disabled=$('#bootloaderCancel').disabled=true;}
  setTimeout(poll,800);

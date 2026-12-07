@@ -265,6 +265,74 @@ class AutomaticWindow(unittest.TestCase):
         self.assertEqual(errors,[])
 
 
+class StorageWindow(unittest.TestCase):
+    def test_storage_routes_require_authentication_identity_and_removal_confirmation(self):
+        from nb4_flasher_session import FlasherSession
+
+        session = FlasherSession(client=Mock())
+        session.monitor = Mock()
+        identity = {'serial': '000000000001', 'target': 'nb4'}
+        volume = Mock(identity=identity)
+        volume.list.return_value = {'radio': identity, 'entries': []}
+        volume.remove.return_value = '/computer/backup/es'
+        errors = []
+
+        def verify_routes():
+            parsed = urllib.parse.urlparse(webview.create_window.call_args.args[1])
+            auth = {'X-ApexTX-Token': urllib.parse.parse_qs(parsed.query)['token'][0]}
+            base = f'http://{parsed.netloc}'
+
+            def call(path, *, data=None, authorized=True):
+                request = urllib.request.Request(base + path, data=data, headers=auth if authorized else {})
+                return urllib.request.urlopen(request, timeout=5)
+
+            def reject(code, path, *, data=None, authorized=True):
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    call(path, data=data, authorized=authorized)
+                self.assertEqual(caught.exception.code, code)
+                caught.exception.close()
+
+            reject(403, '/api/storage?folder=SOUNDS', authorized=False)
+            with call('/api/storage?folder=SOUNDS') as response:
+                self.assertEqual(json.load(response)['radio'], identity)
+            volume.list.assert_called_once_with('SOUNDS')
+
+            removal = dict(identity, path='SOUNDS/es', stamp='viewed-file')
+            reject(409, '/api/storage/remove', data=json.dumps(removal).encode())
+            reject(409, '/api/storage/remove', data=json.dumps(dict(removal, serial='B', confirmed=True)).encode())
+            volume.remove.assert_not_called()
+            with call('/api/storage/remove', data=json.dumps(dict(removal, confirmed=True)).encode()) as response:
+                self.assertEqual(json.load(response)['backup'], '/computer/backup/es')
+            volume.remove.assert_called_once_with('SOUNDS/es', 'viewed-file')
+
+            query = urllib.parse.urlencode(dict(identity, folder='SOUNDS/en', name='hello.wav'))
+            with call('/api/storage/upload?' + query, data=b'voice') as response:
+                self.assertTrue(json.load(response)['ok'])
+            volume.upload.assert_called_once_with('SOUNDS/en', 'hello.wav', b'voice')
+            self.assertFalse(session.snapshot()['running'])
+
+        def start():
+            try:
+                verify_routes()
+            except Exception as error:
+                errors.append(error)
+
+        class Closing:
+            def __iadd__(self, _callback):
+                return self
+
+        window = types.SimpleNamespace(evaluate_js=lambda _: True, events=types.SimpleNamespace(closing=Closing()))
+        webview = types.SimpleNamespace(create_window=Mock(return_value=window), start=start)
+        with patch.dict(sys.modules, {'webview': webview}), \
+                patch.dict('os.environ', {'APEXTX_UPDATER_WINDOW': '1'}), \
+                patch.object(flasher, 'FlasherSession', return_value=session), \
+                patch.object(flasher.RadioStorage, 'find', return_value=volume), \
+                patch.object(flasher, 'webbrowser') as browser, patch('builtins.print'):
+            flasher.serve()
+        self.assertEqual(errors, [])
+        browser.open.assert_not_called()
+
+
 class LocalFirmwareWindow(unittest.TestCase):
     def test_local_image_from_maintenance_reports_conflicts_and_verifies_a_lost_connection(self):
         from nb4_flasher_session import FlasherSession

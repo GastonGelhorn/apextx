@@ -28,6 +28,7 @@ class Radio:
         self.assets, self.stage = {}, None  # verified card files; the open stage file
         self.corrupt_asset = False
         self.asset_without_headroom = None
+        self.free_storage = None
         self.reboot_requested = False
 
     def write(self, frame):
@@ -36,6 +37,10 @@ class Radio:
         if cmd == wire.CAPABILITIES:
             result = dict(protocol=1, inventory=True, file_transfer=True, assets=True, reboot_update=True,
                           rf_write=self.can_write, rf_recover=self.can_write)
+            if self.free_storage is not None:
+                result['storage_info'] = True
+        elif cmd == wire.STORAGE_INFO:
+            result = dict(free=self.free_storage, cluster=512)
         elif cmd == wire.ASSET_BEGIN:
             index = payload[0]; size = rf.IMAGES[index]['bytes']
             if index in self.assets:
@@ -393,6 +398,17 @@ class AssetTests(unittest.TestCase):
         with self.assertRaisesRegex(wire.MaintenanceError, 'RF module.*asset_verification_failed'):
             rf.publish_assets(self.client, 'nb4', self.files)
         self.assertEqual(self.peer.assets, {})
+
+    def test_preflight_checks_combined_space_before_a_copy(self):
+        self.peer.free_storage = 262144 + 1024
+        results = rf.publish_assets(self.client, 'nb4', self.files)
+        self.assertTrue(all(result['state'] == 'skipped_for_space' for result in results))
+        self.assertEqual(self.peer.commands, [wire.CAPABILITIES, wire.STORAGE_INFO])
+        self.assertEqual(self.peer.assets, {})
+
+        results = rf.publish_assets(self.client, 'nb4', self.files, indices=(0,))
+        self.assertEqual([(result['image'], result['state']) for result in results], [(0, 'uploaded')])
+        self.assertEqual(self.peer.assets, {0: self.data[0]})
 
     def test_tampered_or_missing_catalog_bytes_never_reach_the_radio(self):
         files = dict(self.files); files[rf.image_name(rf.IMAGES[0])] = b'x' * 700
