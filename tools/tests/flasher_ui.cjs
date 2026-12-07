@@ -432,5 +432,20 @@ for(const language of ['en','es','de']) {
  assert.equal(trial('componentRestoreApex').hidden,false);
  assert.equal(trial('componentRestoreApex').disabled,false);
  assert.equal(trial('componentPackage').disabled,true,'Keep the checkpoint until rollback');
+ const available={device:{state:'recovery',serial:'A'},preview:true,
+  release:{version:'0.1.0-beta.1',prerelease:true},trial_offer:{revision:'0123456789abcdef',version:'0.1.0-beta.1'}};
+ vm.runInContext(`snapshot=${JSON.stringify(available)};render()`,trialContext);
+ assert.equal(trial('betaChoice').hidden,false);
+ assert.match(trial('betaPublic').textContent,/ApexTX v1.*0\.1\.0-beta\.1/);
+ assert.match(trial('betaTrial').textContent,/ApexTX v2.*01234567/);
+ assert.equal(trial('bundledTrialPrepare').disabled,false);
+ await trial('bundledTrialPrepare').onclick();
+ assert.equal(calls.at(-1).url,'/api/components/prepare-trial');
+ assert.deepEqual(JSON.parse(calls.at(-1).options.body),{serial:'A',revision:'0123456789abcdef'});
+ vm.runInContext('running=false;requesting=false;render()',trialContext);
+ trial('preview').checked=false;
+ await trial('preview').onchange();
+ assert.equal(trial('betaChoice').hidden,true);
+ assert.equal(vm.runInContext('mode',trialContext),'update');
  console.log('Shared flasher UI: connection states, all languages, offline/manual, version policy, busy guards, and explicit upgrade request passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

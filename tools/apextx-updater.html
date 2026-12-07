@@ -95,6 +95,8 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0
 .preview-badge{display:inline-block;color:var(--warn);border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:5px;font-size:10px;font-weight:600;letter-spacing:.05em;padding:2px 6px;vertical-align:middle;margin-left:6px}
 .release-link{font-size:13px;text-decoration:none;display:inline-block;margin-top:12px}
 .release-link:hover{text-decoration:underline}
+.beta-choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.beta-choices button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 
 /* Buttons */
 button.cta{display:block;width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;min-height:44px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;margin-top:18px;transition:background .12s}
@@ -247,6 +249,17 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   <button data-mode="recover" data-k="tabRecover">Install or recover</button>
 </div>
 
+<div id="releaseControls">
+  <label class="channel"><input id="preview" type="checkbox" checked><span data-k="includePreview">Include preview (alpha / beta) releases</span></label>
+  <div id="betaChoice" hidden>
+    <span id="betaLabel" data-k="betaAvailable"></span>
+    <div class="beta-choices" role="group" aria-labelledby="betaLabel">
+      <button class="quiet" type="button" id="betaPublic" aria-pressed="false"></button>
+      <button class="quiet" type="button" id="betaTrial" aria-pressed="true"></button>
+    </div>
+  </div>
+</div>
+
 <section class="panel hide" id="editorPanel"><iframe id="editorFrame" title="ApexTX Editor"></iframe></section>
 <!-- UPDATE -->
 <section class="panel" id="updatePanel">
@@ -259,9 +272,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   <p class="device-help" id="deviceHelp" aria-live="polite"></p>
   <p class="release-help" id="releaseHelp" aria-live="polite"></p>
   <a class="release-link" id="releaseLink" target="_blank" rel="noreferrer noopener" data-k="releaseNotes" hidden>Release notes ↗</a>
-  <label class="channel"><input id="preview" type="checkbox" checked><span data-k="includePreview">Include preview (alpha / beta) releases</span></label>
   <div class="warn bootloader-notice" id="bootloaderNotice" hidden><strong data-k="bootloaderTitle"></strong><span data-k="bootloaderHelp"></span></div>
   <button class="cta" id="upgrade" disabled></button>
+  <button class="quiet" id="betaRollback" data-k="trialRestore" hidden></button>
   <section class="bootloader-guide" id="bootloaderGuide" aria-labelledby="bootloaderGuideTitle" hidden>
     <h2 id="bootloaderGuideTitle" data-k="dfuTitle" tabindex="-1"></h2>
     <p class="selected-release" id="bootloaderSelection"></p>
@@ -300,6 +313,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 <!-- COMPONENTS -->
 <section class="panel hide" id="componentPanel">
   <h2 id="componentTitle" data-k="wizardTitle"></h2><p id="componentHelp" class="device-help" data-k="wizardHelp" style="margin-top:0"></p><div id="componentTransferSlot"></div><details class="manual" id="componentErrorDetails" hidden><summary data-k="wizardTechnical"></summary><pre id="componentErrorTechnical"></pre></details>
+  <div id="bundledTrial" hidden>
+    <p class="device-help" id="bundledTrialHelp"></p>
+    <div class="actions"><button class="cta" id="bundledTrialPrepare" data-k="trialPrepare"></button></div>
+  </div>
   <details class="wizard-step" id="componentPackageDetails" open><summary id="componentPackageSummary" data-k="wizardPackage"></summary>
   <div id="componentRomChoice" hidden>
     <p class="device-help" id="componentRomInstructions"></p>
@@ -1585,7 +1602,7 @@ cn:{
 }
 };
 const $=s=>document.querySelector(s);
-let displayedComponentPlan=null,displayedComponentBackup=null,displayedRomSerial=null;
+let displayedComponentPlan=null,displayedComponentBackup=null,displayedRomSerial=null,displayedBundledTrial=false;
 const componentKeys=['application','module','receiver','resources','audio'];
 const token='__SESSION_TOKEN__';
 const file=$('#file'),start=$('#start'),message=$('#message'),bar=$('#bar'),percent=$('#percent'),fileinfo=$('#fileinfo');
@@ -1596,28 +1613,32 @@ Object.assign(T.en, {"trialTitle": "Try ApexTX v2", "trialIntro": "Choose the tr
 Object.assign(T.es, {"trialTitle": "Probar ApexTX v2", "trialIntro": "Elige el ZIP de prueba de tu emisora. Flasher verifica una copia de ambas memorias antes de instalar.", "trialPackage": "Elegir ZIP de prueba", "trialCheckpoint": "Copia verificada. Arranca la emisora en ApexTX Update y lee su versión para continuar.", "trialCreate": "Elige el ZIP de prueba en modo ROM DFU para crear la copia.", "trialRestore": "Restaurar el ApexTX anterior", "trialContinue": "Continuar la restauración de ApexTX", "trialInstall": "Instalar versión de prueba", "trialBuild": "Versión de prueba", "trialOpenHelp": "Abre el ZIP de la copia en el ordenador que preparó la prueba."});
 Object.assign(T.de, {"trialTitle": "ApexTX v2 ausprobieren", "trialIntro": "Wähle die Test-ZIP für deinen Sender aus. Flasher prüft vor der Installation eine Sicherung beider Speicher.", "trialPackage": "Test-ZIP auswählen", "trialCheckpoint": "Sicherung geprüft. Sender in ApexTX Update starten und Version auslesen.", "trialCreate": "Wähle die Test-ZIP im ROM-DFU-Modus aus, um die Sicherung zu erstellen.", "trialRestore": "Vorheriges ApexTX wiederherstellen", "trialContinue": "ApexTX-Wiederherstellung fortsetzen", "trialInstall": "Testversion installieren", "trialBuild": "Testversion", "trialOpenHelp": "Öffne die Sicherungs-ZIP auf dem Computer, der den Test vorbereitet hat."});
 Object.assign(T.cn, {"trialTitle": "试用 ApexTX v2", "trialIntro": "请选择与遥控器匹配的试用 ZIP。Flasher 会在安装前验证两块存储器的备份。", "trialPackage": "选择试用 ZIP", "trialCheckpoint": "备份已验证。以 ApexTX Update 模式启动遥控器并读取版本后继续。", "trialCreate": "请在 ROM DFU 模式下选择试用 ZIP 以创建备份。", "trialRestore": "恢复之前的 ApexTX", "trialContinue": "继续恢复 ApexTX", "trialInstall": "安装试用版本", "trialBuild": "试用版本", "trialOpenHelp": "请在准备试用的电脑上打开备份 ZIP。"});
+Object.assign(T.en, {betaAvailable:'Available preview versions', betaPublic:'ApexTX v1 · Public beta', betaTrial:'ApexTX v2 · Trial beta', trialPrepare:'Create backup and prepare v2', trialPackagedIntro:'Flasher verifies a complete backup before you can install the trial firmware.', trialEnterRom:'Connect the radio in ROM DFU to create a complete backup.', trialReadyRom:'Flasher will identify the radio, select the matching firmware and back up both memories.', verifyReconnect:'Restart the radio after it reports verification, then reconnect in ApexTX Flasher mode. Flasher will check the installed firmware.', installedVerified:'Installed firmware verified.', installedMismatch:'The installed firmware differs from the selected version. Review the radio before retrying.'});
+Object.assign(T.es, {betaAvailable:'Versiones preliminares disponibles', betaPublic:'ApexTX v1 · Beta pública', betaTrial:'ApexTX v2 · Beta de prueba', trialPrepare:'Crear copia y preparar v2', trialPackagedIntro:'Flasher verifica una copia completa antes de instalar el firmware de prueba.', trialEnterRom:'Conecta la emisora en modo ROM DFU para crear una copia completa.', trialReadyRom:'Flasher identificará la emisora, elegirá el firmware compatible y copiará ambas memorias.', verifyReconnect:'Cuando la emisora confirme la verificación, reiníciala y vuelve a conectarla en modo ApexTX Flasher. La aplicación comprobará el firmware instalado.', installedVerified:'Firmware instalado verificado.', installedMismatch:'El firmware instalado difiere de la versión elegida. Revisa la emisora antes de reintentar.'});
+Object.assign(T.de, {betaAvailable:'Verfügbare Vorschauversionen', betaPublic:'ApexTX v1 · Öffentliche Beta', betaTrial:'ApexTX v2 · Testbeta', trialPrepare:'Sicherung erstellen und v2 vorbereiten', trialPackagedIntro:'Flasher prüft vor der Installation der Testfirmware eine vollständige Sicherung.', trialEnterRom:'Verbinde die Fernsteuerung im ROM-DFU-Modus für eine vollständige Sicherung.', trialReadyRom:'Flasher erkennt die Fernsteuerung, wählt die passende Firmware und sichert beide Speicher.', verifyReconnect:'Starte die Fernsteuerung nach der Bestätigung neu und verbinde sie im ApexTX-Flasher-Modus. Flasher prüft die installierte Firmware.', installedVerified:'Installierte Firmware geprüft.', installedMismatch:'Die installierte Firmware weicht von der ausgewählten Version ab. Prüfe das Gerät vor einem neuen Versuch.'});
+Object.assign(T.cn, {betaAvailable:'可用的预览版本', betaPublic:'ApexTX v1 · 公开测试版', betaTrial:'ApexTX v2 · 试用版', trialPrepare:'创建备份并准备 v2', trialPackagedIntro:'安装试用固件之前，Flasher 会校验完整备份。', trialEnterRom:'请以 ROM DFU 模式连接遥控器以创建完整备份。', trialReadyRom:'Flasher 将识别遥控器、选择兼容固件并备份两块存储器。', verifyReconnect:'遥控器确认验证后，请重启并在 ApexTX Flasher 模式下重新连接。Flasher 将检查安装的固件。', installedVerified:'已验证安装的固件。', installedMismatch:'已安装的固件与所选版本不同。请检查遥控器后重试。'});
 const IMG=2097152;
 function pick(){try{const s=localStorage.getItem('apextxLang');if(s&&T[s])return s;}catch(e){}const raw=(navigator.language||'en').slice(0,2).toLowerCase(),n=raw==='zh'?'cn':raw;return T[n]?n:'en';}
 let lastFirmwareMode=trialBuild?'trial':'update';
 function renderNavigation(){
  const editor=mode==='editor',factory=mode==='factory',d=T[lang];
  document.documentElement.dataset.workspace=editor?'editor':'firmware';
- $('#firmwareNavLabel').textContent=d[trialBuild?'trialTitle':'navFirmware'];
+ $('#firmwareNavLabel').textContent=d.navFirmware;
  $('#firmwareNav').classList.toggle('on',!editor);$('#editorTab').classList.toggle('on',editor);
  $('#firmwareNav').setAttribute('aria-pressed',String(!editor));$('#editorTab').setAttribute('aria-pressed',String(editor));
  $('#workspaceTitle').textContent=d[editor?'editorTitle':mode==='trial'?'trialTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
- $('#workspaceIntro').textContent=d[editor?'editorIntro':mode==='trial'?'trialIntro':factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
+ $('#workspaceIntro').textContent=d[editor?'editorIntro':mode==='trial'?(snapshot?.trial_offer?'trialPackagedIntro':'trialIntro'):factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
 }
 function setMode(m){
- if(running||requesting||snapshot?.bootloader_install||!(trialBuild?['trial','editor']:['editor','update','components','recover','factory']).includes(m))return;
+ if(running||requesting||snapshot?.bootloader_install||!(trialBuild?['trial','update','editor']:['editor','update','components','recover','factory']).includes(m))return;
  mode=m;if(m!=='editor')lastFirmwareMode=m;
  $('#editorPanel').classList.toggle('hide',m!=='editor');
  if(m==='editor'&&!$('#editorFrame').src)$('#editorFrame').src='/editor?embedded=1&token='+encodeURIComponent('__SESSION_TOKEN__');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(m==='factory'?'recover':m)));
  $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory','trial'].includes(m));
  renderNavigation();
- renderComponents();
- if(['factory','trial'].includes(m)&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
+ render();
+ if((m==='factory'||m==='trial'&&!snapshot?.trial_offer)&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
 }
 function applyLang(l){lang=l;const d=T[l];document.documentElement.lang=l==='cn'?'zh-CN':l;
  document.querySelectorAll('[data-k]').forEach(el=>{if(d[el.dataset.k]!=null)el.textContent=d[el.dataset.k];});
@@ -1638,7 +1659,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#installedVersion').title=device.revision||'';
  $('#latestVersion').textContent=offer?offer.version:s.checking?'…':'—';$('#previewBadge').hidden=!offer||!offer.prerelease;
  $('#deviceHelp').textContent=plan?'':maintenance?d.maintenanceHelp:state==='ready'?d.readyHelp:state==='normal'?d.normalHelp:state==='recovery'?d.recoveryHelp:state==='multiple'?d.multipleHelp:state==='error'?device.message:d.connectHelp;
- $('#factoryQuickStart').hidden=!!plan||!['absent','recovery'].includes(state);
+ $('#factoryQuickStart').hidden=trialBuild||!!plan||!['absent','recovery'].includes(state);
  $('#factoryStart').disabled=running||requesting;
  $('#factoryStart').textContent=d[s.saved_backup==='found'?'wizardResume':'wizardFactoryTitle'];
  const components=s.components;
@@ -1653,9 +1674,19 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#releaseHelp').title=s.release_error||'';
  $('#releaseLink').hidden=!offer;if(offer)$('#releaseLink').href=offer.url;
  if(!requesting)$('#preview').checked=s.preview!==false;$('#preview').disabled=running||requesting||!!plan;
+ $('#releaseControls').hidden=!['update','trial'].includes(mode);
+ $('#betaChoice').hidden=!trialBuild||s.preview===false;
+ $('#betaPublic').setAttribute('aria-pressed',String(mode==='update'));
+ $('#betaTrial').setAttribute('aria-pressed',String(mode==='trial'));
+ $('#betaPublic').disabled=$('#betaTrial').disabled=running||requesting||!!plan;
+ $('#betaPublic').textContent=d.betaPublic+(offer?.prerelease?' · '+offer.version:'');
+ $('#betaTrial').textContent=d.betaTrial+(s.trial_offer?' · '+s.trial_offer.revision.slice(0,8):'');
+ const pendingTrial=trialBuild&&s.trial_checkpoint_active;
+ $('#betaRollback').hidden=!pendingTrial;
+ $('#betaRollback').disabled=running||requesting||!!plan;
  $('#bootloaderNotice').hidden=decision!=='bootloader'||!!plan;
  $('#bootloaderGuide').hidden=!plan;
- $('#manualSection').hidden=!!plan;
+ $('#manualSection').hidden=trialBuild||!!plan;
  $('#bootloaderSelection').textContent=plan?`Noble ${plan.model} · ${offer.version}`:'';
  $('#bootloaderConnection').textContent=plan?(plan.ready?d.dfuDetected:state==='multiple'?d.multipleHelp:state==='error'?device.message:device.serial&&device.serial!==plan.serial?d.dfuWrongRadio:d.dfuWait):'';
  $('#bootloaderConnection').classList.toggle('good',!!plan?.ready);
@@ -1663,9 +1694,9 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#bootloaderInstall').textContent=running&&s.operation==='bootloader'?d.rworking:d.dfuInstall.replace('{model}',plan?.model||'');
  $('#bootloaderCancel').disabled=running||requesting;
  if(plan&&!running&&!s.error&&s.operation==='prepare_bootloader')$('#transfer').hidden=true;
- const canUpgrade=!plan&&(state==='ready'||maintenance)&&offer&&['available','unknown','bootloader'].includes(decision)&&!s.checking;
+ const canUpgrade=!plan&&!pendingTrial&&!s.application_verification&&(state==='ready'||maintenance)&&offer&&['available','unknown','bootloader'].includes(decision)&&!s.checking;
  const upgrade=$('#upgrade');upgrade.disabled=running||requesting||!canUpgrade;
- upgrade.hidden=!!plan;
+ upgrade.hidden=!!plan||!!pendingTrial;
  upgrade.textContent=running?(s.operation==='prepare_bootloader'?d.dfuPreparing:d.working):canUpgrade?d[decision==='bootloader'?'bootloaderUpdate':decision==='unknown'?'installLatest':'downloadUpdate'].replace('{version}',offer.version):decision==='current'?d.upToDate:s.checking?d.checking:decision==='ahead'?d.newerInstalled:decision==='development'?d.dev:state==='ready'||maintenance?d.noUpdate:state==='normal'?d.normal:d.waitRadio;
  $('#refresh').disabled=running||requesting||s.checking;
  file.disabled=rfile.disabled=running||!!plan;start.disabled=running||requesting||!!plan||state!=='ready'||!file.files[0]||file.files[0].size!==IMG;
@@ -1686,12 +1717,16 @@ function renderComponents(){
  const lookup=snapshot?.saved_backup;
  const p=(connected&&!['searching','unavailable'].includes(lookup)||reconnecting)?saved:null;
  const trial=mode==='trial',guided=mode==='factory'||trial;
+ const bundled=trial&&snapshot?.trial_offer;
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
  const factoryEnabled=trial||p?.factory_qualified||p?.factory_preview;
  const restoring=restoreStates.includes(restoration);
  const replaceAgent=restoring&&connected&&rom;
  const restored=restoration==='complete';
+ $('#bundledTrial').hidden=!bundled||restoring||!!p?.backup&&!restored;
+ $('#bundledTrialHelp').textContent=rom?d.trialReadyRom:d.trialEnterRom;
+ $('#bundledTrialPrepare').disabled=busy||!rom||!device.serial||lookup==='other'||lookup==='unavailable';
  const initialFactory=factory&&!['verifying','complete','current'].includes(p.steps.application.state);
  const factoryBackupLocked=restoring||(factory&&['running','recovery_required','verifying','complete'].includes(p.steps.application.state));
  $('#componentPlan').hidden=!p;
@@ -1713,10 +1748,10 @@ function renderComponents(){
   ['verifying','complete','current'].includes(p.steps.application.state)?'wizardRestoreFactory':
   p?.backup||reconnecting?'wizardResume':'wizardFactoryTitle'];
  $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
- $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':trial?'trialInstall':guided?'wizardFactoryPrepare':'wizardPackage'];
+ $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':trial?'trialPackage':guided?'wizardFactoryPrepare':'wizardPackage'];
  $('#componentPackageLabel').textContent=d[restoring?'wizardRecoveryPackage':trial?'trialPackage':guided?'wizardFactoryLocalPackage':'wizardPackage'];
  $('#componentRomChoice').hidden=!guided&&!rom&&!(device.state==='absent'&&!p);
- $('#componentRomInstructions').textContent=guided&&rom?(trial?d.trialCreate:d.recovery):device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
+ $('#componentRomInstructions').textContent=guided&&rom?(trial?(bundled?'':d.trialCreate):d.recovery):device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
  $('#componentRomModelRow').hidden=!rom||guided;
  $('#componentRomModel').disabled=busy||!rom||guided;
  if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;$('#componentConfirm').checked=false;displayedComponentPlan=p?.id;}
@@ -1724,10 +1759,14 @@ function renderComponents(){
  if(rom&&device.serial&&device.serial!==displayedRomSerial){
   displayedRomSerial=device.serial;
   $('#componentRomModel').value='';
-  if(!p)$('#componentPackageDetails').open=true;
+  if(!p)$('#componentPackageDetails').open=!bundled;
+ }
+ if(trial&&!!bundled!==displayedBundledTrial){
+  if(bundled&&!restoring)$('#componentPackageDetails').open=false;
+  displayedBundledTrial=!!bundled;
  }
  if(storage)$('#componentStorageDetails').open=true;
- const checkpointLocked=trial&&p?.backup&&['verifying','complete'].includes(p.steps.application.state)&&!restored;
+ const checkpointLocked=trial&&p?.backup&&['verifying','complete','current','recovery_required'].includes(p.steps.application.state)&&!restored;
  $('#componentPackage').disabled=(checkpointLocked&&!restoring)||busy||!!snapshot?.bootloader_install||!device.serial||(restoring?!replaceAgent:guided&&!rom);
  $('#componentAudio').disabled=busy||!connected;
  const download=$('#componentDownload');
@@ -1778,7 +1817,8 @@ function renderComponents(){
   recovery_required:internalStep?'wizardRestoreRecoveryInternal':'wizardRestoreRecovery'};
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
   restoring?d[restoreMessage[restoration]]:
-  trial?(p.backup?(['current','complete','verifying'].includes(p.steps.application.state)?(rom?d.trialRestore:d.wizardRestoreRom):d.trialCheckpoint):d.trialCreate):
+  trial?(p.backup?(p.steps.application.state==='verifying'&&!rom?d.verifyReconnect:
+   ['current','complete','verifying'].includes(p.steps.application.state)?(rom?d.trialRestore:d.wizardRestoreRom):d.trialCheckpoint):d.trialCreate):
   !factoryEnabled?d.wizardFactoryUnavailable:
   p.steps.application.state==='verifying'?d.wizardFirstSetup:
   p.backup&&!rom&&['current','complete'].includes(p.steps.application.state)?d.wizardRestoreRom:
@@ -1798,6 +1838,8 @@ function renderComponents(){
  $('#componentBackupDetails').hidden=trial||(guided&&!!p.backup);
  $('#componentExportBackup').hidden=!(factory||trial)||!p.backup;
  $('#componentDownloadBackup').disabled=busy;
+ $('#componentDownloadBackup').textContent=trial?
+  {en:'Download backup (.zip)',es:'Descargar copia (.zip)',de:'Sicherung herunterladen (.zip)',cn:'下载备份（.zip）'}[lang]:d.wizardExport;
  $('#componentExportResult').hidden=!p.exported_backup;
  $('#componentExportResult').textContent=p.exported_backup?d.wizardExported.replace('{path}',p.exported_backup):'';
  $('#componentBackup').disabled=busy||factoryBackupLocked||!rom||device.serial!==p.serial;
@@ -1993,7 +2035,15 @@ if(appDialog.addEventListener)appDialog.addEventListener('cancel',e=>{e.preventD
 $('#appRadioSafe').onclick=()=>appRequest('acknowledge-radio');
 $('#refresh').onclick=()=>request('/api/refresh');
 $('#readComponents').onclick=()=>{if($('#readComponents').disabled)return;const device=snapshot.device;return request('/api/components/read',{serial:device.serial,target:device.target});};
-$('#preview').onchange=()=>{const preview=$('#preview').checked;if(snapshot)snapshot.preview=preview;return request('/api/channel',{preview});};
+$('#preview').onchange=()=>{const preview=$('#preview').checked;if(snapshot)snapshot.preview=preview;if(!preview&&mode==='trial')setMode('update');return request('/api/channel',{preview});};
+$('#betaPublic').onclick=()=>setMode('update');
+$('#betaTrial').onclick=()=>setMode('trial');
+$('#betaRollback').onclick=()=>setMode('trial');
+$('#bundledTrialPrepare').onclick=()=>{
+ const offer=snapshot?.trial_offer,device=snapshot?.device;
+ if(offer&&device?.state==='recovery'&&!$('#bundledTrialPrepare').disabled)
+  return request('/api/components/prepare-trial',{serial:device.serial,revision:offer.revision});
+};
 $('#upgrade').onclick=async()=>{if(running||requesting||!snapshot?.release||$('#upgrade').disabled)return;const s=snapshot;running=true;render();if(!await request(s.release.decision==='bootloader'?'/api/bootloader/prepare':'/api/upgrade',{serial:s.device.serial,target:s.device.target,release_id:s.release.id})){running=false;render();}};
 $('#bootloaderInstall').onclick=async()=>{if(running||requesting||!snapshot?.bootloader_install?.ready)return;const s=snapshot,p=s.bootloader_install;running=true;render();if(!await request('/api/bootloader/install',{serial:p.serial,target:p.target,release_id:s.release.id})){running=false;render();}};
 $('#bootloaderCancel').onclick=()=>request('/api/bootloader/cancel');
@@ -2017,6 +2067,9 @@ function componentError(text){const d=T[lang],m=text||'';
  return d.wizardErrorGeneric;
 }
 function operationMessage(s){const d=T[lang],m=s.message||'';
+ if(m==='Installed firmware verified.')return d.installedVerified;
+ if(m==='The installed application does not match the selected firmware.')return d.installedMismatch;
+ if(s.application_verification&&!s.running&&!s.error)return d.verifyReconnect;
  if(s.operation==='components'){
   if(s.error)return componentError(m);
   const phases=[['Preparing verified RF image','wizardPhaseStage'],['Updating RF component','wizardPhaseRf'],['Installing audio','wizardPhaseAudio'],['Installing verified resources','wizardPhaseResources'],['Restoring','wizardPhaseRestore'],['Independently','wizardPhaseVerify'],['Verifying','wizardPhaseVerify'],['Reading','wizardPhaseBackup'],['Backing up','wizardPhaseBackup'],['Loading','wizardPhaseBackup'],['Downloading','wizardPhasePreparing']];
@@ -2036,6 +2089,7 @@ function operationMessage(s){const d=T[lang],m=s.message||'';
 }
 async function poll(){try{const r=await fetch('/api/status',{headers:{'X-ApexTX-Token':token}});if(!r.ok)throw Error();const hadGuide=!!snapshot?.bootloader_install;snapshot=await r.json();
  running=snapshot.running||snapshot.app_updating||requesting;
+ renderNavigation();
  if(snapshot.operation&&!localError&&!requesting){$('#transfer').hidden=false;message.textContent=operationMessage(snapshot);message.className=snapshot.error?'error':snapshot.progress===100?'good':'';bar.value=snapshot.progress;percent.textContent=`${snapshot.progress}%`;}
  render();
  if(snapshot.bootloader_install&&!hadGuide){$('#bootloaderGuideTitle').focus({preventScroll:true});$('#bootloaderGuide').scrollIntoView({block:'start',behavior:'smooth'});}

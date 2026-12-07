@@ -95,6 +95,38 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.record['steps']['application']['state'],'recovery_required')
             write.assert_not_called()
 
+    def test_lost_usb_status_is_verified_on_reconnect_without_repeating_the_write(self):
+        from nb4_flasher_session import FlasherSession
+
+        update = dict(self.device, state='ready', bootloader=1)
+        self.plan.record['bootloader']['state'] = 'current'
+        with self.ready(), patch.object(integrated, 'probe', return_value=update), \
+                patch.object(integrated, 'run_update', side_effect=integrated.InstallationUnconfirmed('USB stall')) as write:
+            self.plan.application(Mock())
+        write.assert_called_once()
+        self.assertEqual(self.plan.record['steps']['application']['state'], 'verifying')
+
+        for matching_crc in (False, True):
+            with self.subTest(matching_crc=matching_crc):
+                session = FlasherSession()
+                session.integrated = integrated.IntegratedUpdate.load(self.plan.root)
+                session.integrated_view = session.integrated.snapshot()
+                result = copy.deepcopy(self.inv)
+                if not matching_crc:
+                    result['application']['crc32'] ^= 1
+                with patch.object(integrated, 'probe', return_value=self.device), \
+                        patch.object(integrated, 'read_inventory', return_value=result) as read, \
+                        patch.object(integrated, 'run_update') as retry:
+                    session.reconcile_application(dict(self.device, serial='000000000002'))
+                    read.assert_not_called()
+                    session.reconcile_application(self.device)
+                    read.assert_called_once()
+                    retry.assert_not_called()
+                state = session.integrated.record['steps']['application']['state']
+                self.assertEqual(state, 'current' if matching_crc else 'ready')
+                self.assertEqual(session.snapshot()['error'], not matching_crc)
+                self.plan.save()
+
     def factory_backup(self, *, captured=True, jedec=0xc84017, stock=None):
         source = self.root / 'factory'
         source.mkdir()

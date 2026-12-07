@@ -41,6 +41,10 @@ class IncompleteResponse(UpdateError):
     pass
 
 
+class InstallationUnconfirmed(UpdateError):
+    """A flash or restart command may have succeeded before USB stopped replying."""
+
+
 def probe():
     """Read standard USB descriptors only; never claim, configure, or reset."""
     core, util, backend = usb_modules()
@@ -217,7 +221,8 @@ def connection_lost(phase, cause):
                   'button on the radio to restart it.')
     else:
         advice = 'No flash memory had been written yet. Reconnect the radio and try again.'
-    return UpdateError(f'The USB connection to the radio was lost. {advice} ({cause})')
+    error_type = InstallationUnconfirmed if phase in ('installing', 'verified') else UpdateError
+    return error_type(f'The USB connection to the radio was lost. {advice} ({cause})')
 
 
 def usb_modules():
@@ -437,8 +442,11 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
             progress('Verifying the transfer...', 46)
             if transport.read(STAGE, len(package)) != package:
                 raise UpdateError('Transfer verification failed. Flash memory has not been written in this attempt.')
-            transport.command(b'APXSTART')
             reached[0] = 'installing'
+            try:
+                transport.command(b'APXSTART')
+            except IncompleteResponse as error:
+                raise connection_lost('installing', error) from error
             deadline = time.monotonic() + 180
             read_failures, last_progress = 0, 50
             while True:
@@ -481,7 +489,10 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
             if state == 3:
                 break
         progress('Firmware verified. Restarting the radio...', 98)
-        transport.command(b'APXRESET')
+        try:
+            transport.command(b'APXRESET')
+        except IncompleteResponse as error:
+            raise connection_lost('verified', error) from error
 
     try:
         try:

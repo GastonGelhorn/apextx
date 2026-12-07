@@ -168,6 +168,7 @@ jobs:
 
   flashers:
     name: Build the desktop flashers
+    needs: validate
     uses: ./.github/workflows/flasher.yml
     with:
       trial: ${{ github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta' }}

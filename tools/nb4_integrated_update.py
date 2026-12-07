@@ -18,7 +18,7 @@ from nb4_maintenance import connection, read_inventory, STORAGE_SESSION, CAPABIL
 from nb4_rf_transfer import RfTransfer, TransferClient, plan as rf_plan, save_json
 from nb4_rf_catalog import verify_bundle, MAX_BUNDLE, IMAGES, image_name
 from nb4_update_image import update_package, package_target, VARIANTS, HEADER, BOOT_SIZE, validate_full_image_auth
-from nb4_usb_update import probe, run_update, UpdateError
+from nb4_usb_update import InstallationUnconfirmed, probe, run_update, UpdateError
 from nb4_backup_agent import (capture_trial_preimage, full_backup, verify as verify_backup,
                               validate_agent, verify_restored_unit)
 from nb4_nor_restore import require_compatible_agent
@@ -30,6 +30,7 @@ import nb4_rom_flash
 COMPONENTS=('application','module','receiver','resources','audio')
 TRIAL_FORMAT = 'apextx-branch-trial-1'
 TRIAL_DESTINATION = 'trial-base'
+APPLICATION_RECONNECT = 'Reconnect in ApexTX Flasher mode to verify the installed firmware.'
 # Software support is distinct from demonstrating complete rollback on each
 # transmitter. These gates change only after the physical acceptance tests.
 FIRST_INSTALL_QUALIFIED=frozenset()
@@ -307,18 +308,7 @@ class IntegratedUpdate:
             boot['state']='available' if bootloader_required(device,boot['proposed']) else 'current'
             if self.record.get('bootloader')!=boot: self.record['approved']=False
             self.record['bootloader']=boot; self.save(); return dict(bootloader=boot)
-        self.device('maintenance')
-        result=read_inventory(self.record['serial'],self.package.hardware,verified=True)
-        old=self.record.get('inventory')
-        self.record['inventory']=result
-        if old!=result: self.record['approved']=False
-        app=result.get('application',{})
-        self.record['installed_audio']=result.get('audio',dict(state='unknown'))
-        fields=HEADER.unpack(self.package.image[-32:])
-        if app.get('valid') and (app['bytes'],app['crc32'])==(fields[3],fields[4]):
-            self.record['steps']['application']=dict(state='current',bytes=app['bytes'],crc32=app['crc32'])
-        elif self.record['steps']['application']['state'] in ('current','complete','verifying'):
-            self.record['steps']['application']=dict(state='ready' if app.get('valid') else 'unknown',reason='The installed application does not match this prepared package.')
+        result = self.verify_application()
         for key in ('module','receiver'):
             candidates=[rf_plan(result,i) for i,image in enumerate(IMAGES) if image['kind']==key]
             candidate=next((entry for entry in candidates if entry['state'] in ('current','available','ahead')),None)
@@ -338,6 +328,23 @@ class IntegratedUpdate:
                     transfer.load(); status=transfer.reconcile()
                     state=transfer.record['state']
                     step.update(state='failed' if state=='failed_before_write' else state,result=status)
+        self.save(); return result
+
+    def verify_application(self):
+        self.device('maintenance')
+        result=read_inventory(self.record['serial'],self.package.hardware,verified=True)
+        old=self.record.get('inventory')
+        self.record['inventory']=result
+        if old!=result: self.record['approved']=False
+        app=result.get('application',{})
+        self.record['installed_audio']=result.get('audio',dict(state='unknown'))
+        fields=HEADER.unpack(self.package.image[-32:])
+        if app.get('valid') and (app['bytes'],app['crc32'])==(fields[3],fields[4]):
+            self.record['steps']['application']=dict(state='current',bytes=app['bytes'],crc32=app['crc32'])
+        elif self.record['steps']['application']['state'] in ('current','complete','verifying','recovery_required'):
+            self.record['steps']['application']=dict(state='ready' if app.get('valid') else 'recovery_required',
+                checked_installed_image=True, reason='The installed application does not match this prepared package.')
+            self.record['approved'] = False
         self.save(); return result
     def select(self,selected):
         if set(selected)!=set(COMPONENTS) or any(type(v) is not bool for v in selected.values()):
@@ -483,7 +490,11 @@ class IntegratedUpdate:
                 nb4_rom_flash.run_install(self.package.image,progress,self.record['serial'])
                 self.record['bootloader']=dict(state='current',current=image_bootloader_generation(self.package.image),proposed=image_bootloader_generation(self.package.image),verification='complete_readback')
             else: run_update(self.package.image,progress,serial=self.record['serial'])
-            self.record['steps']['application']=dict(state='verifying',reason='Start normally, reconnect maintenance, then read versions to verify the installed application.')
+            self.record['steps']['application'] = dict(state='verifying', reason=APPLICATION_RECONNECT)
+        except InstallationUnconfirmed:
+            self.record['approved'] = False
+            self.record['steps']['application'] = dict(state='verifying', reason=APPLICATION_RECONNECT)
+            progress(APPLICATION_RECONNECT, 98)
         except Exception:
             self.record['steps']['application']=dict(state='recovery_required',reason='Inspect Update/ROM DFU and verify the application before retrying.'); raise
         finally: self.save()
