@@ -51,6 +51,9 @@
 #include <stdint.h>
 #if defined(__wasm__)
 #include <thread>
+#else
+#include "simu_ui_lock.h"
+std::recursive_mutex simuUiMutex;
 #endif
 
 // Dummy CPU ID
@@ -113,7 +116,9 @@ void simuInit()
 #endif
 
   // Route firmware TRACE() output to host via WASM import
+#if defined(__wasi__)
   traceCallback = simuTrace;
+#endif
 
   // Init ADC driver callback
   adcInit(&simu_adc_driver);
@@ -271,6 +276,15 @@ void simuStart(bool tests, int32_t utcOffset)
 {
   simuStartImpl(tests, utcOffset, false);
 }
+
+#if !defined(__wasi__)
+void simuStart(bool tests, const char* sdPath, const char* settingsPath)
+{
+  if (simuIsRunning()) return;
+  simuFatfsSetPaths(sdPath, settingsPath);
+  simuStartImpl(tests, 0, false);
+}
+#endif
 
 #if defined(__wasm__)
 void simuStartAsync(bool tests, int32_t utcOffset)

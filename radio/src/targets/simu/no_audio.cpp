@@ -23,4 +23,6 @@
 
 bool simuAudioInit() { return false; }
 void simuAudioDeInit() {}
+#include <cstdint>
+
 void simuQueueAudio(const uint8_t*, uint32_t) {}

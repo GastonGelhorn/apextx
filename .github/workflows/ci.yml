@@ -41,7 +41,7 @@ jobs:
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install desktop signature verification
-        run: uv pip install --python "$(command -v python3)" -r tools/requirements-updater.txt
+        run: uv pip install --python "$(command -v python3)" -r tools/requirements-updater.txt -r tools/requirements-nb4.txt
 
       - name: Validate NB4 tools and RF profile
         run: |
@@ -165,3 +165,61 @@ jobs:
     uses: ./.github/workflows/flasher.yml
     with:
       trial: ${{ github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta' }}
+
+  noble-web:
+    name: Build and exercise both Noble radios in Chromium
+    if: github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install WASI SDK and generator dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv sync
+          sdk="$RUNNER_TEMP/wasi-sdk"
+          mkdir -p "$sdk"
+          gh release download wasi-sdk-25 --repo WebAssembly/wasi-sdk \
+            --pattern wasi-sdk-25.0-x86_64-linux.tar.gz --output - \
+            | tar xz --strip-components=1 -C "$sdk"
+          echo "WASI_SDK_PATH=$sdk" >> "$GITHUB_ENV"
+      - name: Build both Noble simulator modules
+        run: |
+          for model in nb4 nb4p; do
+            plus=OFF
+            if [ "$model" = nb4p ]; then plus=ON; fi
+            build="build/wasi-$model"
+            cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/wasi-threads.cmake \
+              -DWASI_SDK_PREFIX="$WASI_SDK_PATH" -DWASI=ON \
+              -DEdgeTX_SUPERBUILD=OFF -DNATIVE_BUILD=ON -DDISABLE_COMPANION=ON \
+              -DPython3_EXECUTABLE="$PWD/.venv/bin/python" \
+              -DPCB=PL18 -DPCBREV=NB4 -DNB4_PLUS_HW="$plus" \
+              -DNB4_RF_PROFILE=RECOVERED_USART6 -DAPEXTX_PUBLIC_RELEASE=OFF \
+              -DWARNINGS_AS_ERRORS=NO
+            cmake --build "$build" --target wasi-module -j4
+            cp "$build/edgetx-nb4-simulator.wasm" "web/public/edgetx-$model-simulator.wasm"
+          done
+          node web/scripts/gen-radios-json.js nb4 nb4p
+      - name: Exercise the packaged browser simulator
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npx playwright-core install --with-deps chromium
+          npm run smoke-test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apextx-noble-web-${{ github.sha }}
+          path: web/dist
+          if-no-files-found: error

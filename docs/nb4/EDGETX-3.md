@@ -13,6 +13,14 @@ La variante Noble ya conserva coches ante `radio.yml` ausente o corrupto (#8189)
 
 El cambio de arranque del mezclador #8167 corrige transiciones de modos de vuelo, que están desactivados en las dos Noble. El arreglo de QSPI #8194 corresponde a un controlador distinto del SPI NOR de las Noble.
 
-## Integración completa pendiente
+## Prototipo de integración con EdgeTX 3
 
-La base de estos paquetes sigue siendo EdgeTX 2.12.5. La compilación experimental del simulador WASI de 3.0 revela incompatibilidades en la descripción de hardware de la NB4 original, los tamaños de las estructuras persistentes y el ciclo de vida de las vistas. La descripción de NB4+ de upstream sirve como referencia. Las señales, la NOR, la radiofrecuencia y el formato de los coches de ambas variantes requieren verificación con sus respectivas compilaciones antes de generar una imagen de prueba basada en 3.0.
+El prototipo utiliza el simulador WASI, los generadores de hardware y varios controladores de la rama `3.0`. Ambas Noble arrancan en Chromium con el mismo perfil inicial que usa el editor de Flasher. Los mandos de dirección, gatillo, freno, trims e interruptores pasan por el firmware simulado. El almacenamiento del navegador se mantiene separado por modelo.
+
+La descripción de cada variante conserva su pin de vibración. Los controladores preservan la identidad USB de ApexTX, la señal de LEDs de Noble y el formato persistente de los coches. Se incorpora el cálculo de velocidad vertical a partir de la presión para sensores FlySky iBUS e iBUS2. [EdgeTX #8036](https://github.com/EdgeTX/edgetx/pull/8036)
+
+CI compila un módulo WASI para cada modelo, prueba el arranque y los mandos en Chromium y archiva el sitio para pruebas. El sitio requiere los encabezados de aislamiento de origen que sirven Vite y el archivo `web/public/_headers`.
+
+## Validación física y migraciones pendientes
+
+La identificación de versión de compatibilidad sigue siendo EdgeTX 2.12.5 mientras se validan los formatos de almacenamiento. Los ajustes de salida dependientes de fuentes, el almacenamiento de datos de Lua por coche y otros cambios que amplían el formato requieren migraciones propias. La aceptación en radio incluye restaurar una copia real, verificar RF, carga, pantalla, vibración y LEDs, y medir los repintados en la NB4 original.

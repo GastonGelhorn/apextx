@@ -28,6 +28,11 @@
 
 bool simuLcdRefresh = false;
 
+#if !defined(__wasi__)
+// Native frontends check the refresh flag on their render loop.
+void simuLcdNotify() {}
+#endif
+
 void toplcdOff() {}
 
 #if !defined(lcdOff)

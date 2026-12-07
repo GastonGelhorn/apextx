@@ -870,8 +870,7 @@ int main(int argc, char* argv[])
   
   return 0;
 }
-
-uint16_t simuGetAnalog(uint8_t idx)
+uint16_t simu_get_analog(uint8_t idx)
 {
   auto max_sticks = adcGetMaxInputs(ADC_INPUT_MAIN);
   if (idx < max_sticks) {
@@ -905,6 +904,3 @@ uint16_t simuGetAnalog(uint8_t idx)
   // probably RTC_BAT
   return 0;
 }
-
-void simuTrace(const char* text) {}
-void simuLcdNotify() {}

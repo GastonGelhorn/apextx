@@ -64,7 +64,9 @@ int16_t getSystemCurrent() { return 0; }
 int16_t getIntModuleCurrent() { return 0; }
 #endif
 
-extern uint16_t simuGetAnalog(uint8_t idx);
+#if !defined(__wasi__)
+extern uint16_t simu_get_analog(uint8_t idx);
+#endif
 
 // Negative = no override, fall back to the vBatWarn-derived default below.
 static int32_t s_simuTxVoltageOverride = -1;
@@ -78,7 +80,11 @@ static bool simu_start_conversion()
 {
   int max_input = adcGetMaxInputs(ADC_INPUT_ALL);
   for (int i = 0; i < max_input; i++) {
+#if defined(__wasi__)
     setAnalogValue(i, simuGetAnalog(i));
+#else
+    setAnalogValue(i, simu_get_analog(i));
+#endif
   }
 
   int i = adcGetInputOffset(ADC_INPUT_VBAT);

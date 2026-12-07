@@ -37,6 +37,11 @@
 
 #include <string.h>
 
+#if !defined(__wasi__)
+#include <atomic>
+#include <thread>
+#endif
+
 namespace fs = std::filesystem;
 
 using sysclock = std::chrono::system_clock;
@@ -50,6 +55,28 @@ static fs::path simuSettingsDirectory;
 
 // current simulater path
 static fs::path simuCurrentPath;
+
+#if !defined(__wasi__)
+static std::atomic<unsigned> ioDelay{0}, ioWriteLimit{UINT32_MAX}, renameFault{0};
+static std::atomic<uint32_t> statCalls{0};
+static std::atomic<FRESULT> nextMountResult{FR_OK};
+
+void simuFatfsSetRenameFault(unsigned phase) { renameFault.store(phase); }
+void simuFatfsSetNextMountResult(FRESULT result) { nextMountResult.store(result); }
+uint32_t simuFatfsStatCalls() { return statCalls.load(); }
+
+void simuFatfsSetFaults(unsigned delayMs, unsigned writeLimit)
+{
+  ioDelay.store(delayMs);
+  ioWriteLimit.store(writeLimit);
+}
+
+static void delayIo()
+{
+  const auto delay = ioDelay.load();
+  if (delay) std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+}
+#endif
 
 static std::string to_lower(const std::string& s)
 {
@@ -181,6 +208,9 @@ std::string simuFatfsGetRealPath(const std::string &p)
 
 FRESULT file_stat(const std::string& realPath, FILINFO* fno)
 {
+#if !defined(__wasi__)
+  delayIo();
+#endif
   std::error_code ec;
   fs::path fsPath(realPath);
 
@@ -232,13 +262,20 @@ FRESULT file_stat(const std::string& realPath, FILINFO* fno)
 
 FRESULT f_stat(const TCHAR* name, FILINFO* fno)
 {
+#if !defined(__wasi__)
+  ++statCalls;
+#endif
   std::string realPath = resolveForRead(name);
   return file_stat(realPath, fno);
 }
 
 FRESULT f_mount(FATFS*, const TCHAR*, BYTE opt)
 {
+#if !defined(__wasi__)
+  return nextMountResult.exchange(FR_OK);
+#else
   return FR_OK;
+#endif
 }
 
 struct _simu_FIL {
@@ -299,8 +336,14 @@ FRESULT f_open(FIL* fil, const TCHAR* name, BYTE flag)
     mode |= std::ios::in;
 
     std::error_code ec;
-    if (!fs::exists(realPath, ec) || ec) {
-      return FR_INVALID_NAME;
+    const bool exists = fs::exists(realPath, ec);
+    if (ec) return FR_DISK_ERR;
+    if (!exists) {
+      const bool parentExists = fs::is_directory(fs::path(realPath).parent_path(), ec);
+      if (ec == std::errc::no_such_file_or_directory || ec == std::errc::not_a_directory)
+        return FR_NO_PATH;
+      if (ec) return FR_DISK_ERR;
+      return parentExists ? FR_NO_FILE : FR_NO_PATH;
     }
 
     auto size = fs::file_size(realPath, ec);
@@ -353,6 +396,10 @@ FRESULT f_read(FIL* fil, void* data, UINT size, UINT* read)
 
 FRESULT f_write(FIL* fil, const void* data, UINT size, UINT* written)
 {
+#if !defined(__wasi__)
+  delayIo();
+  size = std::min(size, ioWriteLimit.load());
+#endif
   *written = 0;
   if (fil && fil->obj.fs) {
     _simu_FIL* sf = reinterpret_cast<_simu_FIL*>(fil->obj.fs);
@@ -435,8 +482,6 @@ struct _simu_DIR {
     }
   }
 
-  bool hasNext() const { return index < entries.size(); }
-
   std::optional<fs::path> getNext()
   {
     if (index >= entries.size()) return std::nullopt;
@@ -488,29 +533,18 @@ FRESULT f_closedir(DIR* rep)
 FRESULT f_readdir(DIR* rep, FILINFO* fil)
 {
   _simu_DIR* sd = reinterpret_cast<_simu_DIR*>(rep->obj.fs);
-
-  if (!sd || !sd->hasNext()) {
-    return FR_NO_FILE;
+  if (!sd) return FR_INVALID_OBJECT;
+  if (!fil) {
+    sd->index = 0;
+    return FR_OK;
   }
-
-  auto maybe_path = sd->getNext();
-  if (!maybe_path.has_value()) {
-    return FR_NO_FILE;
-  }
-
-  auto entryPath = maybe_path.value();
-  if (fil != nullptr) {
-    memset(fil->fname, 0, FF_MAX_LFN);
-
-    std::string filename = entryPath.filename().string();
-    size_t copyLen = std::min(filename.length(), (size_t)(FF_MAX_LFN - 1));
-    strncpy(fil->fname, filename.c_str(), copyLen);
-
-    std::string fullPath = entryPath.string();
-    return file_stat(fullPath, fil);
-  }
-
-  return FR_OK;
+  auto entry = sd->getNext();
+  fil->fname[0] = '\0';
+  if (!entry) return FR_OK;
+  const auto name = entry->filename().string();
+  strncpy(fil->fname, name.c_str(), sizeof(fil->fname) - 1);
+  fil->fname[sizeof(fil->fname) - 1] = '\0';
+  return file_stat(entry->string(), fil);
 }
 
 FRESULT f_mkfs(const TCHAR* path, BYTE opt, DWORD au, void* work, UINT len)
@@ -557,9 +591,18 @@ FRESULT f_rename(const TCHAR *oldname, const TCHAR *newname)
   std::string path = resolveForWrite(newname);
   std::error_code ec;
 
+#if !defined(__wasi__)
+  const auto fault = renameFault.exchange(0);
+  if (fault == 1) return FR_DISK_ERR;
+#endif
+  // FatFs leaves the destination intact when the name is already in use.
+  if (fs::exists(path, ec)) return FR_EXIST;
   fs::rename(old.c_str(), path.c_str(), ec);
   if (ec) return FR_INVALID_NAME;
 
+#if !defined(__wasi__)
+  if (fault == 2) return FR_DISK_ERR;
+#endif
   return FR_OK;
 }
 

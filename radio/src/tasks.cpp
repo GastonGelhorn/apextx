@@ -38,6 +38,10 @@
 #endif
 #include "tasks/mixer_task.h"
 
+#if defined(SIMU)
+#include "targets/simu/simulib.h"
+#endif
+
 #if defined(COLORLCD)
 #include "startup_shutdown.h"
 #include "LvglWrapper.h"
@@ -81,6 +85,9 @@ static void menusTask()
   mixerTaskInit();
 #if defined(RADIO_NB4_FAMILY)
   nb4StorageStart();
+#endif
+#if defined(SIMU)
+  simuInitDone = true;
 #endif
 
 #if defined(PWR_BUTTON_PRESS)

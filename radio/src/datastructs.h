@@ -71,7 +71,7 @@ static inline void check_struct()
 #elif defined(COLORLCD)
   CHKSIZE(LimitData, 13);
   CHKSIZE(TimerData, 17);
-  CHKSIZE(ModelHeader, 130);
+  CHKSIZE(ModelHeader, 131);
 #else
   #error CHKSIZE not set up
 #endif
@@ -118,7 +118,7 @@ static inline void check_struct()
   #if defined(RADIO_NB4_FAMILY) || defined(RADIO_NV14_FAMILY)
 
     #if defined(RADIO_NB4)
-      CHKSIZE(ModelData, 6338);
+      CHKSIZE(ModelData, 6339);
     #elif defined(RADIO_NB4P)
       CHKSIZE(ModelData, 6139);
     #else

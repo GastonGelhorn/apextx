@@ -910,6 +910,7 @@ void AudioQueue::stopAll()
   _audio_lock();
   priorityContext.clear();
   normalContext.clear();
+  _lastDrainedId = 0;
   _audio_unlock();
 }
 

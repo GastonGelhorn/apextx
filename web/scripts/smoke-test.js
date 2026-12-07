@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 //
-// Start every radio of a built site in a browser, and check that it gets past its
-// splash screen. Catches what cannot be seen by looking at the files, such as a module
+// Start every radio of a built site in a browser, and check that the firmware
+// becomes ready. Catches what cannot be seen by looking at the files, such as a module
 // importing a function the page does not provide.
 //
 // Usage:  node web/scripts/smoke-test.js [module.wasm ...]
@@ -84,11 +84,21 @@ async function checkRadio(browser, url, { wasm }) {
       await page.waitForTimeout(250);
     }
 
-    step = 'waiting to get past the first screen';
-    const splash = await page.locator('canvas.lcd').screenshot();
-    while (splash.equals(await page.locator('canvas.lcd').screenshot())) {
-      if (errors.length || Date.now() > deadline) fail('stuck on the first screen');
-      await page.waitForTimeout(250);
+    if (/^edgetx-nb4p?-simulator\.wasm$/.test(wasm)) {
+      const lcd = page.locator('canvas.lcd');
+      const steering = page.getByRole('slider', { name: 'Steering', exact: true });
+      for (const [label, control, value] of [
+        ['steering', steering, '3488'],
+        ['throttle', page.getByRole('slider', { name: 'Throttle / brake' }), '3072'],
+      ]) {
+        step = `checking ${label} on the LCD`;
+        const previous = await lcd.screenshot();
+        await control.fill(value, { timeout: remaining() });
+        while (previous.equals(await lcd.screenshot())) {
+          if (errors.length || Date.now() > deadline) fail(`${label} did not update the LCD`);
+          await page.waitForTimeout(250);
+        }
+      }
     }
     if (errors.length) fail();
   } catch (e) {
@@ -102,7 +112,10 @@ async function checkRadio(browser, url, { wasm }) {
 
 const server = await preview({ root: webDir, preview: { port: 0, open: false } });
 const url = server.resolvedUrls.local[0];
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.APEXTX_CHROMIUM_PATH,
+  args: ['--enable-unsafe-swiftshader'],
+});
 const failed = [];
 const started = Date.now();
 
@@ -124,7 +137,7 @@ await Promise.all(Array.from({ length: JOBS }, async () => {
 }));
 
 await browser.close();
-await server.close();
+await new Promise((resolve) => server.httpServer.close(resolve));
 
 console.log(`${failed.length} failed, ${((Date.now() - started) / 1000).toFixed(0)}s`);
 process.exit(failed.length ? 1 : 0);

@@ -402,7 +402,7 @@
 
   /** Load WASM + start the simulator in one step. */
   async function run() {
-    if (!selectedRadio || loading) return;
+    if (!selectedRadio || loading || currentRadio?.wasm !== selectedRadio || !runner) return;
 
     try {
       loading = true;
@@ -1135,7 +1135,7 @@
       </select>
 
       {#if !running && !loading}
-        <button onclick={run} disabled={!selectedRadio}>
+        <button onclick={run} disabled={!fsReady || currentRadio?.wasm !== selectedRadio}>
           Run
         </button>
       {/if}
@@ -1429,13 +1429,16 @@
   {#snippet nobleAxis(name: string, label: string, minLabel: string, maxLabel: string, trim: number)}
     {@const index = getNobleAxis(name)}
     {#if index >= 0}
-      {@const percent = Math.round(((analogValues[index] ?? 2048) - 2048) * 100 / 2048)}
+      {@const inverted = name === 'ST'}
+      {@const adc = analogValues[index] ?? 2048}
+      {@const value = inverted ? 4096 - adc : adc}
+      {@const percent = Math.round((value - 2048) * 100 / 2048)}
       <div class="noble-axis">
         <label class="noble-axis-title" for={'axis-' + name}>{label}</label>
         <input id={'axis-' + name} type="range" min="0" max="4096" step="32"
-          value={analogValues[index]} disabled={!running}
+          {value} disabled={!running}
           aria-valuetext={`${percent}%`}
-          oninput={(e) => handlePotChange(index, e)} />
+          oninput={(e) => updateAnalog(index, inverted ? 4096 - e.currentTarget.valueAsNumber : e.currentTarget.valueAsNumber)} />
         <div class="noble-axis-scale"><span>{minLabel}</span><output for={'axis-' + name}>{percent}%</output><span>{maxLabel}</span></div>
         <div class="noble-axis-trim">
           <button type="button" class="hw-key" disabled={!running} onclick={() => updateAnalog(index, 2048)}>Center</button>
