@@ -850,6 +850,21 @@ class FlasherSession:
                 self.component_action(identifier,'audio-pack',path=path)
         except Exception as error: self.finish(error)
 
+    def local_update_choice(self, target, serial=None, *, current=None):
+        with self.lock:
+            if self.pending_application:
+                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
+            device = self.device if current is None else current
+            if device.get('state') != 'ready' and not maintenance_mode(device):
+                if serial:
+                    raise UpdateError('Reconnect the selected radio in ApexTX Flasher or ApexTX Update mode.')
+                return None
+            if serial and serial != device.get('serial'):
+                raise UpdateError('The radio changed. Check the detected radio and try again.')
+            if not device.get('serial') or device.get('target') != target:
+                raise UpdateError('The local image does not match the detected Noble model. Nothing was written.')
+            return dict(device)
+
     def choice(self, serial, target, release_id, bootloader=False):
         with self.lock:
             device = self.device

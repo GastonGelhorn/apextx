@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Exercise the shared GUI lifecycle and frozen USB runtime, without a radio."""
+from contextlib import nullcontext
 import importlib.util
 import json
 import pathlib
@@ -262,6 +263,93 @@ class AutomaticWindow(unittest.TestCase):
                 patch.object(flasher,'FlasherSession',return_value=session),patch('builtins.print'):
             flasher.serve()
         self.assertEqual(errors,[])
+
+
+class LocalFirmwareWindow(unittest.TestCase):
+    def test_local_image_from_maintenance_reports_conflicts_and_verifies_a_lost_connection(self):
+        from nb4_flasher_session import FlasherSession
+        from nb4_update_image import HEADER, update_package
+
+        session = FlasherSession(client=Mock())
+        session.resume_components = Mock()
+        session.monitor = Mock()
+        maintenance = dict(state='normal', maintenance=True, serial='A', target=1, model='NB4')
+        ready = dict(state='ready', serial='A', target=1, model='NB4', bootloader=0)
+        session.device = maintenance
+        image = fixture()
+        size, crc = HEADER.unpack_from(update_package(image))[3:5]
+        errors = []
+
+        class Closing:
+            def __iadd__(self, _callback):
+                return self
+
+        window = types.SimpleNamespace(events=types.SimpleNamespace(closing=Closing()))
+        webview = types.SimpleNamespace(create_window=Mock(return_value=window))
+
+        def start():
+            try:
+                url = urllib.parse.urlsplit(webview.create_window.call_args.args[1])
+                token = urllib.parse.parse_qs(url.query)['token'][0]
+
+                def upload(serial, blob):
+                    request = urllib.request.Request(f'http://{url.netloc}/api/update', data=blob,
+                        headers={'X-ApexTX-Token': token, 'X-ApexTX-Serial': serial})
+                    return urllib.request.urlopen(request, timeout=2)
+
+                session.unavailable_recovery = 'pending-restore'
+                for serial, blob, message in (
+                    ('B', image, 'radio changed'),
+                    ('A', fixture(b'nb4plus'), 'Noble model'),
+                    ('A', image, 'Finish restoring'),
+                ):
+                    with self.assertRaises(urllib.error.HTTPError) as caught:
+                        upload(serial, blob)
+                    with caught.exception as response:
+                        self.assertEqual(response.code, 409)
+                        self.assertIn(message, json.load(response)['error'])
+                write.assert_not_called()
+                reboot.assert_not_called()
+
+                session.unavailable_recovery = None
+                with upload('A', image) as response:
+                    self.assertEqual(response.status, 202)
+                deadline = time.monotonic() + 2
+                while session.snapshot()['running'] and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertFalse(session.snapshot()['running'])
+                self.assertTrue(session.snapshot()['application_verification'])
+                self.assertEqual(session.pending_application, ('A', 1, size, crc))
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    upload('A', image)
+                with caught.exception as response:
+                    self.assertEqual(response.code, 409)
+                    self.assertIn('verify the installed firmware', json.load(response)['error'])
+                session.reconcile_application(maintenance)
+                self.assertFalse(session.snapshot()['application_verification'])
+                self.assertEqual(session.snapshot()['message'], 'Installed firmware verified.')
+            except Exception as error:
+                errors.append(error)
+
+        webview.start = start
+        with patch.dict(sys.modules, {'webview': webview}), \
+                patch.dict('os.environ', {'APEXTX_UPDATER_WINDOW': '1'}), \
+                patch.object(flasher, 'FlasherSession', return_value=session), \
+                patch.object(flasher.AppUpdateController, 'monitor'), \
+                patch.object(usb_update, 'probe', return_value=maintenance), \
+                patch('nb4_maintenance.connection', return_value=nullcontext(Mock())) as connect, \
+                patch('nb4_rf_transfer.reboot_into_update') as reboot, \
+                patch.object(session, 'wait_for_update_mode', return_value=ready), \
+                patch.object(flasher, 'run_update', side_effect=usb_update.InstallationUnconfirmed) as write, \
+                patch('nb4_maintenance.read_inventory', return_value={
+                    'application': dict(valid=True, bytes=size, crc32=crc),
+                }), patch('builtins.print'):
+            flasher.serve()
+        self.assertEqual(errors, [])
+        connect.assert_called_once_with('A', 'nb4', verified=True)
+        reboot.assert_called_once()
+        write.assert_called_once()
+        self.assertEqual(write.call_args.kwargs['serial'], 'A')
 
 
 class GuidedBootloaderWindow(unittest.TestCase):

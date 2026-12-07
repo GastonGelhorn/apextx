@@ -12,7 +12,7 @@ from urllib.parse import urlparse, parse_qs
 
 from nb4_update_image import FLASH_SIZE, VARIANTS, package_target, update_package
 from nb4_usb_update import run_update, discover
-from nb4_flasher_session import FlasherSession
+from nb4_flasher_session import FlasherSession, maintenance_mode
 import nb4_rom_flash
 
 import base64
@@ -226,16 +226,24 @@ def serve(port=0, open_browser=True, startup_health=None):
         with lock:
             status.update(message=message, progress=percent)
 
-    def update(image, device=None):
+    def update(image, target, device=None):
         from nb4_usb_update import InstallationUnconfirmed, probe
         try:
             with session.usb_lock:
                 # Local images must obey the same bootloader requirement as
                 # release downloads; manual loading cannot silently skip it.
                 current = probe()
+                expected_serial = device['serial'] if device else None
+                device = session.local_update_choice(target, expected_serial, current=current)
+                if device and maintenance_mode(device):
+                    from nb4_maintenance import TARGETS, connection
+                    from nb4_rf_transfer import AssetClient, reboot_into_update
+
+                    progress('Restarting the radio into ApexTX Update...', 0)
+                    with connection(device['serial'], TARGETS[target], verified=True) as port:
+                        reboot_into_update(AssetClient(port))
+                    current = session.wait_for_update_mode(device)
                 session.check_bootloader(current, image)
-                if device is None and current.get('state') == 'ready':
-                    device = current
                 if device:
                     run_update(image, progress, serial=device['serial'], wait_seconds=0,
                                finder=session.pinned_finder(device))
@@ -571,49 +579,42 @@ def serve(port=0, open_browser=True, startup_health=None):
                 self.reply(404, {'error': 'Not found.'})
                 return
             recovery = request_path == '/api/recover'
-            radio_variant = None
             try:
                 size = int(self.headers.get('Content-Length', '0'))
+                if size != FLASH_SIZE:
+                    raise ValueError('Select a 2 MiB firmware.bin image built for ApexTX.')
                 self.connection.settimeout(15)
+                image = self.rfile.read(size)
+                if len(image) != size:
+                    raise ValueError('The firmware file upload was interrupted. Select the file and try again.')
                 if recovery:
-                    if size != FLASH_SIZE:
-                        raise ValueError('Select an exact 2 MiB ApexTX firmware.bin.')
                     radio_variant = self.headers.get('X-ApexTX-Radio-Variant', '')
                     if radio_variant not in VARIANTS.values():
                         raise ValueError('Select whether your radio is a Noble NB4 or NB4+.')
-                    image = self.rfile.read(size)
                     image_variant = nb4_rom_flash.validate_full_image(image)
                     if image_variant != radio_variant:
                         raise ValueError(f'This image is for the Noble {image_variant}, but '
                                          f'you selected Noble {radio_variant}.')
                 else:
-                    if size != FLASH_SIZE:
-                        raise ValueError('Select a 2 MiB firmware.bin image built for ApexTX Update.')
-                    image = self.rfile.read(size)
-                    update_package(image)
+                    target = package_target(update_package(image))
             except (ValueError, OSError, nb4_rom_flash.RomFlashError) as error:
                 self.reply(400, {'error': str(error)})
                 return
-            with lock:
-                if status['running'] or session.app_updating:
-                    self.reply(409, {'error': 'An operation is already in progress.'})
-                    return
-                if session.bootloader_install:
-                    self.reply(409, {'error': 'Finish or cancel the guided bootloader installation first.'})
-                    return
-                device = None
-                serial = self.headers.get('X-ApexTX-Serial')
-                if not recovery and serial:
-                    current = session.device
-                    if current.get('state') != 'ready' or serial != current.get('serial'):
-                        self.reply(409, {'error': 'The radio changed. Check the detected radio and try again.'})
-                        return
-                    device = dict(current)
-                session.begin('recover' if recovery else 'manual')
-            # Non-daemon: closing the UI/server must not kill an active write.
-            target = recover if recovery else update
-            args = (image, radio_variant) if recovery else (image, device)
-            threading.Thread(target=target, args=args, daemon=False).start()
+            try:
+                with lock:
+                    if session.bootloader_install:
+                        raise ValueError('Finish or cancel the guided bootloader installation first.')
+                    if recovery:
+                        worker, args = recover, (image, radio_variant)
+                    else:
+                        device = session.local_update_choice(target, self.headers.get('X-ApexTX-Serial'))
+                        worker, args = update, (image, target, device)
+                    session.begin('recover' if recovery else 'manual')
+            except (ValueError, RuntimeError) as error:
+                self.reply(409, {'error': str(error)})
+                return
+            # Let an accepted write finish even if the client window closes.
+            threading.Thread(target=worker, args=args, daemon=False).start()
             self.reply(202, {'ok': True})
 
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)

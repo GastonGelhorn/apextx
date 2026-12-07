@@ -1699,7 +1699,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  upgrade.hidden=!!plan||!!pendingTrial;
  upgrade.textContent=running?(s.operation==='prepare_bootloader'?d.dfuPreparing:d.working):canUpgrade?d[decision==='bootloader'?'bootloaderUpdate':decision==='unknown'?'installLatest':'downloadUpdate'].replace('{version}',offer.version):decision==='current'?d.upToDate:s.checking?d.checking:decision==='ahead'?d.newerInstalled:decision==='development'?d.dev:state==='ready'||maintenance?d.noUpdate:state==='normal'?d.normal:d.waitRadio;
  $('#refresh').disabled=running||requesting||s.checking;
- file.disabled=rfile.disabled=running||!!plan;start.disabled=running||requesting||!!plan||state!=='ready'||!file.files[0]||file.files[0].size!==IMG;
+ file.disabled=rfile.disabled=running||!!plan;start.disabled=running||requesting||!!plan||!!s.application_verification||(!maintenance&&state!=='ready')||!file.files[0]||file.files[0].size!==IMG;
  start.textContent=running&&s.operation==='manual'?d.updating:d.update;
  rstart.textContent=running&&s.operation==='recover'?d.rworking:d.rbtn;
  rstart.disabled=running||requesting||!!plan||!rfile.files[0]||rfile.files[0].size!==IMG||!selectedRadio()||!rconfirm.checked;
@@ -2048,7 +2048,12 @@ $('#upgrade').onclick=async()=>{if(running||requesting||!snapshot?.release||$('#
 $('#bootloaderInstall').onclick=async()=>{if(running||requesting||!snapshot?.bootloader_install?.ready)return;const s=snapshot,p=s.bootloader_install;running=true;render();if(!await request('/api/bootloader/install',{serial:p.serial,target:p.target,release_id:s.release.id})){running=false;render();}};
 $('#bootloaderCancel').onclick=()=>request('/api/bootloader/cancel');
 async function send(url,f,extra={}){if(!f||running)return;localError=null;requesting=true;running=true;render();message.className='';message.textContent=T[lang].validating;$('#transfer').hidden=false;
- try{const r=await fetch(url,{method:'POST',headers:{'X-ApexTX-Token':token,...extra},body:f});const j=await r.json();if(!r.ok)throw Error(j.error);}
+ try {
+  const firmware=url==='/api/update'||url==='/api/recover';
+  const body=firmware?await f.arrayBuffer():f;
+  const r=await fetch(url,{method:'POST',headers:{'X-ApexTX-Token':token,...extra},body});
+  const j=await r.json();if(!r.ok)throw Error(j.error);
+ }
  catch(e){showError(e.message);running=false;}finally{requesting=false;render();}}
 function componentError(text){const d=T[lang],m=text||'';
  if(/Select a complete ApexTX Flasher backup|Invalid full-unit backup manifest|complete internal-flash and NOR backup|Full-unit backup checksum/i.test(m))return d.wizardInvalidBackupFile;
