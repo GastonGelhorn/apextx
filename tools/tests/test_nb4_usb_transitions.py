@@ -174,11 +174,14 @@ int main(){
 #define COLORLCD
 #define USB_SERIAL
 #define TRACE(...) (void)0
-constexpr int USB_UNSELECTED_MODE=0, USB_MASS_STORAGE_MODE=1, USB_SERIAL_MODE=2, USB_JOYSTICK_MODE=3, SP_VCP=0;
+enum {USB_UNSELECTED_MODE, USB_JOYSTICK_MODE, USB_MASS_STORAGE_MODE, USB_SERIAL_MODE, USB_MAX_MODE=USB_SERIAL_MODE};
+enum {USBMODE_GLOBAL, USBMODE_ASK, USBMODE_JOYSTICK, USBMODE_STORAGE, USBMODE_SERIAL};
+constexpr int SP_VCP=0;
 int selected=0, starts=0, closes=0, resumes=0, serialStarts=0, serialStops=0;
 int storageSyncs=0, powerOns=0, resets=0;
 bool plugged=false, started=false, audioReady=false, storageReady=false, _usbDisabled=false;
 struct {int USBMode=0;} g_eeGeneral;
+struct {int usbMode=USBMODE_GLOBAL;} g_model;
 struct Audio {int resumed=0; bool pauseFiles(){return audioReady;} void resumeFiles(){++resumed;}} audioQueue;
 struct UsbSDConnected {static int count; UsbSDConnected(){++count;} void deleteLater(){--count;delete this;}};
 int UsbSDConnected::count=0;
@@ -228,11 +231,13 @@ int main(){
  assert(powerOns==1 && resets==1 && resumeRequests==1 && storageSyncs==1);
  plugged=true;selected=USB_SERIAL_MODE;handleUsbConnection();assert(started && serialStarts==2);
  plugged=false;handleUsbConnection();assert(serialStops==2);
+ g_model.usbMode=USBMODE_STORAGE;
  maintenance=true;plugged=true;selected=USB_SERIAL_MODE;handleUsbConnection();
  assert(started && maintenanceStarts==1 && serialStarts==2);
  plugged=false;handleUsbConnection();
  assert(!started && maintenanceStops==1 && !maintenance && serialStops==2);
  assert(powerOns==1 && resets==1 && resumeRequests==1 && storageSyncs==1);
+ g_model.usbMode=USBMODE_GLOBAL;
  for(int i=0;i<3;++i){
    plugged=true;selected=USB_JOYSTICK_MODE;handleUsbConnection();assert(started && closes==1);
    plugged=false;handleUsbConnection();assert(!started && selected==USB_UNSELECTED_MODE);
@@ -247,6 +252,18 @@ int main(){
  assert(!started && selected==USB_UNSELECTED_MODE && !usbConnectedWindow);
  assert(storageSyncs==2 && powerOns==2 && resets==2 && resumeRequests==2);
  handleUsbConnection();assert(powerOns==2 && resets==2);
+ // A car preference overrides the radio for new connections only.
+ g_eeGeneral.USBMode=USB_SERIAL_MODE;
+ g_model.usbMode=USBMODE_JOYSTICK;
+ plugged=true;handleUsbConnection();assert(started && selected==USB_JOYSTICK_MODE);
+ g_model.usbMode=USBMODE_STORAGE;
+ handleUsbConnection();assert(started && selected==USB_JOYSTICK_MODE);
+ plugged=false;handleUsbConnection();
+ g_model.usbMode=USBMODE_ASK;
+ plugged=true;handleUsbConnection();assert(!started && selected==USB_UNSELECTED_MODE);
+ plugged=false;handleUsbConnection();
+ g_model.usbMode=USBMODE_GLOBAL;
+ plugged=true;handleUsbConnection();assert(started && selected==USB_SERIAL_MODE);
 }
 '''
         run_cpp(model + '\nvoid nb4PrepareEditorStorage() {}\n' + firmware + scenario)
