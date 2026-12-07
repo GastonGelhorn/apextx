@@ -675,6 +675,24 @@ TEST(Curves, UsedOutOfRange)
 }
 
 
+#if defined(COLORLCD)
+TEST(Curves, CustomReferenceValidityHandlesInversion)
+{
+  SYSTEM_RESET();
+  MODEL_RESET();
+  loadCurves();
+  CurveRef ref = {CURVE_REF_CUSTOM, makeSourceNumVal(-1)};
+  EXPECT_FALSE(isCurveValid(ref));
+  g_model.points[0] = -100;
+  EXPECT_TRUE(isCurveValid(ref));
+  ref.value = makeSourceNumVal(-MAX_CURVES - 1);
+  EXPECT_FALSE(isCurveValid(ref));
+  ref.value = makeSourceNumVal(0);
+  EXPECT_TRUE(isCurveValid(ref));
+}
+#endif
+
+
 
 TEST_F(MixerTest, InfiniteRecursiveChannels)
 {

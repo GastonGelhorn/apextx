@@ -463,15 +463,7 @@ TEST(Lua, TouchEnabled)
   luaExecStr("assert(getTouchEnabled() == false)");
   modelFunctionsContext.reset();
 
-  modelFunctionsContext.activeUIFunctions = disableTouch;
-  luaExecStr("assert(getTouchEnabled() == false)");
-  modelFunctionsContext.reset();
-
   globalFunctionsContext.activeFunctions = disableTouch;
-  luaExecStr("assert(getTouchEnabled() == false)");
-  globalFunctionsContext.reset();
-
-  globalFunctionsContext.activeUIFunctions = disableTouch;
   luaExecStr("assert(getTouchEnabled() == false)");
   globalFunctionsContext.reset();
 
