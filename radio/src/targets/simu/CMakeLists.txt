@@ -131,7 +131,7 @@ if(WASI)
   if(USE_LTO)
     target_link_options(wasi-module PRIVATE -Wl,--thinlto-jobs=all)
   endif()
-else()
+elseif(TARGET SDL2::SDL2)
   add_executable(simu
     EXCLUDE_FROM_ALL
     ${SIMU_SRC}
