@@ -1051,6 +1051,8 @@
 #define TR_PASTE_AFTER                    "뒤에 붙여넣기"
 #define TR_PASTE_BEFORE                   "앞에 붙여넣기"
 #define TR_DELETE                         "삭제"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                         "삽입"
 #define TR_RESET_FLIGHT                   "세션 초기화"
 #define TR_RESET_TIMER1                   "타이머1 초기화"
@@ -1207,6 +1209,7 @@
 
   // Horus layouts and widgets
 #define TR_FIRST_CHANNEL                "첫 번째 채널"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND              "배경 채우기?"
 #define TR_BG_COLOR                     "배경 색상"
 #define TR_SLIDERS_TRIMS                "슬라이더 + 트림"

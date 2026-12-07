@@ -1000,6 +1000,8 @@
 #define TR_PASTE_AFTER                 "Paste After"
 #define TR_PASTE_BEFORE                "Paste Before"
 #define TR_DELETE              "Borrar"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT              "Insertar"
 #define TR_RESET_FLIGHT        "Reset Vuelo"
 #define TR_RESET_TIMER1        "Reset Reloj 1"
@@ -1162,6 +1164,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "Primer canal"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "Rellenar fondo"
 #define TR_BG_COLOR                  "Color BG"
 #define TR_SLIDERS_TRIMS "Deslizadores y trims"

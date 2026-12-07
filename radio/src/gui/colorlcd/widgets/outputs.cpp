@@ -195,8 +195,13 @@ class OutputsWidget : public Widget
     else
       lv_obj_clear_state(lvobj, ETX_STATE_BG_FILL);
 
-    if (height() <= SHOW_MIN_H || width() <= SHOW_MIN_W)
+    if (height() <= SHOW_MIN_H || width() <= SHOW_MIN_W) {
+      if (lastWidth >= 0) {
+        clear();
+        lastWidth = -1;
+      }
       return;
+    }
 
     bool changed = false;
 
@@ -207,8 +212,16 @@ class OutputsWidget : public Widget
     if (f != barColor) { barColor = f; changed = true; }
 
     // Setup channels
-    uint8_t chan = widgetData->options[0].value.unsignedValue;
-    if (chan != firstChan) { firstChan= chan; changed = true; }
+    const auto first = limit<uint32_t>(1, widgetData->getUnsignedValue(0),
+                                       MAX_OUTPUT_CHANNELS);
+    const auto configuredLast = widgetData->hasOption(5)
+                                    ? widgetData->getUnsignedValue(5) : 0;
+    const auto last = configuredLast
+                          ? limit<uint32_t>(first, configuredLast,
+                                            MAX_OUTPUT_CHANNELS)
+                          : MAX_OUTPUT_CHANNELS;
+    if (first != firstChan) { firstChan = first; changed = true; }
+    if (last != lastChan) { lastChan = last; changed = true; }
 
     // Get size
     if (width() != lastWidth) { lastWidth = width(); changed = true; }
@@ -222,8 +235,8 @@ class OutputsWidget : public Widget
       clear();
       coord_t colWidth = lastWidth / cols;
       uint8_t chan = firstChan;
-      for (uint8_t c = 0; c < cols && chan <= MAX_OUTPUT_CHANNELS; c += 1) {
-        for (uint8_t r = 0; r < rows && chan <= MAX_OUTPUT_CHANNELS;
+      for (uint8_t c = 0; c < cols && chan <= lastChan; c += 1) {
+        for (uint8_t r = 0; r < rows && chan <= lastChan;
              r += 1, chan += 1) {
           new ChannelValue(this, c, r, colWidth, chan - 1, txtColor, barColor);
         }
@@ -238,7 +251,8 @@ class OutputsWidget : public Widget
  protected:
   coord_t lastWidth = -1;
   coord_t lastHeight = -1;
-  uint8_t firstChan = 255;
+  uint8_t firstChan = 0;
+  uint8_t lastChan = 0;
   uint8_t cols = 0;
   uint8_t rows = 0;
   LcdFlags txtColor = 0;
@@ -251,11 +265,13 @@ class OutputsWidget : public Widget
 };
 
 const WidgetOption OutputsWidget::options[] = {
-    {STR_FIRST_CHANNEL, WidgetOption::Integer, {1}, {1}, {32}},
+    {STR_FIRST_CHANNEL, WidgetOption::Integer, {1}, {1}, {MAX_OUTPUT_CHANNELS}},
     {STR_FILL_BACKGROUND, WidgetOption::Bool, false},
     {STR_BG_COLOR, WidgetOption::Color, COLOR2FLAGS(COLOR_THEME_SECONDARY3_INDEX)},
     {STR_TEXT_COLOR, WidgetOption::Color, COLOR2FLAGS(COLOR_THEME_PRIMARY1_INDEX)},
     {STR_COLOR, WidgetOption::Color, COLOR2FLAGS(COLOR_THEME_SECONDARY1_INDEX)},
+    {STR_LAST_CHANNEL, WidgetOption::Integer, {MAX_OUTPUT_CHANNELS}, {1},
+     {MAX_OUTPUT_CHANNELS}},
     {nullptr, WidgetOption::Bool}};
 
 BaseWidgetFactory<OutputsWidget> outputsWidget("Outputs",

@@ -1004,6 +1004,8 @@
 #define TR_PASTE_AFTER                 "Vložit za"
 #define TR_PASTE_BEFORE                "Vložit před"
 #define TR_DELETE                      "Odstranit"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "Přidat"
 #define TR_RESET_FLIGHT                "Reset relace"
 #define TR_RESET_TIMER1                "Čas1"
@@ -1160,6 +1162,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "První kanál"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "Vyplnit pozadí?"
 #define TR_BG_COLOR                  "Barva pozadí"
 #define TR_SLIDERS_TRIMS             "Slidery+Trimy"

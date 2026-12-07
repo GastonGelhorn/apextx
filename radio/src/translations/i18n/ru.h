@@ -1009,6 +1009,8 @@
 #define TR_PASTE_AFTER                 "Вставить после"
 #define TR_PASTE_BEFORE                "Вставить перед"
 #define TR_DELETE                      "Удалить"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "Вставить"
 #define TR_RESET_FLIGHT                "Сброс сесии"
 #define TR_RESET_TIMER1                "Сбросить таймер1"
@@ -1159,6 +1161,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "Первый канал"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "Заполнить фон?"
 #define TR_BG_COLOR                  "Цвет фона"
 #define TR_SLIDERS_TRIMS             "Тумблеры+Трим"

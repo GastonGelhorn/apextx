@@ -1004,6 +1004,8 @@
 #define TR_PASTE_AFTER                 "貼上到本條之後"
 #define TR_PASTE_BEFORE                "貼上到本條之前"
 #define TR_DELETE                      "刪除"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "插入"
 #define TR_RESET_FLIGHT                "復位飛行數據"
 #define TR_RESET_TIMER1                "重啟計時器1"
@@ -1155,6 +1157,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "起始通道"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "是否填充背景?"
 #define TR_BG_COLOR                  "背景顏色"
 #define TR_SLIDERS_TRIMS             "滑塊和微調"
