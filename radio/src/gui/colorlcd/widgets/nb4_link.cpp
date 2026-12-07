@@ -87,7 +87,7 @@ class Nb4LinkWidget : public Widget
       const coord_t bh = 8 + i * 6;
       bars[i] = rectangle(lvobj, x + i * 8, bottom - bh, 6, bh, trackColor(), 1);
     }
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {(coord_t)(x + 46), (coord_t)(y + h - 46), (coord_t)(w - 46), 40},
         []() { const int q = quality(); return q < 0 ? 0 : q; },
         COLOR_THEME_PRIMARY1_INDEX, FONT(L) | RIGHT, nullptr, "%");

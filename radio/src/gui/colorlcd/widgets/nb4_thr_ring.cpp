@@ -39,7 +39,7 @@ class Nb4ThrRingWidget : public Nb4TrimWidget
     lv_arc_set_bg_angles(fill, 270, 270);
 
     const LcdFlags f = fontForChars(r * 2 - width * 2 - 8, 4, r);
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {(coord_t)(cx - r), (coord_t)(cy - fontHeight(f) / 2), (coord_t)(2 * r), fontHeight(f)},
         []() { return (int16_t)abs(channelPct(g_model.nb4Racing.throttleChannel)); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED);

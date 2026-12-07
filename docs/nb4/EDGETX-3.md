@@ -27,6 +27,14 @@ CI compila un módulo WASI para cada modelo, prueba el arranque y los mandos en 
 - Los scripts pueden usar `model.setUserData(app, clave, valor)` y `model.getUserData(app, clave)` para guardar y leer texto o números del coche activo. El archivo admite hasta 50 entradas, con claves completas de hasta 64 bytes y valores de texto de hasta 255 bytes. La lista de coches puede leer las cabeceras sin cambiar los datos del coche activo. [EdgeTX #7562](https://github.com/EdgeTX/edgetx/pull/7562)
 - Cada salida puede usar un mando, interruptor, trim o variable global como fuente del mínimo, máximo o subtrim. El valor numérico sigue disponible como respaldo. Si los límites de las fuentes se cruzan, se aplican los límites numéricos. Los límites de viaje normales y extendidos se respetan. [EdgeTX #7861](https://github.com/EdgeTX/edgetx/pull/7861)
 
+## Tamaño, telemetría y controles en RC1
+
+- El firmware comparte implementaciones de los controles LVGL para reducir el código repetido y usa las rutinas de formato y conversión en precisión simple de EdgeTX 3. La compilación ARM comprueba que no enlace las rutinas pesadas de `scanf` y conversión doble de Newlib. El paquete instalable conserva la imagen de 2 MiB. [#8132](https://github.com/EdgeTX/edgetx/pull/8132) · [#7257](https://github.com/EdgeTX/edgetx/pull/7257)
+- Los sensores calculados aceptan variables globales, incluidas las invertidas, como fuentes. Los números de sensor guardados conservan su significado. [#2096](https://github.com/EdgeTX/edgetx/pull/2096)
+- El widget **Salidas** permite configurar el primer y último canal. Las opciones existentes se conservan en su posición y los diseños guardados llegan por defecto hasta el último canal. [#7098](https://github.com/EdgeTX/edgetx/pull/7098)
+- La emisora confirma el borrado desde el menú de una entrada o mezcla y marca las referencias a curvas sin definir, incluidas las invertidas. [#7111](https://github.com/EdgeTX/edgetx/pull/7111) · [#8117](https://github.com/EdgeTX/edgetx/pull/8117)
+- Lua puede configurar y eliminar sensores, consultar si la pantalla táctil acepta toques y establecer la intensidad de la vibración. La lista de herramientas puede abrir scripts compilados `.luac`. [#8105](https://github.com/EdgeTX/edgetx/pull/8105) · [#7647](https://github.com/EdgeTX/edgetx/pull/7647) · [#3408](https://github.com/EdgeTX/edgetx/pull/3408) · [#8025](https://github.com/EdgeTX/edgetx/pull/8025)
+
 ## Validación física y migraciones pendientes
 
 La identificación de compatibilidad sigue siendo EdgeTX 2.12.5. Las opciones por coche de esta rama se guardan como campos YAML opcionales. Queda validar los modelos reales y revisar las correcciones de la etiqueta RC2 cuando esté disponible. La aceptación en radio incluye restaurar una copia real, verificar RF, carga, pantalla, vibración y LEDs, y medir los repintados en la NB4 original.

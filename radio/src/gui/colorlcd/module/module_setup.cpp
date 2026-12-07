@@ -84,7 +84,6 @@
 
 static const lv_coord_t col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(2),
                                      LV_GRID_TEMPLATE_LAST};
-static const lv_coord_t row_dsc[] = {LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
 
 struct FailsafeChoice : public Window {
   FailsafeChoice(Window* parent, uint8_t moduleIdx) :
@@ -280,7 +279,7 @@ class ModuleWindow : public Window
 
   void updateModule()
   {
-    FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+    FlexGridLayout grid(col_dsc, PAD_TINY);
     clear();
 
     modOpts = nullptr;
@@ -1037,7 +1036,7 @@ ModulePage::ModulePage(uint8_t moduleIdx) : Page(
 
   body->setFlexLayout();
 
-  FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(col_dsc, PAD_TINY);
 
   // Module Type
   auto line = body->newLine(grid);

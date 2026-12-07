@@ -38,7 +38,7 @@ class Nb4SteerBigWidget : public Nb4TrimWidget
     const coord_t block = fh + (stacked ? 24 : 0);
     const coord_t top = T + (h - T - 26 - block) / 2;
     const coord_t numX = stacked ? PAD : side;
-    new DynamicNumber<int16_t>(this, {numX, top, (coord_t)(w - numX * 2), fh},
+    new DynamicNumber(DN_SIGNED, this, {numX, top, (coord_t)(w - numX * 2), fh},
                                []() { return (int16_t)abs(channelPct(g_model.nb4Racing.steeringChannel)); },
                                COLOR_THEME_PRIMARY1_INDEX, f | CENTERED);
     const coord_t midY = stacked ? top + fh + 12 : top + fh / 2;

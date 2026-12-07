@@ -115,6 +115,7 @@ class MixLineButton : public InputMixButtonBase
       s = strAppend(s, sw_pos);
     }
 
+    warning(!isCurveValid(line.curve));
     if (line.curve.value != 0) {
       if (tmp_str[0]) s = strAppend(s, " ");
       getCurveRefString(s, sizeof(tmp_str) - (s - tmp_str), line.curve);
@@ -308,8 +309,15 @@ InputMixButtonBase* ModelMixesPage::createLineButton(InputMixGroupBase *group, u
       });
     }
     menu->addLine(STR_DELETE, [=]() {
-      uint8_t idx = button->getIndex();
-      deleteMix(idx);
+      const uint8_t idx = button->getIndex();
+      auto* line = mixAddress(idx);
+      std::string label(getSourceString(MIXSRC_FIRST_CH + ch));
+      if (line->name[0]) {
+        label += ": ";
+        label.append(line->name, strnlen(line->name, sizeof(line->name)));
+      }
+      new ConfirmDialog(STR_DELETE_MIX_LINE, label.c_str(),
+                        [=]() { deleteMix(idx); });
     });
     return button->isActive();
   });

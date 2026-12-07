@@ -151,6 +151,9 @@ class OutputLineButton : public ListLineButton
                           output->symetrical ? " =" : CHAR_DELTA);
 
     curve->show(output->curve);
+    const int curveIndex = abs(output->curve);
+    warning(curveIndex > 0 &&
+            (curveIndex > MAX_CURVES || !isCurveUsed(curveIndex - 1)));
   }
 
 #if defined(RADIO_NB4_FAMILY)

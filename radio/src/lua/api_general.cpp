@@ -283,14 +283,33 @@ static int luaGetRtcTime(lua_State * L)
 }
 #endif
 
+// Nearest float to v / 1e6 (micro-degrees to degrees), rounded once,
+// in integer arithmetic only
+static float luaMicroToUnit(int32_t v)
+{
+  uint32_t a = v < 0 ? 0u - (uint32_t)v : (uint32_t)v;
+  if (!a) return 0.0f;
+  int s = __builtin_clz(a) + 31;  // a << s has bit 62 set
+  uint64_t num = (uint64_t)a << s;
+  uint64_t q = num / 1000000u;  // >= 2^42
+  int sh = 40 - __builtin_clzll(q);  // keep 24 bits
+  uint32_t m = (uint32_t)(q >> sh);
+  uint64_t rem = q & ((1ull << sh) - 1), half = 1ull << (sh - 1);
+  if (rem > half || (rem == half && (q * 1000000u != num || (m & 1)))) m++;
+  if (m >> 24) { m >>= 1; sh++; }
+  union { uint32_t u; float f; } r;
+  r.u = (uint32_t)(v < 0) << 31 | (uint32_t)(sh - s + 150) << 23 | (m & 0x7FFFFFu);
+  return r.f;
+}
+
 static void luaPushLatLon(lua_State* L, TelemetrySensor & telemetrySensor, TelemetryItem & telemetryItem)
-/* result is lua table containing members ["lat"] and ["lon"] as lua_Number (doubles) in decimal degrees */
+/* result is lua table containing members ["lat"] and ["lon"] as lua_Number in decimal degrees */
 {
   lua_createtable(L, 0, 5);
-  lua_pushtablenumber(L, "lat", telemetryItem.gps.latitude * 0.000001); // floating point multiplication is faster than division
-  lua_pushtablenumber(L, "pilot-lat", telemetryItem.pilotLatitude * 0.000001);
-  lua_pushtablenumber(L, "lon", telemetryItem.gps.longitude * 0.000001);
-  lua_pushtablenumber(L, "pilot-lon", telemetryItem.pilotLongitude * 0.000001);
+  lua_pushtablenumber(L, "lat", luaMicroToUnit(telemetryItem.gps.latitude));
+  lua_pushtablenumber(L, "pilot-lat", luaMicroToUnit(telemetryItem.pilotLatitude));
+  lua_pushtablenumber(L, "lon", luaMicroToUnit(telemetryItem.gps.longitude));
+  lua_pushtablenumber(L, "pilot-lon", luaMicroToUnit(telemetryItem.pilotLongitude));
 
   int8_t delay = telemetryItem.getDelaySinceLastValue();
   if (delay >= 0)
@@ -1474,8 +1493,8 @@ static int luaGetTxGPS(lua_State * L)
 {
 #if defined(INTERNAL_GPS)
   lua_createtable(L, 0, 8);
-  lua_pushtablenumber(L, "lat", gpsData.latitude * 0.000001);
-  lua_pushtablenumber(L, "lon", gpsData.longitude * 0.000001);
+  lua_pushtablenumber(L, "lat", luaMicroToUnit(gpsData.latitude));
+  lua_pushtablenumber(L, "lon", luaMicroToUnit(gpsData.longitude));
   lua_pushtableinteger(L, "numsat", gpsData.numSat);
   lua_pushtableinteger(L, "alt", gpsData.altitude);
   lua_pushtableinteger(L, "speed", gpsData.speed);
@@ -1728,7 +1747,7 @@ static int luaScreenshot(lua_State * L)
 }
 
 /*luadoc
-@function playHaptic(duration, pause [, flags])
+@function playHaptic(duration, pause [, flags [, intensity]])
 
 Generate haptic feedback
 
@@ -1740,7 +1759,11 @@ Generate haptic feedback
  * `0 or not present` play with normal priority
  * `PLAY_NOW` play immediately
 
-@status current Introduced in 2.2.0
+@param intensity (number) [optional] haptic motor strength, 0-100 (only
+effective on boards with PWM-driven haptic support); defaults to the user's
+configured haptic strength setting
+
+@status current Introduced in 2.2.0, intensity added in 3.0
 */
 static int luaPlayHaptic(lua_State * L)
 {
@@ -1748,7 +1771,12 @@ static int luaPlayHaptic(lua_State * L)
   int length = luaL_checkinteger(L, 1);
   int pause = luaL_checkinteger(L, 2);
   int flags = luaL_optinteger(L, 3, 0);
-  haptic.play(length, pause, flags);
+  int intensity = luaL_optinteger(L, 4, userHapticStrength);
+  if (intensity != userHapticStrength) {
+    if (intensity < 0) intensity = 0;
+    else if (intensity > 100) intensity = 100;
+  }
+  haptic.play(length, pause, flags, intensity);
 #else
   UNUSED(L);
 #endif
@@ -1843,6 +1871,40 @@ static int luaGetGeneralSettings(lua_State * L)
 #endif
   lua_pushtablestring(L, "voice", currentLanguagePack->id);
   lua_pushtableinteger(L, "gtimer", g_eeGeneral.globalTimer);
+  return 1;
+}
+
+/*luadoc
+@function getTouchEnabled()
+
+Return whether the firmware currently accepts touch input.
+
+This reflects the two firmware gates used by the touch input path: the
+backlight must be on and the Disable touch special function must be inactive.
+While the backlight is off, a touch still wakes the screen, but the touch
+itself is not passed on as input.
+
+@retval boolean `true` when touch input is enabled, `false` when it is disabled
+@retval nil the radio has no touch screen
+
+@status current Introduced in 3.0
+*/
+static int luaGetTouchEnabled(lua_State * L)
+{
+#if defined(HARDWARE_TOUCH)
+#if !defined(SIMU) && defined(TP_GT911)
+  // touch panel is optional on some boards (e.g. X10 / X12S)
+  if (!HAS_TOUCH_PANEL()) {
+    lua_pushnil(L);
+    return 1;
+  }
+#endif
+  const bool enabled =
+      isBacklightEnabled() && !isFunctionActive(FUNCTION_DISABLE_TOUCH);
+  lua_pushboolean(L, enabled);
+#else
+  lua_pushnil(L);
+#endif
   return 1;
 }
 
@@ -3305,6 +3367,7 @@ LROT_BEGIN(etxlib, NULL, 0)
 #endif
   LROT_FUNCENTRY( getVersion, luaGetVersion )
   LROT_FUNCENTRY( getGeneralSettings, luaGetGeneralSettings )
+  LROT_FUNCENTRY( getTouchEnabled, luaGetTouchEnabled )
   LROT_FUNCENTRY( getGlobalTimer, luaGetGlobalTimer )
   LROT_FUNCENTRY( getRotEncSpeed, luaGetRotEncSpeed )
   LROT_FUNCENTRY( getRotEncMode, luaGetRotEncMode )

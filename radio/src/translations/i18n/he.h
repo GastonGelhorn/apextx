@@ -1010,6 +1010,8 @@
 #define TR_PASTE_AFTER                 "הדבק אחרי"
 #define TR_PASTE_BEFORE                "הדבק לפני"
 #define TR_DELETE                      "מחק"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "הכנס"
 #define TR_RESET_FLIGHT                "איפוס טיסה"
 #define TR_RESET_TIMER1                "איפוס שעון 1 "
@@ -1160,6 +1162,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "ערוץ ראשון"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "מילוי רקע?"
 #define TR_BG_COLOR                  "צבע רקע"
 #define TR_SLIDERS_TRIMS             "Sliders+Trims"

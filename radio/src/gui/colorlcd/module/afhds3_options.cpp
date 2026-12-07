@@ -24,8 +24,6 @@
 
 static const lv_coord_t col_dsc[] = {LV_GRID_FR(2), LV_GRID_FR(3),
                                      LV_GRID_TEMPLATE_LAST};
-static const lv_coord_t row_dsc[] = {LV_GRID_CONTENT,
-                                     LV_GRID_TEMPLATE_LAST};
 
 #define SET_DIRTY()
 
@@ -144,7 +142,7 @@ AFHDS3_Options::AFHDS3_Options(uint8_t moduleIdx) : Page(ICON_MODEL_SETUP)
 
   body->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY);
 
-  FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(col_dsc, PAD_TINY);
 
 #if defined(RADIO_NB4)
   const uint8_t outputChannels = sentModuleChannels(moduleIdx);
@@ -299,7 +297,7 @@ AFHDS3_Sensors::AFHDS3_Sensors(uint8_t moduleIdx) : Page(ICON_MODEL_SETUP)
 
   body->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_TINY);
 
-  FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(col_dsc, PAD_TINY);
 
   bool ibus2_mode = false;
 

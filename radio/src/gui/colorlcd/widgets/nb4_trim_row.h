@@ -91,12 +91,12 @@ class Nb4TrimWidget : public Widget
     if (!strcmp(getFactory()->getName(), "NB4SteerThr")) {
       const coord_t h = height() / 2;
       const auto f = fontForChars(max<coord_t>(0,width()-8),8,h);
-      new DynamicNumber<int16_t>(this,{0,0,width(),h},[](){return channelPct(g_model.nb4Racing.steeringChannel);},COLOR_THEME_PRIMARY1_INDEX,f|CENTERED,"ST ","%");
-      new DynamicNumber<int16_t>(this,{0,h,width(),h},[](){return channelPct(g_model.nb4Racing.throttleChannel);},COLOR_THEME_PRIMARY1_INDEX,f|CENTERED,"TH ","%");
+      new DynamicNumber(DN_SIGNED, this,{0,0,width(),h},[](){return channelPct(g_model.nb4Racing.steeringChannel);},COLOR_THEME_PRIMARY1_INDEX,f|CENTERED,"ST ","%");
+      new DynamicNumber(DN_SIGNED, this,{0,h,width(),h},[](){return channelPct(g_model.nb4Racing.throttleChannel);},COLOR_THEME_PRIMARY1_INDEX,f|CENTERED,"TH ","%");
       return true;
     }
     const auto f = fontForChars(max<coord_t>(0, width() - 8), 5, height());
-    new DynamicNumber<int16_t>(this, {0, max<coord_t>(0, (height() - fontHeight(f))/2), width(), min<coord_t>(height(),fontHeight(f))},
+    new DynamicNumber(DN_SIGNED, this, {0, max<coord_t>(0, (height() - fontHeight(f))/2), width(), min<coord_t>(height(),fontHeight(f))},
         [channel]() { return channelPct(channel); }, COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");
     return true;
   }

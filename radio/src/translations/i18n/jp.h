@@ -1006,6 +1006,8 @@
 #define TR_PASTE_AFTER                 "後に貼り付け"
 #define TR_PASTE_BEFORE                "前に貼り付け"
 #define TR_DELETE                      "削除"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "挿入"
 #define TR_RESET_FLIGHT                "飛行記録リセット"
 #define TR_RESET_TIMER1                "タイマー1 リセット"
@@ -1156,6 +1158,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "第1チャンネル"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "背景を塗り潰しますか？"
 #define TR_BG_COLOR                  "背景カラー"
 #define TR_SLIDERS_TRIMS             "スライダー＋トリム"

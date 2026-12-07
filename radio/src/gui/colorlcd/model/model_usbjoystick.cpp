@@ -47,8 +47,6 @@ static const lv_coord_t b_col_dsc[] = {LV_GRID_FR(10),       20,
                                        LV_GRID_FR(9),        LV_GRID_FR(9),
                                        LV_GRID_TEMPLATE_LAST};
 
-static const lv_coord_t b_row_dsc[] = {LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
-
 #else
 
 static const lv_coord_t line_col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(1),
@@ -60,14 +58,9 @@ static const lv_coord_t ch_col_dsc[] = {LV_GRID_FR(2), LV_GRID_FR(3),
 static const lv_coord_t b_col_dsc[] = {LV_GRID_FR(1), 20, LV_GRID_FR(1),
                                        LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
 
-static const lv_coord_t b_row_dsc[] = {LV_GRID_CONTENT, LV_GRID_CONTENT,
-                                       LV_GRID_TEMPLATE_LAST};
-
 #endif
 
 #define USBCH_BTNMX_COL 8
-
-static const lv_coord_t row_dsc[] = {LV_GRID_CONTENT, LV_GRID_TEMPLATE_LAST};
 
 class USBChannelEditStatusBar : public Window
 {
@@ -280,7 +273,7 @@ class USBChannelEditWindow : public Page
 
   void buildBody(Window* form)
   {
-    FlexGridLayout grid(ch_col_dsc, row_dsc, PAD_TINY);
+    FlexGridLayout grid(ch_col_dsc, PAD_TINY);
     form->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO);
 
     USBJoystickChData* cch = usbJChAddress(channel);
@@ -376,7 +369,7 @@ class USBChannelLineButton : public ListLineButton
 #endif
 
     lv_obj_set_layout(lvobj, LV_LAYOUT_GRID);
-    lv_obj_set_grid_dsc_array(lvobj, b_col_dsc, b_row_dsc);
+    lv_obj_set_grid_dsc_array(lvobj, b_col_dsc, default_row_dsc);
     lv_obj_set_style_pad_row(lvobj, 0, 0);
     lv_obj_set_style_pad_column(lvobj, PAD_SMALL, 0);
 
@@ -499,7 +492,7 @@ ModelUSBJoystickPage::ModelUSBJoystickPage() : Page(ICON_MODEL_USB, PAD_BORDER)
   header->setTitle2(STR_USBJOYSTICK_LABEL);
 
   body->setFlexLayout();
-  FlexGridLayout grid(line_col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(line_col_dsc, PAD_TINY);
 
   // Extended mode
   auto line = body->newLine(grid);

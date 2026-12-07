@@ -1012,6 +1012,8 @@
 #define TR_PASTE_AFTER                 "Sæt ind efter"
 #define TR_PASTE_BEFORE                "Sæt ind før"
 #define TR_DELETE                      "Slet"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "Indsæt"
 #define TR_RESET_FLIGHT                "Nulstil flyvning"
 #define TR_RESET_TIMER1                "Nulstil tidtag 1"
@@ -1162,6 +1164,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "Første kanal"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "Udfyld baggrund?"
 #define TR_BG_COLOR                  "BG farve"
 #define TR_SLIDERS_TRIMS             "Skyder+Trim"

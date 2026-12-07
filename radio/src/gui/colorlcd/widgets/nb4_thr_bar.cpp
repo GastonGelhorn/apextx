@@ -44,7 +44,7 @@ class Nb4ThrBarWidget : public Nb4TrimWidget
     ink(g, gasInk);
 
     const LcdFlags f = fontForChars(w - PAD * 2, 4, barY - T - 2);
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {PAD, (coord_t)(T + 2 + (barY - T - 2 - fontHeight(f)) / 2), (coord_t)(w - PAD * 2), fontHeight(f)},
         []() { return channelPct(g_model.nb4Racing.throttleChannel); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");

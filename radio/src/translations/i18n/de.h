@@ -1006,6 +1006,8 @@
 #define TR_PASTE_AFTER                 "Einfügen danach"
 #define TR_PASTE_BEFORE                "Einfügen davor"
 #define TR_DELETE                      "Zeile löschen"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "Neue Zeile"
 #define TR_RESET_FLIGHT                "Reset Flugdaten"
 #define TR_RESET_TIMER1                "Reset Timer1"

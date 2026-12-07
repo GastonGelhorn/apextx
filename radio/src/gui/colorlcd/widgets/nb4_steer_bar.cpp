@@ -31,7 +31,7 @@ class Nb4SteerBarWidget : public Widget
     const LcdFlags f = compact ? fontForChars(w / 2 - PAD, 5, 34) : fontForChars(w - PAD * 2, 5, 53);
     const coord_t valueTop = compact ? 4 : 30;
     const coord_t valueX = compact ? w / 2 : PAD;
-    auto value = new DynamicNumber<int16_t>(
+    auto value = new DynamicNumber(DN_SIGNED,
         this, {valueX, valueTop, (coord_t)(w - valueX - PAD), fontHeight(f)},
         []() { return channelPct(g_model.nb4Racing.steeringChannel); },
         COLOR_THEME_PRIMARY1_INDEX, f | RIGHT, nullptr, "%");

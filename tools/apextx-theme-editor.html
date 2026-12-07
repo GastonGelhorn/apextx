@@ -541,6 +541,15 @@ const layoutById = id => catalog().layouts.find(l => l.id === id);
 const widgetById = id => catalog().widgets.find(w => w.id === id);
 const wLabel = w => (w.label && (w.label[lang] || w.label.en)) || w.id;
 const optLabel = o => (o.label && (o.label[lang] || o.label.en)) || (catalog().layoutOptionLabels[o.name] || {})[lang] || o.name;
+function localizedWidgetOptions(widget, options) {
+  if (!options) return widget?.options || [];
+  return options.map(option => {
+    if (option.label) return option;
+    const known = widget?.options.find(entry => entry.type === option.type &&
+      (entry.name === option.name || Object.values(entry.label || {}).includes(option.name)));
+    return known?.label ? {...option, label: known.label} : option;
+  });
+}
 
 // ---------------------------------------------------------------------------
 
@@ -1674,7 +1683,26 @@ async function fwFrames() {
       const r = await fetch('/api/preview/frame?after=' + fw.seq, {headers: {'X-ApexTX-Token': TOKEN}});
       if(r.status===503){const error=await r.json();fw.error=error.error;$('fwBadge').textContent=t('fwFailed')+fw.error;}
       if (r.status === 200) {
-        if(fw.catalogKey!==fw.key){const caps=await api('/api/preview/catalog');if(caps.protocol===1){fw.catalogKey=fw.key;$('fwBadge').textContent=t(car?.firmware&&car.firmware!==caps.firmware?'fwDifferent':'fwLive');if(!car?.firmware&&BUNDLED_CATALOG){CATALOG={...BUNDLED_CATALOG,widgets:caps.catalog.map(w=>({...BUNDLED_CATALOG.widgets.find(b=>b.id===w.id),...w,label:BUNDLED_CATALOG.widgets.find(b=>b.id===w.id)?.label||{en:w.id}}))};editorSources=caps.sources||[];buildScreens();}}}
+        if (fw.catalogKey !== fw.key) {
+          const caps = await api('/api/preview/catalog');
+          if (caps.protocol === 1) {
+            fw.catalogKey = fw.key;
+            $('fwBadge').textContent = t(car?.firmware && car.firmware !== caps.firmware ? 'fwDifferent' : 'fwLive');
+            if (!car?.firmware && BUNDLED_CATALOG) {
+              const widgets = caps.catalog.map(widget => {
+                const bundled = BUNDLED_CATALOG.widgets.find(entry => entry.id === widget.id);
+                return {...bundled, ...widget, label: bundled?.label || {en: widget.id},
+                  options: localizedWidgetOptions(bundled, widget.options)};
+              });
+              const sources = caps.sources || [];
+              if (JSON.stringify([widgets, sources]) !== JSON.stringify([CATALOG?.widgets, editorSources])) {
+                CATALOG = {...BUNDLED_CATALOG, widgets};
+                editorSources = sources;
+                buildScreens();
+              }
+            }
+          }
+        }
         const [seq, w, h, shown] = r.headers.get('X-Frame').split(' ').map(Number);
         const px = new Uint16Array(await r.arrayBuffer());
         if (fw.canvas.width !== w || fw.canvas.height !== h) { fw.canvas.width = w; fw.canvas.height = h; }
@@ -2207,7 +2235,7 @@ async function openCar(file) {
     if(generation!==carLoadGeneration||openedRoot!==radioRoot())return;
     if (m.capabilities && m.capabilities.protocol===1 && BUNDLED_CATALOG) {
       const caps=m.capabilities;
-      CATALOG={...BUNDLED_CATALOG,layouts:BUNDLED_CATALOG.layouts.filter(l=>caps.layouts.includes(l.id)),widgets:BUNDLED_CATALOG.widgets.filter(w=>caps.widgets.includes(w.id)).map(w=>({...w,options:(caps.catalog||[]).find(c=>c.id===w.id)?.options||w.options}))};
+      CATALOG={...BUNDLED_CATALOG,layouts:BUNDLED_CATALOG.layouts.filter(l=>caps.layouts.includes(l.id)),widgets:BUNDLED_CATALOG.widgets.filter(w=>caps.widgets.includes(w.id)).map(w=>({...w,options:localizedWidgetOptions(w,(caps.catalog||[]).find(c=>c.id===w.id)?.options)}))};
       editorSources=caps.sources||[];
     }
     car = {file, firmware:m.capabilities&&m.capabilities.firmware, name: (models.find(x => x.file === file) || {}).name || file, editable: m.editable, hash: m.hash,
