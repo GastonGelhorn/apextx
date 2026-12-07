@@ -212,13 +212,13 @@ class OutputsWidget : public Widget
     if (f != barColor) { barColor = f; changed = true; }
 
     // Setup channels
-    const auto first = limit<uint32_t>(1, widgetData->getUnsignedValue(0),
-                                       MAX_OUTPUT_CHANNELS);
+    const auto first = limit<int32_t>(1, widgetData->getSignedValue(0),
+                                      MAX_OUTPUT_CHANNELS);
     const auto configuredLast = widgetData->hasOption(5)
-                                    ? widgetData->getUnsignedValue(5) : 0;
+                                    ? widgetData->getSignedValue(5) : 0;
     const auto last = configuredLast
-                          ? limit<uint32_t>(first, configuredLast,
-                                            MAX_OUTPUT_CHANNELS)
+                          ? limit<int32_t>(first, configuredLast,
+                                           MAX_OUTPUT_CHANNELS)
                           : MAX_OUTPUT_CHANNELS;
     if (first != firstChan) { firstChan = first; changed = true; }
     if (last != lastChan) { lastChan = last; changed = true; }
