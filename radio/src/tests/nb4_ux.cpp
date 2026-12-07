@@ -644,6 +644,62 @@ TEST(Nb4Ux, HomeSettingsMenuFitsWhenTheRadioIsTurnedOrRelabelled)
   render(scene.root);
 }
 
+TEST(Nb4Ux, UnifiedMenuAndModelFavoritesRenderInBothOrientations)
+{
+  Scene scene;
+  scene.applyPalette("ApexTX Dark");
+  nb4AcceptNewCarModel();
+  auto main = ViewMain::instance();
+  for (const char* language : NB4_UI_LANGUAGES) {
+    memcpy(g_eeGeneral.uiLanguage, language, 2);
+    nb4TestApplyUiLanguage();
+    nb4QuickAccessReset();
+    nb4QuickAccessResetCar();
+    for (bool wide : {false, true}) {
+      scene.orient(wide);
+      g_eeGeneral.nb4Orientation = wide;
+      main->resizeToDisplay();
+      const auto capture = [&](const char* view) {
+        if (strcmp(language, "es")) return;
+        const auto name = std::string("unified-") + (wide ? "landscape-" : "portrait-") + view;
+        saveFrame(name.c_str(), lv_disp_get_hor_res(nullptr), lv_disp_get_ver_res(nullptr));
+      };
+
+      nb4OpenSettingsModal();
+      render(scene.root);
+      auto menu = Layer::back();
+      ASSERT_NE(menu, main);
+      EXPECT_TRUE(nb4QuickAccessInherited(0));
+      capture("favorites");
+      for (const auto& tab : {std::pair{STR_NB4_MENU_CAR, "car"},
+                              std::pair{STR_NB4_RACE_5527, "race"},
+                              std::pair{STR_NB4_MENU_RADIO, "radio"},
+                              std::pair{STR_NB4_FAVORITES, "favorites"}}) {
+        ASSERT_TRUE(clickLabel(menu->getLvObj(), tab.first));
+        render(scene.root);
+        ASSERT_EQ(Layer::back(), menu);
+        capture(tab.second);
+      }
+      ASSERT_TRUE(clickLabel(menu->getLvObj(), nb4AppTileLabel("quick-access/edit", STR_NB4_CONFIGURE_QUICK_ACCESS)));
+      render(scene.root);
+      auto editor = Layer::back();
+      ASSERT_NE(editor, menu);
+      capture("edit");
+      EXPECT_TRUE(nb4QuickAccessSet(0, nb4RouteId("settings/controls/assignments"), true));
+      EXPECT_FALSE(nb4QuickAccessInherited(0));
+      EXPECT_EQ(nb4QuickAccessId(0, false), nb4RouteId("settings/steering/travel"));
+      editor->onCancel();
+      render(scene.root);
+      ASSERT_EQ(Layer::back(), menu);
+      EXPECT_TRUE(nb4RouteInQuickAccess(*nb4RouteByPath("settings/controls/assignments")));
+      nb4QuickAccessInherit(0);
+      EXPECT_EQ(nb4QuickAccessId(0, true), nb4QuickAccessId(0, false));
+      menu->onCancel();
+      render(scene.root);
+    }
+  }
+}
+
 TEST(Nb4Ux, QuickMenuFitsEveryEntryInBothOrientations)
 {
 
@@ -2342,6 +2398,8 @@ TEST(Nb4Ux, ADisabledTileSaysWhyInsteadOfDoingNothing)
 
   nb4OpenSettingsModal();
   for (unsigned f = 0; f < 4; ++f) render(scene.root);
+  ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_MENU_CAR));
+  render(scene.root);
   ASSERT_TRUE(clickLabel(lv_scr_act(), nb4AppTileLabel("cars", STR_NB4_MODELS)));
   for (unsigned f = 0; f < 4; ++f) render(scene.root);
   ASSERT_TRUE(clickLabel(lv_scr_act(), STR_NB4_CAR));
@@ -2459,15 +2517,18 @@ TEST(Nb4Ux, TheSettingsGridFitsWithoutScrolling)
   lv_coord_t worst = 0;
   std::function<void(lv_obj_t*)> walk = [&](lv_obj_t* o) {
     const lv_coord_t bottom = lv_obj_get_scroll_bottom(o);
-    if (bottom > worst) worst = bottom;
+    worst = std::max(worst, bottom);
     for (uint32_t c = 0; c < lv_obj_get_child_cnt(o); ++c) walk(lv_obj_get_child(o, c));
   };
-  if (Layer::back()) walk(Layer::back()->getLvObj());
-
-  EXPECT_EQ(worst, 0);
-
   std::vector<std::string> labels;
-  collectLabels(lv_scr_act(), labels);
+  for (const char* tab : {STR_NB4_MENU_CAR, STR_NB4_RACE_5527, STR_NB4_MENU_RADIO}) {
+    auto menu = Layer::back()->getLvObj();
+    ASSERT_TRUE(clickLabel(menu, tab));
+    render(scene.root);
+    walk(menu);
+    collectLabels(menu, labels);
+  }
+  EXPECT_EQ(worst, 0);
   unsigned sectionCount = 0;
   const Nb4Section2* sections = nb4Sections(&sectionCount);
   for (unsigned i = 0; i < sectionCount; i += 1) {
@@ -2728,6 +2789,8 @@ TEST(Nb4Ux, GoingBackReturnsToThePreviousViewNotHome)
 
   nb4OpenSettingsModal();
   for (unsigned f = 0; f < 4; ++f) render(scene.root);
+  ASSERT_TRUE(clickLabel(top(), STR_NB4_MENU_RADIO));
+  render(scene.root);
   ASSERT_TRUE(shows("Sistema"));
   const auto settingsGrid = Layer::back();
 
@@ -5718,6 +5781,8 @@ TEST(Nb4Ux, MenuAndQuickAccessShareOneAxisEditorWithoutMovingItems)
   nb4QuickAccessReset();
   nb4OpenSettingsModal(); render(scene.root);
   auto settings = Layer::back();
+  ASSERT_TRUE(clickLabel(settings->getLvObj(), STR_NB4_MENU_CAR));
+  render(scene.root);
   std::vector<std::string> labels;
   collectLabels(settings->getLvObj(), labels);
   const char* steeringTile =
@@ -6213,6 +6278,8 @@ TEST(Nb4Ux, CarsIsOneMenuEntryWithCurrentCarReceiverTemplatesAndCreation)
     nb4TestApplyUiLanguage();
 
     nb4OpenSettingsModal(); render(scene.root);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_MENU_CAR));
+    render(scene.root);
     std::vector<std::string> labels;
     collectLabels(Layer::back()->getLvObj(), labels);
     const auto cars = std::string(nb4AppTileLabel("cars", STR_NB4_MODELS));

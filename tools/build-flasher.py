@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
 import plistlib
 import shutil
@@ -72,6 +73,7 @@ def main():
     metadata = work / 'apextx-flasher-build.json'
     metadata.write_text(json.dumps({
         'revision': revision, 'platform': sys.platform, 'architecture': arch,
+        'trial': os.environ.get('APEXTX_TRIAL_BUILD') == '1',
         'app_version': version, 'app_build': int((ROOT / 'FLASHER_BUILD').read_text()), 'updater_protocol': 1,
         'sources': {name: hashlib.sha256((ROOT / 'tools' / name).read_bytes()).hexdigest()
                     for name in sources},

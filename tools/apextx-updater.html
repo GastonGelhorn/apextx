@@ -234,7 +234,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 </header>
 
 <nav class="workspace-nav" id="workspaceNav" aria-label="Workspace">
-<button id="firmwareNav" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h8M10 17h4"/></svg><span data-k="navFirmware">Firmware & resources</span></button>
+<button id="firmwareNav" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h8M10 17h4"/></svg><span id="firmwareNavLabel" data-k="navFirmware">Firmware & resources</span></button>
 <button id="editorTab" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z"/></svg><span data-k="navEditor">Personalization</span></button>
 </nav>
 <div class="workspace-content">
@@ -320,7 +320,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
         <label for="componentSessionPath" data-k="wizardSessionFile"></label><input id="componentSessionPath" type="text">
         <button class="quiet" id="componentOpen" data-k="wizardVerifyBackup"></button>
       </div>
-      <p class="note" data-k="wizardOpenHelp"></p>
+      <p class="note" id="componentOpenHelp" data-k="wizardOpenHelp"></p>
     </div>
   </div>
   <div id="componentPlan" hidden>
@@ -331,7 +331,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
       <p class="note" id="componentApexBackup" hidden></p>
     </details>
     <div id="componentFactory" hidden>
-      <h3 data-k="wizardFactoryTitle"></h3>
+      <h3 id="componentFactoryHeading" data-k="wizardFactoryTitle"></h3>
       <p class="device-help" id="componentFactoryPreview" data-k="wizardFactoryPreview" hidden></p>
       <p class="note" id="componentFactoryStep" hidden></p>
       <p class="device-help" id="componentFactoryStatus" role="status"></p>
@@ -342,6 +342,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
         <p class="note" id="componentExportResult" role="status" hidden></p>
       </div>
       <div id="componentFactoryReview"></div>
+      <button class="quiet" id="componentTrialRead" data-k="componentsRead" hidden></button>
       <div class="actions">
         <button class="cta" id="componentInstallFactory" data-k="wizardFactoryInstall"></button>
         <button class="quiet" id="componentRestoreFactory" data-k="wizardRestoreFactory"></button>
@@ -428,7 +429,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 </dialog>
 <footer><div class="meta"><span id="appUpdateStatus" role="status" aria-live="polite"></span> · <a href="https://github.com/GastonGelhorn/apextx" target="_blank" rel="noreferrer noopener">github.com/GastonGelhorn/apextx</a><span id="appUpdateCheck"></span><span id="appInstallLocation"></span></div>
 <p id="appUpdateError" class="error" role="alert"></p>
-<label class="channel footer-channel"><input type="checkbox" id="appPreview"><span data-k="appPreview"></span></label></footer>
+<label class="channel footer-channel" id="appPreviewControl"><input type="checkbox" id="appPreview"><span data-k="appPreview"></span></label></footer>
 </div>
 </main>
 <script>
@@ -1590,27 +1591,33 @@ const token='__SESSION_TOKEN__';
 const file=$('#file'),start=$('#start'),message=$('#message'),bar=$('#bar'),percent=$('#percent'),fileinfo=$('#fileinfo');
 const rfile=$('#rfile'),rstart=$('#rstart'),rfileinfo=$('#rfileinfo'),rmodel=$('#rmodel'),rconfirm=$('#rconfirm'),rconfirmWrap=$('#rconfirmWrap'),rconfirmLabel=$('#rconfirmLabel');
 let running=false,lang='en',mode='update',rVariant=null,snapshot=null,requesting=false,localError=null;
+const trialBuild = "__TRIAL_BUILD__" === "1";
+Object.assign(T.en, {"trialTitle": "Try ApexTX v2", "trialIntro": "Choose the trial ZIP for your radio. Flasher verifies a copy of both memories before installing.", "trialPackage": "Choose trial ZIP", "trialCheckpoint": "Checkpoint verified. Start the radio in ApexTX Update and read its version to continue.", "trialCreate": "Choose the trial ZIP in ROM DFU to create a checkpoint.", "trialRestore": "Restore the previous ApexTX", "trialContinue": "Continue restoring previous ApexTX", "trialInstall": "Install trial", "trialBuild": "Trial build", "trialOpenHelp": "Open the checkpoint ZIP from the computer that prepared the trial."});
+Object.assign(T.es, {"trialTitle": "Probar ApexTX v2", "trialIntro": "Elige el ZIP de prueba de tu emisora. Flasher verifica una copia de ambas memorias antes de instalar.", "trialPackage": "Elegir ZIP de prueba", "trialCheckpoint": "Copia verificada. Arranca la emisora en ApexTX Update y lee su versión para continuar.", "trialCreate": "Elige el ZIP de prueba en modo ROM DFU para crear la copia.", "trialRestore": "Restaurar el ApexTX anterior", "trialContinue": "Continuar la restauración de ApexTX", "trialInstall": "Instalar versión de prueba", "trialBuild": "Versión de prueba", "trialOpenHelp": "Abre el ZIP de la copia en el ordenador que preparó la prueba."});
+Object.assign(T.de, {"trialTitle": "ApexTX v2 ausprobieren", "trialIntro": "Wähle die Test-ZIP für deinen Sender aus. Flasher prüft vor der Installation eine Sicherung beider Speicher.", "trialPackage": "Test-ZIP auswählen", "trialCheckpoint": "Sicherung geprüft. Sender in ApexTX Update starten und Version auslesen.", "trialCreate": "Wähle die Test-ZIP im ROM-DFU-Modus aus, um die Sicherung zu erstellen.", "trialRestore": "Vorheriges ApexTX wiederherstellen", "trialContinue": "ApexTX-Wiederherstellung fortsetzen", "trialInstall": "Testversion installieren", "trialBuild": "Testversion", "trialOpenHelp": "Öffne die Sicherungs-ZIP auf dem Computer, der den Test vorbereitet hat."});
+Object.assign(T.cn, {"trialTitle": "试用 ApexTX v2", "trialIntro": "请选择与遥控器匹配的试用 ZIP。Flasher 会在安装前验证两块存储器的备份。", "trialPackage": "选择试用 ZIP", "trialCheckpoint": "备份已验证。以 ApexTX Update 模式启动遥控器并读取版本后继续。", "trialCreate": "请在 ROM DFU 模式下选择试用 ZIP 以创建备份。", "trialRestore": "恢复之前的 ApexTX", "trialContinue": "继续恢复 ApexTX", "trialInstall": "安装试用版本", "trialBuild": "试用版本", "trialOpenHelp": "请在准备试用的电脑上打开备份 ZIP。"});
 const IMG=2097152;
 function pick(){try{const s=localStorage.getItem('apextxLang');if(s&&T[s])return s;}catch(e){}const raw=(navigator.language||'en').slice(0,2).toLowerCase(),n=raw==='zh'?'cn':raw;return T[n]?n:'en';}
-let lastFirmwareMode='update';
+let lastFirmwareMode=trialBuild?'trial':'update';
 function renderNavigation(){
  const editor=mode==='editor',factory=mode==='factory',d=T[lang];
  document.documentElement.dataset.workspace=editor?'editor':'firmware';
+ $('#firmwareNavLabel').textContent=d[trialBuild?'trialTitle':'navFirmware'];
  $('#firmwareNav').classList.toggle('on',!editor);$('#editorTab').classList.toggle('on',editor);
  $('#firmwareNav').setAttribute('aria-pressed',String(!editor));$('#editorTab').setAttribute('aria-pressed',String(editor));
- $('#workspaceTitle').textContent=d[editor?'editorTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
- $('#workspaceIntro').textContent=d[editor?'editorIntro':factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
+ $('#workspaceTitle').textContent=d[editor?'editorTitle':mode==='trial'?'trialTitle':factory?'wizardFactoryTitle':mode==='components'?'componentsTitle':mode==='recover'?'recoverTitle':'h1'];
+ $('#workspaceIntro').textContent=d[editor?'editorIntro':mode==='trial'?'trialIntro':factory?'wizardFactoryIntro':mode==='components'?'componentsIntro':mode==='recover'?'recoverIntro':'intro'];
 }
 function setMode(m){
- if(running||requesting||snapshot?.bootloader_install||!['editor','update','components','recover','factory'].includes(m))return;
+ if(running||requesting||snapshot?.bootloader_install||!(trialBuild?['trial','editor']:['editor','update','components','recover','factory']).includes(m))return;
  mode=m;if(m!=='editor')lastFirmwareMode=m;
  $('#editorPanel').classList.toggle('hide',m!=='editor');
  if(m==='editor'&&!$('#editorFrame').src)$('#editorFrame').src='/editor?embedded=1&token='+encodeURIComponent('__SESSION_TOKEN__');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(m==='factory'?'recover':m)));
- $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory'].includes(m));
+ $('#updatePanel').classList.toggle('hide',m!=='update');$('#recoverPanel').classList.toggle('hide',m!=='recover');$('#componentPanel').classList.toggle('hide',!['components','factory','trial'].includes(m));
  renderNavigation();
  renderComponents();
- if(m==='factory'&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
+ if(['factory','trial'].includes(m)&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
 }
 function applyLang(l){lang=l;const d=T[l];document.documentElement.lang=l==='cn'?'zh-CN':l;
  document.querySelectorAll('[data-k]').forEach(el=>{if(d[el.dataset.k]!=null)el.textContent=d[el.dataset.k];});
@@ -1639,7 +1646,7 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#componentsStatus').textContent=components?(s.components_fresh?d.componentsDone:d.componentsStale):'';
  $('#componentModule').textContent=components?.module?.valid?'0x'+components.module.firmware.toString(16).toUpperCase():d.unknown;
  $('#componentReceiver').textContent=components&&!components.connected?d.componentPending:components?.receiver?.valid?'0x'+components.receiver.firmware.toString(16).toUpperCase():d.unknown;
- const slot=$('#'+(s.operation==='components'||['components','factory'].includes(mode)&&(localError||requesting)?'component':s.operation==='recover'?'recover':s.operation==='manual'?'manual':'update')+'TransferSlot');if($('#transfer').parentElement!==slot)slot.appendChild($('#transfer'));
+ const slot=$('#'+(s.operation==='components'||['components','factory','trial'].includes(mode)&&(localError||requesting)?'component':s.operation==='recover'?'recover':s.operation==='manual'?'manual':'update')+'TransferSlot');if($('#transfer').parentElement!==slot)slot.appendChild($('#transfer'));
  renderAppUpdate();
  const decision=offer?.decision;
  $('#releaseHelp').textContent=plan?'':s.checking?d.checking:s.release_error?d.offline:offer?(decision==='unknown'||decision==='bootloader'?'':d[decision+'Help']||'')+(offer.prerelease?' '+d.previewHelp:''):device.target?d.noRelease:'';
@@ -1678,10 +1685,10 @@ function renderComponents(){
   (snapshot.operation==='components'&&snapshot.serial===saved.serial));
  const lookup=snapshot?.saved_backup;
  const p=(connected&&!['searching','unavailable'].includes(lookup)||reconnecting)?saved:null;
- const guided=mode==='factory';
+ const trial=mode==='trial',guided=mode==='factory'||trial;
  const factory=p?.first_installation,restoration=p?.factory_restoration?.state;
  const destination=p?.factory_restoration?.destination||'flysky';
- const factoryEnabled=p?.factory_qualified||p?.factory_preview;
+ const factoryEnabled=trial||p?.factory_qualified||p?.factory_preview;
  const restoring=restoreStates.includes(restoration);
  const replaceAgent=restoring&&connected&&rom;
  const restored=restoration==='complete';
@@ -1693,7 +1700,8 @@ function renderComponents(){
   connected&&p?.backup?'wizardFindFound':reconnecting?'wizardSavedOtherRadio':
   device.state==='multiple'?'multipleHelp':!device.serial?'wizardFindConnect':
   lookup==='unavailable'?'wizardFindUnavailable':lookup==='missing'||lookup==='found'?'wizardFindMissing':'wizardFindSearching'];
- $('#componentFileFallback').hidden=!!p?.backup||!!reconnecting||lookup==='other';
+ $('#componentFileFallback').hidden=!!p?.backup||!!reconnecting||lookup==='other'||(trial&&!rom);
+ $('#componentOpenHelp').textContent=d[trial?'trialOpenHelp':'wizardOpenHelp'];
  const canOpen=!busy&&!snapshot?.bootloader_install&&!!device.serial;
  const nativePicker=snapshot?.native_picker!==false;
  $('#componentSessionBrowse').hidden=!nativePicker;
@@ -1705,10 +1713,10 @@ function renderComponents(){
   ['verifying','complete','current'].includes(p.steps.application.state)?'wizardRestoreFactory':
   p?.backup||reconnecting?'wizardResume':'wizardFactoryTitle'];
  $('#componentTitle').hidden=$('#componentHelp').hidden=guided;
- $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryPrepare':'wizardPackage'];
- $('#componentPackageLabel').textContent=d[restoring?'wizardRecoveryPackage':guided?'wizardFactoryLocalPackage':'wizardPackage'];
+ $('#componentPackageSummary').textContent=d[restoring?'wizardRecoveryPackage':trial?'trialInstall':guided?'wizardFactoryPrepare':'wizardPackage'];
+ $('#componentPackageLabel').textContent=d[restoring?'wizardRecoveryPackage':trial?'trialPackage':guided?'wizardFactoryLocalPackage':'wizardPackage'];
  $('#componentRomChoice').hidden=!guided&&!rom&&!(device.state==='absent'&&!p);
- $('#componentRomInstructions').textContent=guided&&rom?d.recovery:device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
+ $('#componentRomInstructions').textContent=guided&&rom?(trial?d.trialCreate:d.recovery):device.state==='multiple'?d.multipleHelp:device.state==='error'?device.message:d.wizardFactoryConnect;
  $('#componentRomModelRow').hidden=!rom||guided;
  $('#componentRomModel').disabled=busy||!rom||guided;
  if(p?.id!==displayedComponentPlan){$('#componentPackageDetails').open=!p;$('#componentBackupDetails').open=!p?.backup;$('#componentConfirm').checked=false;displayedComponentPlan=p?.id;}
@@ -1719,13 +1727,15 @@ function renderComponents(){
   if(!p)$('#componentPackageDetails').open=true;
  }
  if(storage)$('#componentStorageDetails').open=true;
- $('#componentPackage').disabled=busy||!!snapshot?.bootloader_install||!device.serial||(restoring?!replaceAgent:guided&&!rom);
+ const checkpointLocked=trial&&p?.backup&&['verifying','complete'].includes(p.steps.application.state)&&!restored;
+ $('#componentPackage').disabled=(checkpointLocked&&!restoring)||busy||!!snapshot?.bootloader_install||!device.serial||(restoring?!replaceAgent:guided&&!rom);
  $('#componentAudio').disabled=busy||!connected;
  const download=$('#componentDownload');
  download.textContent=d[guided?'wizardFactoryDownloadBackup':'wizardDownload'];
  download.classList.toggle('cta',guided);
  download.classList.toggle('quiet',!guided);
- download.disabled=busy||restoring||!device.serial||
+ download.hidden=trial;
+ download.disabled=trial||busy||restoring||!device.serial||
   (guided?!rom:rom?!$('#componentRomModel').value:!snapshot?.release||!device.target);
  for(const id of ['componentVolumeBrowse','componentBackupBrowse'])$('#'+id).disabled=busy;
  if(snapshot?.operation==='components'&&!localError){$('#componentErrorDetails').hidden=!snapshot.error;$('#componentErrorTechnical').textContent=snapshot.error?snapshot.message||'':'';}
@@ -1741,10 +1751,11 @@ function renderComponents(){
  $('#componentOutcome').textContent=d[expectedReconnect?'wizardRestoreBetweenSteps':'wizardOutcome_'+p.outcome]+' '+d[p.approved?'wizardApproved':'wizardUnapproved'];
  const connectionMode=device.state==='recovery'?'recovery':device.mode;
  $('#componentMode').textContent=d['wizardMode_'+connectionMode]||d.wizardMode_other;
- $('#componentFactory').hidden=!factory;
+ $('#componentFactory').hidden=!factory&&!trial;
+ $('#componentFactoryHeading').textContent=d[trial?'trialTitle':'wizardFactoryTitle'];
  $('#componentFactoryPreview').hidden=!p.factory_preview;
- $('#componentFactoryBackup').hidden=!factory||!p.backup;
- $('#componentFactoryBackup').textContent='FlySky · '+(p.backup||'');
+ $('#componentFactoryBackup').hidden=!(factory||trial)||!p.backup;
+ $('#componentFactoryBackup').textContent=(trial?'ApexTX':'FlySky')+' · '+(p.backup||'');
  const internalStep=['reconnect_rom','restoring_internal'].includes(restoration)||
   (restoration==='recovery_required'&&p.factory_restoration.interrupted_phase==='restoring_internal');
  $('#componentFactoryStep').hidden=!restoring;
@@ -1755,11 +1766,11 @@ function renderComponents(){
  const apexBackup=p.system_backups?.apextx?.path;
  $('#componentApexBackup').hidden=!apexBackup;
  $('#componentApexBackup').textContent=apexBackup?'ApexTX · '+apexBackup:'';
- const approvalSlot=$('#'+(factory?'componentFactoryReview':'componentNormalReview'));
+ const approvalSlot=$('#'+(factory||trial?'componentFactoryReview':'componentNormalReview'));
  if($('#componentApproval').parentElement!==approvalSlot)approvalSlot.appendChild($('#componentApproval'));
  const awaitingBackup=guided&&!p.backup;
  $('#componentNormalReview').hidden=awaitingBackup;
- const hideAdvanced=!!(awaitingBackup||initialFactory||restoring||restored);
+ const hideAdvanced=!!(trial||awaitingBackup||initialFactory||restoring||restored);
  $('#componentAdvancedReview').hidden=$('#componentStorageDetails').hidden=$('#componentRecoveryDetails').hidden=hideAdvanced;
  $('#componentModuleRow').hidden=$('#componentReceiverRow').hidden=$('#componentReinstallControl').hidden=!!factory;
  const restoreMessage={reconnect_for_nor:'wizardRestoreBackupReady',restoring_nor:'wizardRestoreWritingNor',
@@ -1767,6 +1778,7 @@ function renderComponents(){
   recovery_required:internalStep?'wizardRestoreRecoveryInternal':'wizardRestoreRecovery'};
  $('#componentFactoryStatus').textContent=restored?d['wizardOutcome_'+p.outcome]:
   restoring?d[restoreMessage[restoration]]:
+  trial?(p.backup?(['current','complete','verifying'].includes(p.steps.application.state)?(rom?d.trialRestore:d.wizardRestoreRom):d.trialCheckpoint):d.trialCreate):
   !factoryEnabled?d.wizardFactoryUnavailable:
   p.steps.application.state==='verifying'?d.wizardFirstSetup:
   p.backup&&!rom&&['current','complete'].includes(p.steps.application.state)?d.wizardRestoreRom:
@@ -1775,15 +1787,16 @@ function renderComponents(){
  const restoreDisabled=busy||!rom||!p.approved||!p.backup||!factoryEnabled||device.serial!==p.serial;
  $('#componentRestoreFactory').textContent=restoring?d.wizardRestoreContinue:d.wizardRestoreFactory;
  const beforeInstall=p.factory_backup_captured&&['pending','ready'].includes(p.steps.application.state);
- $('#componentRestoreFactory').hidden=(restored&&destination==='flysky')||(restoring&&destination==='apextx')||
+ $('#componentRestoreFactory').hidden=trial||(restored&&destination==='flysky')||(restoring&&destination==='apextx')||
   (guided&&beforeInstall&&!restoring&&!restored);
  $('#componentRestoreFactory').disabled=restoreDisabled;
- $('#componentRestoreApex').textContent=restoring?d.wizardRestoreApexContinue:d.wizardRestoreApex;
- $('#componentRestoreApex').hidden=!apexBackup||(restored&&destination==='apextx')||(restoring&&destination==='flysky');
+ $('#componentRestoreApex').textContent=d[trial?(restoring?'trialContinue':'trialRestore'):(restoring?'wizardRestoreApexContinue':'wizardRestoreApex')];
+ $('#componentRestoreApex').hidden=trial?(!p.backup||restored||(!restoring&&['pending','ready'].includes(p.steps.application.state))):
+  !apexBackup||(restored&&destination==='apextx')||(restoring&&destination==='flysky');
  $('#componentRestoreApex').disabled=restoreDisabled;
  $('#componentBackupStatus').textContent=p.backup||d.wizardBackupPending;
- $('#componentBackupDetails').hidden=guided&&!!p.backup;
- $('#componentExportBackup').hidden=!factory||!p.backup;
+ $('#componentBackupDetails').hidden=trial||(guided&&!!p.backup);
+ $('#componentExportBackup').hidden=!(factory||trial)||!p.backup;
  $('#componentDownloadBackup').disabled=busy;
  $('#componentExportResult').hidden=!p.exported_backup;
  $('#componentExportResult').textContent=p.exported_backup?d.wizardExported.replace('{path}',p.exported_backup):'';
@@ -1811,23 +1824,28 @@ function renderComponents(){
   let dependencies=!p.selected.application||['current','complete'].includes(p.steps.application.state)||key==='application';
   if(!['application','module'].includes(key))dependencies=dependencies&&(!p.selected.module||['current','complete'].includes(p.steps.module.state));
   const factoryInstall=factory&&rom&&factoryEnabled&&p.factory_backup_captured;
+  const trialRecovery=trial&&rom&&key==='application'&&step.state==='recovery_required';
   const installable=key==='application'?(device.state==='ready'&&boot.state==='current'&&!factory)||(rom&&(factory?factoryInstall:boot.state==='available'||step.state==='recovery_required')):key==='resources'||key==='audio'?storage:maintenance&&step.write_supported===true;
   $('#install_'+key).hidden=(factory&&key==='application')||!selected||(step.state==='current'&&!$('#componentReinstall').checked);
-  $('#install_'+key).disabled=busy||restoring||restored||!ready||!dependencies||!installable||['running','verifying','complete'].includes(step.state)||(step.state==='recovery_required'&&!(key==='application'&&factoryInstall))||(step.state==='current'&&!$('#componentReinstall').checked);
+  $('#install_'+key).disabled=busy||restoring||restored||!ready||!dependencies||!installable||['running','verifying','complete'].includes(step.state)||(step.state==='recovery_required'&&!((key==='application'&&factoryInstall)||trialRecovery))||(step.state==='current'&&!$('#componentReinstall').checked);
   if(key==='module'||key==='receiver'){
    $('#stage_'+key).disabled=busy||!ready||!dependencies||!maintenance||!p.rf_assets||!Number.isInteger(step.image)||['staged','running','recovery_required'].includes(step.state);
    $('#cancel_'+key).hidden=!['staged','failed'].includes(step.state);$('#cancel_'+key).disabled=busy||!ready||!maintenance;
    $('#recover_'+key).hidden=step.state!=='recovery_required';$('#recover_'+key).disabled=busy||!ready||!maintenance;
   }
  }
- $('#componentInstallFactory').hidden=!initialFactory||!p.factory_backup_captured||!!restoring||!!restored;
+ $('#componentTrialRead').hidden=!trial||!p.backup||rom||!!restored;
+ $('#componentTrialRead').disabled=$('#componentRead').disabled;
+ $('#componentInstallFactory').textContent=d[trial?'trialInstall':'wizardFactoryInstall'];
+ $('#componentInstallFactory').hidden=trial?(!p.backup||restoring||restored||['verifying','complete','current'].includes(p.steps.application.state)):
+  !initialFactory||!p.factory_backup_captured||!!restoring||!!restored;
  $('#componentInstallFactory').disabled=$('#install_application').disabled;
 }
 async function componentAction(action,component,path){
  const p=snapshot?.integrated,device=snapshot?.device;
  if(!p||running||requesting||device?.serial!==p.serial||(device?.target!=null&&device.target!==p.target))return;
- const destructive=['install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio'].includes(action);
- const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-apextx':'wizardRestoreApex','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
+ const destructive=['install','recover','restore-factory','restore-apextx','restore-trial','restore-nor','restore-application','restore-audio'].includes(action);
+ const d=T[lang],label=d[component?{application:'wizardApplication',module:'componentModule',receiver:'componentReceiver',resources:'wizardResources',audio:'wizardAudio'}[component]:{'restore-factory':'wizardRestoreFactory','restore-apextx':'wizardRestoreApex','restore-trial':'trialRestore','restore-nor':'wizardRestoreNor','restore-application':'wizardRestoreApp','restore-audio':'wizardRestoreAudio'}[action]]||action;
  if(destructive&&!confirm(d.wizardDestructive+'\nNoble '+(p.target===1?'NB4':'NB4+')+' · '+p.serial+'\n'+label+(path?'\n'+path:'')))return;
  return request('/api/components/action',{id:p.id,action,component,path,confirmed:destructive||action==='approve',reinstall:$('#componentReinstall').checked});
 }
@@ -1860,9 +1878,10 @@ $('#componentOpen').onclick=()=>{
 $('#componentPackage').onchange=()=>{
  const input=$('#componentPackage'),f=input.files[0],p=snapshot?.integrated,serial=snapshot?.device?.serial;
  const headers={'X-ApexTX-Serial':serial};
+ if(mode==='trial')headers['X-ApexTX-Trial']='1';
  if(p?.serial===serial&&['reconnect_for_nor','reconnect_rom','recovery_required'].includes(p.factory_restoration?.state))
   headers['X-ApexTX-Recovery-Plan']=p.id;
- else if(mode==='factory'&&snapshot?.device?.state==='recovery')headers['X-ApexTX-Create-Backup']='1';
+ else if(['factory','trial'].includes(mode)&&snapshot?.device?.state==='recovery')headers['X-ApexTX-Create-Backup']='1';
  $('#componentPackageName').textContent=f?.name||'';
  input.value='';
  return send('/api/components/package',f,headers);
@@ -1880,14 +1899,14 @@ $('#componentDownload').onclick=()=>{
 };
 $('#componentBackup').onclick=()=>componentAction('backup');
 $('#componentAttachBackup').onclick=()=>componentAction('attach-backup',null,$('#componentBackupPath').value);
-$('#componentRead').onclick=()=>componentAction('read');
+$('#componentTrialRead').onclick=$('#componentRead').onclick=()=>componentAction('read');
 $('#componentApprove').onclick=()=>componentAction('approve');
 $('#componentStorage').onclick=()=>componentAction('storage');
 $('#componentRestoreAudio').onclick=()=>componentAction('restore-audio',null,$('#componentVolume').value);
 $('#componentRestoreNor').onclick=()=>componentAction('restore-nor');
 $('#componentRestoreApp').onclick=()=>componentAction('restore-application');
 $('#componentRestoreFactory').onclick=()=>componentAction('restore-factory');
-$('#componentRestoreApex').onclick=()=>componentAction('restore-apextx');
+$('#componentRestoreApex').onclick=()=>componentAction(trialBuild?'restore-trial':'restore-apextx');
 $('#componentInstallFactory').onclick=()=>componentAction('install','application');
 $('#factoryStart').onclick=$('#factoryComponents').onclick=()=>setMode('factory');
 for(const key of componentKeys){
@@ -1908,7 +1927,7 @@ rfile.onchange=async()=>{clearError();const d=T[lang],f=rfile.files[0];rfileinfo
 rconfirm.onchange=render;
 rstart.onclick=()=>send('/api/recover',rfile.files[0],{'X-ApexTX-Radio-Variant':selectedRadio()});
 function clearError(){localError=null;if(!snapshot?.operation){$('#transfer').hidden=true;message.textContent='';message.className='';}}
-function showError(text){if(['components','factory'].includes(mode)){$('#componentTransferSlot').appendChild($('#transfer'));$('#componentErrorDetails').hidden=false;$('#componentErrorTechnical').textContent=text;text=componentError(text);}localError=text;message.textContent=text;message.className='error';$('#transfer').hidden=false;}
+function showError(text){if(['components','factory','trial'].includes(mode)){$('#componentTransferSlot').appendChild($('#transfer'));$('#componentErrorDetails').hidden=false;$('#componentErrorTechnical').textContent=text;text=componentError(text);}localError=text;message.textContent=text;message.className='error';$('#transfer').hidden=false;}
 async function request(path,data={}){localError=null;requesting=true;render();try{const r=await fetch(path,{method:'POST',headers:{'X-ApexTX-Token':token,'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);if(path.startsWith('/api/components/')&&r.status===202)running=true;return true;}catch(e){showError(e.message);return false;}finally{requesting=false;render();}}
 const appDialog=$('#appDialog');let dialogShown=null,dialogPinned=false,manualCheck=null;
 function openDialog(){if(appDialog.open)return;if(appDialog.showModal)appDialog.showModal();else appDialog.open=true;}
@@ -1921,12 +1940,13 @@ function renderAppUpdate(){
  if(busy||a.state==='checking'||(a.state==='error'&&!a.available))text+=' · '+d[stateKey].replace('{progress}',a.progress||0);
  else if(a.last_result?.result==='updated'&&a.last_result.version===a.version)text+=' · '+d.appUpdated;
  else if(a.state==='current'&&!a.available)text+=' · '+d.appCurrent;
- if(!a.supported)text+=' · '+d.appUnsupported;
+ if(trialBuild)text+=' · '+d.trialBuild;
+ else if(!a.supported)text+=' · '+d.appUnsupported;
  $('#appUpdateStatus').textContent=text;
  $('#appUpdateCheck').textContent=a.last_check&&!busy?d.appLastCheck.replace('{date}',new Date(a.last_check*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})):'';
  $('#appInstallLocation').textContent=a.last_result?.location||'';
  $('#appUpdateError').textContent=a.last_result?.error||'';
- $('#appCheck').hidden=offer&&!busy;$('#appCheck').disabled=busy||requesting||a.state==='checking';
+ $('#appCheck').hidden=trialBuild||offer&&!busy;$('#appCheck').disabled=busy||requesting||a.state==='checking';
  $('#appShow').hidden=!offer||busy;$('#appShow').disabled=requesting;
  $('#appPreview').checked=!!a.preview;$('#appPreview').disabled=busy||requesting||a.state==='checking';
  $('#appRadioSafe').hidden=!snapshot?.radio_unconfirmed;$('#appRadioSafe').disabled=!!snapshot?.running||!!snapshot?.bootloader_install;
@@ -2022,6 +2042,7 @@ async function poll(){try{const r=await fetch('/api/status',{headers:{'X-ApexTX-
  }catch(e){if(snapshot?.app_update?.state==='restarting'){$('#appUpdateStatus').textContent=$('#appDialogState').textContent=T[lang].appRestarting;return;}showError(T[lang].unavailable);start.disabled=rstart.disabled=$('#upgrade').disabled=$('#bootloaderInstall').disabled=$('#bootloaderCancel').disabled=true;}
  setTimeout(poll,800);
 }
+if(trialBuild){$('#tabs').hidden=$('#appPreviewControl').hidden=true;setMode('trial');}
 applyLang(pick());poll();
 
 globalThis.editorBusy=()=>!!(running||snapshot?.app_updating);

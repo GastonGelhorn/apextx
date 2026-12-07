@@ -23,6 +23,7 @@
 #include "module_setup.h"
 #include "nb4_car_state.h"
 #include "nb4_leds.h"
+#include "nb4_model_compat.h"
 #include "nb4_home.h"
 #include "nb4_home_templates.h"
 #include "layer.h"
@@ -453,6 +454,15 @@ namespace {
 constexpr unsigned GRID_COLS = 4;
 constexpr unsigned GRID_ROWS = 3;
 constexpr coord_t TILE_MAX = 76;
+enum class MenuTab : uint8_t { Favorites, Car, Race, Radio };
+
+MenuTab menuTabForSection(const char* id)
+{
+  if (!strcmp(id, "race") || !strcmp(id, "telemetry")) return MenuTab::Race;
+  if (!strcmp(id, "display") || !strcmp(id, "sound_alerts") ||
+      !strcmp(id, "system") || !strcmp(id, "help")) return MenuTab::Radio;
+  return MenuTab::Car;
+}
 
 struct AppTileColors {
   lv_color_t base;
@@ -769,7 +779,7 @@ class Nb4GridModal : public BaseDialog
 {
  public:
   Nb4GridModal(const char* title, unsigned tiles) :
-      BaseDialog(title, true, gridWidth(), gridHeight(tiles))
+      BaseDialog(title, true, gridWidth(), gridHeight(tiles)), grid(form)
   {
     setScopeText(""); // Category grids contain destinations with different scopes.
     // Navigation modals keep the ApexTX identity. Route icons belong to the
@@ -793,6 +803,55 @@ class Nb4GridModal : public BaseDialog
   bool setHelpHandler(std::function<void()>) override { return false; }
   void setRouteTitle(const char*) override {}
   void setRouteIcon(uint8_t) override {}
+
+  void addNavigation(std::function<void()> rebuildTiles)
+  {
+    lv_obj_update_layout(content->getLvObj());
+    const coord_t width = lv_obj_get_content_width(content->getLvObj()) - PAD_SMALL;
+    const coord_t height = gridHeight(0) - Nb4Ui::Touch - 2 * PAD_SMALL;
+    const bool wide = width > lv_disp_get_ver_res(nullptr);
+    constexpr coord_t tabHeight = 44;
+    constexpr coord_t sidebarWidth = 110;
+    const coord_t gridX = wide ? sidebarWidth : 0;
+    const coord_t gridY = wide ? 0 : tabHeight + PAD_SMALL;
+    lv_obj_set_layout(form->getLvObj(), 0);
+    form->padTop(PAD_ZERO);
+    form->padBottom(PAD_ZERO);
+    form->padLeft(PAD_ZERO);
+    form->padRight(PAD_ZERO);
+    lv_obj_set_style_max_height(form->getLvObj(), height, LV_PART_MAIN);
+    form->setSize(width, height);
+
+    const char* labels[] = {STR_NB4_FAVORITES, STR_NB4_MENU_CAR,
+                            STR_NB4_RACE_5527, STR_NB4_MENU_RADIO};
+    const coord_t tabWidth = wide ? sidebarWidth - PAD_SMALL : width / 4 - PAD_SMALL;
+    for (unsigned i = 0; i < DIM(labels); ++i) {
+      const auto x = wide ? PAD_SMALL / 2 : coord_t(i * (width / 4) + PAD_SMALL / 2);
+      const auto y = wide ? coord_t(i * (tabHeight + PAD_SMALL)) : coord_t(0);
+      tabs[i] = new TextButton(form, {x, y, tabWidth, tabHeight}, labels[i], [this, i] {
+        selectTab(static_cast<MenuTab>(i));
+        return 1;
+      });
+      tabs[i]->setFont(FONT_XS_INDEX);
+    }
+
+    grid = new Window(form, {gridX, gridY, coord_t(width - gridX), coord_t(height - gridY)});
+    grid->setFlexLayout(LV_FLEX_FLOW_ROW_WRAP, PAD_SMALL, width - gridX, height - gridY);
+    grid->padAll(PAD_SMALL);
+    lv_obj_set_flex_align(grid->getLvObj(), LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_clear_flag(grid->getLvObj(), LV_OBJ_FLAG_SCROLLABLE);
+    tabs[0]->check(true);
+    populate(std::move(rebuildTiles), true);
+    if (!tiles.empty()) lv_group_focus_obj(tiles.front()->getLvObj());
+  }
+
+  MenuTab menuTab() const { return activeTab; }
+  void showFavorites()
+  {
+    selectTab(MenuTab::Favorites);
+    if (!tiles.empty()) lv_group_focus_obj(tiles.front()->getLvObj());
+  }
 
   void cacheAs(const std::string& key, uint32_t signature)
   {
@@ -857,7 +916,7 @@ class Nb4GridModal : public BaseDialog
     }
     const coord_t size = cachedSize;
     const coord_t column = cachedColumn;
-    auto slot = new Window(form, {0, 0, column, size});
+    auto slot = new Window(grid, {0, 0, column, size});
     slot->padAll(PAD_ZERO);
     lv_obj_clear_flag(slot->getLvObj(),
                       LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
@@ -901,9 +960,7 @@ class Nb4GridModal : public BaseDialog
     const uint32_t current = quickAccessSignature();
     if (watchQuickAccess && rebuild && current != quickSignature) {
       quickSignature = current;
-      tiles.clear(); form->clear();
-      cachedSize = cachedColumn = -1;
-      rebuild();
+      rebuildGrid();
     }
     for (auto* btn : tiles) {
       if (!btn->getLvObj()) continue;
@@ -915,7 +972,28 @@ class Nb4GridModal : public BaseDialog
   }
 
  private:
+  Window* grid;
+  TextButton* tabs[4] = {};
+  MenuTab activeTab = MenuTab::Favorites;
   std::vector<QuickMenuButton*> tiles;
+
+  void rebuildGrid()
+  {
+    tiles.clear();
+    grid->clear();
+    cachedSize = cachedColumn = -1;
+    rebuild();
+  }
+
+  void selectTab(MenuTab tab)
+  {
+    if (tab == activeTab) return;
+    tabs[unsigned(activeTab)]->check(false);
+    activeTab = tab;
+    tabs[unsigned(activeTab)]->check(true);
+    rebuildGrid();
+    if (!tiles.empty()) lv_group_focus_obj(tiles.front()->getLvObj());
+  }
 
  public:
   void populate(std::function<void()> action, bool watch = false) {
@@ -956,13 +1034,14 @@ class Nb4GridModal : public BaseDialog
   {
     // Four columns by three rows is the complete viewport contract.  Derive
     // one square size from both axes so rotation cannot introduce scrolling.
-    lv_obj_update_layout(form->getLvObj());
-    const coord_t gap = lv_obj_get_style_pad_column(form->getLvObj(), 0);
-    const coord_t availableWidth = lv_obj_get_content_width(form->getLvObj());
+    lv_obj_update_layout(grid->getLvObj());
+    const coord_t gap = lv_obj_get_style_pad_column(grid->getLvObj(), 0);
+    const coord_t availableWidth = lv_obj_get_content_width(grid->getLvObj());
     const coord_t byWidth =
         (availableWidth - (GRID_COLS - 1) * gap) / GRID_COLS;
-    const coord_t availableHeight =
-        gridHeight(0) - EdgeTxStyles::UI_ELEMENT_HEIGHT - 2 * PAD_SMALL;
+    const coord_t availableHeight = grid == form
+        ? gridHeight(0) - EdgeTxStyles::UI_ELEMENT_HEIGHT - 2 * PAD_SMALL
+        : lv_obj_get_content_height(grid->getLvObj());
     const coord_t byHeight =
         (availableHeight - (GRID_ROWS - 1) * gap) / GRID_ROWS;
     return std::max<coord_t>(EdgeTxStyles::UI_ELEMENT_HEIGHT,
@@ -972,8 +1051,8 @@ class Nb4GridModal : public BaseDialog
   coord_t columnWidth() const
   {
     // Called right after tileSize(), whose layout pass is still current.
-    const coord_t gap = lv_obj_get_style_pad_column(form->getLvObj(), 0);
-    const coord_t availableWidth = lv_obj_get_content_width(form->getLvObj());
+    const coord_t gap = lv_obj_get_style_pad_column(grid->getLvObj(), 0);
+    const coord_t availableWidth = lv_obj_get_content_width(grid->getLvObj());
     return (availableWidth - (GRID_COLS - 1) * gap) / GRID_COLS;
   }
 };
@@ -996,7 +1075,7 @@ uint32_t quickAccessSignature()
 {
   uint32_t signature = g_eeGeneral.nb4QuickAccessVersion;
   for (unsigned i = 0; i < NB4_QUICK_ACCESS_COUNT; ++i)
-    signature = signature * 31 + g_eeGeneral.nb4QuickAccess[i];
+    signature = signature * 31 + nb4QuickAccessId(i, true);
   return signature;
 }
 
@@ -1115,24 +1194,7 @@ const Nb4QuickEntry* nb4QuickAccessDefaults(unsigned* count)
 
 void nb4OpenQuickAccessModal()
 {
-  nb4QuickAccessNormalize();
-  const uint32_t signature = gridSignature();
-  bool cache;
-  if (reopenGrid("quick", signature, &cache)) return;
-  auto modal = new Nb4GridModal(STR_NB4_QUICK_ACCESS,
-                                NB4_QUICK_ACCESS_COUNT);
-  if (cache) modal->cacheAs("quick", signature);
-  modal->populate([modal] {
-  for (unsigned i = 0; i < NB4_QUICK_ACCESS_COUNT; ++i) {
-    const Nb4Route* route = nb4RouteById(g_eeGeneral.nb4QuickAccess[i]);
-    if (!route) continue;
-    const auto icon = routeDisplayIcon(*route);
-    modal->tile(icon, nb4QuickAccessLabel(*route).c_str(), nb4RouteIsOpenable(*route),
-                [route] { nb4OpenRoute(route->path); },
-                nb4StrOrNull(route->reason), route->path);
-  }
-  modal->configure([] { nb4OpenRoute("settings/controls/quick_access"); });
-  }, true);
+  nb4OpenSettingsModal();
 }
 
 const Nb4Route* nb4Routes(unsigned* count)
@@ -1217,22 +1279,38 @@ void nb4OpenSettingsModal()
   nb4QuickAccessNormalize();
   const uint32_t signature = gridSignature();
   bool cache;
-  if (reopenGrid("settings", signature, &cache)) return;
+  if (reopenGrid("settings", signature, &cache)) {
+    static_cast<Nb4GridModal*>(Layer::back())->showFavorites();
+    return;
+  }
   auto modal = new Nb4GridModal(STR_NB4_SETTINGS, 12);
   if (cache) modal->cacheAs("settings", signature);
-  modal->populate([modal] {
-  for (const auto& section : sections) {
-    if (section.parent) continue;
-    const Nb4Route* views[32];
-    const auto n = nb4RoutesOfSection(section.id, views, 32);
-    bool visible = false;
-    for (unsigned i = 0; i < n && i < 32; ++i)
-      if (nb4RouteInSettings(*views[i])) visible = true;
-    if (!visible) continue;
-    const auto sec = &section;
-    modal->tile(sec->icon, sec->label(), sectionHasSomethingOpenable(sec->id),
-                [sec] { nb4OpenSettingsSection(sec->id); }, nullptr, sec->id);
-  }
+  modal->addNavigation([modal] {
+    if (modal->menuTab() == MenuTab::Favorites) {
+      uint32_t shown[NB4_QUICK_ACCESS_COUNT] = {};
+      unsigned count = 0;
+      for (unsigned i = 0; i < NB4_QUICK_ACCESS_COUNT; ++i) {
+        const auto id = nb4QuickAccessId(i, true);
+        const auto route = nb4RouteById(id);
+        if (!route || std::find(shown, shown + count, id) != shown + count) continue;
+        shown[count++] = id;
+        modal->tile(routeDisplayIcon(*route), nb4QuickAccessLabel(*route).c_str(),
+                    nb4RouteIsOpenable(*route), [route] { nb4OpenRoute(route->path); },
+                    nb4StrOrNull(route->reason), route->path);
+      }
+      modal->configure([] { nb4OpenRoute("settings/controls/quick_access"); });
+      return;
+    }
+    for (const auto& section : sections) {
+      if (section.parent || menuTabForSection(section.id) != modal->menuTab()) continue;
+      const Nb4Route* views[32];
+      const auto n = nb4RoutesOfSection(section.id, views, 32);
+      if (std::none_of(views, views + std::min(n, 32u),
+                       [](const Nb4Route* route) { return nb4RouteInSettings(*route); })) continue;
+      const auto sec = &section;
+      modal->tile(sec->icon, sec->label(), sectionHasSomethingOpenable(sec->id),
+                  [sec] { nb4OpenSettingsSection(sec->id); }, nullptr, sec->id);
+    }
   });
 }
 
@@ -1259,7 +1337,6 @@ bool nb4WarmNextGrid()
   };
   std::function<void()> open;
   if (!current("settings")) open = [] { nb4OpenSettingsModal(); };
-  else if (!current("quick")) open = [] { nb4OpenQuickAccessModal(); };
   else {
     for (const auto& section : sections) {
       if (!strcmp(section.id, "cars") || directRouteOf(section.id)) continue;
@@ -1300,7 +1377,7 @@ void nb4DropGridCache()
 bool nb4RouteInQuickAccess(const Nb4Route& route)
 {
   for (unsigned i = 0; i < NB4_QUICK_ACCESS_COUNT; ++i) {
-    const auto pinned = nb4RouteById(g_eeGeneral.nb4QuickAccess[i]);
+    const auto pinned = nb4RouteById(nb4QuickAccessId(i, true));
     if (pinned && pinned->shortcut && !strcmp(pinned->destination, route.destination)) return true;
   }
   return false;
@@ -1484,27 +1561,69 @@ void nb4QuickAccessNormalize()
   }
 }
 
-bool nb4QuickAccessSet(unsigned slot, uint32_t id)
+uint32_t nb4QuickAccessId(unsigned slot, bool car)
 {
-  if (slot >= NB4_QUICK_ACCESS_COUNT) return false;
+  if (slot >= NB4_QUICK_ACCESS_COUNT) return 0;
+  const auto saved = g_model.nb4FavoriteOverrides[slot];
+  if (!car || !saved) return g_eeGeneral.nb4QuickAccess[slot];
+  const auto route = nb4RouteById(saved);
+  return route && route->shortcut ? saved : 0;
+}
+
+bool nb4QuickAccessInherited(unsigned slot)
+{
+  return slot < NB4_QUICK_ACCESS_COUNT && !g_model.nb4FavoriteOverrides[slot];
+}
+
+void nb4QuickAccessInherit(unsigned slot)
+{
+  if (slot >= NB4_QUICK_ACCESS_COUNT || nb4ModelBlocked()) return;
+  g_model.nb4FavoriteOverrides[slot] = 0;
+  storageDirty(EE_MODEL);
+}
+
+void nb4QuickAccessResetCar()
+{
+  if (nb4ModelBlocked()) return;
+  memset(g_model.nb4FavoriteOverrides, 0, sizeof(g_model.nb4FavoriteOverrides));
+  storageDirty(EE_MODEL);
+}
+
+bool nb4QuickAccessSet(unsigned slot, uint32_t id, bool car)
+{
+  if (slot >= NB4_QUICK_ACCESS_COUNT || (car && nb4ModelBlocked())) return false;
   const auto route = nb4RouteById(id);
   if (id && (!route || !route->shortcut)) return false;
   for (unsigned i = 0; id && i < NB4_QUICK_ACCESS_COUNT; ++i)
-    if (i != slot && g_eeGeneral.nb4QuickAccess[i] == id) return false;
-  g_eeGeneral.nb4QuickAccess[slot] = id;
-  g_eeGeneral.nb4QuickAccessVersion = 2;
-  storageDirty(EE_GENERAL);
+    if (i != slot && nb4QuickAccessId(i, car) == id) return false;
+  if (car) {
+    g_model.nb4FavoriteOverrides[slot] = id ? id : UINT32_MAX;
+    storageDirty(EE_MODEL);
+  } else {
+    g_eeGeneral.nb4QuickAccess[slot] = id;
+    g_eeGeneral.nb4QuickAccessVersion = 2;
+    storageDirty(EE_GENERAL);
+  }
   return true;
 }
 
-void nb4QuickAccessMove(unsigned slot, int direction)
+void nb4QuickAccessMove(unsigned slot, int direction, bool car)
 {
   const int target = int(slot) + direction;
   if (slot >= NB4_QUICK_ACCESS_COUNT || target < 0 || target >= int(NB4_QUICK_ACCESS_COUNT)) return;
-  const uint32_t previous = g_eeGeneral.nb4QuickAccess[slot];
-  g_eeGeneral.nb4QuickAccess[slot] = g_eeGeneral.nb4QuickAccess[target];
-  g_eeGeneral.nb4QuickAccess[target] = previous;
-  storageDirty(EE_GENERAL);
+  if (car) {
+    if (nb4ModelBlocked()) return;
+    const auto from = nb4QuickAccessId(slot, true);
+    const auto to = nb4QuickAccessId(target, true);
+    g_model.nb4FavoriteOverrides[slot] = to ? to : UINT32_MAX;
+    g_model.nb4FavoriteOverrides[target] = from ? from : UINT32_MAX;
+    storageDirty(EE_MODEL);
+  } else {
+    const uint32_t previous = g_eeGeneral.nb4QuickAccess[slot];
+    g_eeGeneral.nb4QuickAccess[slot] = g_eeGeneral.nb4QuickAccess[target];
+    g_eeGeneral.nb4QuickAccess[target] = previous;
+    storageDirty(EE_GENERAL);
+  }
 }
 
 const char* nb4RouteHelp(const Nb4Route& route)
@@ -1519,6 +1638,7 @@ std::string nb4RouteScope(const Nb4Route& route)
       !strcmp(route.path, "settings/system/reset")) return STR_NB4_UX_SCOPE_MIXED;
   if (nb4RouteInSection(route, "cars")) return STR_NB4_UX_SCOPE_CARS;
   if (route.access != Nb4RouteAccess::ModelData &&
+      (strcmp(route.path, "settings/controls/quick_access") || nb4ModelBlocked()) &&
       strcmp(route.path, "settings/controls/monitor")) return STR_NB4_UX_SCOPE_RADIO;
   return std::string(STR_NB4_UX_SCOPE_CAR) +
     std::string(g_model.header.name, strnlen(g_model.header.name, LEN_MODEL_NAME));

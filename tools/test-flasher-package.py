@@ -60,6 +60,7 @@ def main():
     assert result['release_client'] and result['app_updates']
     assert result['app_version'] == (ROOT / 'FLASHER_VERSION').read_text().strip()
     assert result['app_build'] == int((ROOT / 'FLASHER_BUILD').read_text())
+    assert result['trial'] == (os.environ.get('APEXTX_TRIAL_BUILD') == '1')
     for name, expected in result['sources'].items():
         assert hashlib.sha256((ROOT / 'tools' / name).read_bytes()).hexdigest() == expected, name
     print(json.dumps(result, indent=2))

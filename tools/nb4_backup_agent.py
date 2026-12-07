@@ -14,7 +14,7 @@ import zipfile
 
 from nb4_rom_flash import (FLASH_SIZE, RomFlashError, discover_rom_dfu, dfu_util_path, _device_args,
                            _run, _stream_dfu, validate_full_image, backup_internal, write_backup_metadata,
-                           rom_serial_from_uid)
+                           rom_serial_from_uid, verify_rom_identity)
 from nb4_usb_update import Selection, Transport, usb_modules
 from nb4_storage_backup import sync_directory
 from nb4_update_image import update_package, package_target, VARIANTS
@@ -265,9 +265,17 @@ def read_info(transport, serial, *, restore=False):
                 nor_bytes=nor, internal_bytes=internal)
 
 
-def capture(transport, installed_flash, serial, directory, progress=lambda *_: None):
-    target = identify_flash(installed_flash)
+def matching_recovery_identity(actual, expected):
+    fields = ('serial', 'uid', 'mcu', 'jedec', 'internal_bytes', 'nor_bytes')
+    if any(actual[key] != expected[key] for key in fields):
+        raise RomFlashError('The recovery state belongs to another radio.')
+
+
+def capture(transport, installed_flash, serial, directory, progress=lambda *_: None, *, recovery_reference=None):
+    target = recovery_reference['target'] if recovery_reference else identify_flash(installed_flash)
     identity = read_info(transport, serial)
+    if recovery_reference:
+        matching_recovery_identity(identity, recovery_reference['identity'])
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     files = {}
@@ -301,18 +309,19 @@ def capture(transport, installed_flash, serial, directory, progress=lambda *_: N
         files[name] = dict(bytes=size, sha256=digest.hexdigest())
     if read_info(transport, serial) != identity:
         raise RomFlashError('The backup device identity changed.')
-    metadata = dict(format='apextx-full-unit-backup-1', raw_nor=True,
+    format_name = 'apextx-trial-preimage-1' if recovery_reference else 'apextx-full-unit-backup-1'
+    metadata = dict(format=format_name, raw_nor=True,
                     target=target, identity=identity, files=files)
     with (directory / 'backup.json').open('x', encoding='utf-8') as stream:
         json.dump(metadata, stream, indent=2, sort_keys=True)
         stream.flush(); os.fsync(stream.fileno())
     sync_directory(directory); sync_directory(directory.parent)
-    verify(directory)
+    verify(directory, recovery_reference=recovery_reference)
     progress('Complete firmware and NOR backup verified. Keep it private.', 100)
     return metadata
 
 
-def verify(directory, *, expected_sha256=None):
+def verify(directory, *, expected_sha256=None, recovery_reference=None):
     root = Path(directory)
     manifest = root / 'backup.json'
     if root.is_symlink() or manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4096:
@@ -322,7 +331,8 @@ def verify(directory, *, expected_sha256=None):
     if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise RomFlashError('The factory backup manifest changed after review.')
     data = json.loads(raw, object_pairs_hook=unique_object)
-    if (not isinstance(data, dict) or data.get('format') != 'apextx-full-unit-backup-1' or
+    format_name = 'apextx-trial-preimage-1' if recovery_reference else 'apextx-full-unit-backup-1'
+    if (not isinstance(data, dict) or data.get('format') != format_name or
             data.get('raw_nor') is not True):
         raise RomFlashError('This is not a complete internal-flash and NOR backup.')
     identity = data.get('identity')
@@ -346,7 +356,11 @@ def verify(directory, *, expected_sha256=None):
                 data['files'][name].get('bytes') != size or
                 hashlib.sha256(path.read_bytes()).hexdigest() != data['files'][name].get('sha256')):
             raise RomFlashError('Full-unit backup checksum verification failed.')
-    if identify_flash((root / 'internal.bin').read_bytes()) != data.get('target'):
+    if recovery_reference:
+        matching_recovery_identity(identity, recovery_reference['identity'])
+        if data.get('target') != recovery_reference['target']:
+            raise RomFlashError('The recovery state identifies another model.')
+    elif identify_flash((root / 'internal.bin').read_bytes()) != data.get('target'):
         raise RomFlashError('Full-unit backup target identification failed.')
     return data
 
@@ -509,3 +523,24 @@ def full_backup(agent, expected_hash, directory, serial=None, progress=lambda *_
                          lambda message, percent: progress(message, 25 + percent * 74 // 100))
     progress('Complete firmware and NOR backup verified. Keep it private. Reconnect in ROM DFU to continue.', 100)
     return result
+
+
+def capture_trial_preimage(agent, expected_hash, directory, checkpoint, checkpoint_hash, serial, progress):
+    """Preserve a trial's outgoing state even if the application has been interrupted."""
+    reference = verify(checkpoint, expected_sha256=checkpoint_hash)
+    if reference['identity']['serial'] != serial:
+        raise RomFlashError('The verified checkpoint belongs to another radio.')
+    verify_rom_identity(serial, reference['identity']['uid'])
+    agent_image = Path(agent).read_bytes()
+    validate_agent(agent_image, expected_hash)
+    with tempfile.TemporaryDirectory(prefix='apextx-trial-preimage-') as folder:
+        source = Path(folder) / 'internal.bin'
+        backup_internal(source, progress, serial)
+        installed = source.read_bytes()
+        if len(installed) != FLASH_SIZE:
+            raise RomFlashError('The current radio firmware read was incomplete.')
+    # The intact checkpoint proves the model. The live UID above and the
+    # agent's UID/MCU/JEDEC bind the captured bytes to that exact radio.
+    identification = (Path(checkpoint) / 'internal.bin').read_bytes()
+    with read_only_agent(agent_image, expected_hash, identification, serial, progress) as transport:
+        return capture(transport, installed, serial, directory, progress, recovery_reference=reference)

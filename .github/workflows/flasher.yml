@@ -3,6 +3,10 @@ name: Package the shared ApexTX Flasher
 
 on:
   workflow_call:
+    inputs:
+      trial:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,6 +15,8 @@ jobs:
   package:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
+    env:
+      APEXTX_TRIAL_BUILD: ${{ inputs.trial && '1' || '0' }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,8 +102,28 @@ jobs:
       - name: Test the packaged app without a radio
         run: python tools/test-flasher-package.py
 
+      - name: Verify the trial archive checksum
+        if: inputs.trial
+        shell: bash
+        env:
+          PACKAGE: ${{ matrix.file }}
+        run: |
+          python -c 'from pathlib import Path; import hashlib, os; p=Path(os.environ["PACKAGE"]); p.with_name("SHA256SUMS").write_text(hashlib.file_digest(p.open("rb"), "sha256").hexdigest()+"  "+p.name+"\n")'
+          git rev-parse HEAD > dist/COMMIT
+
       - uses: actions/upload-artifact@v7
+        if: '!inputs.trial'
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.file }}
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.trial
+        with:
+          name: apextx-v2-beta-${{ matrix.artifact }}-${{ github.sha }}
+          path: |
+            ${{ matrix.file }}
+            dist/COMMIT
+            dist/SHA256SUMS
           if-no-files-found: error

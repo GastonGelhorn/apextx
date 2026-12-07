@@ -940,6 +940,7 @@ static const struct YamlNode struct_ModelData[] = {
   YAML_ENUM("modelTelemetryDisabled", 2, enum_ModelOverridableEnable, NULL),
   YAML_PADDING( 2 ),
   YAML_STRUCT("nb4Racing", 136, struct_Nb4RacingData, NULL),
+  YAML_ARRAY("nb4FavoriteOverrides", 32, 8, struct_unsigned_32, NULL),
   YAML_ARRAY("nb4Bindings", 8, 12, struct_unsigned_8, NULL),
   YAML_UNSIGNED("nb4ScreenVersion", 8),
   YAML_END
