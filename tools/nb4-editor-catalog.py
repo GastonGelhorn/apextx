@@ -15,6 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / 'radio' / 'src'
 GUI = ROOT / 'gui' / 'colorlcd'
 LANGS = ('en', 'de', 'es')
+MAX_OUTPUT_CHANNELS = int(re.search(
+    r'#if defined\(RADIO_NB4_FAMILY\)\s*#define MAX_OUTPUT_CHANNELS\s+(\d+)',
+    (ROOT / 'dataconstants.h').read_text(encoding='utf-8'),
+)[1])
 
 MAP = {
     'LAYOUT_MAP_0': 0, 'LAYOUT_MAP_1SIXTH': 10, 'LAYOUT_MAP_1FIFTH': 12,
@@ -61,6 +65,9 @@ def string_key(expr):
 
 def default_value(raw):
     raw = raw.strip()
+    m = re.fullmatch(r'\{\s*(-?\d+|MAX_OUTPUT_CHANNELS)\s*\}', raw)
+    if m:
+        return MAX_OUTPUT_CHANNELS if m[1] == 'MAX_OUTPUT_CHANNELS' else int(m[1])
     m = re.match(r'WIDGET_OPTION_VALUE_(?:SIGNED|UNSIGNED)\((-?\d+)\)', raw)
     if m:
         return int(m.group(1))
