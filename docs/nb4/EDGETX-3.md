@@ -37,4 +37,4 @@ CI compila un módulo WASI para cada modelo, prueba el arranque y los mandos en 
 
 ## Validación física y migraciones pendientes
 
-La identificación de compatibilidad sigue siendo EdgeTX 2.12.5. Las opciones por coche de esta rama se guardan como campos YAML opcionales. Queda validar los modelos reales y revisar las correcciones de la etiqueta RC2 cuando esté disponible. La aceptación en radio incluye restaurar una copia real, verificar RF, carga, pantalla, vibración y LEDs, y medir los repintados en la NB4 original.
+La identificación de compatibilidad sigue siendo EdgeTX 2.12.5. Las opciones por coche de esta rama se guardan como campos YAML opcionales. La prueba con la NB4 original confirmó la actualización normal de la compilación del PR #73, el arranque en Inicio, los coches y ajustes visibles y el enlace con un receptor ya emparejado. Quedan la prueba de esta integración en la NB4+, la restauración de una copia real y la medición de repintados en la NB4 original. Revisaremos las correcciones de la etiqueta RC2 cuando esté disponible. [PR #73](https://github.com/GastonGelhorn/apextx/pull/73)

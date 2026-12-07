@@ -175,7 +175,7 @@ jobs:
 
   noble-web:
     name: Build and exercise both Noble radios in Chromium
-    if: github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
+    if: github.ref_name == 'main' || github.base_ref == 'main' || github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
