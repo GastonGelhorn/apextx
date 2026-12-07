@@ -132,8 +132,15 @@ class IntegratedTests(unittest.TestCase):
         checkpoint = self.factory_backup(stock=full_image())
         uid = [0, 0x10000, 0]
 
-        def capture(path, digest, output, serial, progress, **kwargs):
+        def capture(path, digest, output, backup, backup_hash, serial, progress):
             shutil.copytree(checkpoint, output)
+            manifest = output / 'backup.json'
+            metadata = json.loads(manifest.read_text())
+            metadata['format'] = 'apextx-trial-preimage-1'
+            damaged = bytes(2 << 20)
+            (output / 'internal.bin').write_bytes(damaged)
+            metadata['files']['internal.bin']['sha256'] = hashlib.sha256(damaged).hexdigest()
+            manifest.write_text(json.dumps(metadata))
 
         def restore_nor(agent, digest, backup, directory, serial, **kwargs):
             self.assertEqual(Path(backup), checkpoint.resolve())
@@ -146,7 +153,7 @@ class IntegratedTests(unittest.TestCase):
 
         with patch.object(integrated, 'probe', return_value=self.rom), \
                 patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as verify_uid, \
-                patch.object(integrated, 'full_backup', side_effect=capture), \
+                patch.object(integrated, 'capture_trial_preimage', side_effect=capture), \
                 patch('nb4_nor_restore.run', side_effect=restore_nor) as nor, \
                 patch.object(integrated.nb4_rom_flash, 'restore_internal_backup') as internal, \
                 patch.object(integrated, 'verify_restored_unit') as verify:
