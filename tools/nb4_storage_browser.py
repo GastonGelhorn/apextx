@@ -2,12 +2,17 @@
 """Browse a verified radio mount and manage its optional files."""
 
 import datetime
+import json
 import os
 from pathlib import Path, PurePosixPath
+import plistlib
+import re
 import shutil
+import subprocess
 import uuid
 
 from nb4_editor_files import safe_path, write_durable
+from nb4_maintenance import unique_object
 from nb4_storage_backup import MAX_BYTES, MAX_FILES, backup_storage, file_hash, snapshot_tree, sync_directory
 
 
@@ -18,6 +23,54 @@ BACKUP_ROOT = Path.home() / 'ApexTX-Backups' / 'removed-files'
 
 class StorageBrowserError(ValueError):
     pass
+
+
+def macos_storage_identity(path):
+    """Pin the mounted disk to its USB parent even if macOS owns the descriptors."""
+    path = safe_path(path)
+
+    def read_plist(command):
+        try:
+            return plistlib.loads(subprocess.check_output(command, timeout=5, stderr=subprocess.DEVNULL))
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            raise StorageBrowserError('The mounted radio identity could not be read.') from error
+
+    disk = read_plist(['/usr/sbin/diskutil', 'info', '-plist', str(path)])
+    if not isinstance(disk, dict):
+        raise StorageBrowserError('The mounted radio identity could not be read.')
+    bsd = disk.get('DeviceIdentifier', '')
+    if (disk.get('MountPoint') != str(path) or disk.get('Internal') is not False or
+            disk.get('BusProtocol') != 'USB' or not isinstance(bsd, str) or not re.fullmatch(r'disk\d+(?:s\d+)?', bsd)):
+        raise StorageBrowserError('Select the mounted USB storage of a compatible radio.')
+
+    def contains_disk(node):
+        return isinstance(node, dict) and (node.get('BSD Name') == bsd or any(
+            contains_disk(child) for child in node.get('IORegistryEntryChildren', ())))
+
+    devices = read_plist(['/usr/sbin/ioreg', '-a', '-l', '-w0', '-p', 'IOService', '-r', '-c', 'IOUSBHostDevice'])
+    products = {'ApexTX NB4 Mass Storage': 'nb4', 'ApexTX NB4+ Mass Storage': 'nb4plus'}
+    identities = []
+    for device in devices if isinstance(devices, list) else [devices]:
+        if not isinstance(device, dict):
+            continue
+        serial = device.get('USB Serial Number')
+        target = products.get(device.get('USB Product Name'))
+        if (target and isinstance(serial, str) and re.fullmatch('[0-9A-F]{12}', serial) and
+                (device.get('idVendor'), device.get('idProduct')) == (0x0483, 0x5720) and contains_disk(device)):
+            identities.append(dict(serial=serial, target=target))
+    if len(identities) != 1:
+        raise StorageBrowserError('The mounted USB disk does not belong to an identified ApexTX radio.')
+
+    marker = safe_path(path / 'APEXTX-EDITOR.json')
+    if not marker.is_file() or marker.stat().st_size > 262144:
+        raise StorageBrowserError('The radio storage is missing its identity descriptor.')
+    descriptor = json.loads(marker.read_bytes(), object_pairs_hook=unique_object)
+    identity = identities[0]
+    if (not isinstance(descriptor, dict) or descriptor.get('format') != 'apextx-editor-1' or
+            type(descriptor.get('protocol')) is not int or descriptor['protocol'] != 1 or
+            any(descriptor.get(key) != value for key, value in identity.items())):
+        raise StorageBrowserError('The storage descriptor does not match the mounted radio.')
+    return identity
 
 
 def path_parts(value, *, root=False):

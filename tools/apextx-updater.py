@@ -13,7 +13,7 @@ from urllib.parse import urlparse, parse_qs
 from nb4_update_image import FLASH_SIZE, VARIANTS, package_target, update_package
 from nb4_usb_update import run_update, discover
 from nb4_flasher_session import FlasherSession, maintenance_mode
-from nb4_storage_browser import RadioStorage
+from nb4_storage_browser import RadioStorage, macos_storage_identity
 from nb4_storage_backup import MAX_BYTES as MAX_STORAGE_BYTES
 import nb4_rom_flash
 
@@ -361,7 +361,8 @@ def serve(port=0, open_browser=True, startup_health=None):
         def storage_volume(self):
             if trial_build():
                 raise ValueError('Use the regular Flasher to manage radio storage.')
-            return RadioStorage.find(editor_module.theme_targets(), editor_module.writable_identity)
+            identify = macos_storage_identity if sys.platform == 'darwin' else editor_module.writable_identity
+            return RadioStorage.find(editor_module.theme_targets(), identify)
 
         def storage_write(self, route):
             uploading = route.path == '/api/storage/upload'

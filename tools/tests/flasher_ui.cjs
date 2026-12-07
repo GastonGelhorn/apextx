@@ -439,7 +439,7 @@ for(const language of ['en','es','de']) {
  calls=[];
  storageView={path:'SOUNDS',parent:'',total:8388608,free:524288,can_upload:true,radio:{serial:'A',target:'nb4'},
   entries:[{name:'es',path:'SOUNDS/es',folder:true,bytes:4194304,editable:true,stamp:'original'}]};
- state({...device,state:'normal',mode:'storage'},null);
+ state({state:'absent'},null);
  await get('storageTab').onclick();
  assert.equal(run('mode'),'storage');
  assert.match(get('storageCapacity').textContent,/512 KiB/);

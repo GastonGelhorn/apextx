@@ -1739,7 +1739,7 @@ function setMode(m){
  if(m==='storage'){
   if(storageConnection()!==storageDeviceKey)storageContents=null;
   renderStorage();
-  if(snapshot?.device?.mode==='storage')return loadStorage('');
+  return loadStorage('');
  }
  if((m==='factory'||m==='trial'&&!snapshot?.trial_offer)&&$('#componentPlan').hidden)$('#componentPackageDetails').open=true;
 }
@@ -1816,22 +1816,20 @@ async function storageRequest(path,options={}){
  if(!response.ok)throw Error(value.error);
  return value;
 }
-async function storageAction(work){
+async function storageAction(work,preserveNote=false){
  if(storageBusy||running||requesting)return;
- storageBusy=true;storageError='';storageNote='';render();renderStorage();
+ storageBusy=true;storageError='';if(!preserveNote)storageNote='';render();renderStorage();
  try{await work();}catch(error){storageError=error.message;}
  finally{storageBusy=false;render();renderStorage();}
 }
 async function readStorage(folder){
  storageDeviceKey=storageConnection();
  storageContents=null;
- const view=await storageRequest('/api/storage?'+new URLSearchParams({folder}));
- if(storageConnection()!==storageDeviceKey)return;
- storageContents=view;
+ storageContents=await storageRequest('/api/storage?'+new URLSearchParams({folder}));
 }
-function loadStorage(folder){
+function loadStorage(folder,preserveNote=false){
  $('#storageFile').value='';
- return storageAction(()=>readStorage(folder));
+ return storageAction(()=>readStorage(folder),preserveNote);
 }
 function uploadStorageFile(){
  const view=storageContents,file=$('#storageFile').files[0];
@@ -2339,8 +2337,7 @@ async function poll(){try{const r=await fetch('/api/status',{headers:{'X-ApexTX-
  if(snapshot.operation&&snapshot.operation!=='storage'&&!localError&&!requesting){$('#transfer').hidden=false;message.textContent=operationMessage(snapshot);message.className=snapshot.error?'error':snapshot.progress===100?'good':'';bar.value=snapshot.progress;percent.textContent=`${snapshot.progress}%`;}
  render();
  if(mode==='storage'&&!storageBusy&&storageConnection()!==storageDeviceKey){
-  storageDeviceKey=storageConnection();storageContents=null;storageError='';renderStorage();
-  if(storageDeviceKey)void loadStorage('');
+  void loadStorage(storageContents?.path||'',true);
  }
  if(snapshot.bootloader_install&&!hadGuide){$('#bootloaderGuideTitle').focus({preventScroll:true});$('#bootloaderGuide').scrollIntoView({block:'start',behavior:'smooth'});}
  }catch(e){if(snapshot?.app_update?.state==='restarting'){$('#appUpdateStatus').textContent=$('#appDialogState').textContent=T[lang].appRestarting;return;}showError(T[lang].unavailable);start.disabled=rstart.disabled=$('#upgrade').disabled=$('#bootloaderInstall').disabled=$('#bootloaderCancel').disabled=true;}

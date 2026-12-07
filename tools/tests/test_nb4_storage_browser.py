@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
+import json
+import plistlib
 import sys
 import tempfile
 import unittest
@@ -7,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nb4_storage_browser import RadioStorage, StorageBrowserError, path_parts
+from nb4_storage_browser import RadioStorage, StorageBrowserError, macos_storage_identity, path_parts
 
 
 class StorageBrowserTests(unittest.TestCase):
@@ -78,6 +80,26 @@ class StorageBrowserTests(unittest.TestCase):
         with self.assertRaisesRegex(StorageBrowserError, 'volume changed'):
             self.volume.upload('SOUNDS/en', 'notice.wav', b'voice')
         self.assertFalse((self.root / 'SOUNDS/en/notice.wav').exists())
+
+    def test_macos_matches_the_mounted_disk_to_its_USB_parent(self):
+        marker = self.root / 'APEXTX-EDITOR.json'
+        marker.write_text(json.dumps(dict(self.identity, format='apextx-editor-1', protocol=1)))
+        disk = dict(DeviceIdentifier='disk4', MountPoint=str(self.root), Internal=False, BusProtocol='USB')
+        usb = {'USB Product Name': 'ApexTX NB4 Mass Storage', 'USB Serial Number': self.identity['serial'],
+               'idVendor': 0x0483, 'idProduct': 0x5720, 'IORegistryEntryChildren': [{'BSD Name': 'disk4'}]}
+
+        def commands(*_args, **_kwargs):
+            return plistlib.dumps(disk if _args[0][0].endswith('diskutil') else [usb])
+
+        with patch('nb4_storage_browser.subprocess.check_output', side_effect=commands):
+            self.assertEqual(macos_storage_identity(self.root), self.identity)
+            usb['IORegistryEntryChildren'][0]['BSD Name'] = 'disk5'
+            with self.assertRaisesRegex(StorageBrowserError, 'does not belong'):
+                macos_storage_identity(self.root)
+            usb['IORegistryEntryChildren'][0]['BSD Name'] = 'disk4'
+            usb['USB Serial Number'] = '000000000002'
+            with self.assertRaisesRegex(StorageBrowserError, 'descriptor does not match'):
+                macos_storage_identity(self.root)
 
 
 if __name__ == '__main__':
