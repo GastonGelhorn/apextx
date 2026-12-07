@@ -55,14 +55,14 @@ static uint32_t r_color(const YamlNode* node, const char* val, uint8_t val_len)
     text[val_len] = '\0';
 
     const char* p = text + strlen(RGBSTRING);
-    const char commas[] = {',', ',', ')'};
     uint8_t rgb[3];
     for (unsigned i = 0; i < 3; ++i) {
       char* end;
       const long value = strtol(p, &end, 0);
       if (end == p || value < 0 || value > 255) return 0;
-      while (*end == ' ') ++end;
-      if (*end != commas[i]) return 0;
+      const bool last = i == 2;
+      while (last && *end == ' ') ++end;
+      if (*end != (last ? ')' : ',')) return 0;
       rgb[i] = value;
       p = end + 1;
     }
