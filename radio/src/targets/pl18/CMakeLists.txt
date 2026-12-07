@@ -258,13 +258,15 @@ else()
   add_definitions(-DSTORAGE_USE_SPI_FLASH)
 endif()
 
+set(BOARD_GENERATED_HEADERS hal_settings hal_keys_lock hal_pwm_sticks)
+
 # Bootloader board library
 add_library(board_bl OBJECT EXCLUDE_FROM_ALL
   ${BOARD_COMMON_SRC}
   ${RADIO_SRC_DIR}/gui/colorlcd/boot_menu.cpp
   targets/common/arm/stm32/sdram_driver.cpp
 )
-add_dependencies(board_bl ${BITMAPS_TARGET} hal_settings)
+add_dependencies(board_bl ${BITMAPS_TARGET} ${BOARD_GENERATED_HEADERS})
 set(BOOTLOADER_SRC ${BOOTLOADER_SRC} $<TARGET_OBJECTS:board_bl>)
 
 # Firmware board library
@@ -284,7 +286,7 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   targets/common/arm/stm32/diskio_spi_flash.cpp
   drivers/frftl.cpp
 )
-add_dependencies(board hal_settings)
+add_dependencies(board ${BOARD_GENERATED_HEADERS})
 set(FIRMWARE_SRC ${FIRMWARE_SRC} $<TARGET_OBJECTS:board>)
 
 if(NB4_CAR_ONLY)
