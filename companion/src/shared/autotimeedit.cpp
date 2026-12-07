@@ -23,7 +23,7 @@
 
 AutoTimeEdit::AutoTimeEdit(QWidget * parent):
   QTimeEdit(parent),
-  AutoWidget(),
+  AutoWidget(parent),
   m_field(nullptr)
 {
   connect(this, &QTimeEdit::timeChanged, this, &AutoTimeEdit::onTimeChanged);
@@ -33,7 +33,7 @@ AutoTimeEdit::~AutoTimeEdit()
 {
 }
 
-void AutoTimeEdit::setField(unsigned int & field, GenericPanel * panel)
+void AutoTimeEdit::setField(unsigned int & field, AbstractPanel * panel)
 {
   m_field = &field;
   setPanel(panel);
@@ -67,6 +67,6 @@ void AutoTimeEdit::onTimeChanged(QTime time)
   if (*m_field != val) {
     *m_field = val;
     emit currentDataChanged(val);
-    dataChanged();
+    runPostChanged();
   }
 }

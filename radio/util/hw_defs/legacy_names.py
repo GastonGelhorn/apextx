@@ -157,7 +157,7 @@ LEGACY_NAMES = [
         }
     },
     {
-        "targets": {"t15", "t15pro", "tx15"},
+        "targets": {"t15", "t15h7", "t15pro", "tx15"},
         "inputs": {
             "LH": {
                 "yaml": "Rud",
@@ -196,7 +196,7 @@ LEGACY_NAMES = [
         }
     },
     {
-        "targets": {"t15h7"},
+        "targets": {"gx10"},
         "inputs": {
             "LH": {
                 "yaml": "Rud",
@@ -218,33 +218,19 @@ LEGACY_NAMES = [
                 "lua": "ail",
                 "description": "Aileron"
             },
-            "P1": {
+            "SL1": {
                 "yaml": "S1",
                 "lua": "s1",
                 "label": "S1",
                 "short_label": "1",
-                "description": "Potentiometer S1"
+                "description": "Slider S1"
             },
-            "P2": {
+            "SL2": {
                 "yaml": "S2",
                 "lua": "s2",
                 "label": "S2",
                 "short_label": "2",
-                "description": "Potentiometer S2"
-            },
-            "SL1": {
-                "yaml": "LS",
-                "lua": "ls",
-                "label": "LS",
-                "short_label": "L",
-                "description": "Left slider"
-            },
-            "SL2": {
-                "yaml": "RS",
-                "lua": "rs",
-                "label": "RS",
-                "short_label": "R",
-                "description": "Right slider"
+                "description": "Slider S2"
             }
         }
     },
@@ -658,7 +644,7 @@ LEGACY_NAMES = [
         }
     },
     {
-        "targets": {"gx12"},
+        "targets": {"gx12", "n14"},
         "inputs": {
             "LH": {
                 "yaml": "Rud",
@@ -798,7 +784,7 @@ LEGACY_NAMES = [
             "lr3pro",
             "nv14", "el18",
             "t8", "t12",
-            "tlite", "tlitef4", "tpro", "tprov2", "tpros", "bumblebee",
+            "tlite", "tpro", "tprov2", "tpros", "bumblebee",
             "tx12", "tx12mk2",
             "x7", "x7access",
             "xlite", "xlites",
@@ -1058,6 +1044,13 @@ LEGACY_NAMES = [
                 "label": "P2",
                 "short_label": "2",
                 "description": "Potentiometer 2"
+            },
+            "P3": {
+                "yaml": "POT3",
+                "lua": "s3",
+                "label": "P3",
+                "short_label": "3",
+                "description": "6 pos"
             }
         }
     },

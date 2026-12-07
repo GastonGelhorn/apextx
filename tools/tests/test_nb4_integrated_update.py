@@ -95,6 +95,38 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(reopened.record['steps']['application']['state'],'recovery_required')
             write.assert_not_called()
 
+    def test_lost_usb_status_is_verified_on_reconnect_without_repeating_the_write(self):
+        from nb4_flasher_session import FlasherSession
+
+        update = dict(self.device, state='ready', bootloader=1)
+        self.plan.record['bootloader']['state'] = 'current'
+        with self.ready(), patch.object(integrated, 'probe', return_value=update), \
+                patch.object(integrated, 'run_update', side_effect=integrated.InstallationUnconfirmed('USB stall')) as write:
+            self.plan.application(Mock())
+        write.assert_called_once()
+        self.assertEqual(self.plan.record['steps']['application']['state'], 'verifying')
+
+        for matching_crc in (False, True):
+            with self.subTest(matching_crc=matching_crc):
+                session = FlasherSession()
+                session.integrated = integrated.IntegratedUpdate.load(self.plan.root)
+                session.integrated_view = session.integrated.snapshot()
+                result = copy.deepcopy(self.inv)
+                if not matching_crc:
+                    result['application']['crc32'] ^= 1
+                with patch.object(integrated, 'probe', return_value=self.device), \
+                        patch.object(integrated, 'read_inventory', return_value=result) as read, \
+                        patch.object(integrated, 'run_update') as retry:
+                    session.reconcile_application(dict(self.device, serial='000000000002'))
+                    read.assert_not_called()
+                    session.reconcile_application(self.device)
+                    read.assert_called_once()
+                    retry.assert_not_called()
+                state = session.integrated.record['steps']['application']['state']
+                self.assertEqual(state, 'current' if matching_crc else 'ready')
+                self.assertEqual(session.snapshot()['error'], not matching_crc)
+                self.plan.save()
+
     def factory_backup(self, *, captured=True, jedec=0xc84017, stock=None):
         source = self.root / 'factory'
         source.mkdir()
@@ -118,6 +150,63 @@ class IntegratedTests(unittest.TestCase):
         self.plan.approve()
         self.rom = dict(state='recovery', serial=self.plan.record['serial'])
         return source
+
+    def test_trial_requires_a_verified_apextx_checkpoint_and_restores_both_memories(self):
+        manifest = self.source / 'manifest.json'
+        manifest.write_text(json.dumps(dict(json.loads(manifest.read_text()), trial=True)))
+        self.plan = integrated.IntegratedUpdate.create(self.source, self.device['serial'], 1, self.root / 'trial')
+        self.assertTrue(self.plan.snapshot()['trial'])
+        with self.assertRaisesRegex(RuntimeError, 'application only'):
+            self.plan.select(dict(self.plan.record['selected'], resources=True))
+        self.plan.approve()
+        with self.assertRaisesRegex(RuntimeError, 'complete recovery backup'):
+            self.plan.application(lambda *_: None)
+        checkpoint = self.factory_backup(stock=full_image())
+        uid = [0, 0x10000, 0]
+
+        def capture(path, digest, output, backup, backup_hash, serial, progress):
+            shutil.copytree(checkpoint, output)
+            manifest = output / 'backup.json'
+            metadata = json.loads(manifest.read_text())
+            metadata['format'] = 'apextx-trial-preimage-1'
+            damaged = bytes(2 << 20)
+            (output / 'internal.bin').write_bytes(damaged)
+            metadata['files']['internal.bin']['sha256'] = hashlib.sha256(damaged).hexdigest()
+            manifest.write_text(json.dumps(metadata))
+
+        def restore_nor(agent, digest, backup, directory, serial, **kwargs):
+            self.assertEqual(Path(backup), checkpoint.resolve())
+            self.assertIsNotNone(kwargs['expected_source'])
+            directory.mkdir()
+            result = dict(format='apextx-nor-restoration-1', serial=serial, target='NB4', state='complete',
+                          readback_verified=True, backup_sha256=kwargs['backup_sha256'])
+            (directory / 'restore.json').write_text(json.dumps(result))
+            return result
+
+        with patch.object(integrated, 'probe', return_value=self.rom), \
+                patch.object(integrated.nb4_rom_flash, 'verify_rom_identity') as verify_uid, \
+                patch.object(integrated, 'capture_trial_preimage', side_effect=capture), \
+                patch('nb4_nor_restore.run', side_effect=restore_nor) as nor, \
+                patch.object(integrated.nb4_rom_flash, 'restore_internal_backup') as internal, \
+                patch.object(integrated, 'verify_restored_unit') as verify:
+            with self.assertRaisesRegex(RuntimeError, 'previous ApexTX checkpoint'):
+                self.plan.restore_factory(lambda *_: None)
+            verify_uid.side_effect = RuntimeError('UID does not match')
+            with self.assertRaisesRegex(RuntimeError, 'UID does not match'):
+                self.plan.restore_factory(lambda *_: None, destination=integrated.TRIAL_DESTINATION)
+            nor.assert_not_called()
+            internal.assert_not_called()
+            verify_uid.side_effect = None
+            self.plan.restore_factory(lambda *_: None, destination=integrated.TRIAL_DESTINATION)
+            self.assertEqual(self.plan.record['factory_restoration']['state'], 'reconnect_for_nor')
+            self.plan.restore_factory(lambda *_: None, destination=integrated.TRIAL_DESTINATION)
+            nor.assert_called_once()
+            self.plan = integrated.IntegratedUpdate.load(self.plan.root)
+            self.plan.restore_factory(lambda *_: None, destination=integrated.TRIAL_DESTINATION)
+            verify_uid.assert_called_with(self.device['serial'], uid)
+            internal.assert_called_once()
+            verify.assert_called_once()
+            self.assertEqual(self.plan.outcome(), 'apextx_restored')
 
     def test_detected_stock_image_still_checks_the_live_uid_and_model_before_install(self):
         stock = stock_image(b'Flysky Noble NB4')

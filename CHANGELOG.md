@@ -21,6 +21,26 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## Flasher 1.5.0
+
+- Load validated local firmware from Maintenance or ApexTX Update. Return the
+  reason for a rejected request to the desktop window.
+- Recover the update status after temporary USB transfer errors. Verify the
+  installed image after reconnecting when the write could not be confirmed.
+- Let users find internal trial firmware when preview releases are enabled in
+  the internal build.
+
+## ApexTX 2.0.0
+
+- Add a browser simulator for the Noble NB4 and NB4+ with steering, throttle,
+  trims and touch controls.
+- Add per-car USB preferences, Lua model data, and control sources for output
+  limits and subtrim.
+- Add global variables to calculated telemetry, channel ranges to the Outputs
+  widget, confirmation for input and mix deletion, and undefined-curve warnings.
+- Free around 54 KiB of internal flash on both models by sharing control code
+  and using single-precision formatting and parsing.
+
 ## [Flasher 1.4.0-beta.1] - 2026-12-07
 
 - First public beta. Includes the ApexTX 0.1.0-beta.1 firmware preview and the

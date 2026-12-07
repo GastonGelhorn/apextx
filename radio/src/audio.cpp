@@ -206,7 +206,11 @@ const char * const audioFilenames[] = {
   "mixwarn3",
   "timovr1",
   "timovr2",
-  "timovr3"
+  "timovr3",
+#if defined(VOICE_CONTROL_SENSOR)
+  "helloradio",
+  "okay",
+#endif
 };
 
 constexpr unsigned int MAX_SWITCH_POSITIONS =
@@ -662,6 +666,17 @@ void AudioQueue::wakeup()
   audioConsumeCurrentBuffer();
   DEBUG_TIMER_STOP(debugTimerAudioConsume);
 
+  // SD starvation: the consumer (DMA) has drained the whole buffer FIFO while a
+  // WAV is still mid-file, i.e. the card couldn't feed the pipeline in time.
+  // (A FIFO that empties at the natural end of a track leaves the context
+  // FRAGMENT_EMPTY, so that normal case is not flagged.) Edge-trigger via the
+  // latch so we trace once per starvation event, not every 10ms while starved.
+  bool starved = buffersFifo.getNextFilledBuffer() == nullptr && normalContext.isFile();
+  if (starved && !_underrunReported) {
+    TRACE("audio underrun: SD too slow to feed pipeline");
+  }
+  _underrunReported = starved;
+
   AudioBuffer * buffer;
   while ((buffer = buffersFifo.getEmptyBuffer()) != nullptr) {
     int result;
@@ -686,7 +701,13 @@ void AudioQueue::wakeup()
       normalContext.setFragment(fragmentsFifo.get());
       _audio_unlock();
     }
+    uint8_t normalPromptId = normalContext.getPromptId();
     result = normalContext.mixBuffer(buffer, g_eeGeneral.beepVolume, g_eeGeneral.wavVolume, fade);
+    // a prompt whose WAV just hit EOF (context now empty) is still draining
+    // from the FIFO/DMA: mark it so isPlaying() covers the tail.
+    if (normalPromptId && normalContext.isEmpty()) {
+      notePromptDrained(normalPromptId);
+    }
     if (result > 0) {
       size = max(size, result);
       fade += 1;
@@ -755,8 +776,29 @@ void AudioQueue::pause(uint16_t len)
   playTone(0, 0, len);
 }
 
+// How long (in 10ms ticks) isPlaying() keeps reporting a prompt as playing
+// after its WAV has been fully read, to cover the buffer FIFO / DMA drain.
+// Must exceed the FIFO depth + DMA double-buffer (AUDIO_BUFFER_COUNT + 2
+// buffers) so the prompt is never seen as "finished" while still audible.
+#define AUDIO_PROMPT_DRAIN_GRACE_10MS  5
+
+void AudioQueue::notePromptDrained(uint8_t id)
+{
+  _lastDrainedId = id;
+  _lastDrainedTime = get_tmr10ms();
+}
+
 bool AudioQueue::isPlaying(uint8_t id)
 {
+  // Keep the prompt "playing" through the FIFO/DMA drain tail: the WAV is
+  // marked drained when fully read, ~1 buffer ahead of the audio actually
+  // finishing. Without this, a repeat whose interval ~= the track length can
+  // re-trigger one tick early (heard as the track playing twice in a row).
+  if (id && id == _lastDrainedId &&
+      (tmr10ms_t)(get_tmr10ms() - _lastDrainedTime) < AUDIO_PROMPT_DRAIN_GRACE_10MS) {
+    return true;
+  }
+
   return normalContext.hasPromptId(id) ||
          (isFunctionActive(FUNCTION_BACKGND_MUSIC) && backgroundContext.hasPromptId(id)) ||
          fragmentsFifo.hasPromptId(id);
@@ -793,13 +835,6 @@ void AudioQueue::playTone(uint16_t freq, uint16_t len, uint16_t pause, uint8_t f
 
 void AudioQueue::playFile(const char * filename, uint8_t flags, uint8_t id, int8_t fragmentVolume)
 {
-#if defined(SIMU)
-  TRACE("playFile(\"%s\", flags=%x, id=%d fragmentVolume=%d ee_general=%d)", filename, flags, id, fragmentVolume, g_eeGeneral.wavVolume);
-  if (strlen(filename) > AUDIO_FILENAME_MAXLEN) {
-    TRACE("file name too long! maximum length is %d characters", AUDIO_FILENAME_MAXLEN);
-  }
-#endif
-
   if (!sdMounted())
     return;
 
@@ -875,6 +910,7 @@ void AudioQueue::stopAll()
   _audio_lock();
   priorityContext.clear();
   normalContext.clear();
+  _lastDrainedId = 0;
   _audio_unlock();
 }
 

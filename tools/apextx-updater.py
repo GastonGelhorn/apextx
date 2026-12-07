@@ -12,7 +12,7 @@ from urllib.parse import urlparse, parse_qs
 
 from nb4_update_image import FLASH_SIZE, VARIANTS, package_target, update_package
 from nb4_usb_update import run_update, discover
-from nb4_flasher_session import FlasherSession
+from nb4_flasher_session import FlasherSession, maintenance_mode
 import nb4_rom_flash
 
 import base64
@@ -21,7 +21,7 @@ import functools
 import os
 import sys
 
-from flasher_app_update import app_version, AppUpdateController, InstanceLease
+from flasher_app_update import app_version, AppUpdateController, InstanceLease, trial_build
 
 APP_VERSION = app_version()
 
@@ -95,6 +95,11 @@ def package_self_test():
     if result.returncode != 0 or 'dfu-util 0.11' not in result.stdout:
         raise RuntimeError('The bundled dfu-util could not be started: ' + result.stdout)
     metadata = json.loads((folder / 'apextx-flasher-build.json').read_text(encoding='utf-8'))
+    if metadata.get('trial_firmware'):
+        from nb4_trial_catalog import TrialCatalog
+        trial_catalog = TrialCatalog(folder / 'trial-firmware')
+        for model in ('nb4', 'nb4plus'):
+            trial_catalog.package(model)
     import certifi
     import ssl
     if ssl.create_default_context(cafile=certifi.where()).cert_store_stats()['x509_ca'] == 0:
@@ -221,25 +226,40 @@ def serve(port=0, open_browser=True, startup_health=None):
         with lock:
             status.update(message=message, progress=percent)
 
-    def update(image, device=None):
+    def update(image, target, device=None):
+        from nb4_usb_update import InstallationUnconfirmed, probe
         try:
             with session.usb_lock:
                 # Local images must obey the same bootloader requirement as
                 # release downloads; manual loading cannot silently skip it.
-                from nb4_usb_update import probe
-                session.check_bootloader(probe(), image)
+                current = probe()
+                expected_serial = device['serial'] if device else None
+                device = session.local_update_choice(target, expected_serial, current=current)
+                if device and maintenance_mode(device):
+                    from nb4_maintenance import TARGETS, connection
+                    from nb4_rf_transfer import AssetClient, reboot_into_update
+
+                    progress('Restarting the radio into ApexTX Update...', 0)
+                    with connection(device['serial'], TARGETS[target], verified=True) as port:
+                        reboot_into_update(AssetClient(port))
+                    current = session.wait_for_update_mode(device)
+                session.check_bootloader(current, image)
                 if device:
                     run_update(image, progress, serial=device['serial'], wait_seconds=0,
                                finder=session.pinned_finder(device))
                 else:
                     run_update(image, progress)
+        except InstallationUnconfirmed as error:
+            if device:
+                session.wait_for_application_confirmation(device, image)
+            else:
+                session.finish(error)
         except Exception as error:
             with lock:
                 status.update(message=str(error), error=True)
                 session.radio_unconfirmed = True
         finally:
-            with lock:
-                status['running'] = False
+            session.finish()
 
     def recover(image, radio_variant, expected_serial=None):
         with session.usb_lock:
@@ -350,6 +370,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                 page = (page.replace('__SESSION_TOKEN__', token)
                             .replace('__LOGO_DATA__', _logo_data_uri())
                             .replace('__APP_VERSION__', APP_VERSION)
+                            .replace('__TRIAL_BUILD__', '1' if trial_build() else '0')
                             .replace('__HOST_PLATFORM__', sys.platform))
                 self.reply(200, page.encode(), 'text/html; charset=utf-8')
             elif self.path == '/api/status':
@@ -392,6 +413,11 @@ def serve(port=0, open_browser=True, startup_health=None):
                 self.reply(403, {'error': 'Invalid session. Reopen ApexTX Flasher.'})
                 return
             request_path = urlparse(self.path).path
+            if trial_build() and not (request_path.startswith('/api/components/') or request_path in (
+                    '/api/refresh', '/api/channel', '/api/upgrade',
+                    '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel')):
+                self.reply(409, {'error': 'Use the regular Flasher for public updates and FlySky recovery.'})
+                return
             if request_path.startswith('/api/app-update/'):
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
@@ -434,12 +460,13 @@ def serve(port=0, open_browser=True, startup_health=None):
                         audio=request_path.endswith('/audio')
                         recovery_plan=self.headers.get('X-ApexTX-Recovery-Plan')
                         create_backup=self.headers.get('X-ApexTX-Create-Backup') == '1'
+                        trial = self.headers.get('X-ApexTX-Trial') == '1'
                         if create_backup and (audio or recovery_plan or session.device.get('state') != 'recovery'):
                             raise ValueError('Connect the radio in ROM DFU to create a complete backup.')
                         session.begin('components')
                         threading.Thread(target=session.component_audio if audio else session.prepare_components,
                             args=(data,self.headers.get('X-ApexTX-Plan') if audio else serial),
-                            kwargs={} if audio else {'recovery_plan': recovery_plan, 'create_backup': create_backup},
+                            kwargs={} if audio else {'recovery_plan': recovery_plan, 'create_backup': create_backup, 'require_trial': trial},
                             daemon=False).start()
                     self.reply(202,{'ok':True})
                 except (ValueError,OSError,RuntimeError) as error: self.reply(409,{'error':str(error)})
@@ -447,7 +474,8 @@ def serve(port=0, open_browser=True, startup_health=None):
             if request_path in ('/api/refresh', '/api/channel', '/api/upgrade',
                                 '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel',
                                 '/api/components/read','/api/components/action','/api/components/open','/api/components/export-backup',
-                                '/api/components/pick','/api/components/download','/api/components/download-audio'):
+                                '/api/components/pick','/api/components/download','/api/components/download-audio',
+                                '/api/components/prepare-trial'):
                 try:
                     size = int(self.headers.get('Content-Length', '0'))
                     if not 0 <= size <= 2048:
@@ -468,11 +496,11 @@ def serve(port=0, open_browser=True, startup_health=None):
                         finally: session.finish()
                         self.reply(200,{'path':paths[0] if paths else None}); return
                     with lock:
-                        if request_path in ('/api/components/action','/api/components/open','/api/components/export-backup','/api/components/download','/api/components/download-audio'):
+                        if request_path in ('/api/components/action','/api/components/open','/api/components/export-backup','/api/components/download','/api/components/download-audio','/api/components/prepare-trial'):
                             if session.bootloader_install: raise ValueError('Finish or cancel the pending bootloader installation first.')
                             if request_path=='/api/components/action':
                                 action=data.get('action')
-                                if action in ('approve','install','recover','restore-factory','restore-apextx','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
+                                if action in ('approve','install','recover','restore-factory','restore-apextx','restore-trial','restore-nor','restore-application','restore-audio') and data.get('confirmed') is not True:
                                     raise ValueError('Review and confirm the selected component action.')
                                 if type(data.get('reinstall',False)) is not bool: raise ValueError('Invalid reinstallation choice.')
                                 worker=session.component_action
@@ -481,6 +509,16 @@ def serve(port=0, open_browser=True, startup_health=None):
                                 worker=session.open_components; args=(data.get('path'),data.get('serial'))
                             elif request_path=='/api/components/export-backup':
                                 worker=session.export_factory_backup; args=(data.get('id'),)
+                            elif request_path=='/api/components/prepare-trial':
+                                device = session.device
+                                offer = session.trial_catalog.offer(device.get('target')) if session.trial_catalog else None
+                                if (not session.preview or not offer or device.get('state') != 'recovery' or
+                                        not device.get('serial') or data.get('serial') != device['serial'] or
+                                        data.get('revision') != offer['revision']):
+                                    raise ValueError('Select the available trial and reconnect the same radio in ROM DFU.')
+                                session.require_replaceable_components()
+                                worker = session.prepare_bundled_trial
+                                args = (device['serial'], offer['revision'])
                             elif request_path.endswith('/download') and session.device.get('state') == 'recovery':
                                 target = data.get('target')
                                 create_backup = data.get('create_backup', False)
@@ -541,49 +579,42 @@ def serve(port=0, open_browser=True, startup_health=None):
                 self.reply(404, {'error': 'Not found.'})
                 return
             recovery = request_path == '/api/recover'
-            radio_variant = None
             try:
                 size = int(self.headers.get('Content-Length', '0'))
+                if size != FLASH_SIZE:
+                    raise ValueError('Select a 2 MiB firmware.bin image built for ApexTX.')
                 self.connection.settimeout(15)
+                image = self.rfile.read(size)
+                if len(image) != size:
+                    raise ValueError('The firmware file upload was interrupted. Select the file and try again.')
                 if recovery:
-                    if size != FLASH_SIZE:
-                        raise ValueError('Select an exact 2 MiB ApexTX firmware.bin.')
                     radio_variant = self.headers.get('X-ApexTX-Radio-Variant', '')
                     if radio_variant not in VARIANTS.values():
                         raise ValueError('Select whether your radio is a Noble NB4 or NB4+.')
-                    image = self.rfile.read(size)
                     image_variant = nb4_rom_flash.validate_full_image(image)
                     if image_variant != radio_variant:
                         raise ValueError(f'This image is for the Noble {image_variant}, but '
                                          f'you selected Noble {radio_variant}.')
                 else:
-                    if size != FLASH_SIZE:
-                        raise ValueError('Select a 2 MiB firmware.bin image built for ApexTX Update.')
-                    image = self.rfile.read(size)
-                    update_package(image)
+                    target = package_target(update_package(image))
             except (ValueError, OSError, nb4_rom_flash.RomFlashError) as error:
                 self.reply(400, {'error': str(error)})
                 return
-            with lock:
-                if status['running'] or session.app_updating:
-                    self.reply(409, {'error': 'An operation is already in progress.'})
-                    return
-                if session.bootloader_install:
-                    self.reply(409, {'error': 'Finish or cancel the guided bootloader installation first.'})
-                    return
-                device = None
-                serial = self.headers.get('X-ApexTX-Serial')
-                if not recovery and serial:
-                    current = session.device
-                    if current.get('state') != 'ready' or serial != current.get('serial'):
-                        self.reply(409, {'error': 'The radio changed. Check the detected radio and try again.'})
-                        return
-                    device = dict(current)
-                session.begin('recover' if recovery else 'manual')
-            # Non-daemon: closing the UI/server must not kill an active write.
-            target = recover if recovery else update
-            args = (image, radio_variant) if recovery else (image, device)
-            threading.Thread(target=target, args=args, daemon=False).start()
+            try:
+                with lock:
+                    if session.bootloader_install:
+                        raise ValueError('Finish or cancel the guided bootloader installation first.')
+                    if recovery:
+                        worker, args = recover, (image, radio_variant)
+                    else:
+                        device = session.local_update_choice(target, self.headers.get('X-ApexTX-Serial'))
+                        worker, args = update, (image, target, device)
+                    session.begin('recover' if recovery else 'manual')
+            except (ValueError, RuntimeError) as error:
+                self.reply(409, {'error': str(error)})
+                return
+            # Let an accepted write finish even if the client window closes.
+            threading.Thread(target=worker, args=args, daemon=False).start()
             self.reply(202, {'ok': True})
 
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
@@ -668,6 +699,8 @@ def main():
     parser.add_argument('--apply-app-update', type=Path, nargs=2, metavar=('TRANSACTION', 'NONCE'), help=argparse.SUPPRESS)
     parser.add_argument('--app-update-start', type=Path, nargs=2, metavar=('TRANSACTION', 'NONCE'), help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if trial_build() and (args.apply_app_update or args.app_update_start or (args.firmware and not args.check)):
+        parser.error('Use the trial workspace to install an image with its verified checkpoint.')
     if args.apply_app_update:
         from flasher_app_installer import run_helper
         run_helper(args.apply_app_update[0], str(args.apply_app_update[1]))
@@ -722,7 +755,7 @@ def main():
         if args.app_update_start:
             from flasher_app_installer import startup_handshake
             startup_health = startup_handshake(args.app_update_start[0], str(args.app_update_start[1]), APP_VERSION)
-        elif getattr(sys, 'frozen', False):
+        elif getattr(sys, 'frozen', False) and not trial_build():
             from flasher_app_installer import recover_interrupted
             if recover_interrupted():
                 lease.close()

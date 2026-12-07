@@ -138,7 +138,7 @@ class ModuleData {
     unsigned int channelsStart;
     int          channelsCount;
     unsigned int failsafeMode;
-    int          antennaMode;
+    int          antennaMode;       // false = internal antenna, true = external antenna
 
     struct PPM {
       int delay;

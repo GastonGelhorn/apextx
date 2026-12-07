@@ -1685,9 +1685,9 @@
     {
      "name": "FIRST_CHANNEL",
      "type": "Integer",
-     "default": "{1}",
-     "min": "{1}",
-     "max": "{32}",
+     "default": 1,
+     "min": 1,
+     "max": 8,
      "label": {
       "en": "First channel",
       "de": "Erster Kanal",
@@ -1732,6 +1732,18 @@
       "en": "Color",
       "de": "Farbe",
       "es": "Color"
+     }
+    },
+    {
+     "name": "LAST_CHANNEL",
+     "type": "Integer",
+     "default": 8,
+     "min": 1,
+     "max": 8,
+     "label": {
+      "en": "Last channel",
+      "de": "Letzter Kanal",
+      "es": "Último canal"
      }
     }
    ],

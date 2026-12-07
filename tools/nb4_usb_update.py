@@ -41,6 +41,27 @@ class IncompleteResponse(UpdateError):
     pass
 
 
+class InstallationUnconfirmed(UpdateError):
+    """A flash or restart command may have succeeded before USB stopped replying."""
+
+
+def usb_string(util, device, index):
+    try:
+        return util.get_string(device, index)
+    except (OSError, ValueError) as error:
+        # The STM32 Update transport can stall on the list of language IDs
+        # even when its English descriptors still work. PyUSB caches an empty
+        # list after a USB read error and raises ValueError for the string read.
+        if (device.idVendor, device.idProduct) != (0x0483, 0xdf11):
+            raise
+        if isinstance(error, OSError):
+            if error.errno not in (errno.EIO, errno.EPIPE, errno.ETIMEDOUT, errno.EOVERFLOW):
+                raise
+        elif device.langids:
+            raise
+        return util.get_string(device, index, langid=0x0409)
+
+
 def probe():
     """Read standard USB descriptors only; never claim, configure, or reset."""
     core, util, backend = usb_modules()
@@ -50,12 +71,12 @@ def probe():
     for device in core.find(find_all=True, backend=backend,
                             custom_match=lambda d: (d.idVendor, d.idProduct) in ids):
         try:
-            product = util.get_string(device, device.iProduct)
+            product = usb_string(util, device, device.iProduct)
             # The STM32F4 ROM reports 'STM32  BOOTLOADER' (two spaces) on
             # some units, so compare with whitespace normalised.
             if ((device.idVendor, device.idProduct) == (0x0483, 0xdf11) and
                     ' '.join((product or '').split()) == 'STM32 BOOTLOADER'):
-                serial = util.get_string(device, device.iSerialNumber)
+                serial = usb_string(util, device, device.iSerialNumber)
                 if not serial:
                     raise UpdateError('The DFU device did not provide its USB serial number.')
                 recovery.append(dict(state='recovery', serial=serial))
@@ -66,12 +87,12 @@ def probe():
             target = PRODUCTS.get(product, normal.get(product))
             if target is None:
                 continue
-            serial = util.get_string(device, device.iSerialNumber)
+            serial = usb_string(util, device, device.iSerialNumber)
             if not serial:
                 raise UpdateError('The radio did not provide its USB serial number.')
             ready, info = False, None
             try:
-                value = util.get_string(device, USB_INFO_STRING) or ''
+                value = usb_string(util, device, USB_INFO_STRING) or ''
             except Exception:
                 value = ''
             generation = 0
@@ -87,7 +108,7 @@ def probe():
                 if product in PRODUCTS:
                     ready = ready or any(
                         (i.bInterfaceClass, i.bInterfaceSubClass, i.bInterfaceProtocol) == (0xfe, 1, 2)
-                        and util.get_string(device, i.iInterface) in INTERFACES[product] for i in config)
+                        and usb_string(util, device, i.iInterface) in INTERFACES[product] for i in config)
             if product in PRODUCTS and not ready:
                 raise UpdateError('The radio has an unrecognized update interface. Nothing was written.')
             # Older NB4+ applications used the original NB4 product name.
@@ -217,7 +238,8 @@ def connection_lost(phase, cause):
                   'button on the radio to restart it.')
     else:
         advice = 'No flash memory had been written yet. Reconnect the radio and try again.'
-    return UpdateError(f'The USB connection to the radio was lost. {advice} ({cause})')
+    error_type = InstallationUnconfirmed if phase in ('installing', 'verified') else UpdateError
+    return error_type(f'The USB connection to the radio was lost. {advice} ({cause})')
 
 
 def usb_modules():
@@ -261,8 +283,8 @@ def discover(serial=None):
         try:
             # Do not claim, reset, detach, or configure an unidentified device.
             try:
-                product = util.get_string(device, device.iProduct)
-                identity = util.get_string(device, device.iSerialNumber)
+                product = usb_string(util, device, device.iProduct)
+                identity = usb_string(util, device, device.iSerialNumber)
             except Exception:
                 # Reading a descriptor needs the device open, which fails when
                 # no libusb-compatible driver is bound to it or another process
@@ -278,7 +300,7 @@ def discover(serial=None):
                 for interface in config:
                     if ((interface.bInterfaceClass, interface.bInterfaceSubClass,
                          interface.bInterfaceProtocol) == (0xfe, 1, 2) and
-                            util.get_string(device, interface.iInterface) in INTERFACES[product]):
+                            usb_string(util, device, interface.iInterface) in INTERFACES[product]):
                         found.append(Selection(device, config.bConfigurationValue,
                                                interface.bInterfaceNumber, interface.bAlternateSetting,
                                                identity, PRODUCTS[product]))
@@ -437,8 +459,11 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
             progress('Verifying the transfer...', 46)
             if transport.read(STAGE, len(package)) != package:
                 raise UpdateError('Transfer verification failed. Flash memory has not been written in this attempt.')
-            transport.command(b'APXSTART')
             reached[0] = 'installing'
+            try:
+                transport.command(b'APXSTART')
+            except IncompleteResponse as error:
+                raise connection_lost('installing', error) from error
             deadline = time.monotonic() + 180
             read_failures, last_progress = 0, 50
             while True:
@@ -450,7 +475,7 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
                     # whose outcome is unknown, and never infer success from a
                     # disconnect. A genuine removal (ENODEV) still fails at once.
                     if ((not isinstance(error, IncompleteResponse) and
-                         error.errno not in (errno.EIO, errno.EPIPE, errno.ETIMEDOUT)) or
+                         error.errno not in (errno.EIO, errno.EPIPE, errno.ETIMEDOUT, errno.EOVERFLOW)) or
                             read_failures >= 30 or time.monotonic() >= deadline):
                         raise connection_lost('installing', error) from error
                     read_failures += 1
@@ -481,7 +506,10 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
             if state == 3:
                 break
         progress('Firmware verified. Restarting the radio...', 98)
-        transport.command(b'APXRESET')
+        try:
+            transport.command(b'APXRESET')
+        except IncompleteResponse as error:
+            raise connection_lost('verified', error) from error
 
     try:
         try:

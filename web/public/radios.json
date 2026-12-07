@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Flysky NB4",
+    "wasm": "edgetx-nb4-simulator.wasm",
+    "display": {
+      "w": 320,
+      "h": 480,
+      "depth": 16
+    },
+    "inputs": [
+      {
+        "name": "ST",
+        "type": "STICK",
+        "label": "ST"
+      },
+      {
+        "name": "TH",
+        "type": "STICK",
+        "label": "TH"
+      },
+      {
+        "name": "P1",
+        "type": "FLEX",
+        "label": "VR1L",
+        "default": "POT"
+      },
+      {
+        "name": "P2",
+        "type": "FLEX",
+        "label": "VR1R",
+        "default": "POT"
+      }
+    ],
+    "switches": [
+      {
+        "name": "SA",
+        "type": "2POS",
+        "default": "TOGGLE"
+      },
+      {
+        "name": "SB",
+        "type": "2POS",
+        "default": "TOGGLE"
+      }
+    ],
+    "trims": [
+      {
+        "name": "T1"
+      },
+      {
+        "name": "T2"
+      }
+    ],
+    "keys": [
+      {
+        "key": "KEY_EXIT",
+        "label": "EXIT",
+        "side": "L"
+      },
+      {
+        "key": "KEY_ENTER",
+        "label": "Enter ⏎",
+        "side": "R"
+      }
+    ]
+  },
+  {
+    "name": "Flysky NB4+",
+    "wasm": "edgetx-nb4p-simulator.wasm",
+    "display": {
+      "w": 320,
+      "h": 480,
+      "depth": 16
+    },
+    "inputs": [
+      {
+        "name": "ST",
+        "type": "STICK",
+        "label": "ST"
+      },
+      {
+        "name": "TH",
+        "type": "STICK",
+        "label": "TH"
+      },
+      {
+        "name": "P1",
+        "type": "FLEX",
+        "label": "VR1L",
+        "default": "POT"
+      },
+      {
+        "name": "P2",
+        "type": "FLEX",
+        "label": "VR1R",
+        "default": "POT"
+      }
+    ],
+    "switches": [
+      {
+        "name": "SA",
+        "type": "2POS",
+        "default": "TOGGLE"
+      },
+      {
+        "name": "SB",
+        "type": "2POS",
+        "default": "TOGGLE"
+      }
+    ],
+    "trims": [
+      {
+        "name": "T1"
+      },
+      {
+        "name": "T2"
+      }
+    ],
+    "keys": [
+      {
+        "key": "KEY_EXIT",
+        "label": "EXIT",
+        "side": "L"
+      },
+      {
+        "key": "KEY_ENTER",
+        "label": "Enter ⏎",
+        "side": "R"
+      }
+    ]
+  }
+]

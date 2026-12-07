@@ -77,6 +77,7 @@ class ModelCell
 
   explicit ModelCell(const char *fileName);
   explicit ModelCell(const char *fileName, uint8_t len);
+  void setDefaultName();
 
   void setModelName(char *name);
   void setModelName(char *name, uint8_t len);

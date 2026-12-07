@@ -23,13 +23,16 @@ struct ModelSnapshot {
   ModelData model;
   TopBarPersistentData topbar;
   std::vector<std::pair<unsigned, CustomScreenData>> screens;
+  std::vector<UserData> userData;
   ModelSnapshot() : model(g_model), topbar(*g_model.getTopbarData()) {
     for (unsigned i = 0; i < MAX_CUSTOM_SCREENS; ++i)
       if (g_model.hasScreenData(i)) screens.emplace_back(i, *g_model.getScreenData(i));
+    g_model.swapUserData(userData);
   }
   void restore() {
     g_model.resetScreenData();
     g_model = model;
+    g_model.swapUserData(userData);
     *g_model.getTopbarData() = topbar;
     for (const auto& screen : screens) *g_model.getScreenData(screen.first) = screen.second;
   }

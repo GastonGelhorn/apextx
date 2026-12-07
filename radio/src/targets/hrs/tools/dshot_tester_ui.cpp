@@ -34,7 +34,7 @@ class DshotTesterDialog : public HRSTool
  public:
   DshotTesterDialog() : HRSTool()
   {
-    setCloseHandler([=]() { v15DshotTesterStop(); });
+    onClosing([=]() { v15DshotTesterStop(); });
 
     v15DshotTesterSetProtocol(DSHOT_TESTER_PROTO_300);
     v15DshotTesterSetMode(DSHOT_TESTER_MODE_MANUAL);
@@ -360,7 +360,7 @@ class DshotTesterDialog : public HRSTool
   void onCancel() override
   {
     v15DshotTesterStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override

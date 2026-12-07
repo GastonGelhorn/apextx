@@ -1004,6 +1004,8 @@
 #define TR_PASTE_AFTER                 "Coller Après"
 #define TR_PASTE_BEFORE                "Coller Avant"
 #define TR_DELETE                      "Supprimer"
+#define TR_DELETE_INPUT_LINE           "Delete input line"
+#define TR_DELETE_MIX_LINE             "Delete mix line"
 #define TR_INSERT                      "Insérer"
 #define TR_RESET_FLIGHT                TR("Réinit. vol", "Réinit. vol")
 #define TR_RESET_TIMER1                TR("Réinit. Timer1", "Réinit. Chrono1")
@@ -1160,6 +1162,7 @@
 
 // Horus layouts and widgets
 #define TR_FIRST_CHANNEL             "Premier Canal"
+#define TR_LAST_CHANNEL              "Last channel"
 #define TR_FILL_BACKGROUND           "Remplir arrière-plan?"
 #define TR_BG_COLOR                  "BG Color"
 #define TR_SLIDERS_TRIMS             "Curseurs+Trims"
@@ -1958,6 +1961,14 @@
 #define TR_NB4_UX_RESTORE_HOME "Restore ApexTX design"
 #define TR_NB4_UX_RESTORE_HOME_CONFIRM "Replace this screen's layout and widgets with the ApexTX racing design?"
 #define TR_NB4_UX_RESTORE_QUICK "Restore default shortcuts"
+#define TR_NB4_FAVORITES "Favorites"
+#define TR_NB4_MENU_RADIO "Radio"
+#define TR_NB4_MENU_CAR "Car"
+#define TR_NB4_FAVORITES_INHERITED "From radio"
+#define TR_NB4_FAVORITES_OVERRIDE "Car override"
+#define TR_NB4_FAVORITES_RESTORE_RADIO "Use radio favorites"
+#define TR_NB4_FAVORITES_EDIT_RADIO "Edit radio favorites"
+#define TR_NB4_FAVORITES_EDIT_CAR "Edit car favorites"
 #define TR_NB4_UX_EMPTY_SLOT "Empty slot"
 #define TR_NB4_UX_MOVE_UP "Move up"
 #define TR_NB4_UX_MOVE_DOWN "Move down"

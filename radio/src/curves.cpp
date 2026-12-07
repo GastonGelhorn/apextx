@@ -160,6 +160,7 @@ void curveMirror(uint8_t index)
 
 bool isCurveUsed(uint8_t index)
 {
+  if (index >= MAX_CURVES) return false;
   return !is_memclear(&g_model.curves[index], sizeof(CurveHeader)) ||
          !is_memclear(curveAddress(index), DEFAULT_POINTS);
 }
@@ -450,5 +451,18 @@ char *getCurveRefString(char *dest, size_t len, const CurveRef& curve)
   }
 
   return dest;
+}
+
+bool isCurveValid(const CurveRef& curve)
+{
+  SourceNumVal v;
+  v.rawValue = curve.value;
+
+  if (v.value != 0 && curve.type == CURVE_REF_CUSTOM) {
+    const int index = abs(v.value) - 1;
+    return index < MAX_CURVES && isCurveUsed(index);
+  }
+
+  return true;
 }
 #endif

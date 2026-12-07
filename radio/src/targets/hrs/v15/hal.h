@@ -41,7 +41,7 @@ Stream5:  EXTMODULE_USART_RX_DMA_STREAM
 Stream6:  EXTMODULE_USART_TX_DMA_STREAM
 
 TIM1:     LED_STRIP_TIMER
-TIM2:     (free)
+TIM2:     STATUS_LED_PWM_TIMER
 TIM3:     EXTMODULE_TIMER
 TIM4:     SERVO_TESTER_TIMER (soft PWM on J10 / PJ8 via UPDATE/CC1 IRQs)
 TIM5:     TRAINER_TIMER
@@ -66,12 +66,7 @@ USART6: EXTMODULE_USART
 #ifndef _HAL_H_
 #define _HAL_H_
 
-#define CPU_FREQ                480000000
-
-#define PERI1_FREQUENCY         120000000
-#define PERI2_FREQUENCY         120000000
-#define TIMER_MULT_APB1         2
-#define TIMER_MULT_APB2         2
+#include "hal_settings.h"
 
 // Keys
 #define KEYS_GPIO_REG_ENTER           GPIOH
@@ -230,12 +225,11 @@ USART6: EXTMODULE_USART
 }
 
 // Power
-// SYS+MDL form the dual-button power-on/off chord on this radio.
 #define PWR_SWITCH_GPIO               GPIO_PIN(GPIOI, 6) // SYS
 #define PWR_EXTRA_SWITCH_GPIO         GPIO_PIN(GPIOB, 2) // MDL
+#define PWR_ON_GPIO                   GPIO_PIN(GPIOB, 0) //
 #define PWR_BUTTON_DUAL_KEY1          KEY_SYS
 #define PWR_BUTTON_DUAL_KEY2          KEY_MODEL
-#define PWR_ON_GPIO                   GPIO_PIN(GPIOB, 0) //
 
 //Ext port battery voltage sense
 #define EXT_UART_POWER                GPIO_PIN(GPIOD, 7)  //POWER for external
@@ -249,13 +243,6 @@ USART6: EXTMODULE_USART
 #define EXP_ESP32C3_BOOTCMD_GPIO        GPIO_PIN(GPIOJ, 13)  //esp32 BOOT CMD
 #define EXP_ESP32C3_PAEN                GPIO_PIN(GPIOD, 3)  //Audio PAEN
 
-// USB
-#define USB_GPIO                        GPIOA
-#define USB_GPIO_VBUS                   GPIO_PIN(GPIOG, 13)
-#define USB_GPIO_DM                     GPIO_PIN(GPIOA, 11)
-#define USB_GPIO_DP                     GPIO_PIN(GPIOA, 12)
-#define USB_GPIO_AF                     GPIO_AF10
-
 // Chargers (USB and wireless)
 #define UCHARGER_GPIO                   GPIO_PIN(GPIOI, 3) //charge status
 
@@ -263,13 +250,6 @@ USART6: EXTMODULE_USART
 #define LCD_NRST_GPIO_PIN               LL_GPIO_PIN_6
 #define LTDC_IRQ_PRIO                   4
 #define DMA_SCREEN_IRQ_PRIO             6
-
-// Backlight
-#define BACKLIGHT_GPIO                  GPIO_PIN(GPIOI, 2) // TIM8_CH4
-#define BACKLIGHT_TIMER                 TIM8
-#define BACKLIGHT_TIMER_CHANNEL		LL_TIM_CHANNEL_CH4
-#define BACKLIGHT_GPIO_AF               GPIO_AF3
-#define BACKLIGHT_TIMER_FREQ            (PERI1_FREQUENCY * TIMER_MULT_APB1)
 
 // QSPI Flash
 //#define QSPI_MAX_FREQ                   40000000U // 80 MHz
@@ -309,41 +289,6 @@ USART6: EXTMODULE_USART
 #define AUDIO_UNMUTE_DELAY             120  // ms
 #define AUDIO_MUTE_DELAY               500  // ms
 
-// Haptic
-#define HAPTIC_PWM
-#define HAPTIC_GPIO                     GPIO_PIN(GPIOE, 6) // TIM15_CH2
-#define HAPTIC_GPIO_TIMER               TIM15
-#define HAPTIC_GPIO_AF                  GPIO_AF4
-#define HAPTIC_TIMER_OUTPUT_ENABLE      TIM_CCER_CC2E | TIM_CCER_CC2NE;
-#define HAPTIC_TIMER_MODE               TIM_CCMR1_OC2M_1 | TIM_CCMR1_OC2M_2 | TIM_CCMR1_OC2PE
-#define HAPTIC_TIMER_COMPARE_VALUE      HAPTIC_GPIO_TIMER->CCR2
-
-// LED Strip
-#define LED_STRIP_LENGTH                  40  // 6POS + 32 LED (many leds in //)
-#define BLING_LED_STRIP_START             6
-#define BLING_LED_STRIP_LENGTH            32
-#define CFS_LED_STRIP_START               0
-#define CFS_LED_STRIP_LENGTH              6
-#define CFS_LEDS_PER_SWITCH               1
-#define LED_STRIP_GPIO                    GPIO_PIN(GPIOA, 10)  // PA.00 / TIM1_CH3
-#define LED_STRIP_GPIO_AF                 LL_GPIO_AF_1         // TIM1_CH3
-#define LED_STRIP_TIMER                   TIM1
-#define LED_STRIP_TIMER_FREQ              (PERI1_FREQUENCY * TIMER_MULT_APB1)
-#define LED_STRIP_TIMER_CHANNEL           LL_TIM_CHANNEL_CH3
-#define LED_STRIP_TIMER_DMA               DMA1
-#define LED_STRIP_TIMER_DMA_CHANNEL       LL_DMAMUX1_REQ_TIM1_UP
-#define LED_STRIP_TIMER_DMA_STREAM        LL_DMA_STREAM_0
-#define LED_STRIP_TIMER_DMA_IRQn          DMA1_Stream0_IRQn
-#define LED_STRIP_TIMER_DMA_IRQHandler    DMA1_Stream0_IRQHandler
-#define LED_STRIP_REFRESH_PERIOD          50 //ms
-
-#define STATUS_LEDS
-#define GPIO_LED_GPIO_ON              gpio_set
-#define GPIO_LED_GPIO_OFF             gpio_clear
-#define LED_RED_GPIO                  GPIO_PIN(GPIOI, 12)
-#define LED_GREEN_GPIO                GPIO_PIN(GPIOI, 14)
-#define LED_BLUE_GPIO                 GPIO_PIN(GPIOI, 13)
-
 // Internal Module
 #define INTMODULE_PWR_GPIO              GPIO_PIN(GPIOJ, 3)
 #define INTMODULE_BOOTCMD_GPIO          GPIO_PIN(GPIOI, 7)
@@ -365,9 +310,6 @@ USART6: EXTMODULE_USART
 #define INTMODULE_RX_DMA_Stream_IRQn    DMA1_Stream5_IRQn
 #define INTMODULE_RX_DMA_Stream_IRQHandler DMA1_Stream5_IRQHandler
 
-
-// S.Port update connector
-#define HAS_SPORT_UPDATE_CONNECTOR()    (false)
 
 // Telemetry SPORT
 #define TELEMETRY_SET_INPUT             0
@@ -415,21 +357,6 @@ USART6: EXTMODULE_USART
 #define EXTMODULE_TIMER_DMA_STREAM         LL_DMA_STREAM_3
 #define EXTMODULE_TIMER_DMA_STREAM_IRQn    DMA2_Stream3_IRQn
 #define EXTMODULE_TIMER_DMA_IRQHandler     DMA2_Stream3_IRQHandler
-
-// Trainer Port
-#define TRAINER_DETECT_GPIO             GPIO_PIN(GPIOC, 13)
-
-#define TRAINER_IN_GPIO                 GPIO_PIN(GPIOI, 0)  //
-#define TRAINER_IN_TIMER_Channel        LL_TIM_CHANNEL_CH4
-
-#define TRAINER_OUT_GPIO                GPIO_PIN(GPIOH, 12)  // 
-#define TRAINER_OUT_TIMER_Channel       LL_TIM_CHANNEL_CH3
-
-#define TRAINER_TIMER                   TIM5
-#define TRAINER_TIMER_IRQn              TIM5_IRQn
-#define TRAINER_TIMER_IRQHandler        TIM5_IRQHandler
-#define TRAINER_GPIO_AF                 LL_GPIO_AF_2
-#define TRAINER_TIMER_FREQ              (PERI2_FREQUENCY * TIMER_MULT_APB2)
 
 // AUX ports
 #define AUX_SERIAL_TX_GPIO                  GPIO_PIN(GPIOJ, 8) // PB.06
@@ -527,82 +454,6 @@ USART6: EXTMODULE_USART
 #define I2C_B4_SCL_GPIO                 GPIO_PIN(GPIOD, 12)
 #define I2C_B4_GPIO_AF                  LL_GPIO_AF_4
 #define I2C_B4_CLK_RATE                 400000
-
-// Touch
-#define TOUCH_PANEL_INVERTED
-#define TOUCH_I2C_BUS                 I2C_Bus_4
-#define TOUCH_RST_GPIO                GPIO_PIN(GPIOB, 13)  // PB.13
-#define TOUCH_INT_GPIO                GPIO_PIN(GPIOB, 12)  // PB.12
-
-#define TOUCH_INT_EXTI_Line           LL_EXTI_LINE_12
-#define TOUCH_INT_EXTI_Port           LL_SYSCFG_EXTI_PORTB
-#define TOUCH_INT_EXTI_SysCfgLine     LL_SYSCFG_EXTI_LINE12
-
-// TOUCH_INT_EXTI IRQ
-#if !defined(USE_EXTI15_10_IRQ)
-#define USE_EXTI15_10_IRQ
-#define EXTI15_10_IRQ_Priority 9
-#endif
-
-// IMU
-#define IMU_I2C_BUS                     I2C_Bus_1
-#define IMU_I2C_ADDRESS                 0x69
-#define IMU_INVERT_X                    // X axis mounted reversed (default, user-overridable)
-#define IMU_INVERT_Y                    // Y axis mounted reversed (default, user-overridable)
-//#define IMU_INT_GPIO	                  GPIO_PIN(GPIOD, 4) // PD.04
-// IMU_INT_EXTI IRQ
-#if !defined(USE_EXTI4_IRQ)
-  #define USE_EXTI4_IRQ
-  #define EXTI4_IRQ_Priority       6
-#endif
-
-//ROTARY emulation for trims as buttons
-#define ROTARY_ENCODER_NAVIGATION
-// Rotary Encoder
-#define ROTARY_ENCODER_INVERTED
-#define ROTARY_ENCODER_GPIO_A           GPIOH
-#define ROTARY_ENCODER_GPIO_PIN_A       LL_GPIO_PIN_7
-#define ROTARY_ENCODER_GPIO_B           GPIOH
-#define ROTARY_ENCODER_GPIO_PIN_B       LL_GPIO_PIN_8
-#define ROTARY_ENCODER_POSITION()       (((ROTARY_ENCODER_GPIO_A->IDR >> 7) & 0x01)|((ROTARY_ENCODER_GPIO_B->IDR >> 7) & 0x02))
-#define ROTARY_ENCODER_EXTI_LINE1       LL_EXTI_LINE_7
-#define ROTARY_ENCODER_EXTI_LINE2       LL_EXTI_LINE_8
-#if !defined(USE_EXTI9_5_IRQ)
-  #define USE_EXTI9_5_IRQ
-  #define EXTI9_5_IRQ_Priority  9
-#endif
-#define ROTARY_ENCODER_EXTI_PORT_A      LL_SYSCFG_EXTI_PORTH
-#define ROTARY_ENCODER_EXTI_PORT_B      LL_SYSCFG_EXTI_PORTH
-#define ROTARY_ENCODER_EXTI_SYS_LINE1   LL_SYSCFG_EXTI_LINE7
-#define ROTARY_ENCODER_EXTI_SYS_LINE2   LL_SYSCFG_EXTI_LINE8
-#define ROTARY_ENCODER_TIMER            TIM17
-#define ROTARY_ENCODER_TIMER_IRQn       TIM17_IRQn
-#define ROTARY_ENCODER_TIMER_IRQHandler TIM17_IRQHandler
-
-// Millisecond timer
-#define MS_TIMER                        TIM14
-#define MS_TIMER_IRQn                   TIM8_TRG_COM_TIM14_IRQn
-#define MS_TIMER_IRQHandler             TIM8_TRG_COM_TIM14_IRQHandler
-
-// Mixer scheduler timer
-#define MIXER_SCHEDULER_TIMER                TIM12
-#define MIXER_SCHEDULER_TIMER_FREQ           (PERI1_FREQUENCY * TIMER_MULT_APB1)
-#define MIXER_SCHEDULER_TIMER_IRQn           TIM8_BRK_TIM12_IRQn
-#define MIXER_SCHEDULER_TIMER_IRQHandler     TIM8_BRK_TIM12_IRQHandler
-
-#define LANDSCAPE_LCD true
-#define PORTRAIT_LCD false
-#define LANDSCAPE_LCD_SML false
-#define LANDSCAPE_LCD_STD true
-#define LANDSCAPE_LCD_LRG false
-
-#define LCD_W                           480
-#define LCD_H                           272
-
-#define LCD_PHYS_W                      LCD_W
-#define LCD_PHYS_H                      LCD_H
-
-#define LCD_DEPTH                       16
 
 #define LSE_DRIVE_STRENGTH  RCC_LSEDRIVE_HIGH
 

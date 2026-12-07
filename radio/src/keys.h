@@ -25,6 +25,9 @@
 #include "edgetx_types.h"
 
 #include "hal/key_driver.h"
+#if !defined(BOOT)
+#include "hal_keys_lock.h"
+#endif
 
 constexpr event_t EVT_REFRESH =        0x1000;
 constexpr event_t EVT_ENTRY =          0x1001;
@@ -183,7 +186,14 @@ void killTrimEvents(event_t event);
 bool keysGetState(uint8_t key);
 uint8_t keysGetTrimState(uint8_t trim);
 
-bool keysPollingCycle();
+// Activity flags returned by keysPollingCycle(). Trims are reported
+// separately so they can be treated as controls, not keys, for backlight.
+enum {
+  KEY_ACTIVITY_KEYS  = 0x01,
+  KEY_ACTIVITY_TRIMS = 0x02,
+};
+
+uint8_t keysPollingCycle();
 bool rotaryEncoderPollingCycle();
 
 // Holding the per-target combo (KEYS_LOCK_KEY1 + KEYS_LOCK_KEY2 from hal.h)
@@ -191,6 +201,7 @@ bool rotaryEncoderPollingCycle();
 // suppressed; trims/sticks/switches still work.
 bool areKeysLocked();
 bool consumeKeysLockToggleEvent();
+void setKeyLockedState(bool);
 
 #if defined(USE_HATS_AS_KEYS)
 void setHatsAsKeys(bool val);

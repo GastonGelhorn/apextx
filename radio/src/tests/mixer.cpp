@@ -661,6 +661,37 @@ TEST(Curves, LinearIntpol)
   EXPECT_EQ(applyCustomCurve(-192, 0), -192);
 }
 
+TEST(Curves, UsedOutOfRange)
+{
+  SYSTEM_RESET();
+  MODEL_RESET();
+  MIXER_RESET();
+  setModelDefaults();
+  loadCurves();
+  // only curve indexes below MAX_CURVES exist (#8197)
+  EXPECT_FALSE(isCurveUsed(MAX_CURVES));
+  EXPECT_FALSE(isCurveUsed(42));
+  EXPECT_FALSE(isCurveUsed(99));
+}
+
+
+#if defined(COLORLCD)
+TEST(Curves, CustomReferenceValidityHandlesInversion)
+{
+  SYSTEM_RESET();
+  MODEL_RESET();
+  loadCurves();
+  CurveRef ref = {CURVE_REF_CUSTOM, makeSourceNumVal(-1)};
+  EXPECT_FALSE(isCurveValid(ref));
+  g_model.points[0] = -100;
+  EXPECT_TRUE(isCurveValid(ref));
+  ref.value = makeSourceNumVal(-MAX_CURVES - 1);
+  EXPECT_FALSE(isCurveValid(ref));
+  ref.value = makeSourceNumVal(0);
+  EXPECT_TRUE(isCurveValid(ref));
+}
+#endif
+
 
 
 TEST_F(MixerTest, InfiniteRecursiveChannels)

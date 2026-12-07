@@ -35,6 +35,12 @@
 #include "debug.h"
 
 #include "usb_descriptor.h"
+
+// Hand-written descriptors only give an 8 byte USB_PRODUCT
+#if !defined(USB_INQUIRY_PRODUCT)
+#define USB_INQUIRY_PRODUCT USB_PRODUCT, 'R', 'a', 'd', 'i', 'o', ' ', ' ', ' '
+#endif
+
 #include "usbd_storage_msd.h"
 
 #include <string.h>
@@ -86,8 +92,7 @@ const uint8_t STORAGE_Inquirydata[] = {/* 36 */
   0x00,
   0x00,
   USB_MANUFACTURER,                        /* Manufacturer : 8 bytes */
-  USB_PRODUCT,                             /* Product      : 16 Bytes */
-  'R', 'a', 'd', 'i', 'o', ' ', ' ', ' ',
+  USB_INQUIRY_PRODUCT,                     /* Product      : 16 Bytes */
   '1', '.', '0', '0',                      /* Version      : 4 Bytes */
 
 #if USE_UF2_DRIVE
@@ -101,8 +106,7 @@ const uint8_t STORAGE_Inquirydata[] = {/* 36 */
   0x00,
   0x00,
   USB_MANUFACTURER,                        /* Manufacturer : 8 bytes */
-  USB_PRODUCT,                             /* Product      : 16 Bytes */
-  'R', 'a', 'd', 'i', 'o', ' ', ' ', ' ',
+  USB_INQUIRY_PRODUCT,                     /* Product      : 16 Bytes */
   '1', '.', '0' ,'0',                      /* Version      : 4 Bytes */
 #endif
 };
@@ -179,25 +183,23 @@ int8_t STORAGE_GetCapacity(uint8_t lun, uint32_t *block_num, uint16_t *block_siz
   return USBD_OK;
 }
 
-uint8_t lunReady[STORAGE_LUN_NBR];
-
-void usbInitLUNs()
-{
-  for (int i = 0; i < STORAGE_LUN_NBR; i++) {
-    lunReady[i] = 1;
-  }
-}
-
 /**
   * @brief  check whether the medium is ready
   * @param  lun : logical unit number
   * @retval Status
   */
+static uint8_t lunReady[STORAGE_LUN_NBR];
+
+void usbInitLUNs()
+{
+  for (auto& ready : lunReady) ready = 1;
+}
+
 int8_t STORAGE_IsReady(uint8_t lun)
 {
   switch (lun) {
     case STORAGE_SDCARD_LUN:
-      return (lunReady[STORAGE_SDCARD_LUN] != 0 && storageIsPresent())
+      return lunReady[STORAGE_SDCARD_LUN] && storageIsPresent()
                  ? USBD_OK
                  : USBD_FAIL;
 

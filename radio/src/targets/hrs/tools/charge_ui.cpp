@@ -163,7 +163,6 @@ class ChargeDashboardDialog : public Window
       shutdownHold_(shutdownHold)
   {
     setWindowFlag(OPAQUE);
-    disableForcedScroll();
     lockNoScroll(lvobj);
 
     lv_obj_set_style_bg_grad_dir(lvobj, LV_GRAD_DIR_VER, LV_PART_MAIN);
@@ -172,7 +171,6 @@ class ChargeDashboardDialog : public Window
     lv_obj_set_style_bg_opa(lvobj, LV_OPA_COVER, LV_PART_MAIN);
 
     pushLayer();
-    bringToTop();
 
     lblSocBig = new StaticText(this, {0, SOC_Y, LCD_W, SOC_LABEL_H}, "0%",
                                COLOR_THEME_PRIMARY2_INDEX,
@@ -494,7 +492,7 @@ class ChargeDashboardDialog : public Window
         ++ledOffTicks;
       }
       if (ledOffTicks >= 8) {
-        deleteLater();
+        closeWindow();
       }
     } else {
       ledOffTicks = 0;
@@ -512,7 +510,7 @@ class ChargeDashboardDialog : public Window
     if (usbChargerLed()) {
       s_holdOffChargeUiUntilUnplug = true;
     }
-    deleteLater();
+    closeWindow();
   }
 };
 
@@ -543,7 +541,7 @@ void chargeUiTask()
   if (!s_chargeDlg && led && stableOn >= CHG_LED_STABLE_TICKS &&
       !s_holdOffChargeUiUntilUnplug) {
     s_chargeDlg = new ChargeDashboardDialog();
-    s_chargeDlg->setCloseHandler([]() { s_chargeDlg = nullptr; });
+    s_chargeDlg->onClosing([]() { s_chargeDlg = nullptr; });
   }
 }
 
@@ -571,7 +569,7 @@ void shutdownChargeWait()
   s_shutdownChargeBlocking = true;
 
   if (s_chargeDlg) {
-    s_chargeDlg->deleteLater();
+    s_chargeDlg->closeWindow();
     s_chargeDlg = nullptr;
   }
 
@@ -590,7 +588,7 @@ void shutdownChargeWait()
   }
 
   s_chargeDlg = new ChargeDashboardDialog(true);
-  s_chargeDlg->setCloseHandler([]() { s_chargeDlg = nullptr; });
+  s_chargeDlg->onClosing([]() { s_chargeDlg = nullptr; });
 
   while (usbChargerLed() && !s_shutdownChargeForceQuit) {
     WDG_RESET();
@@ -609,7 +607,7 @@ void shutdownChargeWait()
   }
 
   if (s_chargeDlg) {
-    s_chargeDlg->deleteLater();
+    s_chargeDlg->closeWindow();
     s_chargeDlg = nullptr;
     for (int i = 0; i < 20; ++i) {
       WDG_RESET();

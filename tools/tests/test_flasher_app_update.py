@@ -271,7 +271,11 @@ class CachedOffers(unittest.TestCase):
             client=Mock()
             client.latest.return_value=dict(document=doc,raw=raw,signature=signature,
                 package=doc['packages']['macos-arm64'],compatible=True)
-            with patch.object(app,'trusted_keys',return_value=keys),patch.object(app,'target_platform',return_value='macos-arm64'),patch.object(app,'os_compatible',return_value=True):
+            with patch.object(app, 'app_version', return_value='1.4.0'), \
+                    patch.object(app, 'app_build', return_value=14000), \
+                    patch.object(app, 'trusted_keys', return_value=keys), \
+                    patch.object(app, 'target_platform', return_value='macos-arm64'), \
+                    patch.object(app, 'os_compatible', return_value=True):
                 controller=app.AppUpdateController(session,Mock(),folder,client)
                 controller.check(preview=True)
                 wait_for(lambda:not controller.checking)

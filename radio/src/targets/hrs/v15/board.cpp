@@ -46,6 +46,7 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 #include "gyro.h"
 #if !defined(BOOT)
 #include "aux3_chat.h"
@@ -84,8 +85,9 @@ static const etx_imu_t _imu_candidates[] = {
 };
 
 // The IMU is mounted upside down and rotated, so its X/Y axes are swapped
-// (and both reversed, see IMU_INVERT_X/Y). Swap them here, before the generic
-// inversion/calibration, so that TltX/TltY and their settings line up
+// (and both reversed, see imu_invert_x/y in hw_defs). Swap them here, before
+// the generic inversion/calibration, so that TltX/TltY and their settings
+// line up
 static imu_read_fn _imuRead = nullptr;
 
 static int imuReadSwapXY(etx_imu_data_t* data)
@@ -113,6 +115,8 @@ static void gyroInit()
 #if defined(FUNCTION_SWITCHES)
 
 extern const stm32_switch_t* boardGetSwitchDef(uint8_t idx);
+extern SwitchHwPos stm32_switch_get_position(const stm32_switch_t* sw);
+
 extern uint8_t isSwitch3Pos(uint8_t idx);
 struct _adckey_switches_expander {
     uint8_t state;
@@ -132,6 +136,9 @@ static uint8_t _pos_to_state(uint8_t pos)
 }
 static _adckey_switches_expander _adckey_switches = { FS_ALL_BITS };
 
+// Called whenever the sticky 6POS position changes. Boards that need to
+// map position to a switch-expander state (e.g. FUNCTION_SWITCHES) can
+// override this to react to position changes without polling adcValues[].
 void sixPosUpdateFromAdc()
 {
   uint16_t* values = getAnalogValues();
@@ -312,7 +319,7 @@ void boardInit()
 
   usbChargerInit();
   hr_exesenserInit();
-  gpio_set(LED_BLUE_GPIO);
+  ledBoot();
 
   ExtFLASH_InitRuntime();
 

@@ -110,3 +110,4 @@
 *.svg binary
 #*.svg text
 *.eps binary
+/tools/nb4-preview-defaults/RADIO/radio.yml text eol=lf

@@ -91,6 +91,10 @@ state(device,null,{release_error:'offline'});
 get('file').files=[{name:'firmware.bin',size:2097152}];
 run('render()');
 assert.equal(get('start').disabled,false,'Offline release lookup must preserve manual loading');
+state({...device,state:'normal',maintenance:true},null);
+assert.equal(get('start').disabled,false,'A local file can restart the selected radio from Maintenance');
+state(device,null,{application_verification:true});
+assert.equal(get('start').disabled,true,'An unconfirmed write must be checked before sending another image');
 state(device,offer,{running:true});
 assert.equal(get('upgrade').disabled,true);
 assert.equal(get('start').disabled,true);
@@ -324,6 +328,15 @@ for(const language of ['en','es','de']) {
  await get('bootloaderCancel').onclick();
  assert.equal(calls[0].url,'/api/bootloader/cancel');
  calls=[];
+ state(device, null);
+ const image = new ArrayBuffer(2097152);
+ get('file').files = [{name:'firmware.bin',size:image.byteLength,arrayBuffer:async()=>image}];
+ await get('start').onclick();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].url,'/api/update');
+ assert.equal(calls[0].options.body,image,'Read the local selection before giving it to the native webview network stack');
+ assert.equal(calls[0].options.headers['X-ApexTX-Serial'],'A');
+ calls=[];
  const appOffer={version:'1.4.0',state:'available',available:'1.5.0',notes:'<script>unsafe</script>',supported:true,compatible:true,preview:false,release_url:'https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.5.0'};
  state(device,offer,{app_update:{...appOffer,hidden:true}});
  assert.equal(get('appDialog').open,undefined,'A snoozed or skipped offer never opens the dialog by itself');
@@ -404,5 +417,48 @@ for(const language of ['en','es','de']) {
  state(device,offer,{app_update:{...appOffer,checks:6,hidden:true}});
  assert.equal(get('appDialog').open,false);
  assert.equal(get('start').disabled,false,'An app update check failure preserves local radio updating');
+ const trialElements = new Map([...elements].map(([key])=>[key,element()]));
+ const trialContext = vm.createContext({document:{...document,
+  getElementById:id=>trialElements.get('#'+id),querySelector:selector=>trialElements.get(selector)},
+  navigator:{language:'es'},localStorage:{getItem(){return null;},setItem(){}},
+  TextDecoder,console,setTimeout(){},fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>({})};}});
+ vm.runInContext(script.replace('__TRIAL_BUILD__','1'),trialContext);
+ const trial = id=>trialElements.get('#'+id);
+ assert.equal(trial('workspaceTitle').textContent,'Probar ApexTX v2');
+ assert.equal(trial('appCheck').hidden,true);
+ assert.equal(trial('componentPackage').disabled,true);
+ const prepared={...components,trial:true,first_installation:false,
+  selected:{application:true,module:false,receiver:false,resources:false,audio:false},
+  steps:{...components.steps,application:{state:'pending'}}};
+ const trialState=(device,integrated)=>vm.runInContext(`snapshot=${JSON.stringify({device,integrated})};render()`,trialContext);
+ trialState({state:'recovery',serial:'A'});
+ assert.equal(trial('componentPackage').disabled,false);
+ assert.equal(trial('componentDownload').hidden,true);
+ trialState(device,prepared);
+ assert.equal(trial('componentAdvancedReview').hidden,true);
+ assert.equal(trial('componentDownloadBackup').disabled,false);
+ assert.equal(trial('componentInstallFactory').disabled,false);
+ const installed={...prepared,steps:{...prepared.steps,application:{state:'verifying'}}};
+ trialState({state:'recovery',serial:'A'},installed);
+ assert.equal(trial('componentInstallFactory').hidden,true);
+ assert.equal(trial('componentRestoreFactory').hidden,true);
+ assert.equal(trial('componentRestoreApex').hidden,false);
+ assert.equal(trial('componentRestoreApex').disabled,false);
+ assert.equal(trial('componentPackage').disabled,true,'Keep the checkpoint until rollback');
+ const available={device:{state:'recovery',serial:'A'},preview:true,
+  release:{version:'0.1.0-beta.1',prerelease:true},trial_offer:{revision:'0123456789abcdef',version:'0.1.0-beta.1'}};
+ vm.runInContext(`snapshot=${JSON.stringify(available)};render()`,trialContext);
+ assert.equal(trial('betaChoice').hidden,false);
+ assert.match(trial('betaPublic').textContent,/ApexTX v1.*0\.1\.0-beta\.1/);
+ assert.match(trial('betaTrial').textContent,/ApexTX v2.*01234567/);
+ assert.equal(trial('bundledTrialPrepare').disabled,false);
+ await trial('bundledTrialPrepare').onclick();
+ assert.equal(calls.at(-1).url,'/api/components/prepare-trial');
+ assert.deepEqual(JSON.parse(calls.at(-1).options.body),{serial:'A',revision:'0123456789abcdef'});
+ vm.runInContext('running=false;requesting=false;render()',trialContext);
+ trial('preview').checked=false;
+ await trial('preview').onchange();
+ assert.equal(trial('betaChoice').hidden,true);
+ assert.equal(vm.runInContext('mode',trialContext),'update');
  console.log('Shared flasher UI: connection states, all languages, offline/manual, version policy, busy guards, and explicit upgrade request passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

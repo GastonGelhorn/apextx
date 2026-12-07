@@ -3,7 +3,7 @@ name: ApexTX CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, apextx-v2-beta]
   pull_request:
   workflow_dispatch:
 
@@ -26,8 +26,10 @@ jobs:
       matrix:
         include:
           - radio: Noble NB4
+            model: nb4
             options: -DNB4_PLUS_HW=OFF
           - radio: Noble NB4+
+            model: nb4plus
             options: -DNB4_PLUS_HW=ON
     steps:
       - name: Check out source and submodules
@@ -38,8 +40,14 @@ jobs:
       - name: Trust the container checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      - name: Install desktop signature verification
-        run: uv pip install --python "$(command -v python3)" -r tools/requirements-updater.txt
+      - name: Install firmware generators and signature verification
+        run: |
+          environment="$RUNNER_TEMP/apextx-python"
+          uv venv --python 3.11 "$environment"
+          uv pip install --python "$environment/bin/python" \
+            -r tools/requirements-updater.txt -r tools/requirements-nb4.txt
+          echo "VIRTUAL_ENV=$environment" >> "$GITHUB_ENV"
+          echo "$environment/bin" >> "$GITHUB_PATH"
 
       - name: Validate NB4 tools and RF profile
         run: |
@@ -84,7 +92,35 @@ jobs:
       - name: Build and run native tests
         run: |
           cmake --build build/nb4-ci --target native-configure -j4
-          cmake --build build/nb4-ci/native --target tests-radio -j4
+          GTEST_OUTPUT="xml:$PWD/build/nb4-ci/native/results.xml" \
+            cmake --build build/nb4-ci/native --target tests-radio -j4
+
+      - name: Package the verified trial firmware and capture the interface
+        if: github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
+        shell: bash
+        run: |
+          mkdir -p dist/trial/screens
+          NB4_SCREENSHOT_DIR="$PWD/dist/trial/screens" build/nb4-ci/native/gtests-radio \
+            --gtest_filter=Nb4Ux.UnifiedMenuAndModelFavoritesRenderInBothOrientations
+          version="$(cat APEXTX_VERSION)"
+          package="apextx-${{ matrix.model }}-$version-trial"
+          python3 tools/nb4-package.py --build build/nb4-ci/arm-none-eabi \
+            --tests build/nb4-ci/native/results.xml \
+            --output "dist/$package" --trial --release "$version" --model ${{ matrix.model }} \
+            --rf-bundle "tools/rf-catalog/${{ matrix.model }}.zip"
+          cp "dist/$package/firmware.bin" "dist/trial/$package.bin"
+          test "$(wc -c < "dist/trial/$package.bin")" -eq 2097152
+          python3 -m zipfile -c "dist/trial/$package.zip" "dist/$package"
+          git rev-parse HEAD > dist/trial/COMMIT
+          (cd dist/trial && sha256sum ./*.bin ./*.zip ./screens/*.ppm > SHA256SUMS)
+
+      - name: Upload the trial files
+        if: github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
+        uses: actions/upload-artifact@v7
+        with:
+          name: apextx-v2-beta-${{ matrix.model }}-${{ github.sha }}
+          path: dist/trial
+          if-no-files-found: error
 
   audio:
     name: Build and verify the four audio packs
@@ -132,4 +168,65 @@ jobs:
 
   flashers:
     name: Build the desktop flashers
+    needs: validate
     uses: ./.github/workflows/flasher.yml
+    with:
+      trial: ${{ github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta' }}
+
+  noble-web:
+    name: Build and exercise both Noble radios in Chromium
+    if: github.ref_name == 'main' || github.base_ref == 'main' || github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install WASI SDK and generator dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv sync
+          sdk="$RUNNER_TEMP/wasi-sdk"
+          mkdir -p "$sdk"
+          gh release download wasi-sdk-25 --repo WebAssembly/wasi-sdk \
+            --pattern wasi-sdk-25.0-x86_64-linux.tar.gz --output - \
+            | tar xz --strip-components=1 -C "$sdk"
+          echo "WASI_SDK_PATH=$sdk" >> "$GITHUB_ENV"
+      - name: Build both Noble simulator modules
+        run: |
+          for model in nb4 nb4p; do
+            plus=OFF
+            if [ "$model" = nb4p ]; then plus=ON; fi
+            build="build/wasi-$model"
+            cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/wasi-threads.cmake \
+              -DWASI_SDK_PREFIX="$WASI_SDK_PATH" -DWASI=ON \
+              -DEdgeTX_SUPERBUILD=OFF -DNATIVE_BUILD=ON -DDISABLE_COMPANION=ON \
+              -DPython3_EXECUTABLE="$PWD/.venv/bin/python" \
+              -DPCB=PL18 -DPCBREV=NB4 -DNB4_PLUS_HW="$plus" \
+              -DNB4_RF_PROFILE=RECOVERED_USART6 -DAPEXTX_PUBLIC_RELEASE=OFF \
+              -DWARNINGS_AS_ERRORS=NO
+            cmake --build "$build" --target wasi-module -j4
+            cp "$build/edgetx-nb4-simulator.wasm" "web/public/edgetx-$model-simulator.wasm"
+          done
+          node web/scripts/gen-radios-json.js nb4 nb4p
+      - name: Exercise the packaged browser simulator
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npx playwright-core install --with-deps chromium
+          npm run smoke-test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apextx-noble-web-${{ github.sha }}
+          path: web/dist
+          if-no-files-found: error

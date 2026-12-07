@@ -85,7 +85,7 @@ void rotaryEncoderCheck()
   };
 #endif
 
-  uint8_t pins = ROTARY_ENCODER_POSITION();
+  uint8_t pins = ROTARY_ENCODER_POSITION;
 
   // No change - do nothing
   if (pins == lastPins) {
@@ -198,11 +198,17 @@ void rotaryEncoderInit()
 #elif defined(LL_APB2_GRP1_PERIPH_SYSCFG)
   LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 #else
-  #error "Unsupported SYSCFG clock"
+  #if !defined(STM32H5) && !defined(STM32H7RS)
+    #error "Unsupported SYSCFG clock"
+  #endif
 #endif
-
+#if defined(STM32H5)
+  LL_EXTI_SetEXTISource(ROTARY_ENCODER_EXTI_PORT, ROTARY_ENCODER_EXTI_SYS_LINE1);
+  LL_EXTI_SetEXTISource(ROTARY_ENCODER_EXTI_PORT, ROTARY_ENCODER_EXTI_SYS_LINE2);
+#else
   LL_SYSCFG_SetEXTISource(ROTARY_ENCODER_EXTI_PORT, ROTARY_ENCODER_EXTI_SYS_LINE1);
   LL_SYSCFG_SetEXTISource(ROTARY_ENCODER_EXTI_PORT, ROTARY_ENCODER_EXTI_SYS_LINE2);
+#endif
 
   uint32_t trigger = LL_EXTI_TRIGGER_RISING_FALLING;
   stm32_exti_enable(ROTARY_ENCODER_EXTI_LINE1, trigger, rotaryEncoderStartDelay);
@@ -250,7 +256,7 @@ void rotaryEncoderInit()
   NVIC_SetPriority(ROTARY_ENCODER_TIMER_IRQn, 7);
 
   // Get initial position
-  lastPins = ROTARY_ENCODER_POSITION();
+  lastPins = ROTARY_ENCODER_POSITION;
   skipUntilDetent = !ON_DETENT(lastPins);
 }
 

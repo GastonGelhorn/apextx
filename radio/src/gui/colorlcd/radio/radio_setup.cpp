@@ -1022,6 +1022,26 @@ static SetupLineDef usbSetupLines[] = {
                 GET_SET_DEFAULT(g_eeGeneral.USBMode));
     }
   },
+#if defined(RADIO_NB4_FAMILY)
+  {
+    STR_DEF(STR_NB4_THIS_CAR),
+    [](Window* parent, coord_t x, coord_t y) {
+      std::vector<std::string> modes{STR_NB4_RADIO_SETTINGS};
+      for (int mode = USB_UNSELECTED_MODE; mode <= USB_MAX_MODE; ++mode) {
+        modes.emplace_back(STR_USBMODES[mode]);
+      }
+      new Choice(parent, {x, y, 0, 0}, std::move(modes), USBMODE_GLOBAL,
+                USB_MAX_MODE + 1,
+                [] { return g_model.usbMode <= USB_MAX_MODE + 1
+                               ? g_model.usbMode
+                               : USBMODE_ASK; },
+                [](int value) {
+                  g_model.usbMode = value;
+                  storageDirty(EE_MODEL);
+                });
+    }
+  },
+#endif
 #if defined(USB_CHARGE_CONTROL)
   {
     // Charge while radio on

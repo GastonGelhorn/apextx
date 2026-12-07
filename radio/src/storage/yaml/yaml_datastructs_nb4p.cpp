@@ -201,6 +201,14 @@ const struct YamlIdStr enum_PotsWarnMode[] = {
   {  POTS_WARN_AUTO, "WARN_AUTO"  },
   {  0, NULL  }
 };
+const struct YamlIdStr enum_ModelUsbMode[] = {
+  {  USBMODE_GLOBAL, "GLOBAL"  },
+  {  USBMODE_ASK, "ASK"  },
+  {  USBMODE_JOYSTICK, "JOYSTICK"  },
+  {  USBMODE_STORAGE, "STORAGE"  },
+  {  USBMODE_SERIAL, "SERIAL"  },
+  {  0, NULL  }
+};
 const struct YamlIdStr enum_ModelOverridableEnable[] = {
   {  OVERRIDE_GLOBAL, "GLOBAL"  },
   {  OVERRIDE_OFF, "OFF"  },
@@ -740,8 +748,13 @@ static const struct YamlNode struct_anonymous_19[] = {
   YAML_PADDING( 16 ),
   YAML_END
 };
+static const struct YamlNode struct_CalcSensorSource[] = {
+  YAML_IDX,
+  YAML_SIGNED_CUST( "val", 8, r_calcSource, w_calcSource ),
+  YAML_END
+};
 static const struct YamlNode struct_anonymous_20[] = {
-  YAML_ARRAY("sources", 8, 4, struct_signed_8, NULL),
+  YAML_ARRAY("sources", 8, 4, struct_CalcSensorSource, NULL),
   YAML_END
 };
 static const struct YamlNode struct_anonymous_21[] = {
@@ -870,6 +883,20 @@ static const struct YamlNode struct_Nb4RacingData[] = {
   YAML_PADDING( 1 ),
   YAML_END
 };
+static const struct YamlNode struct_Nb4OutputSources[] = {
+  YAML_IDX,
+  YAML_SIGNED_CUST("minimum", 16, r_mixSrcRawEx, w_mixSrcRawEx),
+  YAML_SIGNED_CUST("maximum", 16, r_mixSrcRawEx, w_mixSrcRawEx),
+  YAML_SIGNED_CUST("subtrim", 16, r_mixSrcRawEx, w_mixSrcRawEx),
+  YAML_END
+};
+static const struct YamlNode struct_UserData[] = {
+  YAML_IDX,
+  YAML_CUSTOM("key",r_userdata_key,w_userdata_key),
+  YAML_CUSTOM("type",r_userdata_type,w_userdata_type),
+  YAML_CUSTOM("value",r_userdata_value,w_userdata_value),
+  YAML_END
+};
 static const struct YamlNode struct_ModelData[] = {
   YAML_CUSTOM("semver",nullptr,w_semver),
   YAML_STRUCT("header", 1048, struct_ModelHeader, NULL),
@@ -940,8 +967,12 @@ static const struct YamlNode struct_ModelData[] = {
   YAML_ENUM("modelTelemetryDisabled", 2, enum_ModelOverridableEnable, NULL),
   YAML_PADDING( 2 ),
   YAML_STRUCT("nb4Racing", 136, struct_Nb4RacingData, NULL),
+  YAML_ARRAY("nb4FavoriteOverrides", 32, 8, struct_unsigned_32, NULL),
   YAML_ARRAY("nb4Bindings", 8, 12, struct_unsigned_8, NULL),
   YAML_UNSIGNED("nb4ScreenVersion", 8),
+  YAML_ENUM("usbMode", 8, enum_ModelUsbMode, NULL),
+  YAML_ARRAY("nb4OutputSources", 48, MAX_OUTPUT_CHANNELS, struct_Nb4OutputSources, nb4OutputSourcesActive),
+  YAML_ARRAY("userData", 0, MAX_USER_DATA, struct_UserData, userdata_is_active),
   YAML_END
 };
 static const struct YamlNode struct_PartialModel[] = {

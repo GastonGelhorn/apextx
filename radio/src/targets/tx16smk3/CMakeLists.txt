@@ -9,6 +9,7 @@ option(LUA_MIXER "Enable LUA mixer/model scripts support" ON)
 option(DISK_CACHE "Enable SD card disk cache" ON)
 option(BLUETOOTH "FrSky BT module support" OFF)
 option(INTERNAL_GPS "Support for internal GPS" ON)
+option(KCX_BTAUDIO "KCX_BTAUDIO audio emitter installed" OFF)
 option(STICK_DEAD_ZONE "Enable sticks dead zone" OFF)
 
 set(FIRMWARE_QSPI YES)
@@ -36,6 +37,9 @@ set(INTERNAL_GPS_BAUDRATE "9600" CACHE STRING "Baud rate for internal GPS")
 # BT and serial gimbal share same UART
 if(BLUETOOTH)
   set(AUX2_SERIAL OFF)
+  set(KCX_BTAUDIO OFF)
+elseif(KCX_BTAUDIO)
+  set(AUX2_SERIAL OFF)
 else()
   set(AUX2_SERIAL ON)
 endif()
@@ -61,11 +65,10 @@ add_definitions(-DFIRMWARE_FORMAT_UF2)
 add_definitions(-DUSE_CUSTOM_EXTI_IRQ)
 add_definitions(-DUSB_CHARGER)
 add_definitions(-DUSB_CHARGE_CONTROL)
+add_definitions(-DSTATUS_LED_PWM)
 add_definitions(-DLUMINOSITY_SENSOR)
 
 set(FLAVOUR tx16smk3)
-add_definitions(-DRADIO_TX16SMK3)
-add_definitions(-DMANUFACTURER_RADIOMASTER)
 
 # defines existing internal modules
 set(INTERNAL_MODULES CRSF CACHE STRING "Internal modules")
@@ -86,7 +89,7 @@ add_definitions(
   -DSTM32H750XBTx -DSTM32H750xx
   -DSDRAM -DCCMRAM
   -DHARDWARE_TOUCH -DHARDWARE_KEYS -DSOFTWARE_KEYBOARD
-  -DWS2812_MAX_LEDS=26
+  -DRGBLEDS_MAX_LEDS=26
 )
 
 set(SDRAM ON)
@@ -111,6 +114,7 @@ endif()
 if(FUNCTION_SWITCHES_RGB_LEDS)
   set(RGB_LEDS YES)
   add_definitions(-DFUNCTION_SWITCHES_RGB_LEDS)
+  add_definitions(-DRGB_LEDS_900NS)
 endif()
 
 if(RGB_LEDS)
@@ -192,7 +196,7 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   targets/common/arm/stm32/stm32_qspi.cpp
   targets/common/arm/stm32/stm32_i2s.cpp
   targets/common/arm/stm32/stm32_switch_driver.cpp
-  targets/common/arm/stm32/stm32_ws2812.cpp
+  targets/common/arm/stm32/stm32_rgbleds.cpp
   targets/common/arm/stm32/trainer_driver.cpp
 )
 add_dependencies(board board_lib)
@@ -222,6 +226,13 @@ if (MULTIMODULE)
   set(SRC ${SRC}
     io/multi_protolist.cpp
     )
+endif()
+
+if(KCX_BTAUDIO)
+  set(SRC ${SRC}
+    drivers/kcx_btaudio.cpp
+  )
+  add_definitions(-DKCX_BTAUDIO)
 endif()
 
 # Make malloc() thread-safe

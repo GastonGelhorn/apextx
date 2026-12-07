@@ -12,7 +12,8 @@ It adds a car-focused interface, responsive steering and
 throttle controls, configurable hardware assignments, AFHDS3 receiver support,
 race timing, telemetry, audio, and an expanded on-device filesystem.
 
-ApexTX **0.1.0-beta.1** is based on EdgeTX **2.12.5**.
+ApexTX **2.0.0** incorporates selected firmware and simulator changes from
+EdgeTX **3.0.0-rc1** and keeps the EdgeTX **2.12.5** compatibility stamp.
 
 ## Features
 
@@ -56,7 +57,7 @@ PCB=PL18
 PCBREV=NB4
 ```
 
-The NB4+ has a separate **public beta** package. Full-image recovery,
+The NB4+ has a separate firmware package. Full-image recovery,
 wrong-model refusal, normal update and boot have been tested on real hardware.
 Charging, RF/failsafe under load and the full peripheral checklist are still
 under validation.

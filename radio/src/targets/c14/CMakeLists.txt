@@ -56,7 +56,6 @@ add_definitions(-DFIRMWARE_FORMAT_UF2)
 add_definitions(-DUSE_CUSTOM_EXTI_IRQ)
 
 set(FLAVOUR c14)
-add_definitions(-DRADIO_C14)
 
 # Defines internal modules for PL18 via UART7
 # set(INTERNAL_MODULES MULTI CACHE STRING "Internal modules")
@@ -85,10 +84,6 @@ add_definitions(-DAUDIO -DVOICE -DRTCLOCK -DSOFTWARE_VOLUME)
 add_definitions(-DPWR_BUTTON_${PWR_BUTTON})
 if(PWR_BUTTON STREQUAL "MANAGED")
   add_definitions(-DPWR_BUTTON_PRESS)
-endif()
-
-if(INTERNAL_GPS)
-  add_definitions(-DGPS_USART_BAUDRATE=${INTERNAL_GPS_BAUDRATE})
 endif()
 
 if(STICK_DEAD_ZONE)
@@ -170,7 +165,7 @@ add_library(board OBJECT EXCLUDE_FROM_ALL
   targets/common/arm/stm32/stm32_qspi.cpp
   targets/common/arm/stm32/stm32_switch_driver.cpp
   targets/common/arm/stm32/audio_dac_driver.cpp
-  targets/common/arm/stm32/stm32_ws2812.cpp
+  targets/common/arm/stm32/stm32_rgbleds.cpp
   targets/common/arm/stm32/trainer_driver.cpp
   targets/common/arm/stm32/sticks_pwm_driver.cpp
 )

@@ -47,6 +47,13 @@ bool CurveChoice::onLongPress()
   return true;
 }
 
+void CurveChoice::checkEvents()
+{
+  Choice::checkEvents();
+  const int value = abs(_getValue());
+  warning(value > 0 && (value > MAX_CURVES || !isCurveUsed(value - 1)));
+}
+
 CurveParam::CurveParam(Window* parent, const rect_t& rect, CurveRef* ref,
                        std::function<void(int32_t)> setRefValue, int16_t sourceMin, mixsrc_t source,
                        std::function<void(void)> refreshView) :

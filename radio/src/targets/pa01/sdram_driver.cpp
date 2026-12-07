@@ -111,7 +111,6 @@ extern "C" void SDRAM_InitSequence(void)
 {
   FMC_SDRAM_CommandTypeDef FMC_SDRAMCommandStructure;
   uint32_t tmpr = 0;
-  // uint32_t timeout = SDRAM_TIMEOUT;
 
   /* Step 3 --------------------------------------------------------------------*/
   /* Configure a clock configuration enable command */
@@ -119,12 +118,6 @@ extern "C" void SDRAM_InitSequence(void)
   FMC_SDRAMCommandStructure.CommandTarget = FMC_SDRAM_CMD_TARGET_BANK1;
   FMC_SDRAMCommandStructure.AutoRefreshNumber = 1;
   FMC_SDRAMCommandStructure.ModeRegisterDefinition = 0;
-  /* Wait until the SDRAM controller is ready */
-  //  while((__FMC_SDRAM_GET_FLAG(FMC_Bank5_6_R, FMC_SDRAM_FLAG_BUSY) != 0) &&
-  //  (timeout > 0))
-  // {
-  //   timeout--;
-  // }
   /* Send the command */
   FMC_SDRAM_SendCommand(FMC_Bank5_6_R, &FMC_SDRAMCommandStructure, 10);
 
@@ -138,12 +131,6 @@ extern "C" void SDRAM_InitSequence(void)
   FMC_SDRAMCommandStructure.CommandTarget = FMC_SDRAM_CMD_TARGET_BANK1;
   FMC_SDRAMCommandStructure.AutoRefreshNumber = 1;
   FMC_SDRAMCommandStructure.ModeRegisterDefinition = 0;
-  /* Wait until the SDRAM controller is ready */
-  // timeout = SDRAM_TIMEOUT;
-  // while((__FMC_SDRAM_GET_FLAG(FMC_Bank5_6_R, FMC_SDRAM_FLAG_BUSY) != 0) && (timeout > 0))
-  // {
-  //   timeout--;
-  // }
   /* Send the command */
   FMC_SDRAM_SendCommand(FMC_Bank5_6_R, &FMC_SDRAMCommandStructure, 10);
   // delay_ms(1);
@@ -155,13 +142,6 @@ extern "C" void SDRAM_InitSequence(void)
   FMC_SDRAMCommandStructure.AutoRefreshNumber = 8;
   FMC_SDRAMCommandStructure.ModeRegisterDefinition = 0;
 
-  /* Wait until the SDRAM controller is ready */
-  // timeout = SDRAM_TIMEOUT;
-  // while((__FMC_SDRAM_GET_FLAG(FMC_Bank5_6_R, FMC_SDRAM_FLAG_BUSY) != 0) &&
-  // (timeout > 0))
-  // {
-  //   timeout--;
-  // }
   /* Send the command */
   FMC_SDRAM_SendCommand(FMC_Bank5_6_R, &FMC_SDRAMCommandStructure, 10);
   // delay_ms(1);
@@ -180,12 +160,6 @@ extern "C" void SDRAM_InitSequence(void)
   FMC_SDRAMCommandStructure.AutoRefreshNumber = 1;
   FMC_SDRAMCommandStructure.ModeRegisterDefinition = tmpr;
 
-  /* Wait until the SDRAM controller is ready */
-  // timeout = SDRAM_TIMEOUT;
-  // while((__FMC_SDRAM_GET_FLAG(FMC_Bank5_6_R, FMC_SDRAM_FLAG_BUSY) != 0) && (timeout > 0))
-  // {
-  //   timeout--;
-  // }
   /* Send the command */
   FMC_SDRAM_SendCommand(FMC_Bank5_6_R, &FMC_SDRAMCommandStructure, 10);
   // delay_ms(1);
@@ -193,15 +167,10 @@ extern "C" void SDRAM_InitSequence(void)
   /* Step 8 --------------------------------------------------------------------*/
   /* Set the refresh rate counter */
   /* (15.62 us x Freq) - 20 */
-  /* Set the device refresh counter */
+  // 4096 rows in 64 ms at SDCLK = 100 MHz: 15.62 us x 100 MHz - 20 = 1542
+  // (1855 was for 120 MHz: the 4096 rows took 76.8 ms)
   FMC_SDRAM_SetAutoRefreshNumber(FMC_Bank5_6_R, 15);
-  FMC_SDRAM_ProgramRefreshRate(FMC_Bank5_6_R, 1855);
-  /* Wait until the SDRAM controller is ready */
-  // timeout = SDRAM_TIMEOUT;
-  // while((__FMC_SDRAM_GET_FLAG(FMC_Bank5_6_R, FMC_SDRAM_FLAG_BUSY) != 0) && (timeout > 0))
-  // {
-  //   timeout--;
-  // }
+  FMC_SDRAM_ProgramRefreshRate(FMC_Bank5_6_R, 1542);
   // delay_ms(1);
 }
 
@@ -221,10 +190,10 @@ extern "C" void SDRAM_Init(void)
   FMC_SDRAM_TimingTypeDef  FMC_SDRAMTimingInitStructure;
 
   /* FMC SDRAM Bank configuration */
-  /* Timing configuration for 80 Mhz of SD clock */
-  FMC_SDRAMTimingInitStructure.LoadToActiveDelay    = 2;
-  FMC_SDRAMTimingInitStructure.ExitSelfRefreshDelay = 7;
-  FMC_SDRAMTimingInitStructure.SelfRefreshTime      = 4;
+  // SDCLK = HCLK (200 MHz, see system_clock.c) / 2 = 100 MHz (10 ns)
+  FMC_SDRAMTimingInitStructure.LoadToActiveDelay    = 2; // tMRD = 2 clocks
+  FMC_SDRAMTimingInitStructure.ExitSelfRefreshDelay = 8; // tXSR = 72ns (-6)
+  FMC_SDRAMTimingInitStructure.SelfRefreshTime      = 5; // tRAS = 42ns (-6)
   FMC_SDRAMTimingInitStructure.RowCycleDelay        = 7;
   FMC_SDRAMTimingInitStructure.WriteRecoveryTime    = 3;
   FMC_SDRAMTimingInitStructure.RPDelay              = 2;

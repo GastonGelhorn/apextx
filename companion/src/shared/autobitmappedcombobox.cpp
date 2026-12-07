@@ -23,7 +23,7 @@
 
 AutoBitMappedComboBox::AutoBitMappedComboBox(QWidget * parent):
   QComboBox(parent),
-  AutoWidget(),
+  AutoWidget(parent),
   m_field(nullptr),
   m_next(0),
   m_hasModel(false),
@@ -78,7 +78,12 @@ void AutoBitMappedComboBox::addItem(const QString & item, int value)
   updateValue();
 }
 
-void AutoBitMappedComboBox::setField(unsigned int & field, GenericPanel * panel)
+void AutoBitMappedComboBox::setAutoModel(QAbstractItemModel * model)
+{
+  AutoBitMappedComboBox::setModel(model);
+}
+
+void AutoBitMappedComboBox::setField(unsigned int & field, AbstractPanel * panel)
 {
   m_field = (int *)&field;
   m_rawSource = nullptr;
@@ -86,7 +91,7 @@ void AutoBitMappedComboBox::setField(unsigned int & field, GenericPanel * panel)
   setFieldInit(panel);
 }
 
-void AutoBitMappedComboBox::setField(int & field, GenericPanel * panel)
+void AutoBitMappedComboBox::setField(int & field, AbstractPanel * panel)
 {
   m_field = &field;
   m_rawSource = nullptr;
@@ -94,7 +99,7 @@ void AutoBitMappedComboBox::setField(int & field, GenericPanel * panel)
   setFieldInit(panel);
 }
 
-void AutoBitMappedComboBox::setField(RawSource & field, GenericPanel * panel)
+void AutoBitMappedComboBox::setField(RawSource & field, AbstractPanel * panel)
 {
   m_rawSource = &field;
   m_rawSwitch = nullptr;
@@ -102,7 +107,7 @@ void AutoBitMappedComboBox::setField(RawSource & field, GenericPanel * panel)
   setFieldInit(panel);
 }
 
-void AutoBitMappedComboBox::setField(RawSwitch & field, GenericPanel * panel)
+void AutoBitMappedComboBox::setField(RawSwitch & field, AbstractPanel * panel)
 {
   m_rawSwitch = &field;
   m_rawSource = nullptr;
@@ -110,7 +115,7 @@ void AutoBitMappedComboBox::setField(RawSwitch & field, GenericPanel * panel)
   setFieldInit(panel);
 }
 
-void AutoBitMappedComboBox::setFieldInit(GenericPanel * panel)
+void AutoBitMappedComboBox::setFieldInit(AbstractPanel * panel)
 {
   setPanel(panel);
   updateValue();
@@ -130,11 +135,13 @@ void AutoBitMappedComboBox::setBits(const unsigned int numBits, const unsigned i
 
 void AutoBitMappedComboBox::setModel(QAbstractItemModel * model)
 {
-  setLock(true);
-  QComboBox::setModel(model);
-  setLock(false);
-  m_hasModel = true;
-  updateValue();
+  if (model && QComboBox::model() != model) {
+    setLock(true);
+    QComboBox::setModel(model);
+    setLock(false);
+    m_hasModel = true;
+    updateValue();
+  }
 }
 
 void AutoBitMappedComboBox::setAutoIndexes()
@@ -190,7 +197,7 @@ void AutoBitMappedComboBox::onCurrentIndexChanged(int index)
     return;
 
   emit currentDataChanged(val);
-  dataChanged();
+  runPostChanged();
 }
 
 unsigned int AutoBitMappedComboBox::shiftbits()

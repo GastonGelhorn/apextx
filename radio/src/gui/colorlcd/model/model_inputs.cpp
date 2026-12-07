@@ -140,6 +140,7 @@ class InputLineButton : public InputMixButtonBase
       }
     }
 
+    warning(!isCurveValid(line.curve));
     if (line.curve.value != 0) {
       getCurveRefString(s, maxlen, line.curve);
       int cnt = strnlen(s, maxlen);
@@ -271,8 +272,15 @@ InputMixButtonBase* ModelInputsPage::createLineButton(InputMixGroupBase* group,
       });
     }
     menu->addLine(STR_DELETE, [=]() {
-      uint8_t idx = button->getIndex();
-      deleteInput(idx);
+      const uint8_t idx = button->getIndex();
+      auto* line = expoAddress(idx);
+      std::string label(getSourceString(MIXSRC_FIRST_INPUT + input));
+      if (line->name[0]) {
+        label += ": ";
+        label.append(line->name, strnlen(line->name, sizeof(line->name)));
+      }
+      new ConfirmDialog(STR_DELETE_INPUT_LINE, label.c_str(),
+                        [=]() { deleteInput(idx); });
     });
     return button->isActive();
   });

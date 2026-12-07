@@ -175,6 +175,59 @@ TEST(Nb4Widgets, EveryCarWidgetRendersInBothZoneShapes)
 }
 
 
+TEST(Nb4Widgets, OutputRangePreservesOldOptionsAndSupportsSmallZones)
+{
+  Bench bench;
+  bench.orient(false);
+  const auto factory = WidgetFactory::getWidgetFactory("Outputs");
+  ASSERT_NE(factory, nullptr);
+
+  auto settings = g_model.getWidgetData(0, 0);
+  for (int i = 0; i < 5; ++i)
+    settings->setDefault(i, factory->getDefaultOptions() + i, true);
+  settings->setSignedValue(0, 3);
+  settings->setBoolValue(1, true);
+  const auto oldTextColor = settings->getUnsignedValue(3);
+
+  const rect_t zone{8, 52, 220, 108};
+  auto bg = new Window(bench.root, {0, 0, lv_disp_get_hor_res(nullptr),
+                                    lv_disp_get_ver_res(nullptr)});
+  etx_solid_bg(bg->getLvObj(), COLOR_THEME_SECONDARY3_INDEX);
+  auto widget = factory->create(bg, zone, 0, 0, false);
+  ASSERT_NE(widget, nullptr);
+  EXPECT_EQ(settings->getSignedValue(0), 3);
+  EXPECT_TRUE(settings->getBoolValue(1));
+  EXPECT_EQ(settings->getUnsignedValue(3), oldTextColor);
+  EXPECT_EQ(settings->getSignedValue(5), MAX_OUTPUT_CHANNELS);
+  EXPECT_GT(lv_obj_get_child_cnt(widget->getLvObj()), 2u);
+
+  settings->setSignedValue(5, 4);
+  widget->update();
+  render(bench.root);
+  EXPECT_EQ(lv_obj_get_child_cnt(widget->getLvObj()), 2u);
+  const auto dir = nb4capture::outputDirectory("NB4_WIDGET_PREVIEW_DIR",
+                                               "nb4-widget-previews");
+  EXPECT_GE(savePng(dir / "outputs-channels-3-and-4.png", zone), 4u);
+
+  settings->setSignedValue(5, 1);
+  widget->update();
+  render(bench.root);
+  EXPECT_EQ(lv_obj_get_child_cnt(widget->getLvObj()), 1u);
+
+  widget->setRect({zone.x, zone.y, 36, 16});
+  widget->update();
+  render(bench.root);
+  EXPECT_EQ(lv_obj_get_child_cnt(widget->getLvObj()), 0u);
+  widget->setRect(zone);
+  widget->update();
+  render(bench.root);
+  EXPECT_EQ(lv_obj_get_child_cnt(widget->getLvObj()), 1u);
+
+  bg->deleteLater();
+  render(bench.root);
+}
+
+
 TEST(Nb4Widgets, NewWidgetsStayWithinSmallZones)
 {
   Bench bench;

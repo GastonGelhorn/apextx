@@ -18,7 +18,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
+ 
 #include "stm32_adc.h"
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
@@ -47,13 +47,11 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 #include "gyro.h"
 
 #include "flysky_gimbal_driver.h"
 #include "timers_driver.h"
-
-#include "bitmapbuffer.h"
-#include "colors.h"
 
 #include "touch_driver.h"
 
@@ -113,21 +111,30 @@ void EXTERNAL_MODULE_OFF()
 
 void boardBLEarlyInit()
 {
+#if defined(AUDIO_RESET_PIN)
   // TAS2505 requires reset pin to be low on power on
   gpio_init(AUDIO_RESET_PIN, GPIO_OUT, GPIO_PIN_SPEED_LOW);
   gpio_clear(AUDIO_RESET_PIN);
+#endif
+
+  // keep the backlight off until the LCD is driven
+  backlightLowInit();
 
   timersInit();
   delaysInit();
+#if defined(IO_EXPANDER_I2C_BUS)
   bsp_io_init();
+#endif
   usbChargerInit();
 }
 
 void boardBLPreJump()
 {
+#if defined(AUDIO_RESET_PIN)
   // TAS2505 requires reset pin to be high only after power on
   // https://www.ti.com/lit/ug/slau472c/slau472c.pd fig 4.2
   gpio_set(AUDIO_RESET_PIN);
+#endif
   ExtFLASH_Init();
   SDRAM_Init();
 
@@ -157,6 +164,12 @@ void boardInit()
   // enable interrupts
   __enable_irq();
 
+  backlightLowInit();
+
+#if defined(KCX_BTAUDIO)
+  btAudioInit();
+#endif
+
   ledInit();
   boardInitModulePorts();
 
@@ -165,11 +178,7 @@ void boardInit()
   timersInit();
 
   usbChargerInit();
-#if !defined(POWER_LED_BLUE)
-  ledBlue();
-#else
-  ledGreen();
-#endif
+  ledBoot();
 
   ExtFLASH_InitRuntime();
 
@@ -225,7 +234,7 @@ void boardOff()
 
   pwrOff();
 
-  // We reach here only in forced power situations, such as hw-debugging with external power
+  // We reach here only in forced power situations, such as hw-debugging with external power  
   // Enter STM32 stop mode / deep-sleep
   // Code snippet from ST Nucleo PWR_EnterStopMode example
 #define PDMode             0x00000000U
@@ -239,7 +248,7 @@ void boardOff()
 
 /* Set SLEEPDEEP bit of Cortex System Control Register */
   SET_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
-
+  
   // To avoid HardFault at return address, end in an endless loop
   while (1) {
 

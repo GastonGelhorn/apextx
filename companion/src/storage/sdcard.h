@@ -21,17 +21,17 @@
 
 #pragma once
 
-#include "labeled.h"
+#include "tree.h"
 
 #include <QtCore>
 
-class SdcardFormat : public LabelsStorageFormat
+class SdcardFormat : public TreeStorageFormat
 {
   Q_DECLARE_TR_FUNCTIONS(SdcardFormat)
 
   public:
     SdcardFormat(const QString & filename):
-      LabelsStorageFormat(filename)
+      TreeStorageFormat(filename)
     {
     }
 
@@ -40,7 +40,9 @@ class SdcardFormat : public LabelsStorageFormat
 
   protected:
     virtual bool loadFile(QByteArray & fileData, const QString & fileName, bool optional = false);
+    virtual bool loadImageFile(const QString & fileName, bool optional = false);
     virtual bool writeFile(const QByteArray & fileData, const QString & fileName);
+    virtual bool writeImageFile(const QString & fileName);
     virtual bool getFileList(std::list<std::string>& filelist);
     virtual bool deleteFile(const QString & fileName);
 };

@@ -593,6 +593,97 @@ TEST(Nb4Compatibility, QuickAccessPersistsStableIdsOrderEmptySlotsAndLegacyPrefe
   EXPECT_EQ(g_eeGeneral.nb4Cards[0], 17);
 }
 
+TEST(Nb4Compatibility, FavoriteOverridesStayWithTheirModel)
+{
+  nb4FlushSettings();
+  ScopedFatfsRoot fatfs("nb4-favorites-roundtrip");
+  std::filesystem::create_directories(fatfs.root / "MODELS");
+  SYSTEM_RESET();
+  nb4QuickAccessReset();
+  const auto radioFirst = nb4QuickAccessId(0, false);
+  const auto radioSecond = nb4QuickAccessId(1, false);
+  ASSERT_TRUE(radioFirst && radioSecond);
+
+  ASSERT_TRUE(nb4QuickAccessSet(0, 0, true));
+  EXPECT_FALSE(nb4QuickAccessInherited(0));
+  ASSERT_TRUE(nb4QuickAccessSet(1, radioFirst, true));
+  ASSERT_EQ(writeModelYaml("first.yml"), nullptr);
+
+  MODEL_RESET();
+  ASSERT_EQ(writeModelYaml("second.yml"), nullptr);
+  ASSERT_EQ(readModelYaml("first.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_FALSE(nb4QuickAccessInherited(0));
+  EXPECT_EQ(nb4QuickAccessId(0, true), 0u);
+  EXPECT_EQ(nb4QuickAccessId(1, true), radioFirst);
+
+  MODEL_RESET();
+  ASSERT_EQ(readModelYaml("second.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_TRUE(nb4QuickAccessInherited(0));
+  EXPECT_TRUE(nb4QuickAccessInherited(1));
+  EXPECT_EQ(nb4QuickAccessId(0, true), radioFirst);
+  EXPECT_EQ(nb4QuickAccessId(1, true), radioSecond);
+}
+
+TEST(Nb4Compatibility, UsbPreferenceAndLuaDataStayWithTheirCar)
+{
+  nb4FlushSettings();
+  ScopedFatfsRoot fatfs("nb4-car-user-data");
+  std::filesystem::create_directories(fatfs.root / "MODELS");
+  SYSTEM_RESET();
+  g_model.usbMode = USBMODE_JOYSTICK;
+  g_model.nb4OutputSources[0].maximum = MIXSRC_FIRST_GVAR;
+  ASSERT_TRUE(g_model.setUserData("Telemetry|warning", int32_t(370)));
+  ASSERT_TRUE(g_model.setUserData("Timing|label", "A\0B", 3));
+  ASSERT_FALSE(g_model.setUserData("Timing|oversized", std::string(256, 'x').c_str()));
+  ASSERT_EQ(writeModelYaml("first.yml"), nullptr);
+
+  MODEL_RESET();
+  ASSERT_EQ(g_model.usbMode, USBMODE_GLOBAL);
+  g_model.usbMode = USBMODE_STORAGE;
+  ASSERT_TRUE(g_model.setUserData("Telemetry|warning", int32_t(420)));
+  ASSERT_EQ(writeModelYaml("second.yml"), nullptr);
+
+  ASSERT_EQ(readModelYaml("first.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_EQ(g_model.usbMode, USBMODE_JOYSTICK);
+  EXPECT_EQ(g_model.nb4OutputSources[0].maximum, MIXSRC_FIRST_GVAR);
+  ASSERT_NE(g_model.getUserData("Telemetry|warning"), nullptr);
+  EXPECT_EQ(g_model.getUserData("Telemetry|warning")->value, "370");
+  ASSERT_NE(g_model.getUserData("Timing|label"), nullptr);
+  EXPECT_EQ(g_model.getUserData("Timing|label")->value, std::string("A\0B", 3));
+  PartialModel header{};
+  ASSERT_EQ(readModelYaml("second.yml", reinterpret_cast<uint8_t*>(&header), sizeof(header)), nullptr);
+  EXPECT_EQ(g_model.getUserDataCount(), 2);
+
+  ASSERT_EQ(readModelYaml("second.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_EQ(g_model.usbMode, USBMODE_STORAGE);
+  EXPECT_EQ(g_model.nb4OutputSources[0].maximum, MIXSRC_NONE);
+  EXPECT_EQ(g_model.getUserData("Timing|label"), nullptr);
+  ASSERT_NE(g_model.getUserData("Telemetry|warning"), nullptr);
+  EXPECT_EQ(g_model.getUserData("Telemetry|warning")->value, "420");
+}
+
+TEST(Nb4Compatibility, DynamicOutputLimitsAreOptInAndPreserveSafeFallbacks)
+{
+  SYSTEM_RESET();
+  const int32_t full = RESX * 256;
+  EXPECT_EQ(applyLimits(0, -full), -RESX);
+  EXPECT_EQ(applyLimits(0, full), RESX);
+
+  GVAR_VALUE(0, 0) = 60;
+  g_model.nb4OutputSources[0].minimum = -MIXSRC_FIRST_GVAR;
+  g_model.nb4OutputSources[0].maximum = MIXSRC_FIRST_GVAR;
+  EXPECT_EQ(nb4ResolveOutputLimits(0).minimum, -600);
+  EXPECT_EQ(nb4ResolveOutputLimits(0).maximum, 600);
+  EXPECT_EQ(applyLimits(0, full), calc1000toRESX(600));
+  EXPECT_EQ(applyLimits(1, full), RESX);
+
+  g_model.nb4OutputSources[0].maximum = MIXSRC_FIRST_CH;
+  EXPECT_EQ(applyLimits(0, full), RESX);
+  g_model.nb4OutputSources[0].maximum = MIXSRC_FIRST_GVAR;
+  GVAR_VALUE(0, 0) = 130;
+  EXPECT_EQ(applyLimits(0, full), RESX);
+}
+
 TEST(Nb4CarState, SeparatesDrivingCommandFromReversedServoOutput)
 {
   SYSTEM_RESET();

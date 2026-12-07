@@ -19,6 +19,9 @@
  * GNU General Public License for more details.
  */
 
+#if defined(COLORLCD)
+#include "layout.h"
+#endif
 #include "edgetx.h"
 
 #if defined(RADIO_NB4_FAMILY)
@@ -152,6 +155,9 @@ void applyDefaultTemplate()
   g_model.resetScreenData();
   LayoutFactory::deleteCustomScreens();
   LayoutFactory::deleteTopBarWidgets();
+#endif
+#if defined(RADIO_NB4_FAMILY)
+  g_model.clearUserData();
 #endif
 
   // enable switch warnings

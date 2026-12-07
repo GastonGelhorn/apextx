@@ -70,10 +70,12 @@ def create(args):
         raise ValueError("Unknown NB4 RF build profile")
     rf_profile = profile_match[1]
     public_image = bool(re.search(r"^APEXTX_PUBLIC_RELEASE:BOOL=ON$", cache, re.M))
+    if args.trial and public_image:
+        raise ValueError("Build the trial package from a development image")
     generated = (ROOT / "radio/src/targets/pl18/nb4_rf_qualified.cmake").read_text()
     candidate = re.search(r'^set\(NB4_RF_QUALIFIED_CANDIDATE "(USART3|USART6)"\)$', generated, re.M)
     framing = re.search(r'^set\(NB4_RF_QUALIFIED_FRAMING "(ADDRESSED_SLIP|ADDRESSLESS_SLIP)"\)$', generated, re.M)
-    nm = re.search(r"^CMAKE_NM:FILEPATH=(.+)$", cache, re.M)
+    nm = re.search(r"^CMAKE_NM:(?:FILEPATH|INTERNAL)=(.+)$", cache, re.M)
     size_tool = re.search(r"^CMAKE_SIZE_UTIL:INTERNAL=(.+)$", cache, re.M)
     descriptor_status = json.loads(
         (ROOT / "docs/nb4/rf/qualification.json").read_text(encoding="utf-8")
@@ -219,6 +221,7 @@ def create(args):
     manifest = {
         "formatVersion": 3, "release": args.release, "target": VARIANTS[radio],
         "hardware": hardware,
+        "trial": args.trial,
         "projectVersion": PROJECT_VERSION, "edgeTxBase": "2.12.5",
         "sourceCommit": head, "sourceTreeSha256": source_digest(ROOT),
         "sourceDirty": source_dirty,
@@ -267,6 +270,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--baseline", type=Path, help="Directory containing the previously installed firmware.bin and verified install.json")
     parser.add_argument("--tests", type=Path)
+    parser.add_argument("--trial", action="store_true", help="Mark a branch test package for the Flasher checkpoint workflow")
     parser.add_argument("--rf-bundle", type=Path,
                         help="Verified RF catalog ZIP (tools/rf-catalog/<radio>.zip) copied to rf/catalog.zip; "
                              "must be prepared for the radio the firmware image names")

@@ -1747,6 +1747,7 @@ Get Telemetry Sensor parameters
  * `unit` (number) See list of units in the appendix of the OpenTX Lua Reference Guide
  * `prec` (number) Number of decimals
  * `id`   (number) Only custom sensors
+ * `subId` (number) Only custom sensors
  * `instance` (number) Only custom sensors
  * `formula` (number) Only calculated sensors. 0 = Add etc. see list of formula choices in Companion popup
 
@@ -1764,6 +1765,7 @@ static int luaModelGetSensor(lua_State *L)
     lua_pushtableinteger(L, "prec", sensor.prec);
     if (sensor.type == TELEM_TYPE_CUSTOM) {
       lua_pushtableinteger(L, "id", sensor.id);
+      lua_pushtableinteger(L, "subId", sensor.subId);
       lua_pushtableinteger(L, "instance", sensor.instance);
     }
     else {
@@ -1774,6 +1776,118 @@ static int luaModelGetSensor(lua_State *L)
     lua_pushnil(L);
   }
   return 1;
+}
+
+/*luadoc
+@function model.setSensor(sensor, value)
+
+Set Telemetry Sensor parameters: edit a custom sensor, or create one in an
+empty sensor slot (its `name` empty in model.getSensor()), whether "Discover
+new sensors" is on or not. Tools use it to set up sensors whose identity the
+telemetry protocol can't give, e.g. Futaba S.BUS2 slots.
+
+@param sensor (unsigned number) sensor number (use 0 for sensor 1)
+
+@param value (table) sensor parameters:
+ * `name` (string) Name (up to 4 characters; a new sensor without one is
+   named after its `id`)
+ * `unit` (number) See list of units in the appendix of the OpenTX Lua
+   Reference Guide
+ * `prec` (number) Number of decimals, 0 to 2
+ * `id` (number), `subId` (number), `instance` (number) Identity, as the
+   telemetry protocol reports it
+
+@retval boolean true if the sensor was set, false if not (sensor number out
+of range, or a calculated sensor)
+
+@notice If a parameter is missing from the value, then that parameter remains
+unchanged. The sensor's last value is cleared.
+
+@status current Introduced in 3.0.0
+*/
+static int luaModelSetSensor(lua_State *L)
+{
+  unsigned int idx = luaL_checkinteger(L, 1);
+  luaL_checktype(L, 2, LUA_TTABLE);
+  if (idx >= MAX_TELEMETRY_SENSORS) {
+    lua_pushboolean(L, false);
+    return 1;
+  }
+
+  TelemetrySensor & sensor = g_model.telemetrySensors[idx];
+  bool isNew = !sensor.isAvailable();
+  if (!isNew && sensor.type != TELEM_TYPE_CUSTOM) {
+    lua_pushboolean(L, false);
+    return 1;
+  }
+
+  TelemetrySensor value = sensor;
+  if (isNew) {
+    memclear(&value, sizeof(value));
+    value.type = TELEM_TYPE_CUSTOM;
+  }
+  for (lua_pushnil(L); lua_next(L, 2); lua_pop(L, 1)) {
+    luaL_checktype(L, -2, LUA_TSTRING); // key is string
+    const char * key = luaL_checkstring(L, -2);
+    if (!strcmp(key, "name")) {
+      const char * name = luaL_checkstring(L, -1);
+      memclear(value.label, TELEM_LABEL_LEN);
+      strncpy(value.label, name, TELEM_LABEL_LEN);
+    }
+    else if (!strcmp(key, "unit")) {
+      value.unit = limit<int>(0, luaL_checkinteger(L, -1), UNIT_MAX);
+    }
+    else if (!strcmp(key, "prec")) {
+      value.prec = limit<int>(0, luaL_checkinteger(L, -1), 2);
+    }
+    else if (!strcmp(key, "id")) {
+      value.id = luaL_checkinteger(L, -1);
+    }
+    else if (!strcmp(key, "subId")) {
+      value.subId = luaL_checkinteger(L, -1);
+    }
+    else if (!strcmp(key, "instance")) {
+      value.instance = luaL_checkinteger(L, -1);
+    }
+  }
+
+  // A sensor needs a name (an empty one frees its slot): a new one without
+  // is named after its ID (as a discovered one), an existing one keeps its
+  if (!ZLEN(value.label)) {
+    if (isNew) {
+      TelemetrySensor named;
+      named.init(value.id);
+      memcpy(value.label, named.label, TELEM_LABEL_LEN);
+    }
+    else {
+      memcpy(value.label, sensor.label, TELEM_LABEL_LEN);
+    }
+  }
+  if (isNew) value.logs = true;  // as a discovered one
+
+  sensor = value;
+  telemetryItems[idx].clear();
+  storageDirty(EE_MODEL);
+  lua_pushboolean(L, true);
+  return 1;
+}
+
+/*luadoc
+@function model.deleteSensor(sensor)
+
+Delete a Telemetry Sensor, as on the model's telemetry page
+
+@param sensor (unsigned number) sensor number (use 0 for sensor 1)
+
+@status current Introduced in 3.0.0
+*/
+static int luaModelDeleteSensor(lua_State *L)
+{
+  unsigned int idx = luaL_checkinteger(L, 1);
+  if (idx < MAX_TELEMETRY_SENSORS) {
+    delTelemetryIndex(idx);
+  }
+  return 0;
 }
 
 /*luadoc
@@ -1879,9 +1993,202 @@ static int luaModelSetSwashRing(lua_State *L)
 }
 #endif // HELI
 
+#if defined(RADIO_NB4_FAMILY)
+static std::string getUDKey(lua_State *L)
+{
+  // generate user data key from supplied 'app' and 'key' values
+  // UD key = "app|key"
+
+  size_t appLength, keyLength;
+  const char* a = luaL_checklstring(L, 1, &appLength);
+  const char* k = luaL_checklstring(L, 2, &keyLength);
+
+  // App name and key are mandatory, and app name cannot contain '|'
+  // (used internally as the app/key separator)
+  if (!appLength || !keyLength || appLength >= MAX_USER_DATA_KEY ||
+      keyLength >= MAX_USER_DATA_KEY - appLength ||
+      memchr(a, '|', appLength) || memchr(a, 0, appLength) ||
+      memchr(k, 0, keyLength)) {
+    return "";
+  }
+
+  std::string s(a);
+  s += "|";
+  s += k;
+
+  return s;
+}
+
+/*luadoc
+@function model.getUserData(app, key)
+
+Get User Data value for given app + key
+
+@param app (string) name of Lua app / widget / script. App name cannot contain the '|' character.
+
+@param key (string) name of User Data entry
+
+@retval nil no User Data value defined
+
+@retval User Data value (string or number)
+
+@status current Introduced in 3.0.0
+*/
+static int luaGetUserData(lua_State *L)
+{
+  std::string s = getUDKey(L);
+
+  auto ud = g_model.getUserData(s.c_str());
+  if (ud) {
+    if (ud->type == UD_INT) {
+      lua_pushinteger(L, strtol(ud->value.c_str(), nullptr, 10));
+    } else if (ud->type == UD_FLOAT) {
+      lua_pushnumber(L, strtof(ud->value.c_str(), nullptr));
+    } else {
+      lua_pushlstring(L, ud->value.data(), ud->value.size());
+    }
+  }
+  else {
+    lua_pushnil(L);
+  }
+  return 1;
+}
+
+/*luadoc
+@function model.getAllUserData([app])
+
+Get a table of all User Data entries
+
+@param app (string) (optional) name of Lua app / widget / script. App name cannot contain the '|' character.
+
+@retval table of all User Data entries for the named app. If the app name is not supplied returns all entries.
+
+@status current Introduced in 3.0.0
+*/
+static int luaGetAllUserData(lua_State *L)
+{
+  // Increases stack by pushing an empty table so lua_gettop(L) checks below must check for >= 2 (not 1).
+  lua_newtable(L);
+
+  if (g_model.getUserDataCount() == 0) return 1;
+  if (lua_gettop(L) >= 2 && lua_type(L, 1) != LUA_TSTRING) return 1;
+
+  bool matchApp = false;
+  std::string s;
+  if (lua_gettop(L) >= 2) {
+    s = luaL_checkstring(L, 1);
+    // App name cannot contain '|' - no entry can match, since no app
+    // name stored via setUserData()/getUDKey() ever contains one either.
+    if (s.find('|') != std::string::npos) return 1;
+    s += "|";
+    matchApp = true;
+  }
+
+  for (int i = 0; i < g_model.getUserDataCount(); i += 1) {
+    auto ud = g_model.getUserData(i);
+    if (ud && !ud->key.empty()) {
+      std::string k = ud->key;
+      if (matchApp) {
+        if (k.rfind(s, 0) != 0)
+          continue;
+        k = k.substr(s.size(), k.size()-s.size());
+      }
+      if (ud->type == UD_INT) {
+        lua_pushtableinteger(L, k.c_str(), strtol(ud->value.c_str(), nullptr, 10));
+      } else if (ud->type == UD_FLOAT) {
+        lua_pushtablenumber(L, k.c_str(), strtof(ud->value.c_str(), nullptr));
+      } else {
+        // lua_pushtablestring() would truncate an embedded NUL byte.
+        lua_pushstring(L, k.c_str());
+        lua_pushlstring(L, ud->value.data(), ud->value.size());
+        lua_settable(L, -3);
+      }
+    }
+  }
+
+  return 1;
+}
+
+/*luadoc
+@function model.setUserData(app, key, value)
+
+Update User Data string for given app and key with new value.
+A new User Data entry will be created if the app + key is not found.
+
+@param app (string) name of Lua app / widget / script. App name cannot contain the '|' character.
+The combined app and key take up to 64 bytes. String values take up to
+255 bytes and may contain embedded NUL bytes.
+
+@param key (string) name of User Data entry
+
+@param value (string or number) value to save to User Data entry
+
+@retval boolean - true if user data was saved, false if save failed
+
+@status current Introduced in 3.0.0
+*/
+static int luaSetUserData(lua_State *L)
+{
+  if (lua_type(L, 3) != LUA_TSTRING && !lua_isnumber(L, 3)) {
+    // Fallback to trigger the standard Lua type error before allocating std::string
+    luaL_checkstring(L, 3);
+    return 0;
+  }
+
+  std::string s = getUDKey(L);
+
+  // App name and key are mandatory
+  if (s.empty()) {
+    lua_pushboolean(L, false);
+    return 1;
+  }
+
+  if (lua_type(L, 3) == LUA_TSTRING) {
+    size_t len;
+    const char* v = lua_tolstring(L, 3, &len);
+    lua_pushboolean(L, g_model.setUserData(s.c_str(), v, len));
+  } else if (lua_isinteger(L, 3)) {
+    auto n = luaL_checkinteger(L, 3);
+    lua_pushboolean(L, n >= INT32_MIN && n <= INT32_MAX &&
+                       g_model.setUserData(s.c_str(), static_cast<int32_t>(n)));
+  } else {
+    float f = luaL_checknumber(L, 3);
+    lua_pushboolean(L, g_model.setUserData(s.c_str(), f));
+  }
+  return 1;
+}
+
+/*luadoc
+@function model.deleteUserData(app, key)
+
+Delete User Data entry for given app + key
+
+@param app (string) name of Lua app / widget / script. App name cannot contain the '|' character.
+
+@param key (string) name of User Data entry
+
+@retval none
+
+@status current Introduced in 3.0.0
+*/
+static int luaDeleteUserData(lua_State *L)
+{
+  std::string s = getUDKey(L);
+  if (!s.empty())
+    g_model.deleteUserData(s.c_str());
+  return 0;
+}
+#endif
+
 extern "C" {
 LROT_BEGIN(modellib, NULL, 0)
   LROT_FUNCENTRY( getInfo, luaModelGetInfo )
+#if defined(RADIO_NB4_FAMILY)
+  LROT_FUNCENTRY( getUserData, luaGetUserData )
+  LROT_FUNCENTRY( getAllUserData, luaGetAllUserData )
+  LROT_FUNCENTRY( setUserData, luaSetUserData )
+  LROT_FUNCENTRY( deleteUserData, luaDeleteUserData )
+#endif
   LROT_FUNCENTRY( setInfo, luaModelSetInfo )
   LROT_FUNCENTRY( getModule, luaModelGetModule )
   LROT_FUNCENTRY( setModule, luaModelSetModule )
@@ -1919,6 +2226,8 @@ LROT_BEGIN(modellib, NULL, 0)
   LROT_FUNCENTRY( setGlobalVariableDetails, luaModelSetGlobalVariableDetails )
 #endif
   LROT_FUNCENTRY( getSensor, luaModelGetSensor )
+  LROT_FUNCENTRY( setSensor, luaModelSetSensor )
+  LROT_FUNCENTRY( deleteSensor, luaModelDeleteSensor )
   LROT_FUNCENTRY( resetSensor, luaModelResetSensor )
 #if defined(HELI)
   LROT_FUNCENTRY( getSwashRing, luaModelGetSwashRing )

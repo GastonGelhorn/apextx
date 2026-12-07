@@ -131,7 +131,28 @@ else()
 endif()
 
 set(HW_DESC_JSON ${FLAVOUR}.json)
+if(PCBREV STREQUAL NB4 AND NB4_PLUS_HW)
+  set(HW_DESC_JSON nb4p.json)
+endif()
 AddHardwareDefTarget(${HW_DESC_JSON})
+AddHWGenTarget(${HW_DESC_JSON} stm32_keys stm32_keys.inc)
+AddHWGenTarget(${HW_DESC_JSON} stm32_switches stm32_switches.inc)
+AddHWGenTarget(${HW_DESC_JSON} stm32_adc_inputs stm32_adc_inputs.inc)
+AddHWGenTarget(${HW_DESC_JSON} stm32_pwm_inputs stm32_pwm_inputs.inc)
+AddHWGenTarget(${HW_DESC_JSON} hal_settings hal_settings.h)
+AddHWGenTarget(${HW_DESC_JSON} hal_pwm_sticks hal_pwm_sticks.h)
+AddHWGenTarget(${HW_DESC_JSON} hal_keys_lock hal_keys_lock.h)
+AddHWGenTarget(${HW_DESC_JSON} hal_keys hal_keys.inc)
+AddHWGenTarget(${HW_DESC_JSON} hal_adc_inputs hal_adc_inputs.inc)
+AddHWGenTarget(${HW_DESC_JSON} simu_keys simu_keys.inc)
+AddHWGenTarget(${HW_DESC_JSON} simu_switches simu_switches.inc)
+AddHWGenTarget(${HW_DESC_JSON} lua_inputs lua_inputs.inc)
+AddHWGenTarget(${HW_DESC_JSON} lua_keys lua_keys.inc)
+AddHWGenTarget(${HW_DESC_JSON} lua_mixsrc lua_mixsrc.inc)
+AddHWGenTarget(${HW_DESC_JSON} lua_leds lua_leds.inc)
+if(NOT TARGET_DIR STREQUAL "pl18")
+  AddHWGenTarget(${HW_DESC_JSON} hal_usb_descriptor usb_descriptor.h)
+endif()
 
 # enable generating JSON definition separately for debugging
 add_custom_target(hardware_defs DEPENDS ${HW_DESC_JSON} ${HW_DESC_JSON}.h)
@@ -603,11 +624,14 @@ if(NATIVE_BUILD)
     os/time_native.cpp
     os/timer_native.cpp
   )
-  add_dependencies(radiolib_native ${RADIO_DEPENDENCIES})
+  add_dependencies(radiolib_native ${RADIO_DEPENDENCIES}
+    hal_settings hal_pwm_sticks hal_keys hal_keys_lock hal_adc_inputs yaml_inputs lua_inputs lua_mixsrc lua_keys lua_leds)
   set_property(TARGET radiolib_native PROPERTY POSITION_INDEPENDENT_CODE ON)
 
   add_subdirectory(targets/simu)
-  add_subdirectory(tests)
+  if(NOT WASI)
+    add_subdirectory(tests)
+  endif()
 endif()
 
 set(SRC ${SRC} ${FIRMWARE_SRC})
@@ -670,6 +694,8 @@ if(BOOTLOADER)
   set(RADIO_DEPENDENCIES ${RADIO_DEPENDENCIES} bootloader)
 endif()
 
+add_subdirectory(thirdparty/printf)
+
 add_executable(firmware ${SRC})
 link_libraries(firmware -lstdc++)
 add_dependencies(firmware ${RADIO_DEPENDENCIES})
@@ -707,6 +733,8 @@ if(ARCH STREQUAL ARM)
   target_link_libraries(firmware PRIVATE cmsis)
 endif()
 
+target_link_libraries(firmware PRIVATE printf)
+
 target_compile_definitions(board PUBLIC FREE_RTOS)
 target_compile_definitions(board_lib PUBLIC FREE_RTOS)
 target_compile_definitions(firmware PUBLIC FREE_RTOS)
@@ -737,6 +765,7 @@ endif()
 target_link_options(firmware PRIVATE
   -lm -T${LINKER_DIR}/${LINKER_SCRIPT}
   -Wl,-Map=firmware.map,--cref,--no-warn-mismatch,--gc-sections
+  -Wl,--wrap=strtof,--wrap=strtod
 )
 
 if(NANO)
@@ -773,12 +802,8 @@ if (DEFINED TARGET_PSRAM_START)
   )
 endif()
 
-if (LUA)
-  # Lua needs %g and %f
-  target_link_options(firmware PRIVATE
-    "SHELL:-u _printf_float" "SHELL:-u _scanf_float"
-  )
-endif()
+# _printf_float / _scanf_float no longer needed:
+# eyalroz/printf provides float formatting, custom strtof replaces newlib's
 
 if(ACCESS_DENIED)
   add_subdirectory(thirdparty/AccessDenied)
@@ -793,6 +818,14 @@ if(FIRMWARE_STRIP_BOOTLOADER)
 else()
   message("-- Bootloader contained in firmware binary")
 endif()
+
+# Keep newlib's double-precision conversion chain and scanf engine out
+add_custom_command(
+  TARGET firmware POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DELF=$<TARGET_FILE:firmware>
+          -P ${CMAKE_SOURCE_DIR}/cmake/CheckFirmwareSymbols.cmake
+  VERBATIM
+  )
 
 if(FIRMWARE_FORMAT_UF2)
   if(VERSION_TAG)

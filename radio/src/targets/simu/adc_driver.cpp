@@ -19,24 +19,34 @@
  * GNU General Public License for more details.
  */
 
+#include "simulib.h"
 #include "hal/adc_driver.h"
-#include "definitions.h"
 
+#include "definitions.h"
 #include "myeeprom.h"
 
-#include "board.h"
-#include "edgetx.h"
+#include "translations/translations.h"
 #include "hal_adc_inputs.inc"
 
 void enableVBatBridge(){}
 void disableVBatBridge(){}
 bool isVBatBridgeEnabled(){ return false; }
 
-uint16_t getLuxSensorValue() { return 1024; }
+uint16_t getLuxSensorValue()
+{
+  if (adcGetMaxInputs(ADC_INPUT_LUX) < 1) return 0;
+  return anaIn(adcGetInputOffset(ADC_INPUT_LUX));
+}
 
 uint16_t getBatteryVoltage()
 {
-  if (adcGetMaxInputs(ADC_INPUT_VBAT) < 1) return 0;
+  if (adcGetMaxInputs(ADC_INPUT_VBAT) < 1) {
+    // Battery is not an ADC input on this board (e.g. read from an I2C
+    // sensor on hardware), so report the same default as simu_start_conversion
+    uint16_t vBatWarn = BATTERY_WARN;
+    if (g_eeGeneral.vBatWarn > 0) vBatWarn = g_eeGeneral.vBatWarn;
+    return (vBatWarn + 5) * 10;
+  }
   return anaIn(adcGetInputOffset(ADC_INPUT_VBAT));
 }
 
@@ -45,19 +55,50 @@ uint16_t getRTCBatteryVoltage()
   return 300;
 }
 
+#if defined(CSD203_SENSOR)
+// No CSD203 current/voltage sensors in the simulator
+uint16_t getBatteryMidVoltage() { return 0; }
+uint16_t getExtModuleVoltage() { return 0; }
+int16_t getExtModuleCurrent() { return 0; }
+int16_t getSystemCurrent() { return 0; }
+int16_t getIntModuleCurrent() { return 0; }
+#endif
+
+#if !defined(__wasi__)
 extern uint16_t simu_get_analog(uint8_t idx);
+#endif
+
+// Negative = no override, fall back to the vBatWarn-derived default below.
+static int32_t s_simuTxVoltageOverride = -1;
+
+void simuSetTxVoltage(int32_t decivolts)
+{
+  s_simuTxVoltageOverride = decivolts;
+}
 
 static bool simu_start_conversion()
 {
-  int max_input = adcGetInputOffset(ADC_INPUT_VBAT);
+  int max_input = adcGetMaxInputs(ADC_INPUT_ALL);
   for (int i = 0; i < max_input; i++) {
+#if defined(__wasi__)
+    setAnalogValue(i, simuGetAnalog(i));
+#else
     setAnalogValue(i, simu_get_analog(i));
+#endif
   }
 
-  // set batteries default voltages
   int i = adcGetInputOffset(ADC_INPUT_VBAT);
   if (i > 0) {
-    uint16_t volts = (uint16_t)((g_eeGeneral.vBatWarn > 0 ? g_eeGeneral.vBatWarn : BATTERY_WARN) + 5) * 10; // +0.5V and prec2
+    uint16_t vBatDeciVolts;
+    if (s_simuTxVoltageOverride >= 0) {
+      vBatDeciVolts = (uint16_t)s_simuTxVoltageOverride;
+    } else {
+      // set battery default voltage: +0.5V above the warning threshold
+      uint16_t vBatWarn = BATTERY_WARN;
+      if (g_eeGeneral.vBatWarn > 0) vBatWarn = g_eeGeneral.vBatWarn;
+      vBatDeciVolts = vBatWarn + 5;
+    }
+    uint16_t volts = vBatDeciVolts * 10; // prec2
     setAnalogValue(i, volts * 2);
   }
 

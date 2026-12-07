@@ -118,9 +118,9 @@ static inline void check_struct()
   #if defined(RADIO_NB4_FAMILY) || defined(RADIO_NV14_FAMILY)
 
     #if defined(RADIO_NB4)
-      CHKSIZE(ModelData, 6307);
+      CHKSIZE(ModelData, 6340 + 6 * MAX_OUTPUT_CHANNELS);
     #elif defined(RADIO_NB4P)
-      CHKSIZE(ModelData, 6107);
+      CHKSIZE(ModelData, 6140 + 6 * MAX_OUTPUT_CHANNELS);
     #else
       CHKSIZE(ModelData, 6875);
     #endif

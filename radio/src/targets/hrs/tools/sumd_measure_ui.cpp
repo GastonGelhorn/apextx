@@ -21,7 +21,7 @@ class SumdMeasureDialog : public HRSMeasureTool
  public:
   SumdMeasureDialog() : HRSMeasureTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15SumdMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -380,7 +380,7 @@ class SumdMeasureDialog : public HRSMeasureTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15SumdMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -391,7 +391,7 @@ class SumdMeasureDialog : public HRSMeasureTool
     if (v15AutoMeasureWatchHandoffLoss(v15SumdMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15SumdMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

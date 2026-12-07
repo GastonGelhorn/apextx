@@ -11,8 +11,11 @@ import threading
 import time
 import uuid
 
+from flasher_app_update import trial_build
 from nb4_releases import ReleaseClient, bootloader_required, image_bootloader_generation, update_decision
-from nb4_usb_update import UpdateError, discover, probe, release, run_update
+from nb4_usb_update import InstallationUnconfirmed, UpdateError, discover, probe, release, run_update
+from nb4_update_image import HEADER
+from nb4_trial_catalog import TrialCatalog
 from nb4_maintenance import TARGETS, connection
 from nb4_rf_transfer import AssetClient, publish_assets, reboot_into_update
 
@@ -33,9 +36,15 @@ def recovery_pending(record):
     return restoration in ('reconnect_for_nor', 'restoring_nor', 'reconnect_rom',
                            'restoring_internal', 'recovery_required') or (
         restoration != 'complete' and (
-            any(step['state'] in ('staged', 'running', 'recovery_required') for step in record['steps'].values()) or
+            any(step['state'] in ('staged', 'running', 'verifying', 'recovery_required') for step in record['steps'].values()) or
             any(record.get(key, {}).get('state') in ('running', 'recovery_required')
                 for key in ('nor_restoration', 'internal_restoration'))))
+
+
+def trial_checkpoint_active(plan):
+    return bool(plan and plan.is_trial() and plan.record.get('backup') and
+                plan.record['steps']['application']['state'] in ('running', 'verifying', 'current', 'complete', 'recovery_required') and
+                plan.record.get('factory_restoration', {}).get('state') != 'complete')
 
 
 def downloads_directory():
@@ -64,6 +73,7 @@ def downloads_directory():
 class FlasherSession:
     def __init__(self, client=None):
         self.client = client or ReleaseClient()
+        self.trial_catalog = TrialCatalog(Path(__file__).with_name('trial-firmware')) if trial_build() else None
         self.lock = threading.RLock()
         self.usb_lock = threading.RLock()
         self.stop = threading.Event()
@@ -81,6 +91,8 @@ class FlasherSession:
         self.app_updating = False
         self.editor_dirty = False
         self.radio_unconfirmed = False
+        self.pending_application = None
+        self.next_application_check = 0
         self.preview = True  # ApexTX is currently an alpha; clearly labelled in the UI.
         self.release_error = None
         self.checking = False
@@ -109,6 +121,12 @@ class FlasherSession:
                 preview=self.preview, checking=self.checking, release_error=self.release_error,
                 app_updating=self.app_updating, components=self.inventory,
                 integrated=self.integrated_view,
+                trial_offer=self.trial_catalog.offer(self.device.get('target')) if self.trial_catalog and self.preview else None,
+                trial_checkpoint_active=trial_checkpoint_active(self.integrated) and
+                    (not self.device.get('serial') or matches_radio(self.integrated.record, self.device)),
+                application_verification=bool(self.pending_application or self.integrated_view and
+                    self.integrated_view['steps']['application']['state'] == 'verifying' and
+                    not self.integrated_view.get('factory_restoration')),
                 saved_backup=self.saved_backup,
                 components_fresh=bool(self.inventory and time.monotonic() - self.inventory_time < 10)))
 
@@ -157,9 +175,10 @@ class FlasherSession:
                     self.checking = False
                     return
             self.find_saved_components(device)
+            self.reconcile_application(device)
             with self.lock:
-                key = (device.get('target'), self.preview)
-                if device.get('state') not in ('ready', 'normal') or not device.get('target'):
+                key = self.release_key()
+                if key is None:
                     self.offer = None
                     self.release_error = None
                     self.cache_key = None
@@ -176,16 +195,82 @@ class FlasherSession:
         # Network I/O never holds the USB lock. A check for another channel or
         # target cannot replace the currently selected offer.
         try:
-            offer = self.client.latest(*key)
+            offer = self.client.latest(*key, beta_only=True) if trial_build() and key[1] else self.client.latest(*key)
             error = None
         except Exception as cause:
             offer, error = None, str(cause)
         with self.lock:
-            if key != (self.device.get('target'), self.preview):
+            if key != self.release_key():
                 self.checking = False
                 return
             self.offer, self.release_error, self.checking = offer, error, False
             self.next_check = time.monotonic() + (30 if error else 300)
+
+    def release_key(self):
+        target = self.device.get('target')
+        if trial_build():
+            return (target or 1, self.preview)
+        if self.device.get('state') in ('ready', 'normal') and target:
+            return (target, self.preview)
+
+    def wait_for_application_confirmation(self, device, image):
+        from nb4_integrated_update import APPLICATION_RECONNECT
+
+        _, _, _, size, crc, _, _ = HEADER.unpack(image[-HEADER.size:])
+        with self.lock:
+            self.pending_application = (device['serial'], device['target'], size, crc)
+            self.next_application_check = 0
+            self.radio_unconfirmed = True
+            self.progress(APPLICATION_RECONNECT, 98)
+
+    def reconcile_application(self, device):
+        # scan holds the USB lock. Reserve the shared operation slot while
+        # reading so an incoming write cannot supersede the verification.
+        if not maintenance_mode(device):
+            return
+        identity = (device.get('serial'), device.get('target'))
+        with self.lock:
+            if self.status['running'] or self.app_updating or time.monotonic() < self.next_application_check:
+                return
+            plan = self.integrated
+            pending = self.pending_application
+            if pending and identity == pending[:2]:
+                operation = self.status.get('operation') or 'upgrade'
+                plan = None
+            elif (plan and identity == (plan.record['serial'], plan.record['target']) and
+                  not plan.record.get('factory_restoration') and
+                  plan.record['steps']['application']['state'] in ('verifying', 'recovery_required') and
+                  not plan.record['steps']['application'].get('checked_installed_image')):
+                operation = 'components'
+            else:
+                return
+            self.next_application_check = time.monotonic() + 4
+            self.status['running'] = True
+        try:
+            if plan:
+                plan.verify_application()
+                verified = plan.record['steps']['application']['state'] == 'current'
+            else:
+                from nb4_maintenance import read_inventory
+                application = read_inventory(identity[0], TARGETS[identity[1]], verified=True)['application']
+                verified = application['valid'] and (application['bytes'], application['crc32']) == pending[2:]
+            with self.lock:
+                if plan:
+                    self.integrated_view = plan.snapshot()
+                else:
+                    self.pending_application = None
+                    self.radio_unconfirmed = not verified
+                self.status.update(operation=operation, serial=identity[0], target=identity[1],
+                    progress=100 if verified else 0, error=not verified,
+                    message='Installed firmware verified.' if verified else
+                        'The installed application does not match the selected firmware.')
+        except (OSError, ValueError, RuntimeError):
+            # The radio may still be initialising maintenance. Retry only the
+            # read and retain the saved expectation.
+            pass
+        finally:
+            with self.lock:
+                self.status['running'] = False
 
     def monitor(self):
         while not self.stop.is_set():
@@ -221,6 +306,7 @@ class FlasherSession:
             if self.status['running'] or self.bootloader_install or self.app_updating:
                 raise UpdateError('Finish or cancel the radio operation first.')
             self.radio_unconfirmed = False
+            self.pending_application = None
 
     def begin(self, operation):
         with self.lock:
@@ -280,7 +366,8 @@ class FlasherSession:
 
     @staticmethod
     def backup_root():
-        return Path.home() / 'ApexTX-updates'
+        root = Path.home() / 'ApexTX-updates'
+        return root / 'trials' if trial_build() else root
 
     def select_components(self, plan):
         self.remember_components(plan)
@@ -370,11 +457,13 @@ class FlasherSession:
             self.unavailable_recovery = blocked
 
     def prepare_components(self,data,expected_serial=None,expected_target=None,create_backup=False, *,
-                           recovery_plan=None, installed_flash=None):
+                           recovery_plan=None, installed_flash=None, require_trial=False):
         from pathlib import Path
         import tempfile,uuid
         from nb4_integrated_update import IntegratedUpdate,unpack_package,Package
         try:
+            if require_trial != trial_build() or (require_trial and not (create_backup or recovery_plan)):
+                raise UpdateError('Use the matching ApexTX Flasher to prepare this package.')
             with self.usb_lock:
                 device=probe()
                 if not device.get('serial') or device.get('state') not in ('normal','ready','recovery'):
@@ -389,15 +478,25 @@ class FlasherSession:
                         raise UpdateError('Reconnect the original transmitter in rom mode to prepare the recovery package.')
                     with tempfile.TemporaryDirectory(prefix='apextx-recovery-package-') as folder:
                         package = unpack_package(data, Path(folder)/'package')
-                        plan.set_recovery_package(Package(package))
+                        replacement = Package(package)
+                        if (replacement.manifest.get('trial') is True) != require_trial:
+                            raise UpdateError('Choose a matching recovery package.')
+                        plan.set_recovery_package(replacement)
                     with self.lock: self.integrated_view = plan.snapshot()
                     self.progress('Recovery package verified. Confirm the saved plan to continue.', 100)
                     self.finish()
                     return
                 self.require_replaceable_components()
+                if require_trial:
+                    current = self.integrated
+                    if trial_checkpoint_active(current) and matches_radio(current.record, device):
+                        raise UpdateError('Restore the original ApexTX checkpoint before preparing another trial.')
                 with tempfile.TemporaryDirectory(prefix='apextx-components-') as folder:
                     package=unpack_package(data,Path(folder)/'package')
-                    target=Package(package).target
+                    candidate = Package(package)
+                    if (candidate.manifest.get('trial') is True) != require_trial:
+                        raise UpdateError('Choose a package made for this Flasher.')
+                    target = candidate.target
                     if device.get('target') not in (None,target) or expected_target not in (None,target):
                         raise UpdateError('This complete package is for another transmitter.')
                     plan=IntegratedUpdate.create(package,device['serial'],target,
@@ -415,11 +514,41 @@ class FlasherSession:
         except Exception as error: self.finish(error)
         else: self.finish()
 
+    def prepare_bundled_trial(self, serial, revision):
+        from nb4_backup_agent import read_identified_flash
+        from nb4_update_image import VARIANTS
+
+        try:
+            if not isinstance(serial, str) or not re.fullmatch(r'[0-9A-F]{12}', serial):
+                raise UpdateError('The selected transmitter did not report a valid ROM DFU serial.')
+            with self.usb_lock:
+                device = probe()
+                if (not self.trial_catalog or device.get('state') != 'recovery' or
+                        device.get('serial') != serial):
+                    raise UpdateError('Reconnect the selected transmitter in ROM DFU to create a checkpoint.')
+                self.require_replaceable_components()
+                if trial_checkpoint_active(self.integrated) and matches_radio(self.integrated.record, device):
+                    raise UpdateError('Restore the original ApexTX checkpoint before preparing another trial.')
+                model, installed_flash = read_identified_flash(
+                    self.backup_root() / serial / 'trial', serial,
+                    lambda message, percent: self.progress(message, min(5, percent * 5 // 22)))
+                target = next(value for value, name in VARIANTS.items() if name == model)
+                offer = self.trial_catalog.offer(target)
+                if not offer or offer['revision'] != revision:
+                    raise UpdateError('The selected trial is unavailable for this transmitter.')
+                data = self.trial_catalog.package(TARGETS[target])
+                self.prepare_components(data, serial, target, create_backup=True,
+                                        installed_flash=installed_flash, require_trial=True)
+        except Exception as error:
+            self.finish(error)
+
     def download_components(self,device,offer,rom_target=None,create_backup=False):
         from nb4_backup_agent import read_identified_flash
         from nb4_update_image import VARIANTS
 
         try:
+            if trial_build():
+                raise UpdateError('Choose a local ApexTX trial package.')
             installed_flash = None
             if create_backup and rom_target is None:
                 serial = device['serial']
@@ -473,6 +602,8 @@ class FlasherSession:
         except Exception as error: self.finish(error)
 
     def component_action(self,identifier,action,component=None,path=None,selected=None,reinstall=False):
+        from nb4_integrated_update import TRIAL_DESTINATION
+
         plan=None
         def progress(message,percent):
             self.progress(message,percent)
@@ -495,6 +626,8 @@ class FlasherSession:
                 elif action=='restore-application': plan.restore_application(progress)
                 elif action=='restore-factory':
                     plan.restore_factory(progress)
+                elif action == 'restore-trial' and trial_build():
+                    plan.restore_factory(progress, destination=TRIAL_DESTINATION)
                 elif action=='restore-apextx':
                     plan.restore_factory(progress, destination='apextx')
                 elif action=='restore-audio': plan.restore_audio(path,progress)
@@ -506,7 +639,11 @@ class FlasherSession:
                 elif action=='install' and component=='audio': plan.audio(path,progress)
                 else: raise UpdateError('Unsupported component-plan action.')
                 with self.lock: self.integrated_view=plan.snapshot()
-                if action not in ('restore-factory', 'restore-apextx'):
+                if (action == 'install' and component == 'application' and
+                        plan.record['steps']['application']['state'] == 'verifying'):
+                    from nb4_integrated_update import APPLICATION_RECONNECT
+                    self.progress(APPLICATION_RECONNECT, 98)
+                elif action not in ('restore-factory', 'restore-apextx', 'restore-trial'):
                     self.progress('Component plan saved. Review the result and the required connection for the next phase.',100)
         except Exception as error:
             if plan:
@@ -529,9 +666,9 @@ class FlasherSession:
             if chosen.suffix.lower() == '.zip':
                 with tempfile.TemporaryDirectory(prefix='apextx-backup-open-') as folder:
                     extract_backup_archive(chosen, folder)
-                    plan = self.import_factory_backup(Path(folder), device)
+                    plan = self.import_components_backup(Path(folder), device)
             elif chosen.name == 'backup.json':
-                plan = self.import_factory_backup(chosen.parent, device)
+                plan = self.import_components_backup(chosen.parent, device)
             else:
                 if chosen.name == 'session.json':
                     if chosen.is_symlink():
@@ -546,6 +683,8 @@ class FlasherSession:
                         not recovery_pending(record)):
                     raise UpdateError('Open the original saved recovery before starting another installation.')
                 plan = IntegratedUpdate.load(chosen)
+                if plan.is_trial() != trial_build():
+                    raise UpdateError('Open this backup with the Flasher used to create it.')
                 plan.checked_backup()
             with self.usb_lock:
                 if not matches_radio(plan.record, probe()):
@@ -554,6 +693,39 @@ class FlasherSession:
             self.progress('Backup verified. Review the installation or restoration before continuing.', 100)
         except Exception as error: self.finish(error)
         else: self.finish()
+
+    def import_components_backup(self, backup, device):
+        if not trial_build():
+            return self.import_factory_backup(backup, device)
+
+        from nb4_backup_agent import verify
+        from nb4_integrated_update import IntegratedUpdate
+        from nb4_storage_backup import file_hash
+
+        manifest = backup / 'backup.json'
+        if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4096:
+            raise UpdateError('Select a complete ApexTX trial checkpoint.')
+        digest = file_hash(manifest)
+        metadata = verify(backup, expected_sha256=digest)
+        serial = metadata['identity']['serial']
+        if device['state'] != 'recovery' or device['serial'] != serial:
+            raise UpdateError('Reconnect the original radio in ROM DFU to open its checkpoint.')
+        for path in (self.backup_root() / serial).glob('*/session.json'):
+            try:
+                plan = IntegratedUpdate.load(path.parent)
+            except (OSError, ValueError, RuntimeError):
+                continue
+            if not (plan.is_trial() and matches_radio(plan.record, device) and
+                    plan.record.get('backup_sha256') == digest):
+                continue
+            self.require_replaceable_components(plan.record['id'])
+            installed = plan.root / Path(plan.record['backup']).name
+            if not installed.exists():
+                self.copy_verified_backup(backup, installed, digest)
+            plan = IntegratedUpdate.load(path.parent)
+            plan.checked_backup()
+            return plan
+        raise UpdateError('Open the checkpoint on the computer that prepared the trial, with its saved session.')
 
     def import_factory_backup(self, backup, device):
         import tempfile
@@ -622,17 +794,18 @@ class FlasherSession:
 
         try:
             plan = self.integrated
-            if not plan or plan.record['id'] != identifier or not plan.record.get('first_installation'):
-                raise UpdateError('Open the original FlySky backup first.')
+            if not plan or plan.record['id'] != identifier or not (plan.record.get('first_installation') or plan.is_trial()):
+                raise UpdateError('Open the original backup first.')
+            label = 'ApexTX-Checkpoint' if plan.is_trial() else 'FlySky'
             with self.lock:
                 self.status.update(serial=plan.record['serial'], target=plan.record['target'])
             plan.checked_backup()
             folder = downloads_directory()
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-            destination = folder / ('FlySky-' + plan.record['serial'] + '-' + uuid.uuid4().hex[:8] + '.zip')
+            destination = folder / (label + '-' + plan.record['serial'] + '-' + uuid.uuid4().hex[:8] + '.zip')
             export_backup_archive(plan.record['backup'], destination, plan.record['backup_sha256'])
             with self.lock: self.integrated_view = dict(plan.snapshot(), exported_backup=str(destination))
-            self.progress('FlySky backup ZIP verified and saved.', 100)
+            self.progress('Backup ZIP verified and saved.', 100)
         except Exception as error: self.finish(error)
         else: self.finish()
 
@@ -677,11 +850,30 @@ class FlasherSession:
                 self.component_action(identifier,'audio-pack',path=path)
         except Exception as error: self.finish(error)
 
+    def local_update_choice(self, target, serial=None, *, current=None):
+        with self.lock:
+            if self.pending_application:
+                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
+            device = self.device if current is None else current
+            if device.get('state') != 'ready' and not maintenance_mode(device):
+                if serial:
+                    raise UpdateError('Reconnect the selected radio in ApexTX Flasher or ApexTX Update mode.')
+                return None
+            if serial and serial != device.get('serial'):
+                raise UpdateError('The radio changed. Check the detected radio and try again.')
+            if not device.get('serial') or device.get('target') != target:
+                raise UpdateError('The local image does not match the detected Noble model. Nothing was written.')
+            return dict(device)
+
     def choice(self, serial, target, release_id, bootloader=False):
         with self.lock:
             device = self.device
             if self.bootloader_install:
                 raise UpdateError('Finish or cancel the pending bootloader installation first.')
+            if self.pending_application:
+                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
+            if trial_checkpoint_active(self.integrated) and matches_radio(self.integrated.record, device):
+                raise UpdateError('Restore the original ApexTX checkpoint to leave the trial.')
             # Update mode, or the radio's own ApexTX Flasher connection, which
             # the one-click path restarts into Update mode. Any other USB mode
             # (joystick, storage, plain serial) cannot be updated from here.
@@ -835,6 +1027,9 @@ class FlasherSession:
                     wait_seconds = 0
                 run_update(image, lambda message, percent: self.progress(message, 12 + percent * 88 // 100),
                            serial=device['serial'], wait_seconds=wait_seconds, finder=finder)
+        except InstallationUnconfirmed:
+            self.wait_for_application_confirmation(device, image)
+            self.finish()
         except Exception as error:
             self.finish(error)
         else:

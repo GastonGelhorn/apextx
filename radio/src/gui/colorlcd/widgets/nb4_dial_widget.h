@@ -92,7 +92,7 @@ class Nb4DialWidget : public Widget
       f = fontForChars(w - PAD * 2, 5, h - cy - 24);
       pr = {0, (coord_t)(cy + 4), w, fontHeight(f)};
     }
-    pct = new DynamicNumber<int16_t>(this, pr, [this]() { return channelPct(channel()); },
+    pct = new DynamicNumber(DN_SIGNED, this, pr, [this]() { return channelPct(channel()); },
                                      COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");
     ink(pct, accent(0));
     if (!trimTopRight)

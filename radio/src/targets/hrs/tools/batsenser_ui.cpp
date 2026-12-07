@@ -539,7 +539,7 @@ class Battery6SDialog : public HRSTool
     Window::checkEvents();
 
     if (closeCondition && closeCondition()) {
-      deleteLater();
+      closeWindow();
     } else {
       refreshValues();
     }
@@ -556,7 +556,7 @@ void v15BatteryUiTask(void)
       v15PpmMeasureIsActive() || v15SbusMeasureIsActive() ||
       v15CrsfMeasureIsActive() || v15DshotTesterIsActive()) {
     if (s_dialog) {
-      s_dialog->deleteLater();
+      s_dialog->closeWindow();
       s_dialog = nullptr;
     }
     return;
@@ -568,7 +568,7 @@ void v15BatteryUiTask(void)
 
   if (!v15BatteryCell1Present()) {
     if (s_dialog) {
-      s_dialog->deleteLater();
+      s_dialog->closeWindow();
       s_dialog = nullptr;
     }
     return;
@@ -576,7 +576,7 @@ void v15BatteryUiTask(void)
 
   if (!s_dialog && v15BatteryUiTriggerPending()) {
     s_dialog = new Battery6SDialog();
-    s_dialog->setCloseHandler([]() { s_dialog = nullptr; });
+    s_dialog->onClosing([]() { s_dialog = nullptr; });
     v15BatteryUiAcknowledgeTrigger();
   }
 }

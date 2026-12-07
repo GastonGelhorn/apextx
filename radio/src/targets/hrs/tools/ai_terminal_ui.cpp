@@ -39,7 +39,7 @@ class V15AiTerminalWindow : public ModalWindow
  public:
   V15AiTerminalWindow() : ModalWindow(false)
   {
-    setCloseHandler([]() { s_aiTerminal = nullptr; });
+    onClosing([]() { s_aiTerminal = nullptr; });
 
     auto panel = new Window(this, rect_t{0, 0, LCD_W * 8 / 10, LCD_H * 6 / 10});
     panel->setWindowFlag(OPAQUE);
@@ -57,7 +57,7 @@ class V15AiTerminalWindow : public ModalWindow
 
     new StaticText(titleBar, rect_t{}, "AI Terminal", COLOR_THEME_PRIMARY2_INDEX, FONT(BOLD));
     new TextButton(titleBar, rect_t{0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0}, "X", [=]() {
-      deleteLater();
+      closeWindow();
       return 0;
     });
 
@@ -138,7 +138,7 @@ void openAiTerminalImpl()
 void closeAiTerminalImpl()
 {
   if (s_aiTerminal && !s_aiTerminal->deleted()) {
-    s_aiTerminal->deleteLater();
+    s_aiTerminal->closeWindow();
   }
   s_aiTerminal = nullptr;
 }
@@ -155,9 +155,9 @@ void v15AiTerminalUiOpen()
   openAiTerminalImpl();
 }
 
-coord_t customRadioSetupLines(Window* window, coord_t y, PaddingSize padding)
+void customRadioSetupLines(Window* window, PaddingSize padding)
 {
-  auto w = new SetupLine(window, y, SubPage::EDT_X, padding, "AI Mode",
+  new SetupLine(window, 0, SubPage::EDT_X, padding, "AI Mode",
     [](Window* parent, coord_t x, coord_t y) {
       auto choice = new Choice(parent, {x, y, 0, 0}, 0, 3,
                                [=]() -> int32_t { return v15AiModeGet(); },
@@ -182,5 +182,4 @@ coord_t customRadioSetupLines(Window* window, coord_t y, PaddingSize padding)
         }
       });
     });
-  return y + w->height() + padding;
 }

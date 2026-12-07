@@ -44,7 +44,7 @@ whose `--model` does not match that marker. An owner who still downloads the
 wrong one is stopped by the updater and the bootloader, as described in
 [UPDATE.md](UPDATE.md).
 
-NB4+ packages are available as public betas. Full ROM DFU recovery,
+NB4+ packages are built and distributed separately. Full ROM DFU recovery,
 wrong-model refusal, normal update and boot have run successfully on real
 hardware. Charging, RF/failsafe under load and the full peripheral checklist
 remain under validation. Record that status and known hardware issues in the

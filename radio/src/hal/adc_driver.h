@@ -78,6 +78,7 @@ struct etx_hal_adc_driver_t {
   potconfig_t default_pots_cfg;
   
   bool (*init)();
+  void (*deinit)();
   bool (*start_conversion)();
   void (*wait_completion)();
 
@@ -128,6 +129,7 @@ potconfig_t adcGetDefaultPotsConfig();
 
 uint8_t adcGetMaxInputs(uint8_t type);
 uint8_t adcGetInputOffset(uint8_t type);
+bool adcIsSliderInput(uint8_t idx);
 
 uint8_t adcGetMaxCalibratedInputs();
 

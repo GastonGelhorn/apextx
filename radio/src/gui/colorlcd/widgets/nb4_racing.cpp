@@ -131,8 +131,8 @@ class Nb4RacingWidget : public Widget
   lv_obj_t* thrBox = nullptr;
   lv_obj_t* thrBar = nullptr;
   lv_obj_t* thrTick = nullptr;
-  DynamicNumber<int16_t>* steerValue = nullptr;
-  DynamicNumber<int16_t>* thrValue = nullptr;
+  DynamicNumber* steerValue = nullptr;
+  DynamicNumber* thrValue = nullptr;
   DynamicText* timerText = nullptr;
   int16_t lastSteer = INT16_MIN;
   int16_t lastThr = INT16_MIN;
@@ -144,12 +144,12 @@ class Nb4RacingWidget : public Widget
 
   coord_t addBar(coord_t y, coord_t w, coord_t rowH, const char* label,
                  lv_obj_t** box, lv_obj_t** bar, lv_obj_t** tick,
-                 DynamicNumber<int16_t>** value, uint8_t ch)
+                 DynamicNumber** value, uint8_t ch)
   {
     new StaticText(this, {PAD_SMALL, y, w / 2, rowH}, label,
                    COLOR_THEME_PRIMARY1_INDEX, FONT(XS));
 
-    *value = new DynamicNumber<int16_t>(
+    *value = new DynamicNumber(DN_SIGNED,
         this, {w / 2, y, w / 2 - PAD_SMALL, rowH},
         [=]() { return channelPercent(ch); }, COLOR_THEME_PRIMARY1_INDEX,
         FONT(XS) | RIGHT, nullptr, "%");

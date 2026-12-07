@@ -31,6 +31,10 @@ void ledRed() {}
 void ledGreen() {}
 void ledBlue() {}
 void ledOff() {}
+void ledBoot() {}
+#if defined(STATUS_LED_PWM)
+void ledSetBrightness(uint8_t bright) {}
+#endif
 void rgbLedColorApply() {}
 void rgbLedClearAll() {}
 
@@ -53,19 +57,19 @@ uint8_t getRGBColorIndex(uint32_t color)
 }
 
 // RGB
-#define WS2812_BYTES_PER_LED 3
+#define RGBLEDS_BYTES_PER_LED 3
 
 // Maximum number of supported LEDs
-#if !defined(WS2812_MAX_LEDS)
-#  define WS2812_MAX_LEDS 48
+#if !defined(RGBLEDS_MAX_LEDS)
+#  define RGBLEDS_MAX_LEDS 48
 #endif
 
 // Pixel values
-static uint8_t _led_colors[WS2812_BYTES_PER_LED * WS2812_MAX_LEDS];
+static uint8_t _led_colors[RGBLEDS_BYTES_PER_LED * RGBLEDS_MAX_LEDS];
 
 void rgbSetLedColor(uint8_t led, uint8_t r, uint8_t g, uint8_t b)
 {
-  uint8_t* pixel = &_led_colors[led * WS2812_BYTES_PER_LED];
+  uint8_t* pixel = &_led_colors[led * RGBLEDS_BYTES_PER_LED];
   pixel[0] = g;
   pixel[1] = r;
   pixel[2] = b;
@@ -73,18 +77,33 @@ void rgbSetLedColor(uint8_t led, uint8_t r, uint8_t g, uint8_t b)
 
 uint32_t rgbGetLedColor(uint8_t led)
 {
-  uint8_t* pixel = &_led_colors[led * WS2812_BYTES_PER_LED];
+  uint8_t* pixel = &_led_colors[led * RGBLEDS_BYTES_PER_LED];
   return (pixel[1] << 16) + (pixel[0] << 8) + pixel[2];
+}
+
+#if !defined(CFS_LED_STRIP_START)
+  #define CFS_LED_STRIP_START 0
+#endif
+#if !defined(CFS_LEDS_PER_SWITCH)
+  #define CFS_LEDS_PER_SWITCH 1
+#endif
+
+uint8_t fsLedFirstIndex(uint8_t index)
+{
+  return CFS_LED_STRIP_START + index * CFS_LEDS_PER_SWITCH;
 }
 
 void fsLedRGB(uint8_t idx, uint32_t color)
 {
-  rgbSetLedColor(idx, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+  uint8_t led = fsLedFirstIndex(idx);
+  for (uint8_t i = 0; i < CFS_LEDS_PER_SWITCH; i++) {
+    rgbSetLedColor(led + i, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+  }
 }
 
 uint32_t fsGetLedRGB(uint8_t index)
 {
-  return rgbGetLedColor(index);
+  return rgbGetLedColor(fsLedFirstIndex(index));
 }
 
 void fsLedOn(uint8_t idx)

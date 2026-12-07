@@ -38,8 +38,6 @@
 
 static const lv_coord_t col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(2),
                                      LV_GRID_TEMPLATE_LAST};
-static const lv_coord_t row_dsc[] = {LV_GRID_CONTENT,
-                                     LV_GRID_TEMPLATE_LAST};
 
 class TrainerModuleWindow : public Window
 {
@@ -105,7 +103,7 @@ void TrainerModuleWindow::checkEvents()
 
 void TrainerModuleWindow::update()
 {
-  FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(col_dsc, PAD_TINY);
   clear();
 
   auto td = &g_model.trainerData;
@@ -148,7 +146,7 @@ TrainerPage::TrainerPage() : Page(ICON_MODEL_SETUP)
 
   body->setFlexLayout();
 
-  FlexGridLayout grid(col_dsc, row_dsc, PAD_TINY);
+  FlexGridLayout grid(col_dsc, PAD_TINY);
 
   auto line = body->newLine(grid);
   new StaticText(line, rect_t{}, STR_MODE);

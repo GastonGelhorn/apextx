@@ -79,7 +79,7 @@ class HRSTool : public NavWindow
 
   void setColor(lv_obj_t*, HRSColor color);
 
-  void onCancel() override { deleteLater(); }
+  void onCancel() override { closeWindow(); }
 #if defined(HARDWARE_KEYS)
   void onLongPressRTN() override { onCancel(); }
 #endif

@@ -20,7 +20,9 @@
  */
 
 #include "timers_driver.h"
+#include "os/time.h"
 
 void watchdogSuspend(unsigned int) {}
+uint32_t timersGetMsTick() { return time_get_ms(); }
 uint32_t timersGetUsTick() { return 0; }
 

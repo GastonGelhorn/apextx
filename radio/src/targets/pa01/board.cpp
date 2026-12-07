@@ -23,7 +23,7 @@
 #include "stm32_gpio.h"
 #include "stm32_i2c_driver.h"
 #include "stm32_hal.h"
-#include "stm32_ws2812.h"
+#include "stm32_rgbleds.h"
 #include "stm32_spi.h"
 
 #include "flash_driver.h"
@@ -46,16 +46,13 @@
 #include "globals.h"
 #include "sdcard.h"
 #include "debug.h"
+#include "keys.h"
 #include "gyro.h"
 
 #include "flysky_gimbal_driver.h"
 #include "timers_driver.h"
 
 #include "battery_driver.h"
-
-#include "bitmapbuffer.h"
-#include "colors.h"
-
 #include "drivers/lsm6ds.h"
 
 #include <string.h>
@@ -385,6 +382,7 @@ void boardInit()
 #endif
   rgbLedInit();
   rgbLedClearAll();
+  ledBoot();
   keysInit();
   switchInit();
   audioInit();

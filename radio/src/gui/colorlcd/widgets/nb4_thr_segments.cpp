@@ -40,7 +40,7 @@ class Nb4ThrSegmentsWidget : public Nb4TrimWidget
     }
     const coord_t rx = PAD + 4 + segW + PAD, rw = w - rx - PAD;
     const LcdFlags f = fontForChars(rw, 4, (bottom - top) / 2);
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {rx, (coord_t)((top + bottom - fontHeight(f)) / 2), rw, fontHeight(f)},
         []() { return channelPct(g_model.nb4Racing.throttleChannel); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");

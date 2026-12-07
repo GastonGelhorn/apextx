@@ -116,9 +116,13 @@ constexpr unsigned NB4_QUICK_ACCESS_COUNT = 8;
 uint32_t nb4RouteId(const char* path);
 const Nb4Route* nb4RouteById(uint32_t id);
 void nb4QuickAccessReset();
+void nb4QuickAccessResetCar();
 void nb4QuickAccessNormalize();
-bool nb4QuickAccessSet(unsigned slot, uint32_t id);
-void nb4QuickAccessMove(unsigned slot, int direction);
+uint32_t nb4QuickAccessId(unsigned slot, bool car);
+bool nb4QuickAccessInherited(unsigned slot);
+bool nb4QuickAccessSet(unsigned slot, uint32_t id, bool car = false);
+void nb4QuickAccessInherit(unsigned slot);
+void nb4QuickAccessMove(unsigned slot, int direction, bool car = false);
 
 // Strings used by the NB4 menu shell are part of the regular EN/ES catalogue.
 const char* nb4RouteHelp(const Nb4Route& route);

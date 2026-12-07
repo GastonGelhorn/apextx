@@ -31,7 +31,7 @@ class OpenTxFirmware: public Firmware
 
   public:
     OpenTxFirmware(const QString & id, OpenTxFirmware * parent):
-      Firmware(parent, id, parent->getName(), parent->getBoard(),
+      Firmware(parent, id, parent->getShortName(), parent->getBoard(),
                parent->getDownloadId(), parent->getSimulatorId(), parent->getHwDefnId())
     {
     }
@@ -42,6 +42,7 @@ class OpenTxFirmware: public Firmware
     {
       //  Note: these align with the radio NOT computer locales - TODO harmonise with ISO and one list!!!
       addLanguage("en");
+      addLanguage("ar");
       addLanguage("cn");
       addLanguage("cz");
       addLanguage("da");
@@ -50,7 +51,6 @@ class OpenTxFirmware: public Firmware
       addLanguage("fi");
       addLanguage("fr");
       addLanguage("he");
-      addLanguage("hu");
       addLanguage("it");
       addLanguage("jp");
       addLanguage("ko");
@@ -72,9 +72,9 @@ class OpenTxFirmware: public Firmware
 
     virtual QString getFirmwareUrl() override { return ""; }  //  depreciated;
 
-    virtual int getCapability(Capability) override;
+    virtual int getCapability(::Capability) override;
 
-    virtual QString getCapabilityStr(Capability) override;
+    virtual QString getCapabilityStr(::Capability) override;
 
     virtual QString getAnalogInputName(unsigned int index) override
     {

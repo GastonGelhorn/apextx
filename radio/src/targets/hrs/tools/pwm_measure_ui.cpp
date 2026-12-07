@@ -40,7 +40,7 @@ class PwmMeasureDialog : public HRSTool
  public:
   PwmMeasureDialog() : HRSTool()
   {
-    setCloseHandler([=]() {
+    onClosing([=]() {
       const bool fromAuto = v15AutoMeasureIsHandoff();
       v15PwmMeasureStop();
       if (fromAuto) v15AutoMeasureStop();
@@ -421,7 +421,7 @@ class PwmMeasureDialog : public HRSTool
     const bool fromAuto = v15AutoMeasureIsHandoff();
     v15PwmMeasureStop();
     if (fromAuto) v15AutoMeasureStop();
-    deleteLater();
+    closeWindow();
   }
 
   void checkEvents() override
@@ -432,7 +432,7 @@ class PwmMeasureDialog : public HRSTool
     if (v15AutoMeasureWatchHandoffLoss(v15PwmMeasureHasSignal())) {
       v15AutoMeasureResumeSearch();
       v15PwmMeasureStop();
-      deleteLater();
+      closeWindow();
       v15AutoMeasureOpen();
       return;
     }

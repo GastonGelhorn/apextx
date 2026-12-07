@@ -62,9 +62,8 @@ void customShutdownActions()
 
 #endif
 
-static void run_hrs_tools(Window* parent, const std::string&)
+static void run_hrs_tools(const std::string&)
 {
-  (void)parent;
   v15HrsToolsOpen();
 }
 

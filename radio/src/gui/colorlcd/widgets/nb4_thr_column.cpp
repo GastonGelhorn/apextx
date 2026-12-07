@@ -47,7 +47,7 @@ class Nb4ThrColumnWidget : public Widget
     caption(this, {rx, (coord_t)(bottom - 14), rw, 16}, "-100");
 
     const LcdFlags f = fontForChars(rw, 5, colH / 2 > 60 ? 60 : colH / 2);
-    pct = new DynamicNumber<int16_t>(
+    pct = new DynamicNumber(DN_SIGNED,
         this, {rx, (coord_t)(axisY - fontHeight(f) / 2), rw, fontHeight(f)},
         []() { return channelPct(g_model.nb4Racing.throttleChannel); },
         COLOR_THEME_PRIMARY1_INDEX, f | CENTERED, nullptr, "%");

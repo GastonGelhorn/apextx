@@ -22,14 +22,20 @@
 #pragma once
 
 // Avoid using any other header file
-#include <stdint.h>
-extern uint32_t SystemCoreClock;
 #if defined(__cplusplus)
 extern "C" {
 #endif
+#include <stdint.h>
+extern uint32_t SystemCoreClock;
 uint32_t timersGetRunTimeCounter(void);
 #if defined(__cplusplus)
 }
+#endif
+
+#if defined(STM32H5)
+#define configENABLE_FPU                1
+#define configENABLE_MPU                0
+#define configENABLE_TRUSTZONE          0
 #endif
 
 #define configUSE_PREEMPTION            1

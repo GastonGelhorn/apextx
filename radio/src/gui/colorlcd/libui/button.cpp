@@ -111,6 +111,11 @@ void ButtonBase::setCheckHandler(std::function<void(void)> handler)
   if (checkHandler) checkHandler();
 }
 
+void ButtonBase::setPressHandler(std::function<uint8_t(void)> handler)
+{
+  pressHandler = std::move(handler);
+}
+
 //-----------------------------------------------------------------------------
 
 TextButton::TextButton(Window* parent, const rect_t& rect, std::string text,
@@ -129,6 +134,18 @@ void TextButton::setText(std::string value)
     text = std::move(value);
     lv_label_set_text(label, text.c_str());
   }
+}
+
+void TextButton::setFont(FontIndex font)
+{
+  etx_font(label, font);
+}
+
+void TextButton::setWrap()
+{
+  lv_obj_set_width(label, lv_pct(100));
+  etx_obj_add_style(label, styles->text_align_center, LV_PART_MAIN);
+  lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
 }
 
 //-----------------------------------------------------------------------------
@@ -182,4 +199,17 @@ void MomentaryButton::onReleased()
   if (releaseHandler)
     releaseHandler();
   lv_obj_clear_state(lvobj, LV_STATE_CHECKED);
+}
+
+void MomentaryButton::setText(std::string value)
+{
+    if (value != text) {
+        text = std::move(value);
+        lv_label_set_text(label, text.c_str());
+    }
+}
+
+void MomentaryButton::setFont(FontIndex font)
+{
+    etx_font(label, font);
 }

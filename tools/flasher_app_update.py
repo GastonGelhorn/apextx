@@ -63,6 +63,13 @@ def app_build():
     return int((folder.parent / 'FLASHER_BUILD').read_text())
 
 
+def trial_build():
+    if not getattr(sys, 'frozen', False):
+        return False
+    metadata = Path(__file__).with_name('apextx-flasher-build.json')
+    return metadata.is_file() and json_object(metadata.read_bytes()).get('trial') is True
+
+
 def trusted_keys():
     return json_object(Path(__file__).with_name('flasher-update-keys.json').read_bytes())
 
@@ -335,7 +342,8 @@ def file_digest(path):
 class AppUpdateController:
     def __init__(self, session, restart, directory=None, client=None):
         self.session, self.restart = session, restart
-        self.directory = directory or data_directory()
+        self.trial = trial_build()
+        self.directory = directory or (data_directory() / 'trial' if self.trial else data_directory())
         self.preferences_path = self.directory / 'updates.json'
         try:
             self.preferences = json_object(self.preferences_path.read_bytes())
@@ -353,7 +361,7 @@ class AppUpdateController:
         # Check at every launch (the monitor fires a couple of seconds after
         # start-up), then once a day while the app stays open.
         self.next_check = 0
-        cached = self.preferences.get('offer')
+        cached = None if self.trial else self.preferences.get('offer')
         if cached:
             try:
                 raw = base64.b64decode(cached['raw'], validate=True)
@@ -375,7 +383,8 @@ class AppUpdateController:
 
     def snapshot(self):
         with self.session.lock:
-            result = dict(self.state, preview=self.preview, supported=bool(target_platform() and getattr(sys, 'frozen', False)),
+            result = dict(self.state, preview=self.preview, trial=self.trial,
+                          supported=bool(not self.trial and target_platform() and getattr(sys, 'frozen', False)),
                           blocked=self.session.app_restart_blocked())
             if self.offer:
                 doc = self.offer['document']
@@ -388,6 +397,8 @@ class AppUpdateController:
         atomic_json(self.preferences_path, self.preferences)
 
     def monitor(self):
+        if self.trial:
+            return
         while not self.stopped.wait(2):
             with self.session.lock:
                 due = (time.time() >= self.next_check and not self.session.app_restart_blocked()
@@ -396,6 +407,8 @@ class AppUpdateController:
                 self.check()
 
     def check(self, preview=None, manual=False):
+        if self.trial:
+            raise AppUpdateError('Install a newer trial package from its GitHub Actions run.')
         with self.session.lock:
             if self.session.app_updating or self.checking:
                 raise AppUpdateError('An app check or update is already in progress.')
@@ -449,6 +462,8 @@ class AppUpdateController:
             self.save()
 
     def install(self, version, relocate=False):
+        if self.trial:
+            raise AppUpdateError('Install a newer trial package from its GitHub Actions run.')
         with self.session.lock:
             if (self.checking or not self.offer or self.offer['document']['version'] != version or
                     not self.offer['compatible'] or not getattr(sys, 'frozen', False)):

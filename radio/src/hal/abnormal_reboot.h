@@ -34,6 +34,18 @@ enum AbnormalRebootCause {
 // drift apart.
 #define REBOOT_CMD_DFU 0x55464442
 
+// A ROM DFU handoff tells the application to power on as after a soft reset.
+#define REBOOT_CMD_POWER_ON 0x4E4F5750
+void abnormalRebootSetCmd(uint32_t cmd);
+
+#if defined(BOOTLOADER_DFU)
+void abnormalRebootRequestPowerOn();
+void abnormalRebootQuiesce();
+bool abnormalRebootStartedFromSystemMemory();
+void abnormalRebootResetClocks();
+[[noreturn]] void abnormalRebootJump(uint32_t address);
+#endif
+
 // Reboot command asking the bootloader to hand the radio to the STM32 ROM DFU
 // in system memory, so it can be reflashed over USB without opening it to
 // reach the internal boot button.

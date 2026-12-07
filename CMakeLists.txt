@@ -174,7 +174,7 @@ else()
   message(STATUS "EdgeTX ${VERSION_PREFIX}${VERSION}${VERSION_SUFFIX} @ ${GIT_STR}")
 endif()
 
-if(NATIVE_BUILD)
+if(NATIVE_BUILD AND NOT WASI)
   include(NativeTargets)
 else()
   # Prevent CMake warnings
