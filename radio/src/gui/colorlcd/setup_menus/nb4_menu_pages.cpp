@@ -110,35 +110,31 @@ class UpdatePage : public MenuPage {
     lv_label_set_long_mode(progress->getLvObj(), LV_LABEL_LONG_WRAP);
     }
     auto connect = button(STR_NB4_UPDATE_USB_INVENTORY, [] {
-      new ConfirmDialog(STR_NB4_UPDATE,
 #if defined(NB4_RF_UPDATE_BENCH)
+      new ConfirmDialog(STR_NB4_UPDATE,
                         STR_NB4_UPDATE_BENCH_INFO,
-#else
-                        STR_NB4_UPDATE_USB_INFO,
-#endif
                         [] {
         if (!nb4MaintenanceEnable())
           new MessageDialog(STR_NB4_UPDATE, STR_NB4_UPDATE_USB_BUSY);
-#if defined(NB4_RF_UPDATE_BENCH)
         else nb4RfUpdateArmBench();
-#endif
       });
+#else
+      if (!nb4MaintenanceEnable())
+        new MessageDialog(STR_NB4_UPDATE, STR_NB4_UPDATE_USB_BUSY);
+#endif
     });
+    auto flasherHelp = new StaticText(content(), {0, 0, LV_PCT(100), 0},
+                                      STR_NB4_UPDATE_USB_INFO, COLOR_THEME_PRIMARY3_INDEX);
+    lv_label_set_long_mode(flasherHelp->getLvObj(), LV_LABEL_LONG_WRAP);
+    flasherHelp->hide();
     // This disabled button reports an active mode; retain readable status ink.
     lv_obj_set_style_color_filter_opa(connect->getLvObj(), LV_OPA_TRANSP, LV_STATE_DISABLED);
-    connect->setCheckHandler([connect] {
+    connect->setCheckHandler([connect, flasherHelp] {
       const bool selected = nb4MaintenanceEnabled();
       connect->setText(selected ? STR_NB4_UPDATE_USB_ACTIVE : STR_NB4_UPDATE_USB_INVENTORY);
       connect->check(selected);
       connect->enable(!selected);
-    });
-    button(STR_NB4_UPDATE_FIRMWARE, [] {
-      if (nb4RfUpdateStorageOwned() && !nb4RfUpdateNeedsRecovery()) {
-        new MessageDialog(STR_NB4_UPDATE, STR_NB4_UPDATE_RF_RECOVERY); return;
-      }
-      new ConfirmDialog(STR_NB4_UPDATE, STR_NB4_THE_RADIO_RESTARTS_INTO_UPDATE_MODE, [] {
-        nb4RebootIntoUpdateMode();
-      });
+      flasherHelp->show(selected);
     });
     // One action for the RF image on the card: install it on the connected
     // component, or recover an interrupted installation.

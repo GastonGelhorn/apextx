@@ -146,7 +146,7 @@ class SharedWindow(unittest.TestCase):
 
         window = types.SimpleNamespace(evaluate_js=lambda script: True, events=types.SimpleNamespace(closing=Closing()))
 
-        def transfer(_image, _progress):
+        def transfer(_image, _progress, **kwargs):
             entered.set()
             if not finish.wait(5):
                 raise RuntimeError('Test did not release the transfer')
@@ -184,12 +184,13 @@ class SharedWindow(unittest.TestCase):
             finally:
                 finish.set()
 
+        device = dict(state='ready', serial='A', target=1, model='NB4', bootloader=1)
         webview = types.SimpleNamespace(create_window=Mock(return_value=window), start=start)
         with patch.dict(sys.modules, {'webview': webview}), \
                 patch.dict('os.environ', {'APEXTX_UPDATER_WINDOW': '1'}), \
                 patch.object(flasher, 'run_update', side_effect=transfer), \
-                patch('nb4_flasher_session.probe', return_value={'state': 'absent'}), \
-                patch.object(usb_update, 'probe', return_value={'state': 'absent'}), \
+                patch('nb4_flasher_session.probe', return_value=device), \
+                patch.object(usb_update, 'probe', return_value=device), \
                 patch.object(flasher, 'webbrowser') as browser, \
                 patch('builtins.print'):
             flasher.serve()
@@ -200,7 +201,7 @@ class SharedWindow(unittest.TestCase):
 class AutomaticWindow(unittest.TestCase):
     def test_http_auto_update_requires_the_detected_choice_and_keeps_window_open(self):
         from nb4_flasher_session import FlasherSession
-        session = FlasherSession(client=Mock())
+        session = flasher.FlasherSession(client=Mock())
         session.device = dict(state='ready', serial='A', target=1, model='NB4', version=None)
         session.offer = dict(id=42, version='0.1.0-alpha.4', prerelease=True, target=1, url='https://github.com/')
         session.monitor = Mock()
@@ -269,7 +270,7 @@ class StorageWindow(unittest.TestCase):
     def test_storage_routes_require_authentication_identity_and_removal_confirmation(self):
         from nb4_flasher_session import FlasherSession
 
-        session = FlasherSession(client=Mock())
+        session = flasher.FlasherSession(client=Mock())
         session.monitor = Mock()
         identity = {'serial': '000000000001', 'target': 'nb4'}
         volume = Mock(identity=identity)
@@ -338,7 +339,7 @@ class LocalFirmwareWindow(unittest.TestCase):
         from nb4_flasher_session import FlasherSession
         from nb4_update_image import HEADER, update_package
 
-        session = FlasherSession(client=Mock())
+        session = flasher.FlasherSession(client=Mock())
         session.resume_components = Mock()
         session.monitor = Mock()
         maintenance = dict(state='normal', maintenance=True, serial='A', target=1, model='NB4')
@@ -387,7 +388,8 @@ class LocalFirmwareWindow(unittest.TestCase):
                     time.sleep(.01)
                 self.assertFalse(session.snapshot()['running'])
                 self.assertTrue(session.snapshot()['application_verification'])
-                self.assertEqual(session.pending_application, ('A', 1, size, crc))
+                self.assertEqual((session.pending_recovery.serial, session.pending_recovery.target,
+                                  session.pending_recovery.application), ('A', 1, (size, crc)))
                 with self.assertRaises(urllib.error.HTTPError) as caught:
                     upload('A', image)
                 with caught.exception as response:
@@ -420,6 +422,51 @@ class LocalFirmwareWindow(unittest.TestCase):
         self.assertEqual(write.call_args.kwargs['serial'], 'A')
 
 
+class AutomaticRecovery(unittest.TestCase):
+    def test_waits_for_matching_bootloader_installation(self):
+        session = flasher.FlasherSession(client=Mock())
+        image = fixture()
+        package = usb_update.update_package(image)
+        size, crc = usb_update.HEADER.unpack_from(package)[3:5]
+        device = dict(state='ready', serial='A', target=1)
+        session.device = device
+        session.begin('upgrade')
+        session.wait_for_application_confirmation(device, image)
+        session.finish()
+        with patch.object(session, 'pinned_finder', return_value=Mock(return_value=object())), \
+                patch('nb4_flasher_session.read_installation_status', return_value=(2, size, crc, 0, len(package))) as read:
+            session.reconcile_application(dict(device, target=2))
+            read.assert_not_called()
+            session.reconcile_application(device)
+            self.assertTrue(session.app_restart_blocked())
+            self.assertEqual(session.recovery_notice()['reason'], 'recoveryWriting')
+            self.assertFalse(session.can_retry_firmware(device))
+            session.next_application_check = 0
+            read.return_value = (3, size, crc, 0, len(package))
+            session.reconcile_application(device)
+        self.assertFalse(session.app_restart_blocked())
+        self.assertEqual(session.snapshot()['recovery_result'], 'restart')
+
+    def test_rom_verification_reads_only_the_original_radio(self):
+        session = flasher.FlasherSession(client=Mock())
+        image = fixture()
+        device = dict(state='recovery', serial='A')
+        session.device = device
+        session.begin('recover')
+        session.wait_for_application_confirmation(dict(device, target=1), image, rom=True)
+        session.finish()
+        def copy_image(path, _progress, serial):
+            self.assertEqual(serial, 'A')
+            path.write_bytes(image)
+        with patch('nb4_rom_flash.backup_internal', side_effect=copy_image) as read:
+            session.reconcile_application(dict(device, serial='B'))
+            read.assert_not_called()
+            session.reconcile_application(device)
+            read.assert_called_once()
+        self.assertFalse(session.app_restart_blocked())
+        self.assertEqual(session.snapshot()['recovery_result'], 'rom_verified')
+
+
 class GuidedBootloaderWindow(unittest.TestCase):
     def test_http_guidance_requires_explicit_install_and_checks_dfu_before_backup(self):
         from nb4_flasher_session import FlasherSession
@@ -427,7 +474,7 @@ class GuidedBootloaderWindow(unittest.TestCase):
         firmware = image(version='0.1.0-alpha.5', bootloader=1)
         for failure in (None, 'swapped', 'backup'):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as folder:
-                session = FlasherSession(client=Mock())
+                session = flasher.FlasherSession(client=Mock())
                 session.device = dict(state='ready',serial='A',target=1,model='NB4',version=None,bootloader=0)
                 session.offer = dict(id=42,version='0.1.0-alpha.5',target=1,prerelease=True,url='https://github.com/',bootloader=1)
                 session.client.download.return_value = firmware
@@ -439,7 +486,8 @@ class GuidedBootloaderWindow(unittest.TestCase):
                         self.callback = callback
                         return self
                 window = types.SimpleNamespace(evaluate_js=lambda script: True, events=types.SimpleNamespace(closing=Closing()))
-                def install(data, progress, serial):
+                def install(data, progress, serial, *, on_write):
+                    on_write()
                     self.assertEqual((data,serial),(firmware,'A'))
                     entered.set()
                     if not finish.wait(5): raise RuntimeError('Test did not finish')
@@ -494,12 +542,13 @@ class GuidedBootloaderWindow(unittest.TestCase):
                             self.assertIsNone(session.snapshot()['bootloader_install'])
                         self.assertEqual(window.events.closing.callback(), failure is None)
                         if failure:
-                            # A pending guide and uncertain outcome both block
-                            # desktop replacement and normal window closure.
+                            # An unstarted guide can be cancelled safely after a pre-write failure.
                             with self.assertRaises(RuntimeError): session.reserve_app_update()
                             with call('/api/bootloader/cancel', {}) as response: self.assertEqual(response.status, 202)
-                            self.assertFalse(window.events.closing.callback())
-                            with call('/api/app-update/acknowledge-radio', {}) as response: self.assertEqual(response.status, 202)
+                            with self.assertRaises(urllib.error.HTTPError) as caught:
+                                call('/api/app-update/acknowledge-radio', {})
+                            self.assertEqual(caught.exception.code, 409)
+                            caught.exception.close()
                             self.assertTrue(window.events.closing.callback())
                     except Exception as error:
                         errors.append(error)

@@ -1,25 +1,42 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """One device/release session shared by the Windows and macOS front ends."""
 import copy
+from dataclasses import dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
+import tempfile
 import threading
 import time
 import uuid
 
 from flasher_app_update import trial_build
 from nb4_releases import ReleaseClient, bootloader_required, image_bootloader_generation, update_decision
-from nb4_usb_update import InstallationUnconfirmed, UpdateError, discover, probe, release, run_update
+from nb4_usb_update import (InstallationUnconfirmed, UpdateError, discover, probe,
+                            read_installation_status, release, run_update)
 from nb4_update_image import HEADER
 from nb4_trial_catalog import TrialCatalog
 from nb4_maintenance import TARGETS, connection
 from nb4_rf_transfer import AssetClient, publish_assets, receiver_files, reboot_into_update
 
 REPLUG = 'Unplug USB, plug it again and choose ApexTX Flasher on the radio.'
+
+
+@dataclass(frozen=True)
+class PendingRecovery:
+    serial: str
+    target: int
+    operation: str
+    application: tuple
+    rom_sha256: str | None = None
+
+    def matches(self, device):
+        return (device.get('serial') == self.serial and
+                device.get('target') in (self.target, None))
 
 
 def maintenance_mode(device):
@@ -90,8 +107,9 @@ class FlasherSession:
         self.bootloader_install = None
         self.app_updating = False
         self.editor_dirty = False
-        self.radio_unconfirmed = False
-        self.pending_application = None
+        self.saved_recovery_unreadable = False
+        self.pending_recovery = None
+        self.recovery_stage = None
         self.next_application_check = 0
         self.preview = True  # ApexTX is currently an alpha; clearly labelled in the UI.
         self.release_error = None
@@ -100,7 +118,7 @@ class FlasherSession:
         self.cache_key = None
         self.status = dict(running=False, progress=0, message='', error=False,
                            operation=None, serial=None, target=None, rf_assets_skipped_for_space=False,
-                           rf_storage_shortfall=None)
+                           rf_storage_shortfall=None, recovery_result=None)
 
     def snapshot(self):
         with self.lock:
@@ -127,9 +145,14 @@ class FlasherSession:
                 trial_offer=self.trial_catalog.offer(self.device.get('target')) if self.trial_catalog and self.preview else None,
                 trial_checkpoint_active=trial_checkpoint_active(self.integrated) and
                     (not self.device.get('serial') or matches_radio(self.integrated.record, self.device)),
-                application_verification=bool(self.pending_application or self.integrated_view and
+                application_verification=bool(self.pending_recovery or self.integrated_view and
                     self.integrated_view['steps']['application']['state'] == 'verifying' and
                     not self.integrated_view.get('factory_restoration')),
+                firmware_retry=self.can_retry_firmware(self.device),
+                rom_recovery_retry=bool(self.pending_recovery and self.device.get('state') == 'recovery' and
+                    self.pending_recovery.matches(self.device) and
+                    (not self.pending_recovery.rom_sha256 or self.recovery_stage == 'rom_retry')),
+                recovery_notice=self.recovery_notice(),
                 saved_backup=self.saved_backup,
                 components_fresh=bool(self.inventory and time.monotonic() - self.inventory_time < 10)))
 
@@ -145,6 +168,8 @@ class FlasherSession:
                 self.release_error = None
                 self.checking = bool(self.device.get('target'))
             self.next_check = 0
+            self.next_application_check = 0
+            self.recovery_stage = None
             self.backup_lookup_key = None
             self.wake.set()
 
@@ -165,22 +190,25 @@ class FlasherSession:
                          device.get('target') not in (None, self.status['target']))):
                     self.status.update(operation=None, progress=0, message='',
                                        error=False, serial=None, target=None, rf_assets_skipped_for_space=False,
-                                       rf_storage_shortfall=None)
+                                       rf_storage_shortfall=None, recovery_result=None)
+                keys = ('state', 'mode', 'serial', 'target')
+                if any(device.get(key) != self.device.get(key) for key in keys):
+                    self.next_application_check = 0
+                    self.recovery_stage = None
                 self.device = device
                 if (self.inventory and (device.get('state') != 'normal' or
                         device.get('maintenance') is not True or
                         device.get('serial') != self.inventory.get('serial') or
                         TARGETS.get(device.get('target')) != self.inventory.get('target'))):
                     self.inventory = None
-                if self.bootloader_install:
-                    # Keep the verified image and original serial across the
-                    # deliberate disconnect/reconnect into ROM DFU. Never write
-                    # merely because a DFU device has appeared.
-                    self.checking = False
-                    return
-            self.find_saved_components(device)
+                guided = bool(self.bootloader_install)
+            if not guided:
+                self.find_saved_components(device)
             self.reconcile_application(device)
             with self.lock:
+                if guided:
+                    self.checking = False
+                    return
                 key = self.release_key()
                 if key is None:
                     self.offer = None
@@ -217,31 +245,74 @@ class FlasherSession:
         if self.device.get('state') in ('ready', 'normal') and target:
             return (target, self.preview)
 
-    def wait_for_application_confirmation(self, device, image):
+    def wait_for_application_confirmation(self, device, image, *, rom=False):
         from nb4_integrated_update import APPLICATION_RECONNECT
 
         _, _, _, size, crc, _, _ = HEADER.unpack(image[-HEADER.size:])
         with self.lock:
-            self.pending_application = (device['serial'], device['target'], size, crc)
+            self.pending_recovery = PendingRecovery(device['serial'], device['target'],
+                self.status['operation'], (size, crc), hashlib.sha256(image).hexdigest() if rom else None)
             self.next_application_check = 0
-            self.radio_unconfirmed = True
-            self.progress(APPLICATION_RECONNECT, 98)
+            self.recovery_stage = None
+            if not rom:
+                self.progress(APPLICATION_RECONNECT, 98)
+
+    def can_retry_firmware(self, device):
+        pending = self.pending_recovery
+        return bool(pending and pending.matches(device) and
+                    ((device.get('state') == 'ready' and self.recovery_stage == 'update_retry') or
+                     (maintenance_mode(device) and self.recovery_stage == 'application_invalid')))
+
+    def clear_pending_recovery(self, device):
+        with self.lock:
+            if self.pending_recovery and self.pending_recovery.matches(device):
+                self.pending_recovery = None
+                self.recovery_stage = None
+
+    def read_pending_recovery(self, pending, device):
+        if pending.rom_sha256:
+            from nb4_rom_flash import backup_internal
+
+            with tempfile.TemporaryDirectory(prefix='apextx-verify-rom-') as folder:
+                image = Path(folder) / 'internal.bin'
+                backup_internal(image, lambda *_: None, pending.serial)
+                if hashlib.sha256(image.read_bytes()).hexdigest() == pending.rom_sha256:
+                    return 'rom_verified'
+            return 'rom_retry'
+        if device['state'] == 'ready':
+            selection = self.pinned_finder(device)(pending.serial)
+            if selection is None:
+                return None
+            state, size, crc, error, received = read_installation_status(selection)
+            if (state in (3, 5) and error == 0 and (size, crc) == pending.application and
+                    received == size + HEADER.size):
+                return 'restart' if state == 3 else 'verified'
+            if state in (0, 3, 4):
+                return 'update_retry'
+            return 'update_wait'
+        from nb4_maintenance import read_inventory
+
+        application = read_inventory(pending.serial, TARGETS[pending.target], verified=True).get('application', {})
+        if not application.get('valid'):
+            return 'application_invalid'
+        return 'verified' if (application['bytes'], application['crc32']) == pending.application else 'different'
 
     def reconcile_application(self, device):
         # scan holds the USB lock. Reserve the shared operation slot while
         # reading so an incoming write cannot supersede the verification.
-        if not maintenance_mode(device):
-            return
         identity = (device.get('serial'), device.get('target'))
         with self.lock:
             if self.status['running'] or self.app_updating or time.monotonic() < self.next_application_check:
                 return
             plan = self.integrated
-            pending = self.pending_application
-            if pending and identity == pending[:2]:
-                operation = self.status.get('operation') or 'upgrade'
+            pending = self.pending_recovery
+            if (pending and pending.matches(device) and self.recovery_stage not in ('rom_retry', 'update_retry') and
+                    (device['state'] == 'recovery' if pending.rom_sha256 else
+                     identity[1] == pending.target and (device['state'] == 'ready' or maintenance_mode(device)))):
+                operation = pending.operation
                 plan = None
-            elif (plan and identity == (plan.record['serial'], plan.record['target']) and
+            elif (not pending and maintenance_mode(device) and plan and
+                  identity == (plan.record['serial'], plan.record['target']) and
                   not plan.record.get('factory_restoration') and
                   plan.record['steps']['application']['state'] in ('verifying', 'recovery_required') and
                   not plan.record['steps']['application'].get('checked_installed_image')):
@@ -254,24 +325,36 @@ class FlasherSession:
             if plan:
                 plan.verify_application()
                 verified = plan.record['steps']['application']['state'] == 'current'
-            else:
-                from nb4_maintenance import read_inventory
-                application = read_inventory(identity[0], TARGETS[identity[1]], verified=True)['application']
-                verified = application['valid'] and (application['bytes'], application['crc32']) == pending[2:]
-            with self.lock:
-                if plan:
+                with self.lock:
                     self.integrated_view = plan.snapshot()
-                else:
-                    self.pending_application = None
-                    self.radio_unconfirmed = not verified
-                self.status.update(operation=operation, serial=identity[0], target=identity[1],
-                    progress=100 if verified else 0, error=not verified,
-                    message='Installed firmware verified.' if verified else
-                        'The installed application does not match the selected firmware.')
+                    self.status.update(operation=operation, serial=identity[0], target=identity[1],
+                        progress=100 if verified else 0, error=not verified,
+                        message='Installed firmware verified.' if verified else
+                            'The installed application does not match the selected firmware.')
+            else:
+                result = self.read_pending_recovery(pending, device)
+                with self.lock:
+                    messages = {
+                        'verified': 'Installed firmware verified.',
+                        'restart': 'Firmware verified, but the radio is still in update mode. Hold the power button on the radio to restart it.',
+                        'rom_verified': 'Installation complete and verified. Switch the radio OFF (hold the power button until it is fully off), then switch it ON again to start it.',
+                        'different': 'The installed application does not match the selected firmware.',
+                    }
+                    if result in messages:
+                        self.clear_pending_recovery(device)
+                        if result == 'rom_verified':
+                            self.bootloader_install = None
+                        self.status.update(operation=operation, serial=pending.serial, target=pending.target,
+                            recovery_result=result, progress=0 if result == 'different' else 100,
+                            error=result == 'different', message=messages[result])
+                    else:
+                        self.recovery_stage = result
         except (OSError, ValueError, RuntimeError):
             # The radio may still be initialising maintenance. Retry only the
             # read and retain the saved expectation.
-            pass
+            if pending:
+                with self.lock:
+                    self.recovery_stage = 'read_failed'
         finally:
             with self.lock:
                 self.status['running'] = False
@@ -287,15 +370,43 @@ class FlasherSession:
             self.status.update(message=message, progress=percent)
 
     def app_restart_blocked(self):
-        # Keep uncertainty independent of the status display, which discovery
-        # may clear when a different radio appears.
-        unfinished=bool(self.integrated_view and any(step['state'] in ('running','staged','verifying','recovery_required','failed')
-            for step in self.integrated_view['steps'].values()))
-        if self.integrated_view and self.integrated_view.get('outcome')=='recovery_required': unfinished=True
-        if self.integrated_view and self.integrated_view.get('outcome') in ('factory_restored', 'apextx_restored'):
-            unfinished = False
-        return bool(self.status['running'] or self.bootloader_install or self.radio_unconfirmed or
-                    self.unavailable_recovery or unfinished)
+        return bool(self.status['running'] or self.recovery_notice())
+
+    def recovery_notice(self):
+        device = self.device
+        pending = self.pending_recovery
+        saved = self.integrated_view
+        if pending:
+            page = 'recover' if pending.rom_sha256 else 'update'
+            if not pending.matches(device):
+                reason = 'recoveryOtherRadio' if device.get('serial') else 'recoveryConnect'
+            elif pending.rom_sha256:
+                reason = {'rom_retry': 'recoveryRetryRom', 'read_failed': 'recoveryReadFailed'}.get(
+                    self.recovery_stage, 'recoveryChecking' if device['state'] == 'recovery' else 'recoveryEnterRom')
+            elif device['state'] == 'ready':
+                reason = {'update_retry': 'recoveryRetryUpdate', 'update_wait': 'recoveryWriting',
+                          'read_failed': 'recoveryWriting'}.get(self.recovery_stage, 'recoveryChecking')
+            elif maintenance_mode(device):
+                reason = {'application_invalid': 'recoveryRetryUpdate', 'read_failed': 'recoveryReadFailed'}.get(
+                    self.recovery_stage, 'recoveryChecking')
+            elif device['state'] == 'recovery':
+                return dict(reason='recoveryRetryRom', page='recover')
+            else:
+                reason = 'recoveryEnterMaintenance'
+            return dict(reason=reason, page=page)
+        if self.bootloader_install:
+            return dict(reason='recoveryEnterRom', page='update')
+        if self.unavailable_recovery or self.saved_recovery_unreadable:
+            return dict(reason='recoveryOpenBackup', page='factory')
+        if saved and (recovery_pending(saved) or saved.get('outcome') == 'recovery_required'):
+            page = 'trial' if saved.get('trial') else 'factory' if saved.get('first_installation') or saved.get('factory_restoration') else 'components'
+            if saved.get('factory_restoration'):
+                reason = 'recoveryContinueRestore' if device['state'] == 'recovery' and matches_radio(saved, device) else 'recoveryRestoreRom'
+            elif saved['steps']['application']['state'] == 'verifying':
+                reason = 'recoveryChecking' if maintenance_mode(device) and matches_radio(saved, device) else 'recoveryEnterMaintenance'
+            else:
+                reason = 'recoveryContinueComponents'
+            return dict(reason=reason, page=page)
 
     def reserve_app_update(self):
         with self.lock:
@@ -304,13 +415,6 @@ class FlasherSession:
             if self.app_updating or self.app_restart_blocked():
                 raise UpdateError('Finish the radio operation or recovery before updating ApexTX Flasher.')
             self.app_updating = True
-
-    def acknowledge_radio(self):
-        with self.lock:
-            if self.status['running'] or self.bootloader_install or self.app_updating:
-                raise UpdateError('Finish or cancel the radio operation first.')
-            self.radio_unconfirmed = False
-            self.pending_application = None
 
     def begin(self, operation):
         with self.lock:
@@ -322,14 +426,12 @@ class FlasherSession:
             self.status.update(running=True, error=False, progress=0, message='',
                                operation=operation, serial=self.device.get('serial'),
                                target=self.device.get('target'), rf_assets_skipped_for_space=False,
-                               rf_storage_shortfall=None)
+                               rf_storage_shortfall=None, recovery_result=None, rf_assets_skipped_busy=False)
 
     def finish(self, error=None):
         with self.lock:
             if error:
                 self.status.update(error=True, message=str(error))
-                if self.status['operation'] in ('upgrade', 'manual', 'recover', 'bootloader'):
-                    self.radio_unconfirmed = True
             self.status['running'] = False
         self.wake.set()
 
@@ -366,7 +468,7 @@ class FlasherSession:
     def receiver_file_choice(self, serial, target, index):
         with self.lock:
             device = self.inventory_choice(serial, target)
-            if self.pending_application:
+            if self.pending_recovery:
                 raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
             hardware = TARGETS.get(device['target'])
             if not hardware or type(index) is not int or not any(
@@ -418,6 +520,7 @@ class FlasherSession:
             self.saved_backup = 'found' if plan.record.get('backup') else 'missing'
             self.backup_lookup_key = (self.device.get('serial'), self.device.get('target'))
             self.unavailable_recovery = None
+            self.saved_recovery_unreadable = False
 
     def find_saved_components(self, device):
         from nb4_integrated_update import IntegratedUpdate
@@ -881,7 +984,8 @@ class FlasherSession:
             plan = IntegratedUpdate.load(self.read_components_marker(marker))
             self.integrated=plan; self.integrated_view=plan.snapshot()
         except Exception as error:
-            self.radio_unconfirmed=True; self.status.update(error=True,operation='components',message=str(error))
+            self.saved_recovery_unreadable = True
+            self.status.update(error=True, operation='components', message=str(error))
 
     def component_audio(self,data,identifier):
         import tempfile
@@ -894,26 +998,38 @@ class FlasherSession:
 
     def local_update_choice(self, target, serial=None, *, current=None):
         with self.lock:
-            if self.pending_application:
-                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
             device = self.device if current is None else current
+            self.require_application_retry(device)
             if device.get('state') != 'ready' and not maintenance_mode(device):
-                if serial:
-                    raise UpdateError('Reconnect the selected radio in ApexTX Flasher or ApexTX Update mode.')
-                return None
+                raise UpdateError('Reconnect the selected radio in ApexTX Flasher or ApexTX Update mode.')
             if serial and serial != device.get('serial'):
                 raise UpdateError('The radio changed. Check the detected radio and try again.')
             if not device.get('serial') or device.get('target') != target:
                 raise UpdateError('The local image does not match the detected Noble model. Nothing was written.')
             return dict(device)
 
+    def require_application_retry(self, device):
+        pending = self.pending_recovery
+        if pending and (pending.rom_sha256 or not self.can_retry_firmware(device)):
+            raise UpdateError('Reconnect the original radio to verify the installed firmware.')
+
+    def local_recovery_choice(self, target):
+        device = self.device
+        if (device.get('state') != 'recovery' or not device.get('serial') or
+                device.get('target') not in (None, target)):
+            raise UpdateError('Reconnect the selected radio in STM32 ROM DFU mode.')
+        pending = self.pending_recovery
+        if pending and (not pending.matches(device) or target != pending.target or
+                        pending.rom_sha256 and self.recovery_stage != 'rom_retry'):
+            raise UpdateError('Reconnect the original radio to check its recovery before trying again.')
+        return device['serial']
+
     def choice(self, serial, target, release_id, bootloader=False):
         with self.lock:
             device = self.device
             if self.bootloader_install:
                 raise UpdateError('Finish or cancel the pending bootloader installation first.')
-            if self.pending_application:
-                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
+            self.require_application_retry(device)
             if trial_checkpoint_active(self.integrated) and matches_radio(self.integrated.record, device):
                 raise UpdateError('Restore the original ApexTX checkpoint to leave the trial.')
             # Update mode, or the radio's own ApexTX Flasher connection, which
@@ -963,6 +1079,7 @@ class FlasherSession:
                     (plan['device']['serial'], plan['device']['target'], plan['offer']['id']) or
                     self.device.get('state') != 'recovery' or self.device.get('serial') != serial):
                 raise UpdateError('Reconnect the original radio in STM32 ROM DFU mode before installing.')
+            self.local_recovery_choice(target)
             return plan['image'], plan['device']['model'], serial
 
     @staticmethod
@@ -1024,7 +1141,7 @@ class FlasherSession:
                 raise UpdateError('A different radio appeared. Nothing was written. Reconnect the original radio.')
             if clock() >= deadline:
                 raise UpdateError('The radio did not return in ApexTX Update mode. Nothing was written. '
-                                  'On the radio open System > Update > Update radio firmware, or reconnect it.')
+                                  'Reconnect the radio and choose Connect to ApexTX Flasher, then retry.')
             sleep(.5)
 
     def automatic(self, device, offer, *, copy_rf_assets=True, clock=time.monotonic, sleep=time.sleep):
@@ -1049,9 +1166,12 @@ class FlasherSession:
                     with connection(device['serial'], hardware, verified=True) as port:
                         client = AssetClient(port)
                         if images is not None:
-                            assets = publish_assets(client, hardware, images,
+                            assets = publish_assets(client, hardware, images, skip_busy=True,
                                 progress=lambda message, percent: self.progress(message, 8 + percent * 4 // 100))
                             self.note_rf_storage_shortfall(assets)
+                            if any(asset['state'] == 'skipped_storage_busy' for asset in assets):
+                                with self.lock:
+                                    self.status['rf_assets_skipped_busy'] = True
                         self.progress('Restarting the radio into ApexTX Update...', 12)
                         reboot_into_update(client)
                     current = self.wait_for_update_mode(device, clock=clock, sleep=sleep)
@@ -1075,4 +1195,5 @@ class FlasherSession:
         except Exception as error:
             self.finish(error)
         else:
+            self.clear_pending_recovery(device)
             self.finish()

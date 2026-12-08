@@ -106,8 +106,10 @@ bool nb4MaintenanceEnable()
   setSelectedUsbMode(USB_SERIAL_MODE);
 #if !defined(SIMU)
   nb4UsbRetryConnection();
-  nb4MaintenanceStartUsb();
-  usbStart();
+  if (usbPlugged()) {
+    nb4MaintenanceStartUsb();
+    usbStart();
+  }
 #endif
   return true;
 }

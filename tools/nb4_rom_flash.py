@@ -265,11 +265,11 @@ def automatic_start_address(image):
     return BOOT_ADDRESS + vector
 
 
-def run_install(image, progress, serial=None):
+def run_install(image, progress, serial=None, *, on_write=None):
     """Write, verify and launch a complete image. `progress(message, percent)`."""
     validate_full_image(image)
     start_address = automatic_start_address(image)
-    return _write_verified_image(image, progress, serial, start_address)
+    return _write_verified_image(image, progress, serial, start_address, on_write=on_write)
 
 
 def rom_serial_from_uid(uid):
@@ -316,7 +316,7 @@ def restore_internal_backup(backup, progress, serial, *, confirmed=False, stay_i
     return _write_verified_image(image,progress,serial,None)
 
 
-def _write_verified_image(image, progress, serial, start_address, *, stay_in_dfu=False):
+def _write_verified_image(image, progress, serial, start_address, *, stay_in_dfu=False, on_write=None):
     exe = dfu_util_path()
     serial = discover_rom_dfu(serial)
     if serial is None:
@@ -332,6 +332,8 @@ def _write_verified_image(image, progress, serial, start_address, *, stay_in_dfu
         if discover_rom_dfu(serial) != serial:
             raise RomFlashError('The selected radio left ROM DFU before writing. Nothing was written.')
         progress('Writing the complete image to the radio...', 25)
+        if on_write:
+            on_write()
         wr = _stream_dfu([exe, *_device_args(serial), '-a', '0',
                           '-s', hex(BOOT_ADDRESS), '-D', str(image_path)],
                          progress, lo=25, hi=69, phase='Writing')

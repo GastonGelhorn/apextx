@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX Flasher 1.5.2
+
+- Verify interrupted radio updates automatically and show the next recovery step.
+- Send a theme to the radio or download its ZIP from the editor toolbar.
+- Continue the radio update when optional receiver files cannot be staged
+  because the storage is busy.
+
 ## ApexTX 2.0.2
 
 - Update the browser simulator to Svelte 5.60.2 and Vite 6.4.6, with devalue

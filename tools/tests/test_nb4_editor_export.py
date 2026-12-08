@@ -48,11 +48,14 @@ class EditorExports(unittest.TestCase):
     def test_exports_are_verified_unique_files_in_computer_library(self):
         paths = []
         for kind, name, data in [('png', 'preview.png', self.png), ('png', 'preview.png', self.png),
-                                 ('zip', 'Demo.zip', self.zip), ('performance', 'capture.json', self.capture)]:
-            result = editor.export_artifact(self.artifact(kind, name, data))
+                                 ('zip', 'Demo.zip', self.zip), ('zip', 'Demo.zip', self.zip),
+                                 ('performance', 'capture.json', self.capture)]:
+            with patch('nb4_flasher_session.downloads_directory', return_value=self.home / 'Downloads'):
+                result = editor.export_artifact(self.artifact(kind, name, data))
             self.assertTrue(result['ok'])
             path = Path(result['path'])
-            self.assertEqual(path.parent, self.home / 'ApexTX-Themes/exports')
+            destination = 'Downloads' if kind == 'zip' else 'ApexTX-Themes/exports'
+            self.assertEqual(path.parent, self.home / destination)
             self.assertEqual(path.read_bytes(), data)
             paths.append(path)
         self.assertEqual(len(set(paths)), len(paths))

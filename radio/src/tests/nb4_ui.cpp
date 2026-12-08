@@ -223,11 +223,12 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
       char name[64];
       snprintf(name, sizeof(name), "update-%s-%s", locale, orientation ? "landscape" : "portrait");
       saveNb4Frame(getenv("NB4_SCREENSHOT_DIR"), name, w, h);
-      unsigned firmwareButtons = 0, connectButtons = 0, activeButtons = 0;
+      unsigned firmwareButtons = 0, connectButtons = 0, activeButtons = 0, waitingHelp = 0;
       std::function<void(lv_obj_t*)> checkButton = [&](lv_obj_t* object) {
         if (lv_obj_check_type(object, &lv_label_class)) {
           const auto text = lv_label_get_text(object);
           if (!strcmp(text, STR_NB4_UPDATE_USB_INVENTORY)) ++connectButtons;
+          if (!strcmp(text, STR_NB4_UPDATE_USB_INFO)) ++waitingHelp;
           if (!strcmp(text, STR_NB4_UPDATE_USB_ACTIVE)) {
             ++activeButtons;
             EXPECT_TRUE(lv_obj_has_state(lv_obj_get_parent(object), LV_STATE_DISABLED));
@@ -247,15 +248,16 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
           checkButton(lv_obj_get_child(object, i));
       };
       checkButton(Layer::back()->getLvObj());
-      EXPECT_EQ(firmwareButtons, 1u);
+      EXPECT_EQ(firmwareButtons, 0u);
 #if defined(RADIO_NB4)
       EXPECT_EQ(connectButtons, 1u); EXPECT_EQ(activeButtons, 0u);
       ASSERT_TRUE(nb4MaintenanceEnable());
       lv_tick_inc(50); lv_timer_handler(); root->run();
       lv_obj_update_layout(root->getLvObj());
-      firmwareButtons = connectButtons = activeButtons = 0;
+      firmwareButtons = connectButtons = activeButtons = waitingHelp = 0;
       checkButton(Layer::back()->getLvObj());
       EXPECT_EQ(connectButtons, 0u); EXPECT_EQ(activeButtons, 1u);
+      EXPECT_EQ(waitingHelp, 1u);
       lv_tick_inc(50); lv_timer_handler(); root->run();
       snprintf(name, sizeof(name), "update-connected-%s-%s", locale, orientation ? "landscape" : "portrait");
       saveNb4Frame(getenv("NB4_SCREENSHOT_DIR"), name, w, h);
@@ -263,9 +265,10 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
       nb4RfUpdateTestRequireRecovery();
       lv_tick_inc(50); lv_timer_handler(); root->run();
       lv_obj_update_layout(root->getLvObj());
-      firmwareButtons = connectButtons = activeButtons = 0;
+      firmwareButtons = connectButtons = activeButtons = waitingHelp = 0;
       checkButton(Layer::back()->getLvObj());
-      EXPECT_EQ(firmwareButtons, 1u) << "Radio firmware Update must remain a separate action during RF recovery";
+      EXPECT_EQ(firmwareButtons, 0u);
+      EXPECT_EQ(connectButtons, 1u) << "Flasher must remain accessible during receiver recovery";
       // A receiver may need a new bind before it can prove the installed image.
       EXPECT_TRUE(nb4RouteIsOpenable(*nb4RouteByPath("settings/receiver_rf/module")));
       EXPECT_TRUE(nb4RouteIsOpenable(*nb4RouteByPath("settings/system/update")));

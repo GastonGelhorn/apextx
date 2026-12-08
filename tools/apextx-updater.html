@@ -245,6 +245,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
   </div>
 </header>
 
+<div class="warn" id="radioRecoveryNotice" hidden>
+  <span id="radioRecoveryText" role="status" aria-live="polite"></span>
+  <button type="button" class="quiet" id="radioRecoveryOpen" hidden></button>
+</div>
+
 <nav class="workspace-nav" id="workspaceNav" aria-label="Workspace">
 <button id="firmwareNav" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h8M10 17h4"/></svg><span id="firmwareNavLabel" data-k="navFirmware">Firmware & resources</span></button>
 <button id="editorTab" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z"/></svg><span data-k="navEditor">Personalization</span></button>
@@ -482,8 +487,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,s
 <div class="dlg-progress" id="appDialogProgress" hidden><progress id="appDialogBar" max="100" value="0" aria-label="Progress"></progress><p id="appDialogState"></p></div>
 <p id="appDialogNote"></p>
 <p id="appDialogError" class="error" role="alert"></p>
-<div class="actions"><button type="button" class="quiet" id="appRadioSafe" hidden data-k="appRadioSafe"></button></div>
-<div class="dlg-actions"><button type="button" class="quiet" id="appSkip" data-k="appSkip"></button><span class="spacer"></span><button type="button" class="quiet" id="appLater" data-k="appLater"></button><button type="button" class="cta" id="appInstall" data-k="appInstall"></button><button type="button" class="quiet" id="appClose" data-k="appClose"></button><button type="button" class="cta" id="appTryAgain" data-k="appTryAgain"></button></div>
+<div class="dlg-actions"><button type="button" class="quiet" id="appSkip" data-k="appSkip"></button><span class="spacer"></span><button type="button" class="quiet" id="appLater" data-k="appLater"></button><button type="button" class="quiet" id="appRecoveryOpen" hidden></button><button type="button" class="cta" id="appInstall" data-k="appInstall"></button><button type="button" class="quiet" id="appClose" data-k="appClose"></button><button type="button" class="cta" id="appTryAgain" data-k="appTryAgain"></button></div>
 <p class="dlg-signing" id="appSigningNote" data-k="appSigning"></p>
 </div>
 </dialog>
@@ -768,7 +772,6 @@ en:{
  "appDialogLead":"ApexTX Flasher {available} is ready to install. You have version {version}.",
  "appWhatsNew":"What's new in {version}",
  "appReleaseLink":"View all release notes ↗",
- "appRadioSafe":"I checked the radio; recovery is finished",
  "appSigning":"Updates are signed by ApexTX and checked before they are installed. Windows or macOS may ask for permission the first time the new version opens.",
  "appInstalled":"ApexTX Flasher {version}",
  "appCurrent":"You have the latest version.",
@@ -1056,7 +1059,6 @@ es:{
  "appDialogLead":"ApexTX Flasher {available} está lista para instalarse. Tienes la versión {version}.",
  "appWhatsNew":"Novedades de {version}",
  "appReleaseLink":"Ver todas las notas de la versión ↗",
- "appRadioSafe":"He revisado la emisora; la recuperación ha terminado",
  "appSigning":"Las actualizaciones están firmadas por ApexTX y se comprueban antes de instalarse. Windows o macOS pueden pedir permiso la primera vez que se abra la nueva versión.",
  "appInstalled":"ApexTX Flasher {version}",
  "appCurrent":"Tienes la última versión.",
@@ -1344,7 +1346,6 @@ de:{
  "appDialogLead":"ApexTX Flasher {available} kann jetzt installiert werden. Du hast Version {version}.",
  "appWhatsNew":"Neu in {version}",
  "appReleaseLink":"Alle Versionshinweise ansehen ↗",
- "appRadioSafe":"Ich habe den Sender geprüft; die Wiederherstellung ist abgeschlossen",
  "appSigning":"Updates sind von ApexTX signiert und werden vor der Installation geprüft. Windows oder macOS fragen beim ersten Öffnen der neuen Version eventuell um Erlaubnis.",
  "appInstalled":"ApexTX Flasher {version}",
  "appCurrent":"Du hast die neueste Version.",
@@ -1632,7 +1633,6 @@ cn:{
  "appDialogLead":"ApexTX Flasher {available} 已可安装。你当前的版本是 {version}。",
  "appWhatsNew":"{version} 的新功能",
  "appReleaseLink":"查看全部版本说明 ↗",
- "appRadioSafe":"我已检查遥控器；恢复已完成",
  "appSigning":"更新由 ApexTX 签名，并在安装前进行校验。首次打开新版本时，Windows 或 macOS 可能会请求权限。",
  "appInstalled":"ApexTX Flasher {version}",
  "appCurrent":"你已安装最新版本。",
@@ -1713,6 +1713,70 @@ Object.assign(T.cn, {
  receiverFileCopy:'复制接收机文件', receiverFileSize:'文件大小为 {size} KiB。遥控器还需要额外的临时空间。',
  receiverStorage:'查看遥控器存储', receiverReady:'接收机文件已就绪。请在遥控器上启动接收机更新。', receiverNoSpace:'剩余空间不足，无法复制接收机文件。',
  checkingStorage:'正在检查可用存储空间…', storageShortfall:'可用 {free}，计划复制需要 {required}。'
+});
+Object.assign(T.en, {
+ recoveryConnect:'Reconnect the radio you were updating with a USB data cable. Keep it powered while the display shows that it is writing.',
+ recoveryOtherRadio:'Disconnect the other radios and reconnect the one you were updating.',
+ recoveryChecking:'Checking the firmware on your radio…',
+ recoveryWriting:'Keep the radio on and connected while it finishes writing. Flasher will check the result automatically.',
+ recoveryEnterMaintenance:'On the radio, choose System > Update > Connect to ApexTX Flasher. The app will check the installed firmware.',
+ recoveryEnterRom:T.en.wizardFactoryConnect,
+ recoveryRetryUpdate:'The selected firmware could not be verified. In Update, select the firmware file for this radio and retry.',
+ recoveryRetryRom:'In Install or recover, select the complete firmware file for this radio and retry.',
+ recoveryReadFailed:'Flasher could not read the firmware. Reconnect the same radio with a USB data cable. The check will run again.',
+ recoveryOpenBackup:'Open Install or recover and select the backup file saved for this radio.',
+ recoveryContinueRestore:'In Install or recover, continue the saved restoration for this radio.',
+ recoveryRestoreRom:'Reconnect the original radio in recovery mode and continue the saved restoration. '+T.en.wizardFactoryConnect,
+ recoveryContinueComponents:'Open Components and continue the saved operation for this radio.',
+ recoveryBack:'Back to the radio', rfAssetsSkippedBusy:'The radio storage was busy. The Flasher continued with the firmware update.'
+});
+Object.assign(T.es, {
+ recoveryConnect:'Vuelve a conectar la emisora que estabas actualizando con un cable USB de datos. Déjala encendida mientras la pantalla indique que está escribiendo.',
+ recoveryOtherRadio:'Desconecta las otras emisoras y vuelve a conectar la que estabas actualizando.',
+ recoveryChecking:'Comprobando el firmware de la emisora…',
+ recoveryWriting:'Mantén la emisora encendida y conectada mientras termina la escritura. El Flasher comprobará el resultado automáticamente.',
+ recoveryEnterMaintenance:'En la emisora, elige Sistema > Actualizar > Conectar con ApexTX Flasher. La aplicación comprobará el firmware instalado.',
+ recoveryEnterRom:T.es.wizardFactoryConnect,
+ recoveryRetryUpdate:'No se pudo verificar el firmware seleccionado. En Actualizar, elige el archivo de firmware de esta emisora y vuelve a intentarlo.',
+ recoveryRetryRom:'En Instalar o recuperar, elige el archivo de firmware completo de esta emisora y vuelve a intentarlo.',
+ recoveryReadFailed:'El Flasher no pudo leer el firmware. Vuelve a conectar la misma emisora con un cable USB de datos para repetir la comprobación.',
+ recoveryOpenBackup:'Abre Instalar o recuperar y selecciona el archivo de copia guardado para esta emisora.',
+ recoveryContinueRestore:'En Instalar o recuperar, continúa la restauración guardada de esta emisora.',
+ recoveryRestoreRom:'Vuelve a conectar la emisora original en modo de recuperación para continuar la restauración. '+T.es.wizardFactoryConnect,
+ recoveryContinueComponents:'Abre Componentes y continúa la operación guardada de esta emisora.',
+ recoveryBack:'Volver a la emisora', rfAssetsSkippedBusy:'El almacenamiento de la emisora estaba ocupado. El Flasher continuó con la actualización del firmware.'
+});
+Object.assign(T.de, {
+ recoveryConnect:'Verbinde den Sender, den du aktualisiert hast, wieder per USB-Datenkabel. Lass ihn eingeschaltet, solange das Display den Schreibvorgang anzeigt.',
+ recoveryOtherRadio:'Trenne die anderen Sender und verbinde den Sender, den du aktualisiert hast.',
+ recoveryChecking:'Sender-Firmware wird geprüft…',
+ recoveryWriting:'Lass den Sender eingeschaltet und verbunden, bis der Schreibvorgang abgeschlossen ist. Flasher prüft das Ergebnis automatisch.',
+ recoveryEnterMaintenance:'Wähle am Sender System > Update > Mit ApexTX Flasher verbinden. Flasher prüft die installierte Firmware.',
+ recoveryEnterRom:T.de.wizardFactoryConnect,
+ recoveryRetryUpdate:'Die gewählte Firmware konnte nicht geprüft werden. Wähle unter Aktualisieren die passende Firmware-Datei und versuche es erneut.',
+ recoveryRetryRom:'Wähle unter Installieren oder wiederherstellen die vollständige Firmware-Datei für diesen Sender und versuche es erneut.',
+ recoveryReadFailed:'Flasher konnte die Firmware nicht lesen. Verbinde denselben Sender erneut per USB-Datenkabel, um die Prüfung zu wiederholen.',
+ recoveryOpenBackup:'Öffne Installieren oder wiederherstellen und wähle die Sicherungsdatei für diesen Sender.',
+ recoveryContinueRestore:'Setze unter Installieren oder wiederherstellen die gespeicherte Wiederherstellung für diesen Sender fort.',
+ recoveryRestoreRom:'Verbinde denselben Sender im Wiederherstellungsmodus, um die Wiederherstellung fortzusetzen. '+T.de.wizardFactoryConnect,
+ recoveryContinueComponents:'Öffne Komponenten und setze den gespeicherten Vorgang für diesen Sender fort.',
+ recoveryBack:'Zurück zum Sender', rfAssetsSkippedBusy:'Der Senderspeicher war belegt. Flasher hat die Firmware-Aktualisierung fortgesetzt.'
+});
+Object.assign(T.cn, {
+ recoveryConnect:'请用 USB 数据线重新连接正在更新的遥控器。屏幕显示正在写入时，请保持遥控器开机。',
+ recoveryOtherRadio:'请断开其他遥控器，并重新连接正在更新的遥控器。',
+ recoveryChecking:'正在检查遥控器固件…',
+ recoveryWriting:'写入完成前，请保持遥控器开机并连接。Flasher 会自动检查结果。',
+ recoveryEnterMaintenance:'在遥控器上选择“系统 > 更新 > 连接 ApexTX 刷写工具”。Flasher 会检查已安装的固件。',
+ recoveryEnterRom:T.cn.wizardFactoryConnect,
+ recoveryRetryUpdate:'无法验证所选固件。请在“更新”中选择适用于此遥控器的固件文件并重试。',
+ recoveryRetryRom:'请在“安装或恢复”中选择适用于此遥控器的完整固件文件并重试。',
+ recoveryReadFailed:'Flasher 无法读取固件。请用 USB 数据线重新连接同一台遥控器以再次检查。',
+ recoveryOpenBackup:'打开“安装或恢复”，并选择为此遥控器保存的备份文件。',
+ recoveryContinueRestore:'在“安装或恢复”中继续此遥控器已保存的恢复操作。',
+ recoveryRestoreRom:'请在恢复模式下重新连接原遥控器以继续恢复。'+T.cn.wizardFactoryConnect,
+ recoveryContinueComponents:'打开“组件”，继续此遥控器已保存的操作。',
+ recoveryBack:'返回遥控器', rfAssetsSkippedBusy:'遥控器存储正忙。Flasher 已继续更新固件。'
 });
 const IMG=2097152;
 function pick(){try{const s=localStorage.getItem('apextxLang');if(s&&T[s])return s;}catch(e){}const raw=(navigator.language||'en').slice(0,2).toLowerCase(),n=raw==='zh'?'cn':raw;return T[n]?n:'en';}
@@ -1861,6 +1925,12 @@ function refreshModel(){const d=T[lang];if(!rfile.files[0]){rmodel.style.display
 }
 function selectedRadio(){const picked=document.querySelector('input[name="radioVariant"]:checked');return picked?picked.value:null;}
 function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'searching'},offer=s.release,state=device.state,plan=s.bootloader_install,maintenance=state==='normal'&&device.maintenance===true;
+ const recovery=s.recovery_notice,checkingFirmware=s.application_verification&&!s.firmware_retry;
+ $('#radioRecoveryNotice').hidden=!recovery;
+ $('#radioRecoveryText').textContent=recovery?d[recovery.reason]:'';
+ $('#radioRecoveryOpen').hidden=!recovery||recovery.page===mode||!!plan;
+ $('#radioRecoveryOpen').disabled=running||requesting||storageBusy;
+ $('#radioRecoveryOpen').textContent=recoveryPageLabel(recovery);
  if((!s.operation||s.operation==='storage')&&!localError&&!requesting)$('#transfer').hidden=true;
  $('#deviceTitle').textContent=(d[maintenance?'maintenanceConnected':state==='ready'?'connected':state==='error'?'usbError':state]||d.searching).replace('{model}',device.model||'');
  $('#deviceDot').classList.toggle('connected',state==='ready'||state==='normal');
@@ -1903,15 +1973,15 @@ function render(){const s=snapshot||{},d=T[lang],device=s.device||{state:'search
  $('#bootloaderInstall').textContent=running&&s.operation==='bootloader'?d.rworking:d.dfuInstall.replace('{model}',plan?.model||'');
  $('#bootloaderCancel').disabled=running||requesting;
  if(plan&&!running&&!s.error&&s.operation==='prepare_bootloader')$('#transfer').hidden=true;
- const canUpgrade=!plan&&!pendingTrial&&!s.application_verification&&(state==='ready'||maintenance)&&offer&&['available','unknown','bootloader'].includes(decision)&&!s.checking;
+ const canUpgrade=!plan&&!pendingTrial&&!checkingFirmware&&(state==='ready'||maintenance)&&offer&&['available','unknown','bootloader'].includes(decision)&&!s.checking;
  const upgrade=$('#upgrade');upgrade.disabled=running||requesting||!canUpgrade;
  upgrade.hidden=!!plan||!!pendingTrial;
  upgrade.textContent=running?(s.operation==='prepare_bootloader'?d.dfuPreparing:d.working):canUpgrade?d[decision==='bootloader'?'bootloaderUpdate':decision==='unknown'?'installLatest':'downloadUpdate'].replace('{version}',offer.version):decision==='current'?d.upToDate:s.checking?d.checking:decision==='ahead'?d.newerInstalled:decision==='development'?d.dev:state==='ready'||maintenance?d.noUpdate:state==='normal'?d.normal:d.waitRadio;
  $('#refresh').disabled=running||requesting||s.checking;
- file.disabled=rfile.disabled=running||!!plan;start.disabled=running||requesting||!!plan||!!s.application_verification||(!maintenance&&state!=='ready')||!file.files[0]||file.files[0].size!==IMG;
+ file.disabled=rfile.disabled=running||!!plan;start.disabled=running||requesting||!!plan||!!checkingFirmware||(!maintenance&&state!=='ready')||!file.files[0]||file.files[0].size!==IMG;
  start.textContent=running&&s.operation==='manual'?d.updating:d.update;
  rstart.textContent=running&&s.operation==='recover'?d.rworking:d.rbtn;
- rstart.disabled=running||requesting||!!plan||!rfile.files[0]||rfile.files[0].size!==IMG||!selectedRadio()||!rconfirm.checked;
+ rstart.disabled=running||requesting||!!plan||state!=='recovery'||(s.application_verification&&!s.rom_recovery_retry)||!rfile.files[0]||rfile.files[0].size!==IMG||!selectedRadio()||!rconfirm.checked;
  renderComponents();
  renderReceiverFiles(s,device,maintenance);
  document.querySelectorAll('#tabs button,input[name="radioVariant"],#rconfirm').forEach(el=>el.disabled=running||!!plan);
@@ -2189,10 +2259,15 @@ function clearError(){localError=null;if(!snapshot?.operation){$('#transfer').hi
 function showError(text){if(['components','factory','trial'].includes(mode)){$('#componentTransferSlot').appendChild($('#transfer'));$('#componentErrorDetails').hidden=false;$('#componentErrorTechnical').textContent=text;text=componentError(text);}localError=text;message.textContent=text;message.className='error';$('#transfer').hidden=false;}
 async function request(path,data={}){localError=null;requesting=true;render();try{const r=await fetch(path,{method:'POST',headers:{'X-ApexTX-Token':token,'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);if(path.startsWith('/api/components/')&&r.status===202)running=true;return true;}catch(e){showError(e.message);return false;}finally{requesting=false;render();}}
 const appDialog=$('#appDialog');let dialogShown=null,dialogPinned=false,manualCheck=null;
+function recoveryPageLabel(recovery){
+ const labels={update:'tabUpdate',recover:'tabRecover',factory:'tabRecover',components:'componentsTitle',trial:'trialTitle'};
+ return T[lang][labels[recovery?.page]]||'';
+}
+$('#radioRecoveryOpen').onclick=()=>setMode(snapshot?.recovery_notice?.page);
 function openDialog(){if(appDialog.open)return;if(appDialog.showModal)appDialog.showModal();else appDialog.open=true;}
 function closeDialog(){dialogPinned=false;if(!appDialog.open)return;if(appDialog.close)appDialog.close();else appDialog.open=false;}
 function renderAppUpdate(){
- const a=snapshot?.app_update||{},d=T[lang],busy=['downloading','verifying','restarting'].includes(a.state),offer=!!a.available&&!!a.supported;
+ const a=snapshot?.app_update||{},d=T[lang],recovery=snapshot?.recovery_notice,busy=['downloading','verifying','restarting'].includes(a.state),offer=!!a.available&&!!a.supported;
  const stateKey={checking:'appChecking',current:'appCurrent',downloading:'appDownloading',verifying:'appVerifying',restarting:'appRestarting',error:'appOffline'}[a.state];
  // Top bar button, footer status and channel.
  let text=d.appInstalled.replace('{version}',a.version||'__APP_VERSION__');
@@ -2208,7 +2283,6 @@ function renderAppUpdate(){
  $('#appCheck').hidden=trialBuild||offer&&!busy;$('#appCheck').disabled=busy||requesting||a.state==='checking';
  $('#appShow').hidden=!offer||busy;$('#appShow').disabled=requesting;
  $('#appPreview').checked=!!a.preview;$('#appPreview').disabled=busy||requesting||a.state==='checking';
- $('#appRadioSafe').hidden=!snapshot?.radio_unconfirmed;$('#appRadioSafe').disabled=!!snapshot?.running||!!snapshot?.bootloader_install;
  // Update dialog: opens by itself once per offer, and on request from the top bar with the check's result.
  if(manualCheck&&!manualCheck.done&&((a.checks||0)>manualCheck.base&&a.state!=='checking'))manualCheck.done=true;
  if(manualCheck&&offer){manualCheck=null;dialogPinned=true;}
@@ -2223,7 +2297,9 @@ function renderAppUpdate(){
  $('#appDialogProgress').hidden=mode!=='busy'&&mode!=='checking';
  if(mode==='busy'){$('#appDialogBar').value=a.state==='downloading'?(a.progress||0):100;$('#appDialogState').textContent=d[stateKey].replace('{progress}',a.progress||0);}
  else if(mode==='checking'){if($('#appDialogBar').removeAttribute)$('#appDialogBar').removeAttribute('value');$('#appDialogState').textContent='';}
- $('#appDialogNote').textContent=mode==='offer'?(a.blocked?d.appBlocked:!a.compatible?d.appIncompatible:''):'';
+ $('#appDialogNote').textContent=mode==='offer'?(a.blocked?(d[recovery?.reason]||d.appBlocked):!a.compatible?d.appIncompatible:''):'';
+ $('#appRecoveryOpen').hidden=mode!=='offer'||!a.blocked||!recovery;
+ $('#appRecoveryOpen').textContent=d.recoveryBack;
  $('#appDialogError').textContent=mode==='error'?(manualCheck?.failed||a.error||''):mode==='offer'?(a.error||''):'';
  $('#appInstall').hidden=mode!=='offer';$('#appInstall').disabled=busy||requesting||!!a.blocked||!a.compatible||!offer||a.state==='checking';
  $('#appLater').hidden=$('#appSkip').hidden=mode!=='offer';$('#appLater').disabled=$('#appSkip').disabled=requesting;
@@ -2248,8 +2324,8 @@ $('#appShow').onclick=()=>{if($('#appShow').disabled)return;dialogPinned=true;op
 $('#appInstall').onclick=()=>{if(!$('#appInstall').disabled)return appRequest('install',{version:snapshot.app_update.available});};
 $('#appLater').onclick=()=>{dialogPinned=false;return appRequest('later');};
 $('#appSkip').onclick=()=>{dialogPinned=false;return appRequest('skip');};
-if(appDialog.addEventListener)appDialog.addEventListener('cancel',e=>{e.preventDefault();if(!$('#appLater').hidden&&!$('#appLater').disabled)$('#appLater').onclick();else if(!$('#appDialogProgress').hidden&&$('#appInstall').hidden===false)return;else if(manualCheck)dismissDialog();});
-$('#appRadioSafe').onclick=()=>appRequest('acknowledge-radio');
+$('#appRecoveryOpen').onclick=()=>{dismissDialog();setMode(snapshot?.recovery_notice?.page);};
+if(appDialog.addEventListener)appDialog.addEventListener('cancel',e=>{e.preventDefault();if(!$('#appRecoveryOpen').hidden)$('#appRecoveryOpen').onclick();else if(!$('#appLater').hidden&&!$('#appLater').disabled)$('#appLater').onclick();else if(!$('#appDialogProgress').hidden&&$('#appInstall').hidden===false)return;else if(manualCheck)dismissDialog();});
 $('#refresh').onclick=()=>request('/api/refresh');
 $('#readComponents').onclick=()=>{if($('#readComponents').disabled)return;const device=snapshot.device;return request('/api/components/read',{serial:device.serial,target:device.target});};
 $('#preview').onchange=()=>{const preview=$('#preview').checked;if(snapshot)snapshot.preview=preview;if(!preview&&mode==='trial')setMode('update');return request('/api/channel',{preview});};
@@ -2304,7 +2380,7 @@ function componentError(text){const d=T[lang],m=text||'';
 function operationMessage(s){const d=T[lang],m=s.message||'';
  const shortage=s.rf_storage_shortfall;
  const amounts=shortage?' '+d.storageShortfall.replace('{free}',storageSize(shortage.free)).replace('{required}',storageSize(shortage.required)):'';
- const spaceNote=s.operation==='upgrade'&&s.progress===100&&!s.error&&s.rf_assets_skipped_for_space?' '+d.rfAssetsSkippedForSpace+amounts:'';
+ const spaceNote=s.operation==='upgrade'&&s.progress===100&&!s.error?(s.rf_assets_skipped_for_space?' '+d.rfAssetsSkippedForSpace+amounts:s.rf_assets_skipped_busy?' '+d.rfAssetsSkippedBusy:''):'';
  if(s.operation==='receiver_file'){
   if(s.rf_assets_skipped_for_space)return d.receiverNoSpace+amounts;
   if(s.error)return m;
@@ -2313,6 +2389,7 @@ function operationMessage(s){const d=T[lang],m=s.message||'';
  }
  if(m==='Installed firmware verified.')return d.installedVerified+spaceNote;
  if(m==='The installed application does not match the selected firmware.')return d.installedMismatch;
+ if(!s.running&&s.recovery_notice&&s.application_verification)return d[s.recovery_notice.reason];
  if(s.application_verification&&!s.running&&!s.error)return d.verifyReconnect;
  if(s.operation==='components'){
   if(s.error)return componentError(m);

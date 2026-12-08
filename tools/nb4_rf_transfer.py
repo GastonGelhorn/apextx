@@ -52,7 +52,7 @@ def validate_asset(value, index, size):
     return value
 
 
-def publish_assets(client, target, images, *, indices=None, progress=lambda *_: None):
+def publish_assets(client, target, images, *, indices=None, skip_busy=False, progress=lambda *_: None):
     """Store every installable catalog image on the radio's card.
 
     `images` is the file map of a bundle that verify_bundle() accepted. Each
@@ -102,6 +102,9 @@ def publish_assets(client, target, images, *, indices=None, progress=lambda *_: 
             except MaintenanceRejected as error:
                 # The radio refuses this request before opening a stage file.
                 # The application update can proceed without the optional files.
+                if skip_busy and error.reason in ('maintenance_busy', 'storage_busy'):
+                    results.append(dict(item, state='skipped_storage_busy'))
+                    break
                 if error.reason != 'storage_headroom_required':
                     raise
                 results.append(dict(item, state='skipped_for_space'))

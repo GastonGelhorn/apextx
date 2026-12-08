@@ -139,6 +139,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .embedded .stage{position:relative;height:100%;overflow:auto}.stage-heading{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}.stage-heading h2{font-size:14px;margin:0;font-weight:600}.preview-canvas{display:flex;justify-content:center;align-items:center;min-height:0;flex:1;width:100%;overflow:hidden}.stage>*:not(.preview-canvas){flex-shrink:0}.radio{flex-shrink:0}
 .radio{padding:10px;border-radius:18px;box-shadow:0 4px 20px #0003}.stage .note,.stage .status{font-size:11px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
 .editor-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-shrink:0}.editor-toolbar button{font:inherit;font-size:12px;padding:7px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--text);cursor:pointer}.editor-toolbar button:disabled{opacity:.4;cursor:default}.draft-indicator{font-size:12px;color:var(--muted);margin-left:auto}.draft-indicator.dirty{color:var(--orange2)}
+.editor-toolbar button.primary{background:var(--blue);color:var(--ink);border-color:transparent;font-weight:600}.editor-toolbar [hidden]{display:none}.editor-toolbar .status{flex-basis:100%;margin:0}.editor-toolbar .status:empty{display:none}.editor-advanced{padding:10px 0}.editor-advanced .row{margin-top:8px}
 .advanced-yaml{margin-top:12px}.editor-recovery{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:8px;font-size:12px}.editor-recovery summary{cursor:pointer}.editor-recovery input{margin:10px 0}.editor-recovery button{font:inherit;padding:7px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--text);margin-right:7px}
 dialog{border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--text);max-width:calc(100vw - 32px);padding:20px;box-shadow:0 15px 60px #0005}dialog::backdrop{background:#0008}dialog button{font:inherit;border:1px solid var(--line2);border-radius:6px;padding:8px 16px;margin-right:8px;background:var(--panel2);color:var(--text);cursor:pointer}
 @media(max-width:799px){main{grid-template-columns:minmax(0,1fr)}.embedded main{overflow:auto;align-items:start}.embedded .editor-controls{overflow:visible;padding:0}.embedded .stage{height:auto;overflow:visible}.stage{position:static;grid-row:1}.preview-canvas{flex:none;height:280px}.stage-heading{max-width:520px}.stage .note{max-width:520px}.editor-controls{grid-row:2}.page{padding:12px}.embedded .page{gap:8px}.editor-toolbar{gap:5px}.draft-indicator{flex-basis:100%;margin:0}.panel{padding:14px}.badge{display:none}}
@@ -227,21 +228,22 @@ dialog{border:1px solid var(--line2);border-radius:12px;background:var(--panel);
     </section>
 
     <section class="panel">
-      <h2 data-t="secExport"></h2>
-      <p class="hint" data-t="hintExport"></p>
+      <h2 class="radioOnly" data-t="secExport"></h2>
+      <p class="hint radioOnly" data-t="hintExport"></p>
       <div class="row radioOnly" style="margin-bottom:10px">
         <select id="radioThemes" style="flex:1;min-width:200px"></select>
         <button class="btn" id="loadRadio" data-t="loadRadio"></button>
-        <button class="btn primary" id="saveRadio" data-t="saveRadio"></button>
-        <label class="checks" style="flex-basis:100%"><label><input type="checkbox" id="activateTheme" checked><span data-t="activateTheme"></span></label></label>
+        <label class="checks" style="flex-basis:100%"><input type="checkbox" id="activateTheme" checked><span data-t="activateTheme"></span></label>
       </div>
-      <div class="row">
-        <button class="btn" id="dlZip" data-t="dlZip"></button>
-        <button class="btn" id="loadTheme" data-t="loadTheme"></button>
-        <input type="file" id="ymlFile" accept=".yml,.yaml" hidden>
-      </div>
-      <p class="status" id="themeStatus"></p>
-      <details class="advanced-yaml"><summary data-ui="viewYaml">View theme YAML</summary><pre id="yml"></pre></details>
+      <details class="editor-advanced" id="editorAdvanced">
+        <summary id="editorAdvancedTitle">Advanced tools</summary>
+        <div class="row" id="editorAdvancedActions">
+          <button class="btn" id="loadTheme" data-t="loadTheme"></button>
+          <input type="file" id="ymlFile" accept=".yml,.yaml" hidden>
+        </div>
+        <details class="advanced-yaml"><summary data-ui="viewYaml">View theme YAML</summary><pre id="yml"></pre></details>
+        <p class="status" id="diagnosticStatus" role="status"></p>
+      </details>
     </section>
   </div>
 
@@ -383,7 +385,7 @@ const T = {
     grpOriginal: 'APEXTX ORIGINALS (EDITABLE COPY)', grpDrift: 'DRIFT', grpRace: 'RACING', grpCrawler: 'CRAWLER', grpDetail: 'DETAILED',
     reserved: 'Built-in names are reserved by ApexTX. Your changed version needs its own name, for example: ',
     secPalette: 'Palette', badgeBase: 'WORKS WITH EVERY APEXTX VERSION',
-    hintPalette: 'The 13 colours of theme.yml, exactly as in the built-in ApexTX themes.',
+    hintPalette: 'Choose colours for the radio menus, instruments and cards.',
     secInstr: 'Instrument colours', badgeExt: 'EXTENSION',
     hintInstr: 'Steering, throttle, brake and channel 3/4 in every steering and throttle widget. Firmware without the extension uses its own colours.',
     secBg: 'Background', hintBg: 'A ready-made background in your theme colours, or your own image. Saved as background.png (320×480); the cards become translucent above it.',
@@ -430,7 +432,7 @@ const T = {
     grpOriginal: 'APEXTX-ORIGINALE (ALS ANPASSBARE KOPIE)', grpDrift: 'DRIFT', grpRace: 'RENNEN', grpCrawler: 'CRAWLER', grpDetail: 'DETAILREICH',
     reserved: 'Die eingebauten Namen sind von ApexTX reserviert. Deine geänderte Version braucht einen eigenen Namen, zum Beispiel: ',
     secPalette: 'Farbpalette', badgeBase: 'LÄUFT MIT JEDER APEXTX-VERSION',
-    hintPalette: 'Die 13 Farben aus theme.yml, genau wie in den eingebauten ApexTX-Themes.',
+    hintPalette: 'Wähle die Farben für Menüs, Instrumente und Karten.',
     secInstr: 'Instrumentenfarben', badgeExt: 'ERWEITERUNG',
     hintInstr: 'Lenkung, Gas, Bremse und Kanal 3/4 in allen Lenk- und Gas-Widgets. Firmware ohne Erweiterung nimmt ihre eigenen Farben.',
     secBg: 'Hintergrund', hintBg: 'Fertige Hintergründe in deinen Theme-Farben oder ein eigenes Bild. Wird als background.png (320×480) gespeichert; die Karten werden darüber durchscheinend.',
@@ -477,7 +479,7 @@ const T = {
     grpOriginal: 'ORIGINALES DE APEXTX (COPIA EDITABLE)', grpDrift: 'DRIFT', grpRace: 'CARRERAS', grpCrawler: 'CRAWLER', grpDetail: 'DETALLADOS',
     reserved: 'ApexTX reserva los nombres integrados. Tu versión modificada necesita su propio nombre, por ejemplo: ',
     secPalette: 'Paleta', badgeBase: 'FUNCIONA CON CUALQUIER VERSIÓN DE APEXTX',
-    hintPalette: 'Los 13 colores de theme.yml, igual que en los temas integrados de ApexTX.',
+    hintPalette: 'Elige los colores de los menús, los instrumentos y las tarjetas.',
     secInstr: 'Colores de instrumentos', badgeExt: 'EXTENSIÓN',
     hintInstr: 'Dirección, gas, freno y canal 3/4 en todos los widgets de dirección y gas. El firmware sin la extensión usa sus propios colores.',
     secBg: 'Fondo', hintBg: 'Fondos listos en los colores de tu tema o tu propia imagen. Se guarda como background.png (320×480); las tarjetas se vuelven translúcidas encima.',
@@ -554,10 +556,10 @@ function localizedWidgetOptions(widget, options) {
 // ---------------------------------------------------------------------------
 
 const WORKSPACE_WORDS = {
- en:{connectionOptions:'Connection options',offline:'Offline design · drafts are saved on this computer',library:'Theme library',searchThemes:'Search themes',allThemes:'All categories',noResults:'No matching themes',resetColors:'Reset colours to preset',landscapeImage:'Landscape image…',sameImage:'Use portrait for both',viewYaml:'View theme YAML',preview:'Live preview',exportPreview:'Export PNG',savedDraft:'No pending changes',unsavedDraft:'Unsaved changes',imageError:'Cannot open this image. Use a PNG or JPEG under 8 MB.',imageTooLarge:'Image is too large (maximum 24 megapixels).',snapshotSaved:'Preview exported',exportSaved:'Export saved to',downloadStarted:'Download requested in your browser',exportError:'The export could not be created.',appearance:'Appearance',appearanceOffline:'Connect the radio to load its appearance settings. You can design themes and screens offline.',colour:'colour',hexColour:'hex colour',themeHelp:'Save a theme as a THEMES/<Name>/ folder. Select it on the radio or in Appearance.'},
- es:{connectionOptions:'Opciones de conexión',offline:'Diseño offline · los borradores se guardan en este ordenador',library:'Biblioteca de temas',searchThemes:'Buscar temas',allThemes:'Todas las categorías',noResults:'No hay temas coincidentes',resetColors:'Restaurar colores del preset',landscapeImage:'Imagen horizontal…',sameImage:'Usar la vertical para ambas',viewYaml:'Ver YAML del tema',preview:'Vista previa',exportPreview:'Exportar PNG',savedDraft:'Sin cambios pendientes',unsavedDraft:'Cambios sin guardar',imageError:'No se puede abrir esta imagen. Usa PNG o JPEG de menos de 8 MB.',imageTooLarge:'Imagen demasiado grande (máximo 24 megapíxeles).',snapshotSaved:'Vista previa exportada',exportSaved:'Exportación guardada en',downloadStarted:'Descarga solicitada al navegador',exportError:'No se ha podido crear la exportación.',appearance:'Apariencia',appearanceOffline:'Conecta la emisora para cargar sus ajustes de apariencia. Puedes diseñar temas y pantallas sin conexión.',colour:'color',hexColour:'color hexadecimal',themeHelp:'Guarda el tema en una carpeta THEMES/<Nombre>/. Selecciónalo en la emisora o en Apariencia.'},
- de:{connectionOptions:'Verbindungsoptionen',offline:'Offline-Entwurf · Entwürfe werden auf diesem Computer gespeichert',library:'Themenbibliothek',searchThemes:'Themen suchen',allThemes:'Alle Kategorien',noResults:'Keine passenden Themen',resetColors:'Vorlagenfarben wiederherstellen',landscapeImage:'Querformatbild…',sameImage:'Hochformatbild für beide',viewYaml:'Themen-YAML anzeigen',preview:'Live-Vorschau',exportPreview:'PNG exportieren',savedDraft:'Keine ausstehenden Änderungen',unsavedDraft:'Ungespeicherte Änderungen',imageError:'Bild kann nicht geöffnet werden. PNG oder JPEG unter 8 MB verwenden.',imageTooLarge:'Bild zu groß (maximal 24 Megapixel).',snapshotSaved:'Vorschau exportiert',exportSaved:'Export gespeichert unter',downloadStarted:'Download im Browser angefordert',exportError:'Der Export konnte nicht erstellt werden.',appearance:'Darstellung',appearanceOffline:'Verbinde die Fernbedienung, um ihre Darstellungseinstellungen zu laden. Themen und Ansichten lassen sich offline gestalten.',colour:'Farbe',hexColour:'Hex-Farbe',themeHelp:'Das Theme wird als Ordner THEMES/<Name>/ gespeichert. Auswahl an der Fernbedienung oder unter Darstellung.'},
- cn:{connectionOptions:'连接选项',offline:'离线设计 · 草稿保存在此电脑',library:'主题库',searchThemes:'搜索主题',allThemes:'所有类别',noResults:'没有匹配的主题',resetColors:'恢复预设颜色',landscapeImage:'横屏图片…',sameImage:'两个方向使用相同图片',viewYaml:'查看主题 YAML',preview:'实时预览',exportPreview:'导出 PNG',savedDraft:'没有待保存的更改',unsavedDraft:'有未保存的更改',imageError:'无法打开图片。请使用小于 8 MB 的 PNG 或 JPEG。',imageTooLarge:'图片过大（最多 2400 万像素）。',snapshotSaved:'预览已导出',exportSaved:'导出已保存至',downloadStarted:'已请求浏览器下载',exportError:'无法创建导出文件。',appearance:'外观',appearanceOffline:'连接遥控器以加载外观设置。您可以离线设计主题和屏幕。',colour:'颜色',hexColour:'十六进制颜色',themeHelp:'主题保存在 THEMES/<名称>/ 文件夹中。可在遥控器或外观页面选择。'}
+ en:{connectionOptions:'Connection options',offline:'Connect USB after opening Display > Editor on the radio to send your theme.',library:'Theme library',searchThemes:'Search themes',allThemes:'All categories',noResults:'No matching themes',resetColors:'Reset colours to preset',landscapeImage:'Landscape image…',sameImage:'Use portrait for both',viewYaml:'View theme YAML',preview:'Live preview',exportPreview:'Export PNG',savedDraft:'No pending changes',unsavedDraft:'Unsaved changes',imageError:'Cannot open this image. Use a PNG or JPEG under 8 MB.',imageTooLarge:'Image is too large (maximum 24 megapixels).',snapshotSaved:'Preview exported',exportSaved:'Export saved to',downloadStarted:'Download requested in your browser',exportError:'The export could not be created.',appearance:'Appearance',appearanceOffline:'Connect the radio to load its appearance settings. You can design themes and screens offline.',colour:'colour',hexColour:'hex colour',themeHelp:'Open a theme that is already on your radio.'},
+ es:{connectionOptions:'Opciones de conexión',offline:'Abre Pantalla > Editor en la emisora y conecta el USB para enviar tu tema.',library:'Biblioteca de temas',searchThemes:'Buscar temas',allThemes:'Todas las categorías',noResults:'No hay temas coincidentes',resetColors:'Restaurar colores del preset',landscapeImage:'Imagen horizontal…',sameImage:'Usar la vertical para ambas',viewYaml:'Ver YAML del tema',preview:'Vista previa',exportPreview:'Exportar PNG',savedDraft:'Sin cambios pendientes',unsavedDraft:'Cambios sin guardar',imageError:'No se puede abrir esta imagen. Usa PNG o JPEG de menos de 8 MB.',imageTooLarge:'Imagen demasiado grande (máximo 24 megapíxeles).',snapshotSaved:'Vista previa exportada',exportSaved:'Exportación guardada en',downloadStarted:'Descarga solicitada al navegador',exportError:'No se ha podido crear la exportación.',appearance:'Apariencia',appearanceOffline:'Conecta la emisora para cargar sus ajustes de apariencia. Puedes diseñar temas y pantallas sin conexión.',colour:'color',hexColour:'color hexadecimal',themeHelp:'Abre un tema que ya está en tu emisora.'},
+ de:{connectionOptions:'Verbindungsoptionen',offline:'Öffne Anzeige > Editor an der Fernbedienung und verbinde sie per USB, um dein Theme zu senden.',library:'Themenbibliothek',searchThemes:'Themen suchen',allThemes:'Alle Kategorien',noResults:'Keine passenden Themen',resetColors:'Vorlagenfarben wiederherstellen',landscapeImage:'Querformatbild…',sameImage:'Hochformatbild für beide',viewYaml:'Themen-YAML anzeigen',preview:'Live-Vorschau',exportPreview:'PNG exportieren',savedDraft:'Keine ausstehenden Änderungen',unsavedDraft:'Ungespeicherte Änderungen',imageError:'Bild kann nicht geöffnet werden. PNG oder JPEG unter 8 MB verwenden.',imageTooLarge:'Bild zu groß (maximal 24 Megapixel).',snapshotSaved:'Vorschau exportiert',exportSaved:'Export gespeichert unter',downloadStarted:'Download im Browser angefordert',exportError:'Der Export konnte nicht erstellt werden.',appearance:'Darstellung',appearanceOffline:'Verbinde die Fernbedienung, um ihre Darstellungseinstellungen zu laden. Themen und Ansichten lassen sich offline gestalten.',colour:'Farbe',hexColour:'Hex-Farbe',themeHelp:'Öffne ein bereits auf deiner Fernbedienung installiertes Theme.'},
+ cn:{connectionOptions:'连接选项',offline:'在遥控器上打开「显示 > 编辑器」，然后连接 USB 以发送主题。',library:'主题库',searchThemes:'搜索主题',allThemes:'所有类别',noResults:'没有匹配的主题',resetColors:'恢复预设颜色',landscapeImage:'横屏图片…',sameImage:'两个方向使用相同图片',viewYaml:'查看主题 YAML',preview:'实时预览',exportPreview:'导出 PNG',savedDraft:'没有待保存的更改',unsavedDraft:'有未保存的更改',imageError:'无法打开图片。请使用小于 8 MB 的 PNG 或 JPEG。',imageTooLarge:'图片过大（最多 2400 万像素）。',snapshotSaved:'预览已导出',exportSaved:'导出已保存至',downloadStarted:'已请求浏览器下载',exportError:'无法创建导出文件。',appearance:'外观',appearanceOffline:'连接遥控器以加载外观设置。您可以离线设计主题和屏幕。',colour:'颜色',hexColour:'十六进制颜色',themeHelp:'打开遥控器上已有的主题。'}
 };
 const normalLanguage = language => /^zh/i.test(language) ? 'cn' : language.split('-')[0];
 const ui = key => (WORKSPACE_WORDS[normalLanguage(lang)] || WORKSPACE_WORDS.en)[key] || key;
@@ -2163,6 +2165,7 @@ const api = (path, body) => fetch(path, {
 }).then(async r => { const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error),{code:j.code}); return j; });
 let targets = [];
 let activeTarget = '';
+let loadingTargets = false;
 const hasEditorDrafts=()=>carDirty||themeHistory.dirty||appearanceHistory.dirty;
 const target = () => $('target').value;
 const radioRoot = () => { const tg = targets.find(x => x.path === target()); return tg && tg.settings ? tg.path : ''; };
@@ -2177,27 +2180,36 @@ function renderConnection() {
 }
 async function loadTargets() {
   if (!inApp) { $('connText').textContent = ui('offline'); $('refresh').style.display = 'none'; return; }
-  const previous=targets.find(item=>item.path===activeTarget);
-  const discovered=await api('/api/targets');
-  if(previous && !discovered.some(item=>item.path===activeTarget) && hasEditorDrafts())discovered.push({...previous,disconnected:true});
-  targets=discovered;
-  const sel=$('target'), old=activeTarget||sel.value;
-  sel.innerHTML='';
-  for(const tg of targets){const o=document.createElement('option');o.value=tg.path;o.textContent=tg.path;sel.appendChild(o);}
-  const radio=targets.find(item=>item.settings);
-  sel.value=targets.some(item=>item.path===old)?old:radio?radio.path:(targets[0]?.path||'');
-  sel.style.display=targets.length>1?'':'none';
-  // Refreshing discovery must not reload the documents being edited.
-  if(activeTarget && sel.value===activeTarget){renderConnection();return;}
-  await onTargetChanged();
+  if(loadingTargets)return;
+  loadingTargets=true;
+  try{
+    const previous=targets.find(item=>item.path===activeTarget);
+    const discovered=await api('/api/targets');
+    if(previous && !discovered.some(item=>item.path===activeTarget) && hasEditorDrafts())discovered.push({...previous,disconnected:true});
+    targets=discovered;
+    const sel=$('target'), old=activeTarget||sel.value;
+    sel.innerHTML='';
+    for(const tg of targets){const o=document.createElement('option');o.value=tg.path;o.textContent=tg.path;sel.appendChild(o);}
+    const radio=targets.find(item=>item.settings&&!item.disconnected);
+    const oldTarget=targets.find(item=>item.path===old);
+    const offlineToRadio=oldTarget&&!oldTarget.settings&&radio&&!carDirty&&!appearanceHistory.dirty;
+    sel.value=offlineToRadio?radio.path:oldTarget?old:(radio||targets[0])?.path||'';
+    sel.style.display=targets.length>1?'':'none';
+    // Refreshing discovery must not reload the documents being edited.
+    if(activeTarget && sel.value===activeTarget){renderConnection();return;}
+    await onTargetChanged();
+  }finally{loadingTargets=false;}
 }
 async function onTargetChanged() {
   const requested=$('target').value, previous=activeTarget;
-  if(previous && requested!==previous && hasEditorDrafts()){
+  const previousTarget=targets.find(item=>item.path===previous);
+  const carryingTheme=previousTarget&&!previousTarget.settings&&!carDirty&&!appearanceHistory.dirty;
+  if(previous && requested!==previous && hasEditorDrafts()&&!carryingTheme){
     $('target').value=previous;
     if(!await editorLeaveCar(true))return;
     $('target').value=requested;
   }
+  if(previous!==requested){loadedFolder=null;loadedThemeHashes={};}
   activeTarget=requested;
   renderConnection();
   await loadThemeList().catch(()=>{});
@@ -2210,7 +2222,8 @@ async function loadThemeList() {
   for (const th of list) { const o = document.createElement('option'); o.value = th.folder; o.textContent = th.name; sel.appendChild(o); }
   if (!list.length) { const o = document.createElement('option'); o.textContent = t('noThemes'); o.value = ''; sel.appendChild(o); }
   themesOnRadio = list;
-  fillRadioThemes();
+  const pendingTheme=appearanceHistory.dirty?$('rTheme').value:null;
+  fillRadioThemes(pendingTheme);
 }
 
 // --- Cars ---
@@ -2271,9 +2284,9 @@ function fillSelect(el, items, value) {
   items.forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; el.appendChild(o); });
   el.value = value;
 }
-function fillRadioThemes() {
+function fillRadioThemes(pending = null) {
   const names = [...RESERVED, ...themesOnRadio.map(x => x.name).filter(n => !RESERVED.includes(n))];
-  const current = radio ? radio.settings.selectedTheme : '';
+  const current = pending ?? (radio ? radio.settings.selectedTheme : '');
   if (current && !names.includes(current)) names.push(current);
   fillSelect($('rTheme'), names.map(n => [n, n]), current);
 }
@@ -2377,34 +2390,47 @@ async function exportArtifact(blob,name,kind) {
   try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
   return ui('downloadStarted');
 }
-$('saveRadio').onclick = async () => {
+async function sendTheme(all=false) {
   historySample();
   const savedTheme=JSON.parse(JSON.stringify(themeValue())),savedAppearance=appearanceValue();
   try {
     busy(); busyStep(10,t('stepImages'));
     const files=(await themeFiles()).map(f=>({name:f.name,data:bytesB64(f.data)}));
     const settings={};
-    if(radio){for(const [key,id] of [['selectedTheme','rTheme'],['nb4Accent','rAccent'],['nb4Orientation','rOrient'],['nb4LedMode','rLedMode'],['nb4LedColor','rLedColor']]){const value=$(id).value;if(String(value)!==String(radio.settings[key]??0))settings[key]=key==='selectedTheme'?value:+value;}}
+    if(all&&radio){for(const [key,id] of [['selectedTheme','rTheme'],['nb4Accent','rAccent'],['nb4Orientation','rOrient'],['nb4LedMode','rLedMode'],['nb4LedColor','rLedColor']]){const value=$(id).value;if(String(value)!==String(radio.settings[key]??0))settings[key]=key==='selectedTheme'?value:+value;}}
     if($('activateTheme').checked&&radio)settings.selectedTheme=state.name.trim();
     const body={target:target(),files,hashes:loadedThemeHashes,settings,radioHash:radio&&radio.hash};
-    if(carDirty&&car.file&&car.editable)body.model={file:car.file,hash:car.hash,screenData:car.screenData};
+    if(all&&carDirty&&car.file&&car.editable)body.model={file:car.file,hash:car.hash,screenData:car.screenData};
     const savedScreens=body.model&&JSON.stringify(body.model.screenData);
     busyStep(40,t('stepWrite'));
     const res=radioRoot()?await api('/api/commit',body):await api('/api/save',body);
     loadedThemeHashes=Object.fromEntries(Object.entries(res.hashes).filter(([n])=>n.startsWith('THEMES/')));
     if(body.model){car.hash=res.hashes['MODELS/'+car.file];carDirty=JSON.stringify(car.screenData)!==savedScreens;const history=editorHistories.get(editorHistoryKey);if(history)history.saved=savedScreens;showUnsaved();}
     if(radio&&res.hashes['RADIO/radio.yml']){radio.hash=res.hashes['RADIO/radio.yml'];Object.assign(radio.settings,settings);}
-    themeHistory.saved=JSON.stringify(savedTheme);appearanceHistory.saved=JSON.stringify(savedAppearance);
+    loadedFolder=files[0].name.split('/')[1];
+    themeHistory.saved=JSON.stringify(savedTheme);
+    const previousAppearance=JSON.parse(appearanceHistory.saved);
+    const committedAppearance=all?savedAppearance:previousAppearance;
+    if(settings.selectedTheme!==undefined){
+      if($('rTheme').value===savedAppearance.rTheme&&(all||savedAppearance.rTheme===previousAppearance.rTheme)){
+        fillRadioThemes();
+      }
+      committedAppearance.rTheme=settings.selectedTheme;
+    }
+    appearanceHistory.saved=JSON.stringify(committedAppearance);
+    historySample();
     status('themeStatus',t('saved')+' '+res.backup);busyDone(t('saved'));
     loadThemeList().catch(()=>{});
   }catch(e){status('themeStatus',e.message,true);busyFail(e.message);}
-};
-$('dlZip').onclick = async () => {
+}
+async function downloadTheme() {
+  zipButton.disabled=true;
   try {
     const message=await exportArtifact(zip(await themeFiles()),folderName()+'.zip','zip');
-    status('themeStatus',message);status('previewStatus',message);
+    status('themeStatus',message);
   } catch (e) { status('themeStatus', e.message, true); }
-};
+  finally { zipButton.disabled=false; }
+}
 $('loadTheme').onclick = () => $('ymlFile').click();
 $('ymlFile').onchange = async e => {
   const file=e.target.files[0];if(!file)return;
@@ -2416,6 +2442,7 @@ $('ymlFile').onchange = async e => {
 // Wiring
 // ---------------------------------------------------------------------------
 function showView(v) {
+  if(v!==state.view&&$('themeStatus'))status('themeStatus','');
   state.view = v;
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'view-' + v));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
@@ -2534,7 +2561,7 @@ async function editorLeaveCar(all=false) {
   const d=document.createElement('dialog'),text=document.createElement('p');
   const labels={en:['Unsaved changes','Save','Discard','Cancel'],es:['Cambios sin guardar','Guardar','Descartar','Cancelar'],de:['Ungespeicherte Ansichten','Speichern','Verwerfen','Abbrechen'],cn:['未保存的屏幕','保存','放弃','取消']}[lang]||['Unsaved changes','Save','Discard','Cancel'];
   text.textContent=labels[0];d.append(text);
-  labels.slice(1).forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{if(i===0){if(!radioRoot()||!car.file)await saveEditorDraft();else await $(all?'saveRadio':'carSave').onclick();if(carDirty||(all&&(themeHistory.dirty||appearanceHistory.dirty)))return;}if(i===1){carDirty=false;const current=editorHistories.get(editorHistoryKey);if(current){car.screenData=JSON.parse(current.saved);current.reset(car.screenData);}if(all){await applyThemeHistory(JSON.parse(themeHistory.saved));themeHistory.reset(themeValue());for(const [id,value] of Object.entries(JSON.parse(appearanceHistory.saved)))$(id).value=value;appearanceHistory.reset(appearanceValue());}}d.close();d.remove();resolve(i!==2);};d.append(b);});
+  labels.slice(1).forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{if(i===0){if(!radioRoot()||!car.file)await saveEditorDraft();else if(all)await sendTheme(true);else await $('carSave').onclick();if(carDirty||(all&&(themeHistory.dirty||appearanceHistory.dirty)))return;}if(i===1){carDirty=false;const current=editorHistories.get(editorHistoryKey);if(current){car.screenData=JSON.parse(current.saved);current.reset(car.screenData);}if(all){await applyThemeHistory(JSON.parse(themeHistory.saved));themeHistory.reset(themeValue());for(const [id,value] of Object.entries(JSON.parse(appearanceHistory.saved)))$(id).value=value;appearanceHistory.reset(appearanceValue());}}d.close();d.remove();resolve(i!==2);};d.append(b);});
   d.oncancel=()=>{d.remove();resolve(false);};document.body.append(d);d.showModal();
  });
 }
@@ -2555,7 +2582,7 @@ const PERFORMANCE_WORDS={
 };
 const performanceText=key=>(PERFORMANCE_WORDS[normalLanguage(lang)]||PERFORMANCE_WORDS.en)[key];
 let performanceExporting=false;
-const perfButton=document.createElement('button');perfButton.textContent='Performance JSON';toolbar.append(perfButton);
+const perfButton=document.createElement('button');$('editorAdvancedActions').append(perfButton);
 function performanceRadioAvailable(){return inApp&&!!radioRoot()&&!targets.find(item=>item.path===target())?.disconnected;}
 function renderPerformanceAction(){
  const available=performanceRadioAvailable();perfButton.disabled=performanceExporting||!available;
@@ -2564,10 +2591,10 @@ function renderPerformanceAction(){
 }
 async function exportPerformanceCapture(){
  if(performanceExporting)return;
- if(!performanceRadioAvailable()){status('previewStatus',performanceText('perf_no_radio'));return;}
+ if(!performanceRadioAvailable()){status('diagnosticStatus',performanceText('perf_no_radio'));return;}
  performanceExporting=true;renderPerformanceAction();
- try{const data=await api('/api/perf?target='+q(radioRoot()));status('previewStatus',await exportArtifact(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'APEXTX-UI-PERF.json','performance'));}
- catch(error){status('previewStatus',performanceText(error.code)||error.message,true);}
+ try{const data=await api('/api/perf?target='+q(radioRoot()));status('diagnosticStatus',await exportArtifact(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'APEXTX-UI-PERF.json','performance'));}
+ catch(error){status('diagnosticStatus',performanceText(error.code)||error.message,true);}
  finally{performanceExporting=false;localizeEditorControls();}
 }
 perfButton.onclick=exportPerformanceCapture;
@@ -2590,9 +2617,9 @@ async function saveEditorDraft(){
  themeHistory.saved=JSON.stringify(document.theme);appearanceHistory.saved=JSON.stringify(document.appearance);
  if(car.file===document.model.file){const saved=JSON.stringify(document.model.screenData);carDirty=JSON.stringify(car.screenData)!==saved;const history=editorHistories.get(editorHistoryKey);if(history)history.saved=saved;}showUnsaved();
 }
-const saveDraftButton=document.createElement('button');saveDraftButton.textContent='Save draft';saveDraftButton.onclick=()=>saveEditorDraft().catch(e=>status('themeStatus',e.message,true));toolbar.append(saveDraftButton);
+const saveDraftButton=document.createElement('button');saveDraftButton.textContent='Save draft';saveDraftButton.onclick=()=>saveEditorDraft().catch(e=>status('themeStatus',e.message,true));$('editorAdvancedActions').append(saveDraftButton);
 const draftInput=document.createElement('input');draftInput.type='file';draftInput.accept='.json';draftInput.hidden=true;document.body.append(draftInput);
-const openDraftButton=document.createElement('button');openDraftButton.textContent='Open draft';openDraftButton.onclick=()=>draftInput.click();toolbar.append(openDraftButton);
+const openDraftButton=document.createElement('button');openDraftButton.textContent='Open draft';openDraftButton.onclick=()=>draftInput.click();$('editorAdvancedActions').append(openDraftButton);
 draftInput.onchange=async()=>{try{
  const file=draftInput.files[0];if(!file||file.size>8*1024*1024)throw Error('Invalid draft size.');
  const d=JSON.parse(await file.text());if(d.format!=='apextx-editor-draft-1'||!d.model?.screenData||!d.theme)throw Error('Invalid editor draft.');
@@ -2608,14 +2635,60 @@ draftInput.onchange=async()=>{try{
  state.landscape=$('rOrient').value==='1';selScreen='0';selZone=0;refreshAll();showUnsaved();
  }catch(e){status('themeStatus',e.message,true);}finally{draftInput.value='';}};
 
+const EDITOR_ACTIONS={
+  en:{undo:'Undo',redo:'Redo',diagnostics:'Export radio diagnostics',saveDraft:'Save draft',openDraft:'Open draft',volume:'Storage folder',open:'Open folder',send:'Send to radio',zip:'Download theme ZIP',advanced:'Advanced tools'},
+  es:{undo:'Deshacer',redo:'Rehacer',diagnostics:'Exportar diagnóstico de la emisora',saveDraft:'Guardar borrador',openDraft:'Abrir borrador',volume:'Carpeta de almacenamiento',open:'Abrir carpeta',send:'Enviar a la emisora',zip:'Descargar ZIP del tema',advanced:'Herramientas avanzadas'},
+  de:{undo:'Rückgängig',redo:'Wiederholen',diagnostics:'Diagnose der Fernbedienung exportieren',saveDraft:'Entwurf speichern',openDraft:'Entwurf öffnen',volume:'Speicherordner',open:'Ordner öffnen',send:'An Fernbedienung senden',zip:'Theme-ZIP herunterladen',advanced:'Erweiterte Werkzeuge'},
+  cn:{undo:'撤销',redo:'重做',diagnostics:'导出遥控器诊断',saveDraft:'保存草稿',openDraft:'打开草稿',volume:'存储目录',open:'打开目录',send:'发送到遥控器',zip:'下载主题 ZIP',advanced:'高级工具'}
+};
 function localizeEditorControls(){
- const words={en:['Undo','Redo','Performance JSON','Save draft','Open draft','Storage folder','Open folder'],es:['Deshacer','Rehacer','Rendimiento JSON','Guardar borrador','Abrir borrador','Carpeta de almacenamiento','Abrir carpeta'],de:['Rückgängig','Wiederholen','Leistung JSON','Entwurf speichern','Entwurf öffnen','Speicherordner','Ordner öffnen'],cn:['撤销','重做','性能 JSON','保存草稿','打开草稿','存储目录','打开目录']}[lang]||['Undo','Redo','Performance JSON','Save draft','Open draft','Storage folder','Open folder'];
- undoButton.textContent='↶ '+words[0];redoButton.textContent='↷ '+words[1];perfButton.textContent=words[2];saveDraftButton.textContent=words[3];openDraftButton.textContent=words[4];$('manualVolume').placeholder=words[5];$('openVolume').textContent=words[6];renderPerformanceAction();
+  const words=EDITOR_ACTIONS[lang]||EDITOR_ACTIONS.en;
+  undoButton.textContent='↶ '+words.undo;
+  redoButton.textContent='↷ '+words.redo;
+  perfButton.textContent=words.diagnostics;
+  saveDraftButton.textContent=words.saveDraft;
+  openDraftButton.textContent=words.openDraft;
+  $('manualVolume').placeholder=words.volume;
+  $('openVolume').textContent=words.open;
+  $('editorAdvancedTitle').textContent=words.advanced;
+  renderPerformanceAction();
+  renderEditorActions();
 }
-const saveChangesButton=document.createElement('button');saveChangesButton.id='saveChanges';saveChangesButton.style.cssText='background:var(--blue);color:var(--ink);border-color:transparent;font-weight:600';toolbar.prepend(saveChangesButton);
-saveChangesButton.onclick=async()=>{try{if(!radioRoot()||targets.find(item=>item.path===target())?.disconnected)await saveEditorDraft();else await $(state.view==='screens'?'carSave':state.view==='radio'?'radioSave':'saveRadio').onclick();}catch(error){status('themeStatus',error.message,true);}};
-const draftIndicator=document.createElement('span');draftIndicator.className='draft-indicator';draftIndicator.setAttribute('role','status');toolbar.append(draftIndicator);
-setInterval(()=>{const offline=!radioRoot()||targets.find(item=>item.path===target())?.disconnected;saveDraftButton.hidden=offline;const dirty=carDirty||themeHistory.dirty||appearanceHistory.dirty;draftIndicator.textContent=ui(dirty?'unsavedDraft':'savedDraft');draftIndicator.classList.toggle('dirty',dirty);saveChangesButton.textContent=!radioRoot()||targets.find(item=>item.path===target())?.disconnected?saveDraftButton.textContent:t(state.view==='screens'?'saveScreens':state.view==='radio'?'saveSettings':'saveRadio');$('removeLandscape').disabled=!state.bgLandscapeImage;},200);
+const saveChangesButton=document.createElement('button');
+saveChangesButton.id='saveChanges';
+saveChangesButton.className='primary';
+const zipButton=document.createElement('button');
+zipButton.id='dlZip';
+zipButton.onclick=downloadTheme;
+toolbar.prepend(saveChangesButton,zipButton);
+saveChangesButton.onclick=async()=>{
+  try{
+    if(state.view==='theme'){if(performanceRadioAvailable()&&radio)await sendTheme();}
+    else if(!performanceRadioAvailable())await saveEditorDraft();
+    else await $(state.view==='screens'?'carSave':'radioSave').onclick();
+  }catch(error){status('themeStatus',error.message,true);}
+};
+const draftIndicator=document.createElement('span');
+draftIndicator.className='draft-indicator';
+draftIndicator.setAttribute('role','status');
+const themeStatus=document.createElement('p');
+themeStatus.className='status';
+themeStatus.id='themeStatus';
+themeStatus.setAttribute('role','status');
+toolbar.append(draftIndicator,themeStatus);
+function renderEditorActions(){
+  const words=EDITOR_ACTIONS[lang]||EDITOR_ACTIONS.en;
+  const theme=state.view==='theme', connected=performanceRadioAvailable();
+  saveChangesButton.textContent=theme?words.send:connected?t(state.view==='screens'?'saveScreens':'saveSettings'):words.saveDraft;
+  saveChangesButton.disabled=theme&&(!connected||!radio);
+  saveChangesButton.title=theme&&!connected?ui('offline'):'';
+  zipButton.hidden=!theme;
+  zipButton.textContent=words.zip;
+  const dirty=carDirty||themeHistory.dirty||appearanceHistory.dirty;
+  draftIndicator.textContent=ui(dirty?'unsavedDraft':'savedDraft');
+  draftIndicator.classList.toggle('dirty',dirty);
+  $('removeLandscape').disabled=!state.bgLandscapeImage;
+}
 $('presetSearch').oninput=renderPresets;$('presetGroup').onchange=renderPresets;
 $('resetColors').onclick=()=>{const p=PRESETS[selectedPreset[0]][selectedPreset[1]];Object.assign(state,{colors:{...p.colors},nb4:{...p.nb4}});refreshAll();};
 $('previewPng').onclick=async()=>{
@@ -2626,10 +2699,15 @@ $('previewPng').onclick=async()=>{
     status('previewStatus',await exportArtifact(blob,folderName()+'-'+(state.landscape?'landscape':'portrait')+'.png','png'));
   }catch(error){status('previewStatus',error.message,true);}finally{button.disabled=false;}
 };
-localizeEditorControls();setInterval(localizeEditorControls,500);
+localizeEditorControls();
+setInterval(localizeEditorControls,500);
+if(inApp)setInterval(async()=>{
+  if(window.parent.editorBusy?.()||$('busy').classList.contains('on'))return;
+  try{await loadTargets();}catch(e){}
+},3000);
 
 const recovery=document.createElement('details'), recoveryTitle=document.createElement('summary'),recoveryFolder=document.createElement('input'),resumeButton=document.createElement('button'),restoreButton=document.createElement('button');
-recovery.className='editor-recovery';recoveryFolder.type='text';recoveryFolder.style.width='100%';recovery.append(recoveryTitle,recoveryFolder,resumeButton,restoreButton);$('view-theme').append(recovery);
+recovery.className='editor-recovery';recoveryFolder.type='text';recoveryFolder.style.width='100%';recovery.append(recoveryTitle,recoveryFolder,resumeButton,restoreButton);$('editorAdvanced').append(recovery);
 async function recoverEditor(restore){try{
  busy();busyStep(30,t('stepWrite'));await api('/api/recover',{target:radioRoot(),backup:recoveryFolder.value,restore});
  if(car?.file){const fresh=await api('/api/model?target='+q(radioRoot())+'&file='+q(car.file));car.hash=fresh.hash;}

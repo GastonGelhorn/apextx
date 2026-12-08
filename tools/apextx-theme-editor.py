@@ -402,9 +402,17 @@ def export_artifact(artifact):
                 not isinstance(value.get('samples'), list) or len(value['samples']) > 30 or
                 not all(isinstance(sample, dict) for sample in value['samples'])):
             raise ValueError('Invalid performance capture.')
-    folder = radio_files.safe_path(Path.home() / 'ApexTX-Themes' / 'exports')
+    if kind == 'zip':
+        from nb4_flasher_session import downloads_directory
+
+        folder = radio_files.safe_path(downloads_directory())
+        path = folder / name
+        if path.exists() or path.is_symlink():
+            path = folder / f'{path.stem}-{uuid.uuid4().hex[:8]}.zip'
+    else:
+        folder = radio_files.safe_path(Path.home() / 'ApexTX-Themes' / 'exports')
+        path = folder / (uuid.uuid4().hex + '-' + name)
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / (uuid.uuid4().hex + '-' + name)
     radio_files.write_durable(path, data, expected_hash=None)
     return {'ok': True, 'path': str(path)}
 
