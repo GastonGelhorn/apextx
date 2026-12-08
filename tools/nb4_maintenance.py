@@ -18,11 +18,18 @@ RECOVER = 21
 # Catalog assets stored on the card for the radio's own installer, and the
 # restart into ApexTX Update. Neither command writes an RF component.
 ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE = 22, 23, 24
+STORAGE_INFO = 25
 TARGETS = {1: 'nb4', 2: 'nb4plus'}
 
 
 class MaintenanceError(RuntimeError):
     pass
+
+
+class MaintenanceRejected(MaintenanceError):
+    def __init__(self, reason):
+        super().__init__(f'The radio rejected the maintenance request: {reason}.')
+        self.reason = reason
 
 
 def encode(command, request, payload=b''):
@@ -151,7 +158,7 @@ class Client:
                     raise MaintenanceError('Invalid maintenance response.') from error
                 if not isinstance(value, dict) or 'error' in value:
                     reason = value.get('error', 'invalid_response') if isinstance(value, dict) else 'invalid_response'
-                    raise MaintenanceError(f'The radio rejected the maintenance request: {reason}.')
+                    raise MaintenanceRejected(reason)
                 return value
         raise MaintenanceError('No maintenance response. On the radio open System > Update > Connect to ApexTX Flasher, then reconnect USB.')
 

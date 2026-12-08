@@ -8,7 +8,7 @@ import secrets
 import struct
 import time
 
-from nb4_maintenance import (Client, MaintenanceError, CAPABILITIES, INVENTORY,
+from nb4_maintenance import (Client, MaintenanceError, MaintenanceRejected, CAPABILITIES, INVENTORY, STORAGE_INFO,
                              PREPARE, UPLOAD, START, STATUS, CANCEL, RECOVER, STORAGE_SESSION,
                              ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE, MAX_PAYLOAD, validate_inventory)
 from nb4_rf_catalog import IMAGES, UPDATE_RULES, image_name
@@ -27,7 +27,7 @@ class TransferClient(Client):
 class AssetClient(Client):
     # The one-click flasher path stores catalog files and restarts the radio;
     # it cannot prepare, start or recover an RF write.
-    allowed_commands = (CAPABILITIES, INVENTORY, ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE)
+    allowed_commands = (CAPABILITIES, INVENTORY, STORAGE_INFO, ASSET_BEGIN, ASSET_DATA, REBOOT_UPDATE)
 
 
 def installable_images(target):
@@ -39,6 +39,11 @@ def installable_images(target):
     return sorted({rule['image'] for rule in UPDATE_RULES if rule['target'] == number})
 
 
+def receiver_files(target):
+    return [dict(index=index, label=IMAGES[index]['label'], bytes=IMAGES[index]['bytes'])
+            for index in installable_images(target) if IMAGES[index]['kind'] == 'receiver']
+
+
 def validate_asset(value, index, size):
     if (not isinstance(value, dict) or value.get('asset') != index or
             type(value.get('verified')) is not bool or value.get('bytes') != size or
@@ -47,28 +52,63 @@ def validate_asset(value, index, size):
     return value
 
 
-def publish_assets(client, target, images, *, progress=lambda *_: None):
+def publish_assets(client, target, images, *, indices=None, progress=lambda *_: None):
     """Store every installable catalog image on the radio's card.
 
     `images` is the file map of a bundle that verify_bundle() accepted. Each
     image is hashed again here, and the radio hashes it independently before
-    the file becomes visible; a present, verified image is never re-sent. This
-    never writes an RF component: installation stays with the radio.
+    the file becomes visible. A refusal for lack of space before staging
+    ends the upload with a skipped result so the application can still update.
+    The radio handles RF component installation separately.
     """
+    allowed = installable_images(target)
+    selected = allowed if indices is None else indices
+    if any(type(index) is not int or index not in allowed for index in selected):
+        raise MaintenanceError('Select an RF file supported by this radio.')
     capabilities = client.request(CAPABILITIES)
     if capabilities.get('protocol') != 1 or capabilities.get('assets') is not True:
         raise MaintenanceError('This radio build does not accept RF catalog assets.')
-    results = []
-    for index in installable_images(target):
+    transfers = []
+    for index in selected:
         image = IMAGES[index]
         data = images.get(image_name(image))
         if (not isinstance(data, bytes) or len(data) != image['bytes'] or
                 hashlib.sha256(data).hexdigest() != image['sha256']):
             raise MaintenanceError('RF image verification failed before transfer.')
+        transfers.append((dict(image=index, label=image['label'], bytes=len(data)), data))
+    if transfers and capabilities.get('storage_info') is True:
+        progress('Checking radio storage space...', 0)
         try:
-            value = validate_asset(client.request(ASSET_BEGIN, bytes([index])), index, len(data))
+            storage = client.request(STORAGE_INFO)
+        except MaintenanceRejected as error:
+            if error.reason != 'storage_info_unavailable':
+                raise
+        else:
+            free, cluster = storage.get('free'), storage.get('cluster')
+            if (type(free) is not int or not 0 <= free <= 8 * 1024 * 1024 or
+                    type(cluster) is not int or not 512 <= cluster <= 65536 or cluster & (cluster - 1)):
+                raise MaintenanceError('Invalid radio storage capacity.')
+            required = 262144 + sum(((item['bytes'] + cluster - 1) // cluster) * cluster
+                                    for item, _ in transfers)
+            if free < required:
+                return [dict(item, state='skipped_for_space', free=free, required=required)
+                        for item, _ in transfers]
+    results = []
+    for item, data in transfers:
+        index = item['image']
+        try:
+            try:
+                reply = client.request(ASSET_BEGIN, bytes([index]))
+            except MaintenanceRejected as error:
+                # The radio refuses this request before opening a stage file.
+                # The application update can proceed without the optional files.
+                if error.reason != 'storage_headroom_required':
+                    raise
+                results.append(dict(item, state='skipped_for_space'))
+                break
+            value = validate_asset(reply, index, len(data))
             if value['verified']:
-                results.append(dict(image=index, label=image['label'], bytes=len(data), state='present'))
+                results.append(dict(item, state='present'))
                 continue
             if value['uploaded'] != 0:
                 raise MaintenanceError('The radio did not start an empty asset upload.')
@@ -78,12 +118,12 @@ def publish_assets(client, target, images, *, progress=lambda *_: None):
                                        index, len(data))
                 if value['uploaded'] != offset + len(block):
                     raise MaintenanceError('RF asset progress does not match the transferred file.')
-                progress(f"Publishing RF image {image['label']}", value['uploaded'] * 100 // len(data))
+                progress(f"Publishing RF image {item['label']}", value['uploaded'] * 100 // len(data))
             if not value['verified']:
                 raise MaintenanceError('The radio did not verify the stored RF image.')
         except MaintenanceError as error:
-            raise MaintenanceError(f"{image['label']}: {error}") from error
-        results.append(dict(image=index, label=image['label'], bytes=len(data), state='uploaded'))
+            raise MaintenanceError(f"{item['label']}: {error}") from error
+        results.append(dict(item, state='uploaded'))
     return results
 
 

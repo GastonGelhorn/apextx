@@ -17,7 +17,7 @@ from nb4_usb_update import InstallationUnconfirmed, UpdateError, discover, probe
 from nb4_update_image import HEADER
 from nb4_trial_catalog import TrialCatalog
 from nb4_maintenance import TARGETS, connection
-from nb4_rf_transfer import AssetClient, publish_assets, reboot_into_update
+from nb4_rf_transfer import AssetClient, publish_assets, receiver_files, reboot_into_update
 
 REPLUG = 'Unplug USB, plug it again and choose ApexTX Flasher on the radio.'
 
@@ -99,7 +99,8 @@ class FlasherSession:
         self.next_check = 0
         self.cache_key = None
         self.status = dict(running=False, progress=0, message='', error=False,
-                           operation=None, serial=None, target=None)
+                           operation=None, serial=None, target=None, rf_assets_skipped_for_space=False,
+                           rf_storage_shortfall=None)
 
     def snapshot(self):
         with self.lock:
@@ -116,10 +117,12 @@ class FlasherSession:
                 plan = {k: original.get(k) for k in ('serial', 'target', 'model', 'version')}
                 plan['ready'] = (self.device.get('state') == 'recovery' and
                                  self.device.get('serial') == original['serial'])
+            hardware = TARGETS.get(self.device.get('target'))
             return copy.deepcopy(dict(self.status, device=self.device, release=offer,
                 bootloader_install=plan,
                 preview=self.preview, checking=self.checking, release_error=self.release_error,
                 app_updating=self.app_updating, components=self.inventory,
+                receiver_files=receiver_files(hardware) if hardware and maintenance_mode(self.device) else [],
                 integrated=self.integrated_view,
                 trial_offer=self.trial_catalog.offer(self.device.get('target')) if self.trial_catalog and self.preview else None,
                 trial_checkpoint_active=trial_checkpoint_active(self.integrated) and
@@ -161,7 +164,8 @@ class FlasherSession:
                         (device['serial'] != self.status['serial'] or
                          device.get('target') not in (None, self.status['target']))):
                     self.status.update(operation=None, progress=0, message='',
-                                       error=False, serial=None, target=None)
+                                       error=False, serial=None, target=None, rf_assets_skipped_for_space=False,
+                                       rf_storage_shortfall=None)
                 self.device = device
                 if (self.inventory and (device.get('state') != 'normal' or
                         device.get('maintenance') is not True or
@@ -317,7 +321,8 @@ class FlasherSession:
                 raise UpdateError('Finish restoring the factory backup before starting another radio operation.')
             self.status.update(running=True, error=False, progress=0, message='',
                                operation=operation, serial=self.device.get('serial'),
-                               target=self.device.get('target'))
+                               target=self.device.get('target'), rf_assets_skipped_for_space=False,
+                               rf_storage_shortfall=None)
 
     def finish(self, error=None):
         with self.lock:
@@ -357,6 +362,43 @@ class FlasherSession:
             self.finish(error)
         else:
             self.finish()
+
+    def receiver_file_choice(self, serial, target, index):
+        with self.lock:
+            device = self.inventory_choice(serial, target)
+            if self.pending_application:
+                raise UpdateError('Reconnect in ApexTX Flasher mode to verify the installed firmware.')
+            hardware = TARGETS.get(device['target'])
+            if not hardware or type(index) is not int or not any(
+                    file['index'] == index for file in receiver_files(hardware)):
+                raise UpdateError('Select a receiver file supported by this radio.')
+            return device, index
+
+    def copy_receiver_file(self, device, index):
+        try:
+            with self.usb_lock:
+                self.require_maintenance(device)
+                hardware = TARGETS[device['target']]
+                images = self.catalog_images(device)
+                with connection(device['serial'], hardware, verified=True) as port:
+                    result = publish_assets(AssetClient(port), hardware, images,
+                                            indices=(index,), progress=self.progress)[0]
+                if result['state'] == 'skipped_for_space':
+                    self.note_rf_storage_shortfall([result])
+                    raise UpdateError('The radio needs more free space to copy this receiver file.')
+                self.progress('Receiver update file ready.', 100)
+        except Exception as error:
+            self.finish(error)
+        else:
+            self.finish()
+
+    def note_rf_storage_shortfall(self, assets):
+        skipped = next((asset for asset in assets if asset['state'] == 'skipped_for_space'), None)
+        if skipped:
+            with self.lock:
+                self.status['rf_assets_skipped_for_space'] = True
+                if 'free' in skipped:
+                    self.status['rf_storage_shortfall'] = {key: skipped[key] for key in ('free', 'required')}
 
     def require_replaceable_components(self, identifier=None):
         if self.unavailable_recovery and self.unavailable_recovery != identifier:
@@ -947,7 +989,7 @@ class FlasherSession:
             raise UpdateError('The radio left its ApexTX Flasher connection. Nothing was written. ' + REPLUG)
         return current
 
-    def catalog_images(self, device, offer):
+    def catalog_images(self, device, offer=None):
         """Verified RF images for this radio: the downloaded release package's
         rf/catalog.zip when a plan for this radio and release holds one, else
         the catalog embedded next to the tools. Both are re-verified here."""
@@ -955,7 +997,7 @@ class FlasherSession:
         hardware = TARGETS[device['target']]
         with self.lock:
             plan = self.integrated
-        if (plan and plan.package.catalog and plan.record['serial'] == device['serial'] and
+        if (offer and plan and plan.package.catalog and plan.record['serial'] == device['serial'] and
                 plan.record['target'] == device['target'] and plan.package.manifest.get('release') == offer['version']):
             return plan.package.images
         path = Path(__file__).with_name('rf-catalog') / f'{hardware}.zip'
@@ -985,7 +1027,7 @@ class FlasherSession:
                                   'On the radio open System > Update > Update radio firmware, or reconnect it.')
             sleep(.5)
 
-    def automatic(self, device, offer, *, clock=time.monotonic, sleep=time.sleep):
+    def automatic(self, device, offer, *, copy_rf_assets=True, clock=time.monotonic, sleep=time.sleep):
         try:
             with self.usb_lock:
                 finder = self.pinned_finder(device)
@@ -999,17 +1041,17 @@ class FlasherSession:
                     release(selection)
                 image = self.client.download(offer, self.progress)
                 if maintenance:
-                    # The user confirmed this update once. Store the catalog
-                    # images first (files only; the radio installs RF itself),
-                    # then let the radio restart into Update mode. Its
-                    # bootloader generation is only known once it is there.
-                    images = self.catalog_images(device, offer)
+                    # Check the bootloader generation once the radio has
+                    # restarted into Update mode.
+                    images = self.catalog_images(device, offer) if copy_rf_assets else None
                     self.require_maintenance(device)
                     hardware = TARGETS[device['target']]
                     with connection(device['serial'], hardware, verified=True) as port:
                         client = AssetClient(port)
-                        publish_assets(client, hardware, images,
-                                       progress=lambda message, percent: self.progress(message, 8 + percent * 4 // 100))
+                        if images is not None:
+                            assets = publish_assets(client, hardware, images,
+                                progress=lambda message, percent: self.progress(message, 8 + percent * 4 // 100))
+                            self.note_rf_storage_shortfall(assets)
                         self.progress('Restarting the radio into ApexTX Update...', 12)
                         reboot_into_update(client)
                     current = self.wait_for_update_mode(device, clock=clock, sleep=sleep)

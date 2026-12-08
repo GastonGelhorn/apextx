@@ -253,7 +253,7 @@ class Session(unittest.TestCase):
         s.client.download.return_value=b'validated image'; s.client.latest.return_value=dict(s.offer)
         return s
 
-    def one_click(self,s,probes,peer,updates):
+    def one_click(self,s,probes,peer,updates,**options):
         from test_nb4_rf_transfer import Radio
         from itertools import count
         peer=peer or Radio()
@@ -266,7 +266,7 @@ class Session(unittest.TestCase):
         with patch.object(sessions,'probe',side_effect=probes),patch.object(sessions,'connection',return_value=manager), \
                 patch.object(sessions,'discover',return_value=radio()),patch.object(sessions,'release'), \
                 patch.object(sessions,'run_update',side_effect=update):
-            s.automatic(s.device,s.offer,clock=lambda:next(ticks),sleep=lambda _:None)
+            s.automatic(s.device,s.offer,clock=lambda:next(ticks),sleep=lambda _:None,**options)
         return peer
 
     def test_only_update_mode_or_the_flasher_connection_can_choose_an_offer(self):
@@ -301,6 +301,67 @@ class Session(unittest.TestCase):
         self.one_click(s,[s.device,s.device],peer,updates)
         self.assertTrue(s.snapshot()['error']); self.assertIn('asset_verification_failed',s.snapshot()['message'])
         self.assertFalse(peer.reboot_requested); self.assertEqual(updates,[]); self.assertEqual(peer.assets,{})
+
+    def test_one_click_updates_the_application_when_optional_assets_lack_space(self):
+        from nb4_maintenance import ASSET_BEGIN, PREPARE, START
+        from test_nb4_rf_transfer import Radio
+
+        session = self.maintenance_session()
+        updates = []
+        peer = Radio()
+        peer.asset_without_headroom = 1
+        ready = dict(state='ready', serial='A', target=1, model='NB4', bootloader=1, version=None)
+        self.one_click(session, [session.device, session.device, ready], peer, updates)
+
+        status = session.snapshot()
+        self.assertFalse(status['error'], status['message'])
+        self.assertEqual(status['progress'], 100)
+        self.assertTrue(status['rf_assets_skipped_for_space'])
+        self.assertEqual(len(updates), 1)
+        self.assertTrue(updates[0]['rebooted'])
+        self.assertEqual(updates[0]['serial'], 'A')
+        self.assertEqual(updates[0]['assets'], [0])
+        self.assertEqual(peer.commands.count(ASSET_BEGIN), 2)
+        self.assertFalse({PREPARE, START} & set(peer.commands))
+
+        session.begin('upgrade')
+        self.assertFalse(session.snapshot()['rf_assets_skipped_for_space'])
+
+    def test_explicit_firmware_only_update_skips_optional_receiver_files(self):
+        from nb4_maintenance import ASSET_BEGIN
+        session = self.maintenance_session()
+        ready = dict(state='ready', serial='A', target=1, model='NB4', bootloader=1, version=None)
+        updates = []
+        peer = self.one_click(session, [session.device, session.device, ready], None, updates,
+                              copy_rf_assets=False)
+        self.assertEqual(len(updates), 1)
+        self.assertNotIn(ASSET_BEGIN, peer.commands)
+        self.assertEqual(session.snapshot()['progress'], 100)
+
+    def test_standalone_receiver_copy_keeps_the_radio_in_maintenance(self):
+        from nb4_maintenance import REBOOT_UPDATE, START
+        from test_nb4_rf_transfer import Radio
+
+        session = self.maintenance_session()
+        files = session.snapshot()['receiver_files']
+        self.assertNotIn(0, [item['index'] for item in files])
+        selected = files[0]['index']
+        with self.assertRaisesRegex(usb.UpdateError, 'supported'):
+            session.receiver_file_choice('A', 1, 0)
+        with self.assertRaisesRegex(usb.UpdateError, 'original radio'):
+            session.receiver_file_choice('B', 1, selected)
+
+        peer = Radio()
+        manager = Mock()
+        manager.__enter__ = Mock(return_value=peer)
+        manager.__exit__ = Mock(return_value=False)
+        session.begin('receiver_file')
+        with patch.object(sessions, 'probe', return_value=session.device), \
+                patch.object(sessions, 'connection', return_value=manager):
+            session.copy_receiver_file(*session.receiver_file_choice('A', 1, selected))
+        self.assertEqual(list(peer.assets), [selected])
+        self.assertFalse({REBOOT_UPDATE, START} & set(peer.commands))
+        self.assertEqual(session.snapshot()['progress'], 100)
 
     def test_one_click_gives_up_when_the_radio_does_not_return_or_another_one_appears(self):
         s=self.maintenance_session(); updates=[]

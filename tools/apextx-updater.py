@@ -13,6 +13,8 @@ from urllib.parse import urlparse, parse_qs
 from nb4_update_image import FLASH_SIZE, VARIANTS, package_target, update_package
 from nb4_usb_update import run_update, discover
 from nb4_flasher_session import FlasherSession, maintenance_mode
+from nb4_storage_browser import RadioStorage, macos_storage_identity
+from nb4_storage_backup import MAX_BYTES as MAX_STORAGE_BYTES
 import nb4_rom_flash
 
 import base64
@@ -356,6 +358,41 @@ def serve(port=0, open_browser=True, startup_health=None):
             self.end_headers()
             self.wfile.write(data)
 
+        def storage_volume(self):
+            if trial_build():
+                raise ValueError('Use the regular Flasher to manage radio storage.')
+            identify = macos_storage_identity if sys.platform == 'darwin' else editor_module.writable_identity
+            return RadioStorage.find(editor_module.theme_targets(), identify)
+
+        def storage_write(self, route):
+            uploading = route.path == '/api/storage/upload'
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= (MAX_STORAGE_BYTES if uploading else 4096):
+                raise ValueError('The request exceeds the radio storage limit.')
+            self.connection.settimeout(15)
+            content = self.rfile.read(length)
+            if len(content) != length:
+                raise ValueError('The file transfer was interrupted. Try again.')
+            if uploading:
+                options = {key: values[0] for key, values in parse_qs(route.query).items()}
+            else:
+                options = json.loads(content)
+                if not isinstance(options, dict) or options.get('confirmed') is not True:
+                    raise ValueError('Confirm which radio file to remove.')
+            with session.usb_lock:
+                session.begin('storage')
+                try:
+                    volume = self.storage_volume()
+                    if volume.identity != {'serial': options.get('serial'), 'target': options.get('target')}:
+                        raise ValueError('The displayed storage belongs to a different radio. Refresh it first.')
+                    if uploading:
+                        volume.upload(options.get('folder', ''), options.get('name', ''), content)
+                        return {'ok': True}
+                    backup = volume.remove(options.get('path'), options.get('stamp'))
+                    return {'ok': True, 'backup': backup}
+                finally:
+                    session.finish()
+
         def do_GET(self):
             if urlparse(self.path).path == '/editor' or self.path.startswith('/api/editor/'):
                 if urlparse(self.path).path == '/editor' and self.authorized():
@@ -389,6 +426,16 @@ def serve(port=0, open_browser=True, startup_health=None):
                 result['radio_unconfirmed'] = session.radio_unconfirmed
                 result['native_picker'] = window is not None
                 self.reply(200, result)
+            elif urlparse(self.path).path == '/api/storage':
+                folder = parse_qs(urlparse(self.path).query).get('folder', [''])[0]
+                try:
+                    with session.usb_lock:
+                        if session.status['running'] or session.app_updating or session.bootloader_install:
+                            raise ValueError('Finish the current Flasher operation first.')
+                        result = self.storage_volume().list(folder)
+                    self.reply(200, result)
+                except (ValueError, OSError, RuntimeError) as error:
+                    self.reply(409, {'error': str(error)})
             else:
                 self.reply(404, {'error': 'Not found.'})
 
@@ -417,6 +464,12 @@ def serve(port=0, open_browser=True, startup_health=None):
                     '/api/refresh', '/api/channel', '/api/upgrade',
                     '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel')):
                 self.reply(409, {'error': 'Use the regular Flasher for public updates and FlySky recovery.'})
+                return
+            if request_path in ('/api/storage/upload', '/api/storage/remove'):
+                try:
+                    self.reply(200, self.storage_write(urlparse(self.path)))
+                except (ValueError, OSError, RuntimeError) as error:
+                    self.reply(409, {'error': str(error)})
                 return
             if request_path.startswith('/api/app-update/'):
                 try:
@@ -471,7 +524,7 @@ def serve(port=0, open_browser=True, startup_health=None):
                     self.reply(202,{'ok':True})
                 except (ValueError,OSError,RuntimeError) as error: self.reply(409,{'error':str(error)})
                 return
-            if request_path in ('/api/refresh', '/api/channel', '/api/upgrade',
+            if request_path in ('/api/refresh', '/api/channel', '/api/upgrade', '/api/receiver-file',
                                 '/api/bootloader/prepare', '/api/bootloader/install', '/api/bootloader/cancel',
                                 '/api/components/read','/api/components/action','/api/components/open','/api/components/export-backup',
                                 '/api/components/pick','/api/components/download','/api/components/download-audio',
@@ -553,12 +606,21 @@ def serve(port=0, open_browser=True, startup_health=None):
                             session.begin('inventory')
                             threading.Thread(target=session.read_inventory,
                                              args=(device,), daemon=False).start()
+                        elif request_path == '/api/receiver-file':
+                            args = session.receiver_file_choice(data.get('serial'), data.get('target'), data.get('image'))
+                            session.begin('receiver_file')
+                            threading.Thread(target=session.copy_receiver_file, args=args, daemon=False).start()
                         elif request_path in ('/api/upgrade', '/api/bootloader/prepare'):
                             preparing = request_path.endswith('/prepare')
+                            copy_rf_assets = data.get('copy_rf_assets', True)
+                            if type(copy_rf_assets) is not bool:
+                                raise ValueError('Choose whether to copy optional RF files.')
                             device, offer = session.choice(data.get('serial'), data.get('target'), data.get('release_id'), bootloader=preparing)
                             session.begin('prepare_bootloader' if preparing else 'upgrade')
                             threading.Thread(target=session.prepare_bootloader if preparing else session.automatic,
-                                             args=(device, offer), daemon=False).start()
+                                             args=(device, offer),
+                                             kwargs={} if preparing or copy_rf_assets else {'copy_rf_assets': False},
+                                             daemon=False).start()
                         elif request_path == '/api/bootloader/install':
                             args = session.bootloader_choice(data.get('serial'), data.get('target'), data.get('release_id'))
                             session.begin('bootloader')

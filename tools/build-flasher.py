@@ -67,7 +67,7 @@ def main():
     sources = ['apextx-theme-editor.py', 'apextx-theme-editor.html', 'apextx-theme-editor-catalog.json', 'nb4_editor_files.py', 'nb4_editor_transaction.py', 'nb4_preview.py','flasher_app_update.py', 'flasher_app_installer.py', 'flasher-update-keys.json', 'apextx-updater.py', 'apextx-updater.html', 'nb4_usb_update.py',
                'nb4_update_image.py', 'nb4_rom_flash.py', 'nb4_releases.py',
                'nb4_flasher_session.py', 'nb4_rf_catalog.py', 'nb4_trial_catalog.py',
-               'nb4_maintenance.py', 'nb4_audio_install.py', 'nb4_storage_backup.py',
+               'nb4_maintenance.py', 'nb4_audio_install.py', 'nb4_storage_backup.py', 'nb4_storage_browser.py',
                'nb4_rf_transfer.py', 'nb4_backup_agent.py', 'nb4_nor_restore.py',
                'nb4_integrated_update.py', 'nb4_resource_install.py',
                'rf-catalog/nb4.zip', 'rf-catalog/nb4plus.zip']

@@ -17,6 +17,7 @@ enum class MaintenanceCommand : uint8_t {
   AssetBegin = 22, AssetData = 23,
   // Restart into the update (DFU) mode once the reply has been sent.
   RebootUpdate = 24,
+  StorageInfo = 25,
 };
 uint32_t maintenanceCrc(const uint8_t* data, size_t length);
 size_t maintenanceEncode(uint8_t* output, size_t capacity, uint8_t command,

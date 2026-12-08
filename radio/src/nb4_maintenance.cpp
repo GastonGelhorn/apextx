@@ -66,6 +66,28 @@ void storageSession(const uint8_t* data, size_t size, char* response, size_t cap
   nb4StorageResume();
   snprintf(response,capacity,ok?"{\"storage_session\":true,\"nonce\":\"%s\"}":"{\"error\":\"storage_session_failed\"}",nonce);
 }
+
+void storageInfo(char* response, size_t capacity)
+{
+  if (nb4RfUpdateStorageOwned() || usbPluggedInStorageMode() ||
+      nb4RacePhase() == Nb4RacePhase::Running || !sdMounted() || !nb4StorageQuiesce()) {
+    snprintf(response, capacity, "{\"error\":\"storage_info_unavailable\"}");
+    return;
+  }
+  DWORD freeClusters = 0;
+  FATFS* filesystem = nullptr;
+  if (f_getfree("", &freeClusters, &filesystem) == FR_OK && filesystem &&
+      filesystem->csize && filesystem->n_fatent >= 2 &&
+      freeClusters <= filesystem->n_fatent - 2) {
+    const uint32_t clusterBytes = uint32_t(filesystem->csize) * 512u;
+    snprintf(response, capacity, "{\"free\":%lu,\"cluster\":%lu}",
+             static_cast<unsigned long>(freeClusters * clusterBytes),
+             static_cast<unsigned long>(clusterBytes));
+  } else {
+    snprintf(response, capacity, "{\"error\":\"storage_info_unavailable\"}");
+  }
+  nb4StorageResume();
+}
 }
 
 bool nb4MaintenanceEnable()
@@ -210,13 +232,15 @@ void nb4MaintenanceService()
                        "\"rf_build\":\"%s\","
                        "\"rf_recover\":%s,"
                        "\"raw_backup\":false,\"file_transfer\":true,\"storage_session\":true,\"application_identity\":true,"
-                       "\"assets\":true,\"reboot_update\":true,"
+                       "\"assets\":true,\"reboot_update\":true,\"storage_info\":true,"
                        "\"reason\":\"%s\"}",
                        boolean(write), nb4RfUpdateBuildKind(), boolean(nb4RfUpdateRecoverySupported()),
                        write ? "" : "hardware_qualification_required");
     } else if (decoder.command() == uint8_t(nb4::MaintenanceCommand::Inventory)) {
       length = nb4MaintenanceInventory(response, sizeof(response));
       if (!length) strcpy(response, "{\"error\":\"inventory_changed\"}");
+    } else if (decoder.command() == uint8_t(nb4::MaintenanceCommand::StorageInfo)) {
+      storageInfo(response, sizeof(response));
     } else if (decoder.command() == uint8_t(nb4::MaintenanceCommand::RebootUpdate)) {
       // Same guard as the Update page: never leave an RF operation behind.
       if ((nb4RfUpdateStorageOwned() && !nb4RfUpdateNeedsRecovery()) || nb4RacePhase() == Nb4RacePhase::Running)
