@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.1
+
+- Save a new car once with its final name and layout. Completed NOR operations
+  report save progress to the UI watchdog. (#82)
+- Update and draw the Home pages that intersect the viewport. Keep Lua widget
+  background callbacks running for offscreen pages. (#74)
+
 ## Flasher 1.5.1
 
 - Browse USB storage, check folder sizes and available space, and upload files.

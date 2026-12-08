@@ -32,6 +32,7 @@ Nb4HealthRecord previous;
 std::atomic<uint32_t> progress[NB4_TASK_COUNT];
 std::atomic<uint32_t> lastBeat[NB4_TASK_COUNT];
 std::atomic<bool> recovery{false};
+std::atomic<bool> uiStorageActive{false};
 std::atomic_flag recording = ATOMIC_FLAG_INIT;
 uint32_t lastSupervision;
 bool reportedUiStall;
@@ -88,6 +89,27 @@ void nb4HealthBeat(Nb4Task task)
   if ((unsigned)task >= NB4_TASK_COUNT) return;
   progress[task].fetch_add(1, std::memory_order_relaxed);
   lastBeat[task].store(time_get_ms(), std::memory_order_relaxed);
+}
+
+Nb4UiStorageProgress::Nb4UiStorageProgress() :
+    wasActive(uiStorageActive.exchange(true, std::memory_order_relaxed))
+{
+  nb4HealthBeat(NB4_TASK_UI);
+}
+
+Nb4UiStorageProgress::~Nb4UiStorageProgress()
+{
+  uiStorageActive.store(wasActive, std::memory_order_relaxed);
+}
+
+void Nb4UiStorageProgress::madeProgress()
+{
+  if (!uiStorageActive.load(std::memory_order_relaxed)) return;
+#if defined(FREE_RTOS) && !defined(SIMU)
+  if (__get_IPSR() || xTaskGetCurrentTaskHandle() != menusTaskId._rtos_handle)
+    return;
+#endif
+  nb4HealthBeat(NB4_TASK_UI);
 }
 
 bool nb4HealthPrevious(Nb4HealthRecord* out)

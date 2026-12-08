@@ -5434,6 +5434,65 @@ static void saveFaultScreen(const char* name, uint16_t* pixels, bool landscape)
   fclose(file);
 }
 
+TEST(Nb4Ux, HomeUpdatesOnlyPagesIntersectingTheViewport)
+{
+  Scene scene;
+  auto main = ViewMain::instance();
+  nb4AcceptNewCarModel();
+  g_model.resetScreenData();
+  nb4SetRacingHomeData(0);
+  for (unsigned page : {1u, 2u}) {
+    g_model.setScreenLayoutId(page, "Layout1x1");
+    g_model.getScreenLayoutData(page)->setWidgetName(0, "NB4Aux");
+  }
+
+  class UpdateProbe : public Window {
+   public:
+    explicit UpdateProbe(Window* parent) : Window(parent, {0, 0, 1, 1}) {}
+    void checkEvents() override { ++updates; }
+    unsigned updates = 0;
+  };
+
+  for (const bool landscape : {false, true}) {
+    g_eeGeneral.nb4Orientation = landscape;
+    scene.orient(landscape);
+    main->resizeToDisplay();
+    LayoutFactory::loadCustomScreens();
+    main->setCurrentMainView(0);
+    render(scene.root);
+
+    ASSERT_NE(customScreens[0], nullptr);
+    ASSERT_NE(customScreens[1], nullptr);
+    ASSERT_NE(customScreens[2], nullptr);
+    auto first = new UpdateProbe(customScreens[0]);
+    auto second = new UpdateProbe(customScreens[1]);
+    auto third = new UpdateProbe(customScreens[2]);
+    main->checkEvents();
+    EXPECT_EQ(first->updates, 1u);
+    EXPECT_EQ(second->updates, 0u);
+    EXPECT_EQ(third->updates, 0u);
+    EXPECT_FALSE(customScreens[1]->isVisible());
+
+    auto tileView = lv_obj_get_parent(lv_obj_get_parent(customScreens[0]->getLvObj()));
+    lv_obj_scroll_to_x(tileView, main->width() / 2, LV_ANIM_OFF);
+    main->checkEvents();
+    EXPECT_EQ(first->updates, 2u);
+    EXPECT_EQ(second->updates, 1u);
+    EXPECT_EQ(third->updates, 0u);
+
+    main->setCurrentMainView(1);
+    main->checkEvents();
+    EXPECT_EQ(main->getCurrentMainView(), 1u);
+    EXPECT_FALSE(customScreens[0]->isVisible());
+    EXPECT_TRUE(customScreens[1]->isVisible());
+    EXPECT_EQ(first->updates, 2u);
+    EXPECT_EQ(second->updates, 2u);
+    EXPECT_EQ(third->updates, 0u);
+    LayoutFactory::deleteCustomScreens();
+    render(scene.root);
+  }
+}
+
 TEST(Nb4Ux, RacingHomeIsARealFourZoneLayoutWithIndependentScreenEditors)
 {
   Scene scene;
@@ -6252,6 +6311,9 @@ TEST(Nb4Ux, CreatingSecondCarFromMiniZKeepsBothModelsAndLeavesNewRfOff)
   EXPECT_EQ(afhds3::nb4RfMode(), afhds3::NB4_RF_OFF);
   EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), afhds3::NB4_MINIZ_LEVEL_DEFAULT);
   EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS" / g_eeGeneral.currModelFilename));
+  EXPECT_FALSE(std::filesystem::exists(dir / "MODELS" /
+                                       (std::string(g_eeGeneral.currModelFilename) + ".previous")));
+  EXPECT_STREQ(modelslist.getCurrentModel()->modelName, "Second car");
   EXPECT_TRUE(std::filesystem::is_regular_file(dir / "MODELS/miniz.yml"));
   EXPECT_EQ(lv_mem_test(), LV_RES_OK);
 

@@ -66,6 +66,9 @@ class ViewMain : public NavWindow
   bool onLongPress() override;
 
   void show(bool visible = true) override;
+#if defined(RADIO_NB4_FAMILY)
+  void checkEvents() override;
+#endif
   void showTopBarEdgeTxButton();
   void hideTopBarEdgeTxButton();
 
@@ -95,6 +98,9 @@ class ViewMain : public NavWindow
   void setEdgeTxButtonVisible(float visible);
 
   void _refreshWidgets();
+#if defined(RADIO_NB4_FAMILY)
+  void updatePageVisibility();
+#endif
 
 #if defined(HARDWARE_KEYS)
   void doKeyShortcut(event_t event);

@@ -10,7 +10,7 @@
 TEST(Nb4Health, VisualStallDoesNotStopControlWatchdogButTimerStallDoes)
 {
   nb4HealthClearPrevious(); nb4HealthInit();
-  nb4HealthBeat(NB4_TASK_UI);
+  Nb4UiStorageProgress stalledSave;
   for (unsigned i = 0; i < 56; ++i) {
     nb4HealthBeat(NB4_TASK_TIMER);
     nb4HealthBeat(NB4_TASK_MIXER);
@@ -30,6 +30,30 @@ TEST(Nb4Health, VisualStallDoesNotStopControlWatchdogButTimerStallDoes)
   ASSERT_TRUE(nb4HealthPrevious(&record));
   EXPECT_EQ(record.fault, NB4_FAULT_TIMER_STALL);
   nb4HealthClearPrevious(); nb4HealthInit();
+}
+
+TEST(Nb4Health, CompletedStorageOperationsKeepAnActiveSaveAlive)
+{
+  nb4HealthClearPrevious();
+  nb4HealthInit();
+  {
+    Nb4UiStorageProgress save;
+    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(5300);
+    while (std::chrono::steady_clock::now() < until) {
+      Nb4UiStorageProgress::madeProgress();
+      nb4HealthBeat(NB4_TASK_TIMER);
+      EXPECT_TRUE(nb4HealthSupervisor());
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+  }
+  nb4HealthBeat(NB4_TASK_TIMER);
+  EXPECT_TRUE(nb4HealthSupervisor());
+  nb4HealthInit();
+  EXPECT_FALSE(nb4HealthRecovery());
+  Nb4HealthRecord record{};
+  EXPECT_FALSE(nb4HealthPrevious(&record));
+  nb4HealthClearPrevious();
+  nb4HealthInit();
 }
 
 TEST(Nb4Health, RetainsFaultUntilExplicitClear)
