@@ -17,6 +17,8 @@ EdgeTX **3.0.0-rc1** and keeps the EdgeTX **2.12.5** compatibility stamp.
 ApexTX **2.0.1** addresses car creation stalls and Home performance on the
 Noble NB4 and NB4+.
 ApexTX **2.0.2** updates the browser simulator dependencies.
+ApexTX **2.0.3** unifies the radio update menu and shows when the
+transmitter is waiting for ApexTX Flasher.
 
 ## Features
 

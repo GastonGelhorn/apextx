@@ -22,7 +22,7 @@ One-click updates follow this flow:
    then transfers and verifies the image, requests installation, waits for
    flash verification, and requests a restart.
 
-The current firmware shows **Waiting for ApexTX Flasher** after selecting
+ApexTX 2.0.3 shows **Waiting for ApexTX Flasher** after selecting
 **Connect to ApexTX Flasher**. Use the same connection to install a local
 `firmware.bin` from **Install or recover** in the app. Older firmware may
 also show an **Update radio firmware** shortcut to ApexTX Update.
