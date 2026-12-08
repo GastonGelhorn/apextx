@@ -420,6 +420,18 @@ def release(selection):
         util.dispose_resources(device)
 
 
+def read_installation_status(selection):
+    """Read the bootloader result without staging, installing or restarting."""
+    transport = Transport(selection)
+    try:
+        magic, state, progress, size, crc, error, received = struct.unpack('<8s6I', transport.read(CONTROL, 32))
+        if magic != b'APXSTAT1' or state > 5 or progress > 100:
+            raise UpdateError('Invalid firmware installation status.')
+        return state, size, crc, error, received
+    finally:
+        transport.close()
+
+
 def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=Transport,
                finder=discover):
     package = update_package(image)  # Validate before any USB operation.
@@ -514,8 +526,10 @@ def run_update(image, progress, serial=None, wait_seconds=90, transport_factory=
     try:
         try:
             install()
-        except UpdateError:
-            raise
+        except UpdateError as error:
+            if reached[0] == 'transfer' or isinstance(error, InstallationUnconfirmed):
+                raise
+            raise InstallationUnconfirmed(str(error)) from error
         except Exception as error:
             # Whatever the USB stack raises here, a pulled cable above all, has
             # to say what state the radio is in rather than surface an errno.

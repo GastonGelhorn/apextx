@@ -22,8 +22,10 @@ One-click updates follow this flow:
    then transfers and verifies the image, requests installation, waits for
    flash verification, and requests a restart.
 
-The manual flow still works: on the radio open **Menu > System > Update >
-Update radio firmware**, then choose the release or a local `firmware.bin`.
+The current firmware shows **Waiting for ApexTX Flasher** after selecting
+**Connect to ApexTX Flasher**. Use the same connection to install a local
+`firmware.bin` from **Install or recover** in the app. Older firmware may
+also show an **Update radio firmware** shortcut to ApexTX Update.
 
 Menu entry, USB transfer, flash verification, and automatic restart were tested
 on an original NB4 from macOS on 2026-09-14. The final hardware run completed on

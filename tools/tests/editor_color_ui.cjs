@@ -46,7 +46,7 @@ context.updatePickerColour('ABCDEF');unrelated='changed elsewhere';context.finis
 assert.match(html,/\$\('presetSearch'\)\.oninput=renderPresets/);assert.match(html,/\$\('presetGroup'\)\.onchange=renderPresets/);
 async function performanceExports(){
   let root='',reads=0,exported=0,message='';
-  const scope=vm.createContext({inApp:true,lang:'es',normalLanguage:value=>value,Blob,document:{createElement:element},toolbar:{append(){}},
+  const scope=vm.createContext({inApp:true,lang:'es',normalLanguage:value=>value,Blob,document:{createElement:element},$:()=>({append(){}}),
     targets:[{path:'radio'}],target:()=>root,radioRoot:()=>root,q:encodeURIComponent,
     status(id,text){message=text;},async api(){reads++;return {format:'apextx-ui-perf-1',samples:[{}]};},
     async exportArtifact(){exported++;return '/exports/performance.json';},localizeEditorControls(){scope.renderPerformanceAction();}});
@@ -68,7 +68,7 @@ async function exportsWork(){
   const bytes=new Uint8Array([137,80,78,71]),blob={size:bytes.length,async arrayBuffer(){return bytes.buffer;}};
   let saved;
   const exported=vm.createContext({inApp:true,Uint8Array,ui:key=>key,bytesB64:bytes=>Buffer.from(bytes).toString('base64'),async api(path,body){saved={path,body};return {ok:true,path:'/exports/test.png'};}});
-  const start=html.indexOf('async function exportArtifact('),end=html.indexOf("$('saveRadio').onclick",start);
+  const start=html.indexOf('async function exportArtifact('),end=html.indexOf('async function sendTheme(',start);
   vm.runInContext(html.slice(start,end),exported);
   assert.equal(await exported.exportArtifact(blob,'test.png','png'),'exportSaved /exports/test.png');
   assert.equal(saved.path,'/api/export');

@@ -24,7 +24,7 @@ function node(value='') {
 function session() {
   const nodes={target:node('A'),connDot:node(),connText:node()};
   const loads=[], prompts=[];
-  const scope=vm.createContext({console,EditorHistory:History,activeTarget:'A',carDirty:false,car:{file:'model.yml'},
+  const scope=vm.createContext({console,EditorHistory:History,activeTarget:'A',loadingTargets:false,carDirty:false,car:{file:'model.yml'},
     themeHistory:new History({name:'baseline'}),appearanceHistory:new History({orientation:0}),
     targets:[{path:'A',settings:true},{path:'B',settings:true}],inApp:true,loadedFolder:'OldTheme',loadedThemeHashes:{old:'hash'},
     $:id=>nodes[id]||(nodes[id]=node()), t:key=>key,ui:key=>key,status(){},
@@ -65,6 +65,20 @@ async function targetChanges() {
   assert.equal(accepted.nodes.target.value,'B');
   assert.ok(accepted.loads.length>0);
   assert.ok(accepted.loads.every(([,target])=>target==='B'),'Only accepted radio switch loads new documents');
+
+  assert.equal(accepted.scope.loadedFolder,null,'A new radio must never reuse the previous theme folder or hashes');
+  assert.equal(Object.keys(accepted.scope.loadedThemeHashes).length,0);
+
+  const offline=session();
+  offline.scope.activeTarget='local';
+  offline.scope.targets=[{path:'local',settings:false}];
+  offline.nodes.target.value='local';
+  offline.scope.themeHistory.push({name:'created offline'});
+  offline.scope.api=async()=>[{path:'A',settings:true},{path:'local',settings:false}];
+  await offline.scope.loadTargets();
+  assert.equal(offline.nodes.target.value,'A','Plugging in a radio makes the offline theme ready to send');
+  assert.equal(offline.scope.themeHistory.dirty,true,'Connecting must keep the new theme');
+  assert.equal(offline.prompts.length,0);
 
   const refresh=session();
   refresh.scope.appearanceHistory.push({orientation:1});
@@ -141,7 +155,7 @@ function replacementSession() {
   const nodes={radioThemes:{value:'new-theme'},loadRadio:{},ymlFile:{},saveRadio:{onclick:async()=>{}}},dialogs=[];
   let reads=0;
   const scope=vm.createContext({state:{name:'saved',bgImage:null,bgLandscapeImage:null},themeHistory:new History({name:'saved'}),appearanceHistory:new History({}),
-    carDirty:false,car:{file:'car.yml'},editorHistories:new Map(),editorHistoryKey:'',loadedFolder:'existing',loadedThemeHashes:{old:'hash'},originalBackgrounds:null,lang:'en',
+    async sendTheme(){},carDirty:false,car:{file:'car.yml'},editorHistories:new Map(),editorHistoryKey:'',loadedFolder:'existing',loadedThemeHashes:{old:'hash'},originalBackgrounds:null,lang:'en',
     $:id=>nodes[id],target:()=>'/radio',radioRoot:()=>'/radio',q:encodeURIComponent,t:key=>key,status(){},refreshAll(){},backgroundKey:()=>'',
     themeValue(){return {name:scope.state.name};},historySample(){scope.themeHistory.push(scope.themeValue());},
     parseYml(value){scope.state.name=value;},api:async()=>{reads++;return {yml:'loaded',hashes:{new:'hash'}};},

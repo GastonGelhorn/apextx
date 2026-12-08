@@ -246,21 +246,15 @@ def serve(port=0, open_browser=True, startup_health=None):
                         reboot_into_update(AssetClient(port))
                     current = session.wait_for_update_mode(device)
                 session.check_bootloader(current, image)
-                if device:
-                    run_update(image, progress, serial=device['serial'], wait_seconds=0,
-                               finder=session.pinned_finder(device))
-                else:
-                    run_update(image, progress)
-        except InstallationUnconfirmed as error:
-            if device:
-                session.wait_for_application_confirmation(device, image)
-            else:
-                session.finish(error)
+                run_update(image, progress, serial=device['serial'], wait_seconds=0,
+                           finder=session.pinned_finder(device))
+        except InstallationUnconfirmed:
+            session.wait_for_application_confirmation(device, image)
+            session.finish()
         except Exception as error:
-            with lock:
-                status.update(message=str(error), error=True)
-                session.radio_unconfirmed = True
-        finally:
+            session.finish(error)
+        else:
+            session.clear_pending_recovery(device)
             session.finish()
 
     def recover(image, radio_variant, expected_serial=None):
@@ -268,6 +262,12 @@ def serve(port=0, open_browser=True, startup_health=None):
             recover_locked(image, radio_variant, expected_serial)
 
     def recover_locked(image, radio_variant, expected_serial=None):
+        write_started = False
+
+        def mark_write_started():
+            nonlocal write_started
+            write_started = True
+
         try:
             wanted = nb4_rom_flash.validate_full_image(image)
             if wanted != radio_variant:
@@ -281,9 +281,10 @@ def serve(port=0, open_browser=True, startup_health=None):
                     '(hold the recessed grip button while switching it on) and connect USB.')
             if expected_serial and serial != expected_serial:
                 raise nb4_rom_flash.RomFlashError('The connected DFU device changed. Reconnect the original radio. Nothing was written.')
+            device = dict(serial=serial, target=next(number for number, name in VARIANTS.items()
+                                                    if name == radio_variant))
             with lock:
-                status.update(serial=serial, target=next(
-                    number for number, name in VARIANTS.items() if name == radio_variant))
+                status.update(device)
             # 1) Mandatory backup of the radio's current firmware.
             folder = Path.home() / 'ApexTX-Backups'
             folder.mkdir(parents=True, exist_ok=True)
@@ -305,18 +306,16 @@ def serve(port=0, open_browser=True, startup_health=None):
             progress(f'Backup saved: {backup} (verification: {metadata}). '
                      'Installing the complete image...', 23)
             # 3) Write the full image, verify by read-back, then start the radio.
-            nb4_rom_flash.run_install(image, progress, serial)
-            if expected_serial:
-                with lock:
-                    session.bootloader_install = None
+            nb4_rom_flash.run_install(image, progress, serial, on_write=mark_write_started)
         except Exception as error:
+            if write_started:
+                session.wait_for_application_confirmation(device, image, rom=True)
+            session.finish(error)
+        else:
             with lock:
-                status.update(message=str(error), error=True)
-                session.radio_unconfirmed = True
-        finally:
-            with lock:
-                status['running'] = False
-            session.wake.set()
+                session.bootloader_install = None
+                session.clear_pending_recovery(device)
+            session.finish()
 
     import importlib.util
     import nb4_preview
@@ -423,7 +422,6 @@ def serve(port=0, open_browser=True, startup_health=None):
                         health_ready.set()
                 result = session.snapshot()
                 result['app_update'] = app_updates.snapshot()
-                result['radio_unconfirmed'] = session.radio_unconfirmed
                 result['native_picker'] = window is not None
                 self.reply(200, result)
             elif urlparse(self.path).path == '/api/storage':
@@ -490,8 +488,6 @@ def serve(port=0, open_browser=True, startup_health=None):
                         app_updates.defer()
                     elif request_path.endswith('/skip'):
                         app_updates.defer(skip=True)
-                    elif request_path.endswith('/acknowledge-radio'):
-                        session.acknowledge_radio()
                     else:
                         raise ValueError('Unknown app update action.')
                     self.reply(202, {'ok': True})
@@ -667,7 +663,8 @@ def serve(port=0, open_browser=True, startup_health=None):
                     if session.bootloader_install:
                         raise ValueError('Finish or cancel the guided bootloader installation first.')
                     if recovery:
-                        worker, args = recover, (image, radio_variant)
+                        target = next(number for number, name in VARIANTS.items() if name == radio_variant)
+                        worker, args = recover, (image, radio_variant, session.local_recovery_choice(target))
                     else:
                         device = session.local_update_choice(target, self.headers.get('X-ApexTX-Serial'))
                         worker, args = update, (image, target, device)

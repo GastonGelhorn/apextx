@@ -12,8 +12,9 @@ network check never disables local radio operations or claims the app is current
 
 A radio transfer, write, read-back verification, backup or pending bootloader
 guide blocks app installation and window closure. An uncertain radio-write
-result also blocks restarting until the user finishes recovery and explicitly
-acknowledges it. The backend reservation prevents a radio operation starting
+result blocks restarting until the Flasher verifies the outcome on the same
+transmitter. The app shows the next step when it needs the radio reconnected,
+restarted or an interrupted restore resumed. The backend reservation prevents a radio operation starting
 between the busy check and process shutdown. All future audio/RF/maintenance
 operations must enter `FlasherSession.begin()` and call `finish()`; they must not
 write USB outside this shared reservation. A per-user process lease prevents two

@@ -186,16 +186,29 @@ class Lifecycle(unittest.TestCase):
             session.reserve_app_update()
             with self.assertRaises(RuntimeError): session.begin(operation)
 
-    def test_pending_guide_and_failed_radio_write_remain_blocked(self):
+    def test_only_unconfirmed_writes_block_restart_after_failure(self):
         session = FlasherSession(client=Mock())
         session.bootloader_install = {'image': b'pending'}
         with self.assertRaises(RuntimeError): session.reserve_app_update()
         session.bootloader_install = None
         session.begin('upgrade')
-        session.finish(RuntimeError('verification outcome unknown'))
-        self.assertTrue(session.app_restart_blocked())
+        session.finish(RuntimeError('validation failed before writing'))
+        self.assertFalse(session.app_restart_blocked())
+
+        from nb4_update_image import HEADER
+        device = dict(state='normal', maintenance=True, serial='A', target=1)
+        image = HEADER.pack(b'APXUPD1', 1, 1, 100, 0x1234, 0, 0)
+        session.device = device
+        session.begin('upgrade')
+        session.wait_for_application_confirmation(device, image)
+        session.finish()
         with self.assertRaises(RuntimeError): session.reserve_app_update()
-        session.acknowledge_radio()
+        with patch('nb4_maintenance.read_inventory', return_value={
+                'application': {'valid': True, 'bytes': 100, 'crc32': 0x1234}}) as read:
+            session.reconcile_application(dict(device, serial='B'))
+            read.assert_not_called()
+            session.reconcile_application(device)
+            read.assert_called_once_with('A', 'nb4', verified=True)
         session.reserve_app_update()
 
     def test_racing_requests_cannot_both_win(self):
