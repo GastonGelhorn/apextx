@@ -269,15 +269,11 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new in ApexTX $version
 
-          - **Creating cars.** Save the final name and layout in one pass. The
-            UI watchdog receives progress from completed NOR operations during
-            the save. [Issue #82](https://github.com/GastonGelhorn/apextx/issues/82)
-          - **Home performance.** Update and draw the pages visible on the
-            display, including during a swipe. Lua widgets on offscreen pages
-            retain their background callbacks. [Issue #74](https://github.com/GastonGelhorn/apextx/issues/74)
-
-          Both builds passed automated validation. Hardware confirmation of
-          these two fixes on the NB4+ is pending.
+          - **Browser simulator.** Update Svelte to 5.60.2 and Vite to 6.4.6,
+            along with devalue, PostCSS, nanoid, and source-map-js. Chromium
+            exercises both Noble models with the new dependency set.
+          - **Car creation and Home rendering.** This release includes both
+            firmware fixes from [ApexTX 2.0.1](https://github.com/GastonGelhorn/apextx/releases/tag/v2.0.1).
 
           ### Install ApexTX or restore FlySky
 

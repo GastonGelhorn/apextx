@@ -21,6 +21,11 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.2
+
+- Update the browser simulator to Svelte 5.60.2 and Vite 6.4.6, with devalue
+  6.0.4, PostCSS 8.5.34, nanoid 3.3.20, and source-map-js 1.3.0.
+
 ## ApexTX 2.0.1
 
 - Save a new car once with its final name and layout. Completed NOR operations
