@@ -19,24 +19,11 @@ at runtime without changing the model.
 These Home captures intentionally have no receiver connected. Missing RF and
 receiver-battery readings are shown explicitly rather than filled with defaults.
 
-## Simplified Chinese
+## Interface languages
 
-Text language and voice language are independent. Simplified Chinese (`zh-CN`,
-stored as `cn`) includes the car menus, field labels, contextual help and status
-messages. Its separately installed Mandarin pack includes all 337 upstream
-recordings and the ApexTX welcome prompt; see [AUDIO.md](AUDIO.md).
-
-| Chinese home, portrait | Chinese home, landscape |
-| --- | --- |
-| ![Simplified Chinese racing home in portrait](images/home-cn-portrait.png) | ![Simplified Chinese racing home in landscape](images/home-cn-landscape.png) |
-
-| Chinese menu, portrait | Chinese menu, landscape |
-| --- | --- |
-| ![Simplified Chinese menu in portrait](images/menu-cn-portrait.png) | ![Simplified Chinese menu in landscape](images/menu-cn-landscape.png) |
-
-These are native renderer captures. The maintained glyph tests check compiled
-Chinese text at all six interface font sizes, and navigation/layout
-checks cover both orientations and all four languages.
+The gallery shows the English interface. The radio also supports Spanish,
+German and Simplified Chinese. Text and voice languages can be chosen
+independently. See [Audio packs](AUDIO.md) for voice downloads.
 
 ## Home editing and display
 
@@ -57,9 +44,9 @@ Restore ApexTX design asks for confirmation and affects only that screen.
 | --- | --- |
 | ![Ordered quick-access slots](images/quick-editor.png) | ![Help by category](images/help.png) |
 
-| Templates in Spanish | Shared curve in Spanish |
+| Templates | Shared curve |
 | --- | --- |
-| ![Template manager and empty state](images/templates-es.png) | ![Affected inputs and mixes](images/shared-curve-es.png) |
+| ![Template manager and empty state](images/templates-en.png) | ![Affected inputs and mixes](images/shared-curve-en.png) |
 
 ## Vehicle setup
 
@@ -74,7 +61,7 @@ are grouped around the two primary axes of a surface transmitter.
 
 | Portrait | Landscape |
 | --- | --- |
-| ![Unified car manager in portrait orientation](images/cars-es.png) | ![Unified car manager in landscape orientation](images/cars-es-landscape.png) |
+| ![Unified car manager in portrait orientation](images/cars-en.png) | ![Unified car manager in landscape orientation](images/cars-en-landscape.png) |
 
 The former Car and Cars entries are now a single stable destination. It keeps
 the current-car settings, Receiver & RF, templates, car creation, and the saved
@@ -83,13 +70,13 @@ bind its receiver immediately.
 
 ## Current car, startup checks and receiver/RF
 
-| Car details | Startup checks with inline explanations (Spanish) |
+| Car details | Startup checks with inline explanations |
 | --- | --- |
-| ![Name and labels without duplicated settings](images/car-details.png) | ![Startup checks explained under each control](images/safety-es.png) |
+| ![Name and labels without duplicated settings](images/car-details.png) | ![Startup checks explained under each control](images/safety-en.png) |
 
-| Vehicle presets (Spanish) | Race setup (Spanish) |
+| Vehicle presets | Race setup |
 | --- | --- |
-| ![Optional electric and nitro defaults explained before applying](images/car-presets-es.png) | ![Lap control, spoken times and finish target](images/race-setup-es.png) |
+| ![Optional electric and nitro defaults explained before applying](images/car-presets-en.png) | ![Lap control, spoken times and finish target](images/race-setup-en.png) |
 
 | Receiver | Receiver header help |
 | --- | --- |
@@ -134,7 +121,7 @@ pressing the desired control.
 
 | Radio-wide list | Voice-track editor |
 | --- | --- |
-| ![Radio-wide voice assignments in Spanish](images/voice-assignments-es.png) | ![Voice-track assignment editor in Spanish](images/voice-assignment-editor-es.png) |
+| ![Radio-wide voice assignments](images/voice-assignments-en.png) | ![Voice-track assignment editor](images/voice-assignment-editor-en.png) |
 
 Voice assignments belong to the transmitter rather than the current car. Each
 entry selects a trigger, a WAV track, repeat behaviour and enabled state; the
@@ -163,15 +150,15 @@ The default race-oriented set uses Pit; existing Receiver shortcuts are retained
 
 | Display & interface | Race order and reset separator |
 | --- | --- |
-| ![Wider submenu options](images/display-menu-es.png) | ![Session tasks before configuration and resets](images/race-menu-es.png) |
+| ![Wider submenu options](images/display-menu-en.png) | ![Session tasks before configuration and resets](images/race-menu-en.png) |
 
 | Navigation buttons, saved per car | Usage statistics, mixed radio/session data |
 | --- | --- |
-| ![Navigation-only shared button editor with scope](images/navigation-es.png) | ![Explained usage counters and car timers](images/usage-statistics.png) |
+| ![Navigation-only shared button editor with scope](images/navigation-en.png) | ![Explained usage counters and car timers](images/usage-statistics.png) |
 
 | Manual backup | Separate scoped resets |
 | --- | --- |
-| ![Manual USB file-copy instructions](images/manual-backup-es.png) | ![Radio, this car or both, with confirmation](images/reset-settings-es.png) |
+| ![Manual USB file-copy instructions](images/manual-backup-en.png) | ![Radio, this car or both, with confirmation](images/reset-settings-en.png) |
 
 Scope stays visible below the header. Wide submenu tiles avoid splitting long
 names; compact root/quick-access grids retain their existing arrangement.
@@ -185,6 +172,12 @@ discarded stalls and their raw maximum, and measure touch interrupt to first
 presented frame. Values are microseconds; [LATENCY.md](LATENCY.md) defines the
 measurement boundaries.
 
+## Desktop theme and screen editor
+
+ApexTX Flasher can design themes and screens offline. The
+[Flasher guide](FLASHER.md#theme-and-screen-editor) shows the theme editor,
+the ready-made designs and the firmware-rendered preview.
+
 ## Regenerating the images
 
 The gallery must stay tied to a tested build. Generate the source frames with:
@@ -197,5 +190,5 @@ NB4_SCREENSHOT_DIR="$PWD/build/nb4-gallery" \
 ```
 
 The tests write lossless PPM framebuffer captures. Convert only the selected
-English and Spanish `ApexTX Dark` frames to the PNG files in `docs/nb4/images`
+English `ApexTX Dark` frames to the PNG files in `docs/nb4/images`
 and inspect them before committing.

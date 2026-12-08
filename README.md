@@ -54,6 +54,12 @@ The Noble NB4 builds include:
 | --- | --- |
 | ![Settings modal in portrait orientation](docs/nb4/images/settings.png) | ![Settings modal in landscape orientation](docs/nb4/images/settings-modal-landscape.png) |
 
+### Flasher personalization
+
+![ApexTX Flasher theme editor with card styles and a live radio preview](docs/nb4/images/flasher-theme-editor-en.png)
+
+See [theme and screen design examples](docs/nb4/FLASHER.md#theme-and-screen-editor).
+
 See the [complete interface gallery](docs/nb4/GALLERY.md) for vehicle setup,
 race timing, telemetry, and physical-control assignments.
 
