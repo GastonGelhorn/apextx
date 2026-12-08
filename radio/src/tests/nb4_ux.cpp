@@ -6282,7 +6282,14 @@ TEST(Nb4Ux, CreatingSecondCarFromMiniZKeepsBothModelsAndLeavesNewRfOff)
   g_model.moduleData[INTERNAL_MODULE].afhds3.phyMode = afhds3::NB4_PHY_MINIZ_FHSS;
   afhds3::nb4SetMiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN, 45);
   strcpy(g_eeGeneral.currModelFilename, "miniz.yml");
-  modelslist.setCurrentModel(modelslist.addModel("miniz.yml", false));
+  auto original = modelslist.addModel("miniz.yml", false);
+  strcpy(g_model.header.name, "Mini-Z car");
+  original->setModelName(g_model.header.name);
+  modelslist.setCurrentModel(original);
+  for (unsigned page : {1u, 2u, 3u}) {
+    g_model.setScreenLayoutId(page, "Layout1x1");
+    g_model.getScreenLayoutData(page)->setWidgetName(0, "NB4Aux");
+  }
   ASSERT_EQ(writeModel(), nullptr);
   ASSERT_TRUE(afhds3::nb4MiniZSelected());
 
@@ -6321,9 +6328,23 @@ TEST(Nb4Ux, CreatingSecondCarFromMiniZKeepsBothModelsAndLeavesNewRfOff)
   render(scene.root);
   Layer::back()->onCancel();
   render(scene.root);
-  ASSERT_EQ(loadModel("miniz.yml", false), nullptr);
+  g_eeGeneral.modelQuickSelect = false;
+  nb4OpenSettingsSection("cars");
+  render(scene.root);
+  auto carList = Layer::back()->getLvObj();
+  ASSERT_TRUE(clickLabel(carList, "Mini-Z car"));
+  ASSERT_TRUE(clickLabel(carList, "Mini-Z car"));
+  render(scene.root);
+  ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_SELECT));
+  render(scene.root);
+  EXPECT_STREQ(g_eeGeneral.currModelFilename, "miniz.yml");
+  EXPECT_EQ(modelslist.getCurrentModel(), original);
   EXPECT_TRUE(afhds3::nb4MiniZSelected());
   EXPECT_EQ(afhds3::nb4MiniZLevel(afhds3::NB4_MINIZ_GYRO_GAIN), 45);
+  for (unsigned page : {1u, 2u, 3u}) {
+    ASSERT_NE(customScreens[page], nullptr);
+    ASSERT_NE(customScreens[page]->getWidget(0), nullptr);
+  }
 }
 #endif
 

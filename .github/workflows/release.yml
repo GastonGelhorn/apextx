@@ -269,14 +269,9 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new in ApexTX $version
 
-          - **Cancel a waiting Flasher connection.** Select **Cancel** to
-            end the connection and stay on the radio's update page. Select
-            **Back** to disconnect and leave the page. You can leave the USB
-            cable connected.
-          - **The same screen from the USB menu.** Selecting **ApexTX Flasher**
-            from the radio's USB menu opens the waiting screen. Once the Flasher
-            requests the handoff into write mode, the radio keeps the connection
-            active and the cancellation controls are disabled.
+          - **Switching cars.** The interface watchdog now receives progress
+            from completed storage work when changing cars. This prevents a
+            false **Interface stopped** warning during a slow save and load.
 
           ### Install ApexTX or restore FlySky
 
