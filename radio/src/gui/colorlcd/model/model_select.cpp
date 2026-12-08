@@ -30,6 +30,7 @@
 #include "view_channels.h"
 #include "screen_setup.h"
 #if defined(RADIO_NB4_FAMILY)
+#include "nb4_health.h"
 #include "nb4_menu_pages.h"
 #include "nb4_routes.h"
 #endif
@@ -726,26 +727,31 @@ void ModelLabelsWindow::newModel()
     const auto last = name.find_last_not_of(" \t\r\n");
     if (last != std::string::npos) name.erase(last + 1);
 
+    Nb4UiStorageProgress progress;
     storageFlushCurrentModel();
     storageCheck(true);
+    const uint8_t previousCarMask = EE_GENERAL | (nb4ModelBlocked() ? 0 : EE_MODEL);
+    if (storageDirtyMsk & previousCarMask) {
+      new MessageDialog(STR_NB4_UX_CREATE_CAR, STR_SDCARD_ERROR);
+      return;
+    }
 
     MainWindow::instance()->enableWidgetRefresh(false);
     LayoutFactory::deleteCustomScreens();
     LayoutFactory::deleteTopBarWidgets();
     auto newCell = modelslist.addModel("", false);
     modelslist.setCurrentModel(newCell);
-    createModel();
-
-    strncpy(g_model.header.name, name.c_str(), LEN_MODEL_NAME);
-    LayoutFactory::loadDefaultLayout();
-    storageDirty(EE_MODEL | EE_GENERAL);
-    storageCheck(true);
-    modelslist.updateCurrentModelCell();
+    createModel(name.c_str());
     LayoutFactory::loadCustomScreens();
     MainWindow::instance()->enableWidgetRefresh(true);
 
     mdlselector->reload();
     setTitle();
+
+    if (storageDirtyMsk & (EE_MODEL | EE_GENERAL)) {
+      new MessageDialog(STR_NB4_UX_CREATE_CAR, STR_SDCARD_ERROR);
+      return;
+    }
 
     new ConfirmDialog(STR_NB4_BIND_RECEIVER,
                       STR_NB4_UX_CAR_CREATED_BIND,

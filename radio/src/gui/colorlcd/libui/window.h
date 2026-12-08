@@ -237,6 +237,7 @@ class Window
   std::function<void(coord_t, coord_t)> scrollHandler;
 
   void deleteChildren();
+  void checkChildrenEvents(bool visibleOnly);
 
   virtual void addChild(Window *window);
   void removeChild(Window *window);

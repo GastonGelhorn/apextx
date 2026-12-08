@@ -55,4 +55,19 @@ static inline bool nb4HealthRecovery(void) { return false; }
 
 #ifdef __cplusplus
 }
+
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
+// Let synchronous storage report completed work during a UI operation.
+class Nb4UiStorageProgress {
+ public:
+  Nb4UiStorageProgress();
+  ~Nb4UiStorageProgress();
+  Nb4UiStorageProgress(const Nb4UiStorageProgress&) = delete;
+  Nb4UiStorageProgress& operator=(const Nb4UiStorageProgress&) = delete;
+  static void madeProgress();
+
+ private:
+  bool wasActive;
+};
+#endif
 #endif

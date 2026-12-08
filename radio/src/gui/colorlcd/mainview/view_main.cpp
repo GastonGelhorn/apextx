@@ -65,6 +65,7 @@ static void tile_view_scroll_begin(lv_event_t * e)
 
 static void tile_view_scroll(lv_event_t* e)
 {
+  if (lv_event_get_target(e) != lv_event_get_current_target(e)) return;
   auto viewMain = ViewMain::instance();
   if (viewMain) {
     viewMain->updateTopbarVisibility();
@@ -73,6 +74,7 @@ static void tile_view_scroll(lv_event_t* e)
 
 static void tile_view_scroll_end(lv_event_t* e)
 {
+  if (lv_event_get_target(e) != lv_event_get_current_target(e)) return;
   auto viewMain = ViewMain::instance();
   if (viewMain) {
     auto view = viewMain->getCurrentMainView();
@@ -131,7 +133,10 @@ void ViewMain::addMainView(WidgetsContainer* view, uint32_t viewId)
   lv_obj_add_event_cb(tile, tile_view_deleted_cb, LV_EVENT_CHILD_DELETED,
                       user_data);
 
-  view->show();  
+  view->show();
+#if defined(RADIO_NB4_FAMILY)
+  updatePageVisibility();
+#endif
 }
 
 void ViewMain::setTopbarVisible(float visible) { topbar->setVisible(visible); }
@@ -176,6 +181,9 @@ void ViewMain::resizeToDisplay()
 void ViewMain::setCurrentMainView(unsigned viewId)
 {
   lv_obj_set_tile_id(tile_view, viewId, 0, LV_ANIM_OFF);
+#if defined(RADIO_NB4_FAMILY)
+  updatePageVisibility();
+#endif
 }
 
 void setRequestedMainView(uint8_t view) { g_model.view = view; }
@@ -203,9 +211,35 @@ void ViewMain::previousMainView()
 
 TopBar* ViewMain::getTopbar() { return topbar; }
 
+#if defined(RADIO_NB4_FAMILY)
+void ViewMain::updatePageVisibility()
+{
+  const int32_t pageWidth = lv_obj_get_content_width(tile_view);
+  if (pageWidth <= 0) return;
+  const int32_t left = lv_obj_get_scroll_x(tile_view);
+  const int32_t right = left + pageWidth;
+  for (int32_t i = 0; i < MAX_CUSTOM_SCREENS; ++i) {
+    if (auto* page = customScreens[i]) {
+      const auto pageLeft = i * pageWidth;
+      // Hide the content, leaving the tile available for horizontal swipes.
+      // Two pages can intersect the viewport while a swipe is in progress.
+      page->Window::show(pageLeft < right && pageLeft + pageWidth > left);
+    }
+  }
+}
+
+void ViewMain::checkEvents()
+{
+  checkChildrenEvents(true);
+}
+#endif
+
 void ViewMain::updateTopbarVisibility()
 {
   if (!tile_view) return;
+#if defined(RADIO_NB4_FAMILY)
+  updatePageVisibility();
+#endif
 
   coord_t scrollPos = lv_obj_get_scroll_x(tile_view);
   coord_t pageWidth = width();
@@ -377,6 +411,9 @@ void ViewMain::show(bool visible)
       customScreens[i]->showWidgets(visible);
     }
   }
+#if defined(RADIO_NB4_FAMILY)
+  updatePageVisibility();
+#endif
 }
 
 bool ViewMain::isAppMode()
@@ -419,8 +456,14 @@ void ViewMain::_refreshWidgets()
   if (!_deleted) {
     topbar->refreshWidgets(isVisible && hasTopbar());
     for (int i = 0; i < MAX_CUSTOM_SCREENS; i += 1) {
-      if (customScreens[i])
-        customScreens[i]->refreshWidgets(isVisible);
+      if (auto* page = customScreens[i]) {
+#if defined(RADIO_NB4_FAMILY)
+        // Keep Lua background callbacks running for offscreen widgets.
+        page->refreshWidgets(isVisible && page->isVisible());
+#else
+        page->refreshWidgets(isVisible);
+#endif
+      }
     }
     if (widget_select && widgetSelectCancelTime < get_tmr10ms())
       enableWidgetSelect(false);

@@ -24,7 +24,7 @@
 
 #include "hal.h"
 
-#if defined(RADIO_NB4) && !defined(BOOT)
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
 #include "nb4_health.h"
 #endif
 
@@ -46,7 +46,11 @@ static bool frftlInitDone = false;
 
 static bool flashRead(uint32_t addr, uint8_t* buf, uint32_t len)
 {
-  return flashSpiRead(SPI_FLASH_DATA_BASE + addr, buf, len) == len;
+  if (flashSpiRead(SPI_FLASH_DATA_BASE + addr, buf, len) != len) return false;
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
+  Nb4UiStorageProgress::madeProgress();
+#endif
+  return true;
 }
 
 static bool flashWrite(uint32_t addr, const uint8_t *buf, uint32_t len)
@@ -64,21 +68,28 @@ static bool flashWrite(uint32_t addr, const uint8_t *buf, uint32_t len)
     addr += pageSize;
   }
 
-  if(len != 0) {
-    return false;
-  }
-
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
+  Nb4UiStorageProgress::madeProgress();
+#endif
   return true;
 }
 
 static bool flashErase(uint32_t addr)
 {
-  return flashSpiErase(SPI_FLASH_DATA_BASE + addr) == 0;
+  if (flashSpiErase(SPI_FLASH_DATA_BASE + addr) != 0) return false;
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
+  Nb4UiStorageProgress::madeProgress();
+#endif
+  return true;
 }
 
 static bool flashBlockErase(uint32_t addr)
 {
-  return flashSpiBlockErase(SPI_FLASH_DATA_BASE + addr) == 0;
+  if (flashSpiBlockErase(SPI_FLASH_DATA_BASE + addr) != 0) return false;
+#if defined(RADIO_NB4_FAMILY) && !defined(BOOT)
+  Nb4UiStorageProgress::madeProgress();
+#endif
+  return true;
 }
 
 static bool isFlashErased(uint32_t addr)

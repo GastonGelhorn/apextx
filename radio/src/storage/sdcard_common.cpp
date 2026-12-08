@@ -203,7 +203,7 @@ void storageCheck(bool immediately)
 }
 
 #if defined(STORAGE_MODELSLIST)
-const char * createModel()
+const char * createModel(const char* name)
 {
   preModelLoad();
 
@@ -214,14 +214,21 @@ const char * createModel()
   int index = findNextFileIndex(filename, LEN_MODEL_FILENAME, MODELS_PATH);
   if (index > 0) {
     setModelDefaults(index);
+    if (name) strncpy(g_model.header.name, name, LEN_MODEL_NAME);
     memcpy(g_eeGeneral.currModelFilename, filename, sizeof(g_eeGeneral.currModelFilename));
 #if defined(RADIO_NB4_FAMILY)
     nb4AcceptNewCarModel();
 #endif
-    forceSave();
+    if (!name) forceSave();
   }
 
   postModelLoad(false);
+
+  if (index > 0 && name) {
+    // A named car has its final name and default layout before its first save.
+    modelslist.updateCurrentModelCell();
+    forceSave();
+  }
 
   return g_eeGeneral.currModelFilename;
 }

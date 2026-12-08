@@ -361,6 +361,15 @@ void Window::bringToTop()
 
 void Window::checkEvents()
 {
+  checkChildrenEvents(false);
+}
+
+void Window::checkChildrenEvents(bool visibleOnly)
+{
+  const auto check = [visibleOnly](Window* child) {
+    if (!child->deleted() && (!visibleOnly || child->isVisible()))
+      child->checkEvents();
+  };
 #if defined(RADIO_NB4_FAMILY)
 
   constexpr unsigned localCapacity = 16;
@@ -369,16 +378,12 @@ void Window::checkEvents()
     Window* snapshot[localCapacity];
     std::copy(children.begin(), children.end(), snapshot);
     for (unsigned i = 0; i < count; ++i)
-      if (!snapshot[i]->deleted()) snapshot[i]->checkEvents();
+      check(snapshot[i]);
     return;
   }
 #endif
   auto copy = children;
-  for (auto child : copy) {
-    if (!child->deleted()) {
-      child->checkEvents();
-    }
-  }
+  for (auto child : copy) check(child);
 }
 
 void Window::onEvent(event_t event)
