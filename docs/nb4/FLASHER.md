@@ -49,9 +49,9 @@ advanced step-by-step wizard and **Install or recover** for complete images.
 Everything the app shows is translated into English, Spanish, German and
 Simplified Chinese.
 
-| Update (light) | ApexTX Flasher mode (dark, Spanish) |
+| Update (light) | ApexTX Flasher mode (dark) |
 | --- | --- |
-| ![Update tab in light appearance](images/flasher-update-en.png) | ![One-click update in dark appearance](images/flasher-update-dark-es.png) |
+| ![Update tab in light appearance](images/flasher-update-en.png) | ![One-click update in dark appearance](images/flasher-update-dark-en.png) |
 
 The app checks for its own updates when it opens and once a day afterwards.
 A new version is announced in a dialog with the release notes; **Check for
@@ -66,6 +66,20 @@ into `tools/apextx-flasher-icon.png`; `build-flasher.py` turns that master into
 the macOS `.icns` and Windows `.ico`. Re-run the script after changing the logo.
 
 ![Application icon at 192, 96, 48, 32 and 16 px on light and dark backgrounds](images/flasher-icon.png)
+
+## Theme and screen editor
+
+Open **Personalization** to choose a theme, change its palette and card
+styles, and see the result in the firmware-rendered preview. **Send to radio**
+installs the theme over USB Storage. **Download theme ZIP** exports a copy
+for sharing, including when you design offline.
+
+![Theme editor with card styles, live preview and theme export](images/flasher-theme-editor-en.png)
+
+In **Screens**, choose a ready-made design or arrange layouts and widgets
+for the selected car. Switch the preview orientation to check both layouts.
+
+![Screen editor with ready-made designs and a live radio preview](images/flasher-screen-design-en.png)
 
 ## One application, platform-specific packages
 

@@ -379,28 +379,20 @@ sounds. The destination must be outside the radio and must not exist. Backups
 remain private on the computer. A filesystem backup is **not a raw NOR image**
 and does not satisfy the first-installation rollback requirement.
 
-## Development captures
+## Interface captures
 
-The development view is rendered in both orientations. These captures show
-the native renderer, not hardware update qualification.
+The English captures are rendered with the native simulator. The desktop
+component and voice-pack screens use simulated radio data.
 
-| Language | Portrait | Landscape |
+| Radio screen | Portrait | Landscape |
 | --- | --- | --- |
-| English | [View](images/update-components-en-portrait.png) | [View](images/update-components-en-landscape.png) |
-| Spanish | [View](images/update-components-es-portrait.png) | [View](images/update-components-es-landscape.png) |
-| German | [View](images/update-components-de-portrait.png) | [View](images/update-components-de-landscape.png) |
-| Simplified Chinese | [View](images/update-components-cn-portrait.png) | [View](images/update-components-cn-landscape.png) |
+| Update menu | [View](images/update-components-en-portrait.png) | [View](images/update-components-en-landscape.png) |
+| Waiting for ApexTX Flasher | [View](images/update-connected-en-portrait.png) | [View](images/update-connected-en-landscape.png) |
+| RF update notice | [View](images/rf-update-notice-en-portrait.png) | [View](images/rf-update-notice-en-landscape.png) |
 
-Active maintenance mode: [portrait](images/update-connected-en-portrait.png),
-[landscape](images/update-connected-en-landscape.png). The same state is covered
-in all four languages and both orientations.
-
-RF notice: [Spanish portrait](images/rf-update-notice-es-portrait.png),
-[German landscape](images/rf-update-notice-de-landscape.png).
-The [desktop component plan](images/flasher-components-es.png) uses a synthetic
-radio and private paths for UI verification; it is not a completed hardware run.
-The [voice-pack selector](images/flasher-voice-es.png) prepares one explicitly
-chosen language and retains the installed pack until installation is confirmed.
+See the [Flasher Components page](images/flasher-components-en.png) and the
+[voice-pack selector](images/flasher-voice-en.png). The installed voice pack
+remains active until installation is confirmed.
 
 ## Remaining release gates
 
