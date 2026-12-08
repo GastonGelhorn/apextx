@@ -4,7 +4,7 @@
 import datetime
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import plistlib
 import re
 import shutil
@@ -17,7 +17,6 @@ from nb4_storage_backup import MAX_BYTES, MAX_FILES, backup_storage, file_hash, 
 
 
 EDITABLE_FOLDERS = frozenset(('SOUNDS', 'THEMES', 'IMAGES', 'FIRMWARE', 'SCRIPTS', 'LOGS', 'SCREENSHOTS'))
-RESERVED_NAMES = frozenset(('CON', 'PRN', 'AUX', 'NUL', *(f'{prefix}{i}' for prefix in ('COM', 'LPT') for i in range(1, 10))))
 BACKUP_ROOT = Path.home() / 'ApexTX-Backups' / 'removed-files'
 
 
@@ -81,7 +80,7 @@ def path_parts(value, *, root=False):
         raise StorageBrowserError('Select a valid radio file or folder.')
     path = PurePosixPath(value)
     if (path.is_absolute() or path.as_posix() != value or len(path.parts) > 16 or
-            any(part.startswith('.') or part.endswith((' ', '.')) or part.split('.')[0].upper() in RESERVED_NAMES
+            any(part.startswith('.') or part.endswith((' ', '.')) or PureWindowsPath(part).is_reserved()
                 for part in path.parts)):
         raise StorageBrowserError('Select a valid radio file or folder.')
     return path.parts

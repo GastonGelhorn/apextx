@@ -21,6 +21,15 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## Flasher 1.5.1
+
+- Browse USB storage, check folder sizes and available space, and upload files.
+  The Flasher verifies a backup on the computer before removing a file or
+  subfolder. Cars and radio settings are available for browsing.
+- Check space for optional receiver files and continue with the radio firmware
+  when they do not fit. Copy the file for a selected receiver separately.
+- Identify the mounted Noble volume through its USB connection on macOS.
+
 ## Flasher 1.5.0
 
 - Load validated local firmware from Maintenance or ApexTX Update. Return the

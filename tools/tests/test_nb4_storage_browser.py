@@ -59,7 +59,8 @@ class StorageBrowserTests(unittest.TestCase):
         self.assertEqual((self.root / 'SOUNDS/en/notice.wav').read_bytes(), b'voice')
 
     def test_refuses_foreign_paths_links_stale_entries_and_changed_radio(self):
-        for value in ('../MODELS', 'SOUNDS//en', '/private', 'SOUNDS/CON.txt', 'SOUNDS/en/../es', 'SOUNDS/.secret'):
+        for value in ('../MODELS', 'SOUNDS//en', '/private', 'SOUNDS/CON.txt', 'SOUNDS/COM¹.txt',
+                      'SOUNDS/en/../es', 'SOUNDS/.secret'):
             with self.subTest(value=value), self.assertRaises(StorageBrowserError):
                 path_parts(value)
         link = self.root / 'SOUNDS/link'
