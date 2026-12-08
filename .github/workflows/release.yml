@@ -269,11 +269,14 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new in ApexTX $version
 
-          - **Browser simulator.** Update Svelte to 5.60.2 and Vite to 6.4.6,
-            along with devalue, PostCSS, nanoid, and source-map-js. Chromium
-            exercises both Noble models with the new dependency set.
-          - **Car creation and Home rendering.** This release includes both
-            firmware fixes from [ApexTX 2.0.1](https://github.com/GastonGelhorn/apextx/releases/tag/v2.0.1).
+          - **One radio update connection.** Open **System > Update** and
+            select **Connect to ApexTX Flasher**. The radio displays **Waiting
+            for ApexTX Flasher** and shows how to continue on your computer.
+            The desktop app switches the radio into write mode when you start
+            the update.
+          - **Recovery guidance.** The included Flasher 1.5.2 checks the
+            outcome of interrupted writes and tells you when it needs you to
+            reconnect, restart, or resume a restoration.
 
           ### Install ApexTX or restore FlySky
 
@@ -294,8 +297,8 @@ jobs:
 
           ## Download ApexTX Flasher
 
-          This release also includes the ApexTX Flasher 1.5.1 desktop app.
-          [Standalone Flasher release](https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.5.1)
+          This release also includes the ApexTX Flasher 1.5.2 desktop app.
+          [Standalone Flasher release](https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.5.2)
 
           | Computer | Application |
           | --- | --- |

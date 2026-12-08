@@ -21,6 +21,12 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.3
+
+- Use one Flasher connection action in the radio update menu. The radio
+  shows **Waiting for ApexTX Flasher** and explains how to start the
+  update from the computer.
+
 ## ApexTX Flasher 1.5.2
 
 - Verify interrupted radio updates automatically and show the next recovery step.
