@@ -103,6 +103,7 @@ bool nb4MaintenanceEnable()
 #endif
   }
   enabled = true;
+  nb4UsbPauseAutoConnect(false);
   setSelectedUsbMode(USB_SERIAL_MODE);
 #if !defined(SIMU)
   nb4UsbRetryConnection();
@@ -114,6 +115,29 @@ bool nb4MaintenanceEnable()
   return true;
 }
 bool nb4MaintenanceEnabled() { return enabled; }
+
+bool nb4MaintenanceCanCancel()
+{
+  // Once the host has requested the bootloader handoff, the app is already
+  // waiting for it. Let an in-progress RF or storage operation finish too.
+  return enabled && !rebootTicks &&
+         (!nb4RfUpdateStorageOwned() || nb4RfUpdateNeedsRecovery());
+}
+
+bool nb4MaintenanceCancel()
+{
+  if (!nb4MaintenanceCanCancel()) return false;
+  nb4UsbPauseAutoConnect(true);
+  if (getSelectedUsbMode() == USB_SERIAL_MODE) {
+#if !defined(SIMU)
+    if (usbStarted()) usbStop();
+#endif
+    setSelectedUsbMode(USB_UNSELECTED_MODE);
+  }
+  nb4MaintenanceStopUsb();
+  return true;
+}
+
 void nb4RebootIntoUpdateMode()
 {
   watchdogSuspend(2000);

@@ -64,6 +64,7 @@ class UpdatePage : public MenuPage {
  public:
   UpdatePage() : MenuPage(STR_NB4_UPDATE) {
     setRouteIcon(ICON_NB4_UPDATE);
+    setCloseHandler([] { nb4MaintenanceCancel(); });
 #if !defined(NB4_RF_UPDATE_BENCH)
     auto audio=new DynamicText(content(),{0,0,LV_PCT(100),0},[] {
       const auto& installed=nb4AudioIdentity();
@@ -123,17 +124,23 @@ class UpdatePage : public MenuPage {
         new MessageDialog(STR_NB4_UPDATE, STR_NB4_UPDATE_USB_BUSY);
 #endif
     });
+    auto cancel = button(STR_NB4_CANCEL, [] { nb4MaintenanceCancel(); });
+    cancel->hide();
     auto flasherHelp = new StaticText(content(), {0, 0, LV_PCT(100), 0},
                                       STR_NB4_UPDATE_USB_INFO, COLOR_THEME_PRIMARY3_INDEX);
     lv_label_set_long_mode(flasherHelp->getLvObj(), LV_LABEL_LONG_WRAP);
     flasherHelp->hide();
     // This disabled button reports an active mode; retain readable status ink.
     lv_obj_set_style_color_filter_opa(connect->getLvObj(), LV_OPA_TRANSP, LV_STATE_DISABLED);
-    connect->setCheckHandler([connect, flasherHelp] {
+    connect->setCheckHandler([this, connect, cancel, flasherHelp] {
       const bool selected = nb4MaintenanceEnabled();
+      const bool canCancel = nb4MaintenanceCanCancel();
       connect->setText(selected ? STR_NB4_UPDATE_USB_ACTIVE : STR_NB4_UPDATE_USB_INVENTORY);
       connect->check(selected);
       connect->enable(!selected);
+      cancel->show(selected);
+      cancel->enable(canCancel);
+      if (closeButton) closeButton->enable(!selected || canCancel);
       flasherHelp->show(selected);
     });
     // One action for the RF image on the card: install it on the connected
@@ -154,6 +161,12 @@ class UpdatePage : public MenuPage {
       else lv_obj_add_flag(rfAction->getLvObj(), LV_OBJ_FLAG_HIDDEN);
       rfAction->enable(recovery ? nb4RfUpdateRecoverySupported() : installable);
     });
+  }
+
+ protected:
+  void onCancel() override {
+    if (!nb4MaintenanceEnabled() || nb4MaintenanceCanCancel())
+      MenuPage::onCancel();
   }
 };
 #endif

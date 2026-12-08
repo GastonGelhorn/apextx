@@ -39,8 +39,23 @@ TEST(Nb4Maintenance, MalformedAndOversizedFramesCannotEscapeBuffer) {
   EXPECT_EQ(decoder.request(), 4u);
   EXPECT_EQ(maintenanceCrc(reinterpret_cast<const uint8_t*>("123456789"), 9), 0xcbf43926u);
 }
+TEST(Nb4Maintenance, CancelIdleMaintenanceAndReconnect) {
+  struct Reset { ~Reset() { nb4MaintenanceStopUsb(); } } reset;
+  ASSERT_TRUE(nb4MaintenanceEnable());
+  EXPECT_TRUE(nb4MaintenanceCanCancel());
+  EXPECT_TRUE(nb4MaintenanceCancel());
+  EXPECT_FALSE(nb4MaintenanceEnabled());
+  EXPECT_FALSE(nb4MaintenanceCanCancel());
+  EXPECT_FALSE(nb4MaintenanceTestRebootRequested());
+
+  ASSERT_TRUE(nb4MaintenanceEnable());
+  nb4MaintenanceStartUsb();
+  EXPECT_TRUE(nb4MaintenanceCancel());
+  EXPECT_FALSE(nb4MaintenanceEnabled());
+}
 TEST(Nb4Maintenance, RebootIntoUpdateIsAcknowledgedBeforeTheRestart) {
   struct Reset { ~Reset() { nb4RfUpdateTestReset(); nb4MaintenanceStopUsb(); } } reset;
+  ASSERT_TRUE(nb4MaintenanceEnable());
   char output[1024];
   ASSERT_GT(nb4MaintenanceTestExchange(1, nullptr, 0, output, sizeof(output)), 0u);
   EXPECT_NE(std::string(output).find("\"assets\":true,\"reboot_update\":true"), std::string::npos) << output;
@@ -54,6 +69,8 @@ TEST(Nb4Maintenance, RebootIntoUpdateIsAcknowledgedBeforeTheRestart) {
   EXPECT_FALSE(nb4MaintenanceTestRebootRequested());
   ASSERT_GT(nb4MaintenanceTestExchange(24, nullptr, 0, output, sizeof(output)), 0u);
   EXPECT_STREQ(output, "{\"reboot_update\":true}");
+  EXPECT_FALSE(nb4MaintenanceCanCancel());
+  EXPECT_FALSE(nb4MaintenanceCancel());
   EXPECT_TRUE(nb4MaintenanceTestRebootRequested());
   EXPECT_FALSE(nb4MaintenanceTestRebootRequested());
 }

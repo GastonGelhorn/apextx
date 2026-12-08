@@ -7,6 +7,10 @@
 // Explicit radio action; ordinary serial/debug sessions are never intercepted.
 bool nb4MaintenanceEnable();
 bool nb4MaintenanceEnabled();
+bool nb4MaintenanceCanCancel();
+bool nb4MaintenanceCancel();
+// Leave a connected cable idle until it is replugged or a mode is chosen explicitly.
+void nb4UsbPauseAutoConnect(bool paused);
 void nb4MaintenanceStartUsb();
 void nb4MaintenanceStopUsb();
 void nb4MaintenanceService();

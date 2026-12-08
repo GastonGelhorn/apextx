@@ -224,11 +224,17 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
       snprintf(name, sizeof(name), "update-%s-%s", locale, orientation ? "landscape" : "portrait");
       saveNb4Frame(getenv("NB4_SCREENSHOT_DIR"), name, w, h);
       unsigned firmwareButtons = 0, connectButtons = 0, activeButtons = 0, waitingHelp = 0;
+      lv_obj_t* cancelButton = nullptr;
+      lv_obj_t* backButton = nullptr;
       std::function<void(lv_obj_t*)> checkButton = [&](lv_obj_t* object) {
         if (lv_obj_check_type(object, &lv_label_class)) {
           const auto text = lv_label_get_text(object);
           if (!strcmp(text, STR_NB4_UPDATE_USB_INVENTORY)) ++connectButtons;
           if (!strcmp(text, STR_NB4_UPDATE_USB_INFO)) ++waitingHelp;
+          auto button = lv_obj_get_parent(object);
+          if (!strcmp(text, STR_NB4_BACK)) backButton = button;
+          if (!strcmp(text, STR_NB4_CANCEL) &&
+              !lv_obj_has_flag(button, LV_OBJ_FLAG_HIDDEN)) cancelButton = button;
           if (!strcmp(text, STR_NB4_UPDATE_USB_ACTIVE)) {
             ++activeButtons;
             EXPECT_TRUE(lv_obj_has_state(lv_obj_get_parent(object), LV_STATE_DISABLED));
@@ -251,6 +257,7 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
       EXPECT_EQ(firmwareButtons, 0u);
 #if defined(RADIO_NB4)
       EXPECT_EQ(connectButtons, 1u); EXPECT_EQ(activeButtons, 0u);
+      EXPECT_EQ(cancelButton, nullptr);
       ASSERT_TRUE(nb4MaintenanceEnable());
       lv_tick_inc(50); lv_timer_handler(); root->run();
       lv_obj_update_layout(root->getLvObj());
@@ -258,11 +265,26 @@ TEST(Nb4Ui, UpdateComponentsRenderInEveryLanguageAndReturnToTheirCaller)
       checkButton(Layer::back()->getLvObj());
       EXPECT_EQ(connectButtons, 0u); EXPECT_EQ(activeButtons, 1u);
       EXPECT_EQ(waitingHelp, 1u);
+      ASSERT_NE(cancelButton, nullptr);
+      EXPECT_FALSE(lv_obj_has_state(cancelButton, LV_STATE_DISABLED));
+      lv_area_t cancelArea; lv_obj_get_coords(cancelButton, &cancelArea);
+      EXPECT_GE(cancelArea.y1, 0); EXPECT_LT(cancelArea.y2, h);
       lv_tick_inc(50); lv_timer_handler(); root->run();
       snprintf(name, sizeof(name), "update-connected-%s-%s", locale, orientation ? "landscape" : "portrait");
       saveNb4Frame(getenv("NB4_SCREENSHOT_DIR"), name, w, h);
-      nb4MaintenanceStopUsb();
+      const auto updatePage = Layer::back();
+      lv_event_send(cancelButton, LV_EVENT_CLICKED, nullptr);
+      EXPECT_FALSE(nb4MaintenanceEnabled());
+      EXPECT_EQ(Layer::back(), updatePage);
+      ASSERT_TRUE(nb4MaintenanceEnable());
+      ASSERT_NE(backButton, nullptr);
+      lv_event_send(backButton, LV_EVENT_CLICKED, nullptr);
+      root->run();
+      EXPECT_EQ(Layer::back(), caller);
+      EXPECT_FALSE(nb4MaintenanceEnabled());
+
       nb4RfUpdateTestRequireRecovery();
+      ASSERT_TRUE(nb4OpenRoute("settings/system/update"));
       lv_tick_inc(50); lv_timer_handler(); root->run();
       lv_obj_update_layout(root->getLvObj());
       firmwareButtons = connectButtons = activeButtons = waitingHelp = 0;

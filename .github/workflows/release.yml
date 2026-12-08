@@ -269,14 +269,14 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new in ApexTX $version
 
-          - **One radio update connection.** Open **System > Update** and
-            select **Connect to ApexTX Flasher**. The radio displays **Waiting
-            for ApexTX Flasher** and shows how to continue on your computer.
-            The desktop app switches the radio into write mode when you start
-            the update.
-          - **Recovery guidance.** The included Flasher 1.5.2 checks the
-            outcome of interrupted writes and tells you when it needs you to
-            reconnect, restart, or resume a restoration.
+          - **Cancel a waiting Flasher connection.** Select **Cancel** to
+            end the connection and stay on the radio's update page. Select
+            **Back** to disconnect and leave the page. You can leave the USB
+            cable connected.
+          - **The same screen from the USB menu.** Selecting **ApexTX Flasher**
+            from the radio's USB menu opens the waiting screen. Once the Flasher
+            requests the handoff into write mode, the radio keeps the connection
+            active and the cancellation controls are disabled.
 
           ### Install ApexTX or restore FlySky
 
