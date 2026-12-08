@@ -267,25 +267,24 @@ jobs:
           prerelease=()
           case "$version" in *-*) prerelease=(--prerelease);; esac
           cat > release-notes.md <<EOF
-          ## What's new
+          ## What's new in ApexTX $version
 
-          - **Car storage.** Keep existing cars when radio.yml is missing or
-            damaged. Recalculate the checksum after manual edits. (#65)
-          - **USB and widgets.** Preserve serial data while the host is busy
-            and recompute widget geometry before the first frame. (#66)
-          - **SDRAM.** Adjust memory timings for both Noble models. Cold and
-            warm boot checks with these timings are still pending. (#67)
-          - **FlySky restoration.** The Flasher finds your radio's local
-            backup and offers to export it as a ZIP. The complete packages
-            include GigaDevice and Winbond recovery tools.
-            [NB4+ hardware report](https://github.com/GastonGelhorn/apextx/issues/60)
+          - **Creating cars.** Save the final name and layout in one pass. The
+            UI watchdog receives progress from completed NOR operations during
+            the save. [Issue #82](https://github.com/GastonGelhorn/apextx/issues/82)
+          - **Home performance.** Update and draw the pages visible on the
+            display, including during a swipe. Lua widgets on offscreen pages
+            retain their background callbacks. [Issue #74](https://github.com/GastonGelhorn/apextx/issues/74)
 
-          [Follow the round-trip walkthrough](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx).
-          Keep the memory images private. Record the FlySky version before and
-          after, both backup hashes, the verification result, and whether a test
-          model retains its receiver link and failsafe. The [hardware
-          discussion](https://github.com/GastonGelhorn/apextx/issues/42) has
-          the test context.
+          Both builds passed automated validation. Hardware confirmation of
+          these two fixes on the NB4+ is pending.
+
+          ### Install ApexTX or restore FlySky
+
+          Use **Install or recover** when coming from FlySky. ApexTX Flasher
+          verifies a complete backup before first installation. Use **Restore
+          FlySky from backup** to return to the saved firmware and radio data.
+          [Installation and restoration guide](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/INTEGRATED_UPDATE.md#switch-between-flysky-and-apextx)
 
           ## Choose your radio
 
@@ -298,6 +297,9 @@ jobs:
           include resources, licenses, and build/validation metadata.
 
           ## Download ApexTX Flasher
+
+          This release also includes the ApexTX Flasher 1.5.1 desktop app.
+          [Standalone Flasher release](https://github.com/GastonGelhorn/apextx/releases/tag/flasher-v1.5.1)
 
           | Computer | Application |
           | --- | --- |
@@ -332,9 +334,7 @@ jobs:
 
           NB4+ installation and update have been verified on hardware.
           Charging, RF/failsafe under load, and the complete peripheral
-          checklist are still under validation. An intermittent UI stall warning
-          was reported while saving a new car on an NB4+;
-          the reporter confirmed that the model was saved (PR #41).
+          checklist are still under validation.
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
