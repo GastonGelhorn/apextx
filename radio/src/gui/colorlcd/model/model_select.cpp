@@ -431,6 +431,9 @@ class ModelsPageBody : public Window
 
     // Skip reloading model if re-selecting the active model
     if (model != modelslist.getCurrentModel()) {
+#if defined(RADIO_NB4_FAMILY)
+      Nb4UiStorageProgress progress;
+#endif
       // store changes (if any) and load selected model
       storageFlushCurrentModel();
       storageCheck(true);

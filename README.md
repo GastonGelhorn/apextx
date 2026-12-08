@@ -21,6 +21,7 @@ ApexTX **2.0.3** unifies the radio update menu and shows when the
 transmitter is waiting for ApexTX Flasher.
 ApexTX **2.0.4** lets you cancel or leave the waiting screen and ends
 the Flasher connection when you do.
+ApexTX **2.0.5** fixes a false interface-stall warning when switching cars.
 
 ## Features
 

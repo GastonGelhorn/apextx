@@ -21,6 +21,11 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.5
+
+- Report completed storage work to the UI watchdog while switching cars.
+  This prevents a false interface stall during a slow save and load.
+
 ## ApexTX 2.0.4
 
 - End the Flasher connection when leaving the radio update page while it
