@@ -98,7 +98,7 @@ class RadioStorage:
         matches = []
         for target in targets:
             path = Path(target['path'])
-            if not target['radio'] or not path.is_mount() or path.is_symlink():
+            if not target['radio'] or not os.path.ismount(path) or path.is_symlink():
                 continue
             try:
                 matches.append(cls(path, identify(str(path)), identify))
@@ -113,7 +113,7 @@ class RadioStorage:
         return info.st_dev, info.st_ino
 
     def recheck(self):
-        if (not safe_path(self.root).is_mount() or self.mount_identity() != self.mount or
+        if (not os.path.ismount(safe_path(self.root)) or self.mount_identity() != self.mount or
                 self.identify(str(self.root)) != self.identity):
             raise StorageBrowserError('The selected radio volume changed. Open Storage again.')
 

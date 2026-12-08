@@ -25,7 +25,7 @@ class StorageBrowserTests(unittest.TestCase):
         (self.root / 'MODELS/model.yml').write_bytes(b'car settings')
         self.identity = {'serial': '000000000001', 'target': 'nb4'}
         self.identify = Mock(return_value=self.identity)
-        mount = patch.object(Path, 'is_mount', autospec=True, side_effect=lambda path: path == self.root)
+        mount = patch('nb4_storage_browser.os.path.ismount', side_effect=lambda path: path == self.root)
         mount.start()
         self.addCleanup(mount.stop)
         self.volume = RadioStorage.find([{'path': str(self.root), 'radio': True}], self.identify)
