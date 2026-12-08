@@ -406,9 +406,9 @@ def export_artifact(artifact):
         from nb4_flasher_session import downloads_directory
 
         folder = radio_files.safe_path(downloads_directory())
-        path = folder / name
-        if path.exists() or path.is_symlink():
-            path = folder / f'{path.stem}-{uuid.uuid4().hex[:8]}.zip'
+        # Keep the destination independent of names supplied by the editor or
+        # inside the archive. The theme's name is preserved in the ZIP.
+        path = folder / f'ApexTX-Theme-{uuid.uuid4().hex[:12]}.zip'
     else:
         folder = radio_files.safe_path(Path.home() / 'ApexTX-Themes' / 'exports')
         path = folder / (uuid.uuid4().hex + '-' + name)
