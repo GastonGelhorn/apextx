@@ -14,6 +14,8 @@ race timing, telemetry, audio, and an expanded on-device filesystem.
 
 ApexTX **2.0.0** incorporates selected firmware and simulator changes from
 EdgeTX **3.0.0-rc1** and keeps the EdgeTX **2.12.5** compatibility stamp.
+ApexTX **2.0.1** addresses car creation stalls and Home performance on the
+Noble NB4 and NB4+.
 
 ## Features
 
