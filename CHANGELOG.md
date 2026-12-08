@@ -21,6 +21,13 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.4
+
+- End the Flasher connection when leaving the radio update page while it
+  is waiting. Use **Cancel** to disconnect and stay on the page.
+- Open the same waiting screen when selecting ApexTX Flasher from the
+  USB menu. Keep the connection active once the update handoff starts.
+
 ## ApexTX 2.0.3
 
 - Use one Flasher connection action in the radio update menu. The radio

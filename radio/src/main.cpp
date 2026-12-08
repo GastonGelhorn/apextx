@@ -127,7 +127,7 @@ void openUsbMenu()
   // flasher protocol owns. Nothing is installed without a confirmation there.
   _usbMenu->addLine(STR_NB4_USB_FLASHER, [] {
     TRACE("USB ApexTX Flasher");
-    nb4MaintenanceEnable();
+    if (nb4OpenRoute("settings/system/update")) nb4MaintenanceEnable();
   });
 #endif
 }
@@ -194,6 +194,13 @@ void nb4UsbSelectMassStorage()
   }
 #endif
   setSelectedUsbMode(USB_MASS_STORAGE_MODE);
+}
+#endif
+
+#if defined(RADIO_NB4)
+void nb4UsbPauseAutoConnect(bool paused)
+{
+  _usbDisabled = paused;
 }
 #endif
 

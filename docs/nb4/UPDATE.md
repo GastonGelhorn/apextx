@@ -27,6 +27,10 @@ ApexTX 2.0.3 shows **Waiting for ApexTX Flasher** after selecting
 `firmware.bin` from **Install or recover** in the app. Older firmware may
 also show an **Update radio firmware** shortcut to ApexTX Update.
 
+Starting in ApexTX 2.0.4, **Cancel** ends the waiting connection and
+keeps the update page open. **Back** ends the connection and closes the page.
+Once the Flasher starts the handoff into write mode, let the update finish.
+
 Menu entry, USB transfer, flash verification, and automatic restart were tested
 on an original NB4 from macOS on 2026-09-14. The final hardware run completed on
 its first attempt. The bootloader clears pending flash status before starting
