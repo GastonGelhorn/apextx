@@ -72,6 +72,12 @@ enum Nb4MiniZLevel : uint8_t { NB4_MINIZ_STEERING_FORCE, NB4_MINIZ_GYRO_GAIN };
 
 // Selected in the model, whether or not the module is already running.
 bool nb4MiniZSelected();
+// Only existing pairings need a staged replacement. Legacy receivers
+// keep their negotiated format until the next successful bind.
+bool nb4ReplacingReceiver();
+bool nb4FinishBind(bool confirm);
+bool nb4CanUseUltraFast();
+bool nb4SetUltraFast(bool enabled);
 // The grip module is the one being addressed right now.
 bool nb4MiniZActive();
 // The grip module failed to respond or is still recovering from a fault.

@@ -397,6 +397,10 @@ extern bool validateSFGV(CustomFunctionData* cfn);
 
 void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx=0, int16_t ovwrValue=0);
 int16_t applyLimits(uint8_t channel, int32_t value);
+#if defined(RADIO_NB4)
+// Only the AFHDS3 transport consumes the fractional part of CH1 and CH2.
+int16_t nb4ChannelHalfSteps(uint8_t channel);
+#endif
 #if defined(RADIO_NB4_FAMILY)
 struct Nb4OutputLimits {
   int16_t minimum;

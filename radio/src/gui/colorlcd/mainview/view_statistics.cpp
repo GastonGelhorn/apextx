@@ -276,9 +276,16 @@ void DebugViewPage::build(Window* window)
   line = window->newLine(grid);
   line->padAll(PAD_TINY);
   new StaticText(line, rect_t{}, STR_PERIOD);
+#if defined(RADIO_NB4)
+  // Ultra Fast uses a fractional millisecond period.
+  new DynamicNumber(DN_UNSIGNED,
+          line, rect_t{}, [] { return getMixerSchedulerPeriod() / 100; },
+          COLOR_THEME_PRIMARY1_INDEX, PREC1, nullptr, pad_STR_MS.c_str());
+#else
   new DynamicNumber(DN_UNSIGNED,
           line, rect_t{}, [] { return getMixerSchedulerPeriod() / 1000; },
           COLOR_THEME_PRIMARY1_INDEX, 0, nullptr, pad_STR_MS.c_str());
+#endif
 
 #if defined(RADIO_NB4_FAMILY)
   line = window->newLine(grid);

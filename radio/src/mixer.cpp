@@ -24,6 +24,9 @@
 #if defined(RADIO_NB4_FAMILY)
 #include "nb4_racing.h"
 #include "nb4_controls.h"
+#if defined(RADIO_NB4)
+#include "pulses/afhds3.h"
+#endif
 #endif
 #include "edgetx_types.h"
 #include "timers.h"
@@ -227,6 +230,44 @@ int expo(int x, int k)
   return neg ? -y : y;
 }
 
+#if defined(RADIO_NB4)
+// Extra precision belongs to the two AFHDS3 driving outputs. Keep RESX,
+// logical switch thresholds, saved trims, Lua and auxiliary outputs unchanged.
+static bool fineDrive;
+static int16_t stickDelta[MAX_ANALOG_INPUTS];
+static int16_t inputDelta[MAX_INPUTS];
+static int8_t outputDelta[2];
+
+int16_t nb4ChannelHalfSteps(uint8_t channel)
+{
+  return 2 * channelOutputs[channel] + (channel < 2 ? outputDelta[channel] : 0);
+}
+
+static int16_t sourceDelta(mixsrc_t source)
+{
+  const auto id = abs(source);
+  int16_t delta = 0;
+  if (id >= MIXSRC_FIRST_STICK && id <= MIXSRC_LAST_STICK &&
+      id - MIXSRC_FIRST_STICK < adcGetMaxInputs(ADC_INPUT_MAIN))
+    delta = stickDelta[inputMappingConvertMode(id - MIXSRC_FIRST_STICK)];
+  else if (id >= MIXSRC_FIRST_INPUT && id <= MIXSRC_LAST_INPUT)
+    delta = inputDelta[id - MIXSRC_FIRST_INPUT];
+  return source < 0 ? -delta : delta;
+}
+
+// Interpolate the existing transfer function at half steps. Boolean curves
+// must switch exactly at zero and must never produce an intermediate level.
+static int curveHalfSteps(int x, CurveRef& curve)
+{
+  if (curve.type == CURVE_REF_DIFF) return applyCurve(x, curve);
+  if (curve.type == CURVE_REF_FUNC && curve.value >= CURVE_F_GT0)
+    return 2 * applyCurve(x, curve);
+  const int base = x / 2;
+  const int first = applyCurve(base, curve);
+  return first + ((x % 2) ? applyCurve(base + x % 2, curve) : first);
+}
+#endif
+
 void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx, int16_t ovwrValue)
 {
   int8_t cur_chn = -1;
@@ -255,10 +296,20 @@ void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx, int16_t ovwrValue
         }
         v = limit<int32_t>(-1024, v, 1024);
       }
-      if (EXPO_MODE_ENABLE(ed, v)) {
+#if defined(RADIO_NB4)
+      const bool fine = fineDrive && anas == ::anas && !ovwrIdx;
+      int32_t half = fine ? limit<int32_t>(-2 * RESX, 2 * v + sourceDelta(srcRaw), 2 * RESX) : 0;
+      const auto direction = fine ? half : v;
+#else
+      const auto direction = v;
+#endif
+      if (EXPO_MODE_ENABLE(ed, direction)) {
         if (mode == e_perout_mode_normal) mixState[i].activeExpo = true;
         cur_chn = ed->chn;
 
+#if defined(RADIO_NB4)
+        if (fine && ed->curve.value) half = curveHalfSteps(half, ed->curve);
+#endif
         //========== CURVE=================
         if (ed->curve.value) {
           v = applyCurve(v, ed->curve);
@@ -267,6 +318,9 @@ void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx, int16_t ovwrValue
         //========== WEIGHT ===============
         int32_t weight = getSourceNumFieldValue(ed->weight, -100, 100);
         v = divRoundClosest((int32_t)v * weight, 1000);
+#if defined(RADIO_NB4)
+        if (fine) inputDelta[cur_chn] = divRoundClosest(half * weight, 1000) - 2 * v;
+#endif
 
         //========== OFFSET ===============
         int32_t offset = getSourceNumFieldValue(ed->offset, -100, 100);
@@ -308,12 +362,12 @@ void applyExpos(int16_t * anas, uint8_t mode, int16_t ovwrIdx, int16_t ovwrValue
 // value = outputvalue with 100 mulitplied usual range -102400 to 102400; output -1024 to 1024
 // changed rescaling from *100 to *256 to optimize performance
 // rescaled from -262144 to 262144
-int16_t applyLimits(uint8_t channel, int32_t value)
+static int16_t applyOutputLimits(uint8_t channel, int32_t value, bool fine)
 {
 #if defined(OVERRIDE_CHANNEL_FUNCTION)
   if (safetyCh[channel] != OVERRIDE_CHANNEL_UNDEFINED) {
     // safety channel available for channel check
-    return calc100toRESX(safetyCh[channel]);
+    return calc100toRESX(safetyCh[channel]) * (fine ? 2 : 1);
   }
 #endif
 
@@ -326,7 +380,17 @@ int16_t applyLimits(uint8_t channel, int32_t value)
   LimitData * lim = limitAddress(channel);
 
   if (lim->curve) {
-    // TODO we loose precision here, applyCustomCurve could work with int32_t on ARM boards...
+#if defined(RADIO_NB4)
+    if (fine) {
+      const auto index = abs(lim->curve) - 1;
+      const int x = lim->curve > 0 ? value : -value;
+      const int whole = x / 256;
+      const int rem = x % 256;
+      const int y = applyCustomCurve(whole, index);
+      value = y * 256;
+      if (rem) value += abs(rem) * (applyCustomCurve(whole + (rem > 0 ? 1 : -1), index) - y);
+    } else
+#endif
     if (lim->curve > 0)
       value = 256 * applyCustomCurve(value/256, lim->curve-1);
     else
@@ -346,6 +410,11 @@ int16_t applyLimits(uint8_t channel, int32_t value)
 
   if (ofs > lim_p) ofs = lim_p;
   if (ofs < lim_n) ofs = lim_n;
+  if (fine) {
+    ofs *= 2;
+    lim_p *= 2;
+    lim_n *= 2;
+  }
 
   // because the rescaling optimization would reduce the calculation reserve we activate this for all builds
   // it increases the calculation reserve from factor 20,25x to 32x, which it slightly better as original
@@ -383,6 +452,11 @@ int16_t applyLimits(uint8_t channel, int32_t value)
     ofs = -ofs; // finally do the reverse.
 
   return ofs;
+}
+
+int16_t applyLimits(uint8_t channel, int32_t value)
+{
+  return applyOutputLimits(channel, value, false);
 }
 
 static const getvalue_t _switch_2pos_lookup[] = {
@@ -631,6 +705,10 @@ void evalTrims()
 void evalInputs(uint8_t mode)
 {
   BeepANACenter anaCenter = 0;
+#if defined(RADIO_NB4)
+  fineDrive = afhds3::nb4RfMode() == afhds3::NB4_RF_AFHDS3;
+  if (fineDrive) memset(inputDelta, 0, sizeof(inputDelta));
+#endif
 
 #if defined(STICK_DEAD_ZONE)
   int16_t deadZoneOffset = g_eeGeneral.stickDeadZone ? 2 << (g_eeGeneral.stickDeadZone - 1) : 0;
@@ -719,6 +797,20 @@ void evalInputs(uint8_t mode)
               break;
           }
         }
+      }
+#endif
+#if defined(RADIO_NB4)
+      if (fineDrive) {
+        // Same calibrated and filtered sample as anaIn(), before its /2.
+        int32_t half = int32_t(anaIn_diag(i)) - 2 * RESX;
+#if defined(STICK_DEAD_ZONE)
+        if (deadZoneOffset) {
+          const int magnitude = max<int>(0, abs(half) - 2 * deadZoneOffset);
+          half = (half < 0 ? -magnitude : magnitude) * RESX / (RESX - deadZoneOffset);
+        }
+#endif
+        if (g_model.throttleReversed && ch == inputMappingGetThrottle()) half = -half;
+        stickDelta[i] = (mode & e_perout_mode_nosticks) ? 0 : half - 2 * v;
       }
 #endif
       calibratedAnalogs[i] = v;
@@ -1015,6 +1107,10 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
       }
 
       bool applyOffsetAndCurve = true;
+#if defined(RADIO_NB4)
+      const bool fine = fineDrive && md->destCh < 2;
+      int delta = fine ? sourceDelta(srcRaw) : 0;
+#endif
 
       //========== DELAYS ===============
       delayval_t _swOn = mixState[i].now;
@@ -1031,6 +1127,9 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
       }
       if (mode == e_perout_mode_normal && mixState[i].delay > 0) {
         mixState[i].delay = max<int16_t>(0, (int16_t)mixState[i].delay - tick10ms);
+#if defined(RADIO_NB4)
+        delta = 0;
+#endif
         // Freeze value until delay expires
         if (!mixCondition)
           v = _swPrev;
@@ -1046,6 +1145,9 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
             if (mixCondition) {
               v = (md->mltpx == MLTPX_ADD ? 0 : RESX);
               applyOffsetAndCurve = false;
+#if defined(RADIO_NB4)
+              delta = 0;
+#endif
             }
           } else if (mixCondition) {
             continue;
@@ -1082,6 +1184,10 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
         // we recale to a mult 256 higher value for calculation
         int32_t tact = act[i];
         int16_t diff = v - (tact>>DEL_MULT_SHIFT);
+#if defined(RADIO_NB4)
+        const int32_t target = int32_t(v) * 256 + delta * 128;
+        if (fine) diff = (target > tact) - (target < tact);
+#endif
         if (diff) {
           // open.20.fsguruh: speed is defined in % movement per second; In menu we specify the full movement (-100% to 100%) = 200% in total
           // the unit of the stored value is the value from md->speedUp or md->speedDown * 0.1s; e.g. value 4 means 0.4 seconds
@@ -1092,7 +1198,11 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
             int32_t rate = (int32_t) tick10ms << (DEL_MULT_SHIFT+11);  // = DEL_MULT*2048*tick10ms
             // rate equals a full range for one second; if less time is passed rate is accordingly smaller
             // if one second passed, rate would be 2048 (full motion)*256(recalculated weight)*100(100 ticks needed for one second)
+#if defined(RADIO_NB4)
+            int32_t currentValue = target;
+#else
             int32_t currentValue = ((int32_t) v<<DEL_MULT_SHIFT);
+#endif
             int32_t precMult = md->speedPrec ? 1 : 10;
             if (diff > 0) {
               if (s_mixer_first_run_done && md->speedUp > 0) {
@@ -1112,17 +1222,31 @@ void evalFlightModeMixes(uint8_t mode, uint8_t tick10ms)
             // open.20.fsguruh: this implementation would save about 50 bytes code
           } // endif tick10ms ; in case no time passed assign the old value, not the current value from source
           v = (tact >> DEL_MULT_SHIFT);
+#if defined(RADIO_NB4)
+          if (fine) delta = (tact >> 7) - 2 * v;
+#endif
         }
       }
 
       //========== CURVES ===============
+#if defined(RADIO_NB4)
+      if (fine) v = 2 * v + delta;
+#endif
       if (applyOffsetAndCurve && md->curve.type != CURVE_REF_DIFF && md->curve.value) {
+#if defined(RADIO_NB4)
+        if (fine) v = curveHalfSteps(v, md->curve);
+        else
+#endif
         v = applyCurve(v, md->curve);
       }
 
       //========== WEIGHT ===============
       int32_t dv = (int32_t)v * weight;
+#if defined(RADIO_NB4)
+      dv = divRoundClosest(dv, fine ? 20 : 10);
+#else
       dv = divRoundClosest(dv, 10);
+#endif
 
       //========== OFFSET / AFTER ===============
       if (applyOffsetAndCurve) {
@@ -1347,12 +1471,25 @@ void evalMixes(uint8_t tick10ms)
 
 #if defined(RADIO_NB4_FAMILY)
 
-    q = nb4RacingApplyChannel(i, q, tick10ms);
+#if defined(RADIO_NB4)
+    const bool fine = fineDrive && i < 2;
+#else
+    constexpr bool fine = false;
+#endif
+    q = nb4RacingApplyChannel(i, q, tick10ms, fine);
 #endif
 
     ex_chans[i] = q / 256;
 
-    int16_t value = applyLimits(i, q);  // applyLimits will remove the 256 100% basis
+#if defined(RADIO_NB4)
+    int16_t value = applyOutputLimits(i, q, fine);
+    if (i < 2) {
+      outputDelta[i] = fine ? value % 2 : 0;
+      if (fine) value /= 2;
+    }
+#else
+    int16_t value = applyLimits(i, q);
+#endif
 
     channelOutputs[i] = value;  // copy consistent word to int-level
   }

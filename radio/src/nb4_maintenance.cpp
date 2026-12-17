@@ -7,6 +7,7 @@
 #include "nb4_maintenance_protocol.h"
 #include "nb4_rf_update.h"
 #include "nb4_racing.h"
+#include "storage/sdcard_yaml.h"
 #include "nb4_history.h"
 #include "nb4_audio_identity.h"
 #include "bootloader/nb4_update_id.h"
@@ -65,6 +66,20 @@ void storageSession(const uint8_t* data, size_t size, char* response, size_t cap
   }
   nb4StorageResume();
   snprintf(response,capacity,ok?"{\"storage_session\":true,\"nonce\":\"%s\"}":"{\"error\":\"storage_session_failed\"}",nonce);
+}
+
+// The normal update path resets directly, without the power-off save.
+// Drain any older immutable snapshot before saving the latest in-memory
+// receiver. A failed write must remain dirty and prevent the handoff.
+bool saveBeforeUpdate()
+{
+  nb4FlushSettings();
+  if (!storageDirtyMsk) return true;
+  if (!sdMounted() || usbPluggedInStorageMode()) return false;
+  storageCheck(true);
+  // Updating the model cell can dirty the list after its turn in storageCheck.
+  if (storageDirtyMsk == EE_LABELS) storageCheck(true);
+  return !storageDirtyMsk && !nb4SettingsPending();
 }
 
 void storageInfo(char* response, size_t capacity)
@@ -236,7 +251,13 @@ void nb4MaintenanceService()
     outgoingSize = 0;
   }
 #endif
-  if (rebootTicks && !outgoingSize && !--rebootTicks) { nb4RebootIntoUpdateMode(); return; }
+  if (rebootTicks) {
+    // No new maintenance operations between acknowledgement and reset.
+    if (!--rebootTicks && getModuleMode(INTERNAL_MODULE) != MODULE_MODE_BIND &&
+        saveBeforeUpdate())
+      nb4RebootIntoUpdateMode();
+    return;
+  }
   const auto now = get_tmr10ms();
   if (tmr10ms_t(now - lastByte) >= 100) decoder.reset();
   uint8_t byte;
@@ -271,6 +292,10 @@ void nb4MaintenanceService()
       // Same guard as the Update page: never leave an RF operation behind.
       if ((nb4RfUpdateStorageOwned() && !nb4RfUpdateNeedsRecovery()) || nb4RacePhase() == Nb4RacePhase::Running)
         strcpy(response, "{\"error\":\"maintenance_busy\"}");
+      else if (getModuleMode(INTERNAL_MODULE) == MODULE_MODE_BIND)
+        strcpy(response, R"({"error":"binding_active"})");
+      else if (!saveBeforeUpdate())
+        strcpy(response, R"({"error":"settings_not_saved"})");
       else { rebootTicks = 30; strcpy(response, "{\"reboot_update\":true}"); }
     } else {
       // Never accept upload/start as an acknowledged no-op. An old or

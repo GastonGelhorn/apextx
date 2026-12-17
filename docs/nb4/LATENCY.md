@@ -18,8 +18,9 @@ That is the whole of the path the firmware owns:
 4. The buffer is handed to the module port.
 
 All four happen inside one mixer cycle, in that order, with nothing buffered
-between them. The mixer is scheduled on the AFHDS3 cadence, so a cycle begins
-every 5 ms and the frame it produces leaves in that same cycle.
+between them. The normal AFHDS3 mixer period is 5 ms. On NB4 and NB4+,
+the experimental Ultra Fast setting requests 2.5 ms during two-channel
+driving. Status polls, configuration and acknowledgements can occupy a slot.
 
 ## What the number is not
 
@@ -42,14 +43,34 @@ with `DEBUG_MIXER_SCHEDULER`.
 
 ## Where the time actually goes
 
-The floor is not the code, it is the frame cadence. A control moved just after
-a frame leaves waits for the next one, so the cadence alone contributes up to
-5 ms, and 2.5 ms on average. Everything measured here sits inside that.
+A control moved just after sampling waits for the next cycle. With evenly
+spaced samples and an input at a random time, the expected wait for that
+sample is half the period. That is 2.5 ms at 200 Hz and 1.25 ms at 400 Hz.
+This estimate excludes processing, missed slots and the rest of the link.
 
-Lowering the cadence is not a free improvement: it is the rate the module and
-receiver expect, and `docs/nb4/rf/qualification.json` records it as the
-reviewed value. Treat it as fixed unless there is evidence from the module
-itself.
+The qualified period in `docs/nb4/rf/qualification.json` remains 5 ms.
+Ultra Fast changes the mixer and host-to-module timing only. Startup, bind,
+configuration and Mini-Z keep the standard period. Poll retries still occur
+at 5 ms intervals. Neither setting changes the configured servo rate.
+
+### Bench checks for the experimental profiles
+
+Use a spare receiver and a separate car, with the motor disconnected.
+Keep the receiver firmware, telemetry, PWM frequency and input stimulus
+constant. Test each transmitter separately.
+
+1. Compare two channels at the normal period and with Ultra Fast. Check
+   the module UART interval and measure input-to-receiver latency, jitter,
+   95th percentile and worst case. Repeat with telemetry active.
+2. Check an existing link before binding again. After binding, test
+   4096 steps with two and four channels at the same mixer period.
+   Sweep CH1 and CH2 slowly across centre and check neutral, endpoints,
+   dead zone, reversal, brake and throttle cut. The wire format uses 0x1D
+   for these two channels to retain extended travel and failsafe codes.
+   Other channels keep 0x1C. Actual distinct positions depend on the
+   sensor, calibration, mix and receiver.
+3. Power cycle both ends, confirm the link, then check signal loss,
+   failsafe and recovery before testing range. Repeat with Ultra Fast on a two-channel car.
 
 One thing that could have added latency and does not: the jitter filter on the
 analogue inputs. It is a moving average, but it passes any change larger than

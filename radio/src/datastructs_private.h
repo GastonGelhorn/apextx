@@ -997,7 +997,14 @@ PACK(struct ModelData {
 
 #if defined(RADIO_NB4_FAMILY)
 
+#if defined(RADIO_NB4)
+  // The CH1/2 wire descriptor negotiated at bind time. This bit belongs
+  // to the receiver record and never controls mixer precision.
+  uint8_t nb4HighResolution:1;
+  uint8_t nb4UltraFast:1;
+#else
   uint8_t nb4ModelTabsSpare:2 SKIP;
+#endif
   Nb4RacingData nb4Racing;
   // Optional YAML extension: absent fields keep the native physical controls.
   uint8_t nb4Bindings[12];

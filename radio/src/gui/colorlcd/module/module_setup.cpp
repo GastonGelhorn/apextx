@@ -22,6 +22,8 @@
 #include "module_setup.h"
 #if defined(RADIO_NB4)
 #include "targets/pl18/nb4_rf_controller.h"
+#include "nb4_rf_update.h"
+#include "tasks/mixer_task.h"
 #endif
 #if defined(RADIO_NB4_FAMILY) && defined(AFHDS3)
 #include "dialog.h"
@@ -156,7 +158,7 @@ class Nb4BindDialog : public BaseDialog
     lv_bar_set_value(progress, 0, LV_ANIM_OFF);
     if (afhds3::nb4MiniZSelected()) lv_obj_add_flag(progress, LV_OBJ_FLAG_HIDDEN);
 
-    new DynamicText(form, rect_t{0, 0, LV_PCT(100), 0}, [moduleIdx]() {
+    new DynamicText(form, rect_t{0, 0, LV_PCT(100), 0}, [this, moduleIdx]() {
       using afhds3::BindPhase;
       const char* text = "";
       switch (afhds3::getBindPhase(moduleIdx)) {
@@ -165,13 +167,17 @@ class Nb4BindDialog : public BaseDialog
         case BindPhase::Searching:
           text = STR_NB4_POWER_THE_RECEIVER_WHILE_HOLDING_ITS; break;
         case BindPhase::Confirming:
-          text = STR_NB4_RECEIVER_SAVED_WAITING_FOR_CONNECTION_CO; break;
+          text = staged ? STR_NB4_DRIVE_CONFIRMING
+                        : STR_NB4_RECEIVER_SAVED_WAITING_FOR_CONNECTION_CO;
+          break;
         case BindPhase::ManualFinish:
           text = afhds3::nb4MiniZSelected() ? STR_NB4_MINIZ_BIND_HINT
                                             : STR_NB4_ONE_WAY_PRESS_FINISH_WHEN_THE;
           break;
         case BindPhase::Connected:
-          text = STR_NB4_CONNECTION_CONFIRMED_AND_SAVED_IN_THIS; break;
+          text = staged ? STR_NB4_RF_SAVING_RECEIVER
+                        : STR_NB4_CONNECTION_CONFIRMED_AND_SAVED_IN_THIS;
+          break;
         case BindPhase::Failed: {
           char msg[64] = "";
           getModuleStatusString(moduleIdx, msg);
@@ -196,15 +202,22 @@ class Nb4BindDialog : public BaseDialog
                      STR_NB4_ONE_WAY_FINISH_WHEN_THE_LED,
                      COLOR_THEME_PRIMARY3_INDEX, CENTERED);
 #endif
-    new TextButton(form, rect_t{0, 0, LV_PCT(100), 0},
-                   g_model.moduleData[moduleIdx].afhds3.telemetry &&
+    bool manual = !g_model.moduleData[moduleIdx].afhds3.telemetry;
 #if defined(RADIO_NB4)
-                       !afhds3::nb4MiniZSelected()
-#else
-                       true
+    manual = (manual || afhds3::nb4MiniZSelected()) && !staged;
 #endif
-                     ? STR_NB4_CANCEL : STR_NB4_FINISH,
-                   [this]() { close(false); return 0; });
+    action = new TextButton(form, rect_t{0, 0, LV_PCT(100), 0},
+                            manual ? STR_NB4_FINISH : STR_NB4_CANCEL, [this]() {
+      // A one-way receiver has no link confirmation. Only an explicit
+      // Finish after learning its identity can commit the new record.
+#if defined(RADIO_NB4)
+      close(staged &&
+            lastPhase == afhds3::BindPhase::ManualFinish);
+#else
+      close(false);
+#endif
+      return 0;
+    });
   }
 
   void onCancel() override { close(false); }
@@ -218,6 +231,8 @@ class Nb4BindDialog : public BaseDialog
     const auto phase = afhds3::getBindPhase(moduleIdx);
     if (phase != lastPhase) {
       using afhds3::BindPhase;
+      if (staged)
+        action->setText(phase == BindPhase::ManualFinish ? STR_NB4_FINISH : STR_NB4_CANCEL);
       if (phase != BindPhase::Failed) {
         const int completed = phase == BindPhase::Connected ? 3 :
           (phase == BindPhase::Confirming || phase == BindPhase::ManualFinish) ? 2 :
@@ -234,6 +249,8 @@ class Nb4BindDialog : public BaseDialog
     const bool connected = afhds3::isConnected(moduleIdx);
 #endif
     if (connected) {
+      // Require a continuous link throughout the confirmation screen.
+      // Closing early discards a staged replacement.
       if (!connectedShown) {
         connectedShown = true;
         connectedSince = get_tmr10ms();
@@ -247,9 +264,11 @@ class Nb4BindDialog : public BaseDialog
  private:
   uint8_t moduleIdx;
   std::function<void()> onDone;
+  TextButton* action = nullptr;
   tmr10ms_t connectedSince = 0;
   bool connectedShown = false;
 #if defined(RADIO_NB4)
+  const bool staged = afhds3::nb4ReplacingReceiver();
   lv_obj_t* progress = nullptr;
   afhds3::BindPhase lastPhase = afhds3::BindPhase::Preparing;
 #endif
@@ -257,6 +276,13 @@ class Nb4BindDialog : public BaseDialog
   void close(bool bound)
   {
 
+#if defined(RADIO_NB4)
+    if (staged) {
+      mixerTaskLock();
+      bound = afhds3::nb4FinishBind(bound);
+      mixerTaskUnlock();
+    } else
+#endif
     if (moduleState[moduleIdx].mode == MODULE_MODE_BIND)
       moduleState[moduleIdx].mode = MODULE_MODE_NORMAL;
     if (bound) AUDIO_PLAY(AU_SPECIAL_SOUND_CHEEP);
@@ -351,6 +377,44 @@ class ModuleWindow : public Window
       auto line = newLine(grid);
       new StaticText(line, rect_t{}, STR_CHANNELRANGE);
       chRange = new ModuleChannelRange(line, moduleIdx);
+#if defined(RADIO_NB4) && defined(AFHDS3)
+      if (moduleIdx == INTERNAL_MODULE && isModuleAFHDS3(moduleIdx)) {
+        auto fastRow = newLine(grid);
+        auto fastLabel = new StaticText(fastRow, rect_t{}, STR_NB4_DRIVE_FAST);
+        auto fast = new TextButton(fastRow, rect_t{}, STR_OFFON[0]);
+        // Keep both tap targets live so an unavailable setting can explain why.
+        lv_obj_add_flag(fastLabel->getLvObj(), LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(fastLabel->getLvObj(), [](lv_event_t* e) {
+          lv_event_send(static_cast<lv_obj_t*>(lv_event_get_user_data(e)), LV_EVENT_CLICKED, nullptr);
+        }, LV_EVENT_CLICKED, fast->getLvObj());
+        fast->setCheckHandler([fast, fastRow]() {
+          const bool available = afhds3::nb4CanUseUltraFast();
+          auto row = fastRow->getLvObj();
+          const auto opacity = available ? LV_OPA_COVER : LV_OPA_50;
+          if (lv_obj_get_style_opa(row, LV_PART_MAIN) != opacity)
+            lv_obj_set_style_opa(row, opacity, LV_PART_MAIN);
+          fast->setText(STR_OFFON[g_model.nb4UltraFast && available]);
+        });
+        fast->setPressHandler([]() {
+          if (!afhds3::nb4CanUseUltraFast()) {
+            new MessageDialog(STR_NB4_DRIVE_FAST, STR_NB4_DRIVE_TWO_ONLY);
+          } else if (g_model.nb4UltraFast) {
+            afhds3::nb4SetUltraFast(false);
+          } else {
+            new ConfirmDialog(STR_NB4_DRIVE_FAST, STR_NB4_DRIVE_FAST_PROMPT, []() {
+              afhds3::nb4SetUltraFast(true);
+            });
+          }
+          return 0;
+        });
+        auto resolutionRow = newLine(grid);
+        new StaticText(resolutionRow, rect_t{}, STR_NB4_DRIVE_RESOLUTION);
+        new DynamicText(resolutionRow, rect_t{}, []() {
+          return std::string(afhds3::nb4ReplacingReceiver() && !g_model.nb4HighResolution
+              ? STR_NB4_DRIVE_REBIND : "4096 (CH1/2)");
+        });
+      }
+#endif
     }
 
     // Failsafe
@@ -497,13 +561,26 @@ class ModuleWindow : public Window
 #if defined(RADIO_NB4_FAMILY) && defined(AFHDS3)
 
             if (isModuleAFHDS3(moduleIdx)) {
+              auto beginBind = [=]() {
 #if defined(RADIO_NB4)
-              if (nb4::Nb4RfController::getFault() != nb4::Nb4RfFault::None)
-                restartModuleAsync(moduleIdx, 3);
+                if (nb4RfUpdateDrivingLocked() || nb4RfUpdateStorageOwned()) {
+                  new MessageDialog(STR_NB4_BIND, STR_NB4_RF_MODULE_NOT_READY);
+                  return;
+                }
+                if (nb4::Nb4RfController::getFault() != nb4::Nb4RfFault::None)
+                  restartModuleAsync(moduleIdx, 3);
 #endif
-              moduleState[moduleIdx].mode = MODULE_MODE_BIND;
-              new Nb4BindDialog(moduleIdx, [=]() { bindButton->check(false); });
-              return 1;
+                setModuleMode(moduleIdx, MODULE_MODE_BIND);
+                new Nb4BindDialog(moduleIdx, [=]() { bindButton->check(false); });
+              };
+#if defined(RADIO_NB4)
+              if (afhds3::nb4ReplacingReceiver() && !g_model.nb4HighResolution) {
+                new ConfirmDialog(STR_NB4_BIND, STR_NB4_DRIVE_FINE_BIND, beginBind);
+                return 0;
+              }
+#endif
+              beginBind();
+              return getModuleMode(moduleIdx) == MODULE_MODE_BIND;
             }
 #endif
             moduleState[moduleIdx].mode = MODULE_MODE_BIND;
@@ -1000,6 +1077,8 @@ static const Nb4HelpEntry _rf_help[] = {
     {NB4_STR(FAILSAFE), NB4_STR(WHAT_THE_CAR_DOES_WHEN_THE_SIGNAL_IS_LOS)},
 
 #if defined(RADIO_NB4)
+    {NB4_STR(DRIVE_FAST), NB4_STR(DRIVE_TWO_ONLY)},
+    {NB4_STR(DRIVE_RESOLUTION), NB4_STR(DRIVE_FINE_HELP)},
     {NB4_STR(RECEIVER), NB4_STR(RECEIVER_DATA_IS_DETECTED_DURING_BINDING)},
 
     {NB4_STR(BIND), NB4_STR(PAIRS_RADIO_AND_RECEIVER_THE_DIALOG_SHOW)},

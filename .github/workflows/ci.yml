@@ -95,6 +95,28 @@ jobs:
           GTEST_OUTPUT="xml:$PWD/build/nb4-ci/native/results.xml" \
             cmake --build build/nb4-ci/native --target tests-radio -j4
 
+      # Let testers use the normal Flasher on in-repository draft PRs.
+      # Keep the development image separate from public release assets.
+      - name: Prepare the tested firmware for a draft PR
+        id: pr-image
+        if: github.base_ref == 'main' && github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          mkdir -p dist/pr
+          image="apextx-${{ matrix.model }}-pr-${{ github.event.number }}.bin"
+          cp build/nb4-ci/arm-none-eabi/firmware.bin "dist/pr/$image"
+          test "$(wc -c < "dist/pr/$image")" -eq 2097152
+          git rev-parse HEAD > dist/pr/COMMIT
+          (cd dist/pr && sha256sum "$image" > SHA256SUMS)
+
+      - name: Upload the draft PR image
+        if: steps.pr-image.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: apextx-${{ matrix.model }}-pr-${{ github.event.number }}
+          path: dist/pr
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Package the verified trial firmware and capture the interface
         if: github.ref_name == 'apextx-v2-beta' || github.base_ref == 'apextx-v2-beta'
         shell: bash
