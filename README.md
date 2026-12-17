@@ -22,6 +22,9 @@ transmitter is waiting for ApexTX Flasher.
 ApexTX **2.0.4** lets you cancel or leave the waiting screen and ends
 the Flasher connection when you do.
 ApexTX **2.0.5** fixes a false interface-stall warning when switching cars.
+ApexTX **2.0.6** adds 4096 steps on CH1 and CH2 for new AFHDS3 bindings,
+optional [two-channel Ultra Fast](docs/nb4/MENUS.md#driving-channels-and-ultra-fast)
+and better protection for saved receiver bindings.
 
 ## Features
 

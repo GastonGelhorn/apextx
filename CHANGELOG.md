@@ -21,6 +21,20 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.6
+
+- New AFHDS3 bindings use 4096 nominal steps for CH1 and CH2 on the
+  Noble NB4 and NB4+. Auxiliary channels keep their usual precision.
+  Existing receivers keep their negotiated format until you bind again.
+- Add optional Ultra Fast timing for cars using only CH1 and CH2 for
+  steering and throttle. The mixer sends driving updates to the module
+  every 2.5 ms instead of 5 ms. Tap the dimmed row to see the requirements.
+- Keep the previous receiver record when a replacement bind times out or
+  is cancelled, and when editing outputs in a different RF family.
+- Save pending car and receiver changes before restarting into ApexTX
+  Update. Stop the restart if a bind is in progress or settings cannot
+  be saved.
+
 ## ApexTX 2.0.5
 
 - Report completed storage work to the UI watchdog while switching cars.
