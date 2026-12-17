@@ -34,9 +34,11 @@ inline constexpr uint8_t nb4DefaultReceiver[168] = {
 struct Nb4RfConfig {
   uint8_t receiver[168];
   bool bound = false;
-  bool highResolution = false;
   static uint16_t get16(const uint8_t* p) { return p[0] | (uint16_t(p[1]) << 8); }
   static void put16(uint8_t* p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
+  static bool hasSavedReceiver() {
+    return g_model.nb4RfSettings[0] == 1 && g_model.nb4RfSettings[1] == 1;
+  }
   static bool enhanced() {
     const auto phy = g_model.moduleData[0].afhds3.phyMode;
     // Mini-Z FHSS has no AFHDS3 PHY. Keep the one of the saved receiver, so
@@ -56,7 +58,6 @@ struct Nb4RfConfig {
   }
 
   void load(Config_u& cfg) {
-    highResolution = g_model.nb4HighResolution;
     const auto* saved = g_model.nb4RfSettings;
     const bool valid = saved[0] == 1 && saved[195] == enhanced();
     memcpy(receiver, valid ? saved + 2 : nb4DefaultReceiver, sizeof(receiver));
@@ -83,7 +84,10 @@ struct Nb4RfConfig {
     cfg.others.ExternalBusType = saved[0] == 1 ? saved[188] : EB_BT_IBUS1;
   }
 
-  void save(const Config_u& cfg) const {
+  void save(const Config_u& cfg, bool learned = false) const {
+    // Switching Classic/Enhanced loads an unbound template. An output edit
+    // in that family must not replace the only saved receiver with it.
+    if (!bound && hasSavedReceiver()) return;
     uint8_t data[196]{};
     data[0] = 1; data[1] = bound; data[195] = cfg.version;
     memcpy(data + 2, receiver, sizeof(receiver));
@@ -97,8 +101,12 @@ struct Nb4RfConfig {
     data[188] = cfg.others.ExternalBusType;
     for (unsigned i = 0; i < 4; ++i) data[189 + i] = cfg.version ? cfg.v1.NewPortTypes[i] : SES_NPT_PWM;
     put16(data + 193, cfg.v0.FailsafeTimeout);
-    if (memcmp(data, g_model.nb4RfSettings, sizeof(data))) {
+    // Binding the same receiver can change only the channel format.
+    // Publish it with the identity, even when all receiver bytes match.
+    if (memcmp(data, g_model.nb4RfSettings, sizeof(data)) ||
+        (learned && !g_model.nb4HighResolution)) {
       memcpy(g_model.nb4RfSettings, data, sizeof(data));
+      if (learned) g_model.nb4HighResolution = 1;
       storageDirty(EE_MODEL);
     }
   }
@@ -111,7 +119,7 @@ struct Nb4RfConfig {
     if (length < 168) return false;
     memcpy(receiver, data + 1, 167);
     bound = true;
-    if (!deferSave) save(cfg);
+    if (!deferSave) save(cfg, true);
     return true;
   }
 
@@ -157,7 +165,9 @@ struct Nb4RfConfig {
         put16(out + 24 + i * 2, value);
         // Extended travel and the two reserved failsafe codes need room
         // beyond the 4096 nominal positions. Leave auxiliary channels alone.
-        out[88 + i] = highResolution && i < 2 ? 0x1d : 0x1c;
+        // Always bind CH1/2 with 4096 steps. On reconnect, the receiver
+        // still expects the field widths negotiated in its last bind.
+        out[88 + i] = i < 2 && (bind || g_model.nb4HighResolution) ? 0x1d : 0x1c;
         out[120 + i] = 0xff;
       }
       return 152;

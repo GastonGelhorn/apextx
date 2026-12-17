@@ -1995,6 +1995,8 @@ TEST(Nb4Ux, DriveSettingsRequireConfirmationAndKeepTheSavedCarOnCancel)
     setModuleMode(0, MODULE_MODE_NORMAL);
     g_model.moduleData[0].afhds3.telemetry = true;
     g_model.nb4UltraFast = g_model.nb4HighResolution = 0;
+    g_model.nb4RfSettings[0] = g_model.nb4RfSettings[1] = 1;
+    g_model.nb4RfSettings[66] = 0x44;
     auto page = new ModulePage(0);
     auto capture = [&](const char* name) {
       for (int i = 0; i < 3; ++i) render(scene.root);
@@ -2014,13 +2016,13 @@ TEST(Nb4Ux, DriveSettingsRequireConfirmationAndKeepTheSavedCarOnCancel)
     EXPECT_TRUE(g_model.nb4UltraFast);
     const auto before = g_model;
     capture("settings");
-    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NORMAL));
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NB4_BIND));
     capture("resolution");
     ASSERT_NE(Layer::back(), page);
     ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NO));
     render(scene.root);
     ASSERT_EQ(getModuleMode(0), MODULE_MODE_NORMAL);
-    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NORMAL));
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NB4_BIND));
     render(scene.root);
     ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_YES));
     render(scene.root);
@@ -2030,10 +2032,41 @@ TEST(Nb4Ux, DriveSettingsRequireConfirmationAndKeepTheSavedCarOnCancel)
     EXPECT_EQ(getModuleMode(0), MODULE_MODE_NORMAL);
     EXPECT_FALSE(g_model.nb4HighResolution);
     EXPECT_EQ(memcmp(before.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
-    auto range = new ModuleChannelRange(page, INTERNAL_MODULE);
-    range->setEnd(4);
+    auto end = numberEditShowing(page->getLvObj(), (std::string(STR_CH) + "2").c_str());
+    ASSERT_TRUE(end);
+    end->setValue(4);
+    capture("four-channels");
+    ASSERT_EQ(sentModuleChannels(0), 4);
     EXPECT_FALSE(g_model.nb4UltraFast);
-    range->setEnd(2);
+    std::function<lv_obj_t*(lv_obj_t*)> findFast = [&](lv_obj_t* obj) -> lv_obj_t* {
+      if (lv_obj_check_type(obj, &lv_label_class) &&
+          !strcmp(lv_label_get_text(obj), STR_NB4_DRIVE_FAST)) return obj;
+      for (uint32_t i = 0; i < lv_obj_get_child_cnt(obj); ++i)
+        if (auto match = findFast(lv_obj_get_child(obj, i))) return match;
+      return nullptr;
+    };
+    auto label = findFast(page->getLvObj());
+    ASSERT_TRUE(label);
+    auto row = lv_obj_get_parent(label);
+    EXPECT_EQ(lv_obj_get_style_opa(row, LV_PART_MAIN), LV_OPA_50);
+    ASSERT_TRUE(lv_obj_has_flag(label, LV_OBJ_FLAG_CLICKABLE));
+    for (bool tapLabel : {false, true}) {
+      if (tapLabel) lv_event_send(label, LV_EVENT_CLICKED, nullptr);
+      else ASSERT_TRUE(clickLabel(row, STR_OFFON[0]));
+      capture("two-only");
+      ASSERT_NE(Layer::back(), page);
+      std::vector<std::string> labels;
+      collectLabels(Layer::back()->getLvObj(), labels);
+      EXPECT_NE(std::find(labels.begin(), labels.end(), STR_NB4_DRIVE_TWO_ONLY), labels.end());
+      Layer::back()->onCancel();
+      render(scene.root);
+      ASSERT_EQ(Layer::back(), page);
+      EXPECT_EQ(sentModuleChannels(0), 4);
+      EXPECT_FALSE(g_model.nb4UltraFast);
+    }
+    end->setValue(2);
+    render(scene.root);
+    EXPECT_EQ(lv_obj_get_style_opa(row, LV_PART_MAIN), LV_OPA_COVER);
     EXPECT_FALSE(g_model.nb4UltraFast);
     page->deleteLater(); render(scene.root);
   }

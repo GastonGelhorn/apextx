@@ -998,7 +998,8 @@ PACK(struct ModelData {
 #if defined(RADIO_NB4_FAMILY)
 
 #if defined(RADIO_NB4)
-  // Reuse two reserved bits. Old cars load with the original RF profile.
+  // The CH1/2 wire descriptor negotiated at bind time. This bit belongs
+  // to the receiver record and never controls mixer precision.
   uint8_t nb4HighResolution:1;
   uint8_t nb4UltraFast:1;
 #else

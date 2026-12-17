@@ -62,14 +62,15 @@ constant. Test each transmitter separately.
 1. Compare two channels at the normal period and with Ultra Fast. Check
    the module UART interval and measure input-to-receiver latency, jitter,
    95th percentile and worst case. Repeat with telemetry active.
-2. Compare the normal and 4096 resolution profiles with the same timing.
+2. Check an existing link before binding again. After binding, test
+   4096 steps with two and four channels at the same mixer period.
    Sweep CH1 and CH2 slowly across centre and check neutral, endpoints,
    dead zone, reversal, brake and throttle cut. The wire format uses 0x1D
    for these two channels to retain extended travel and failsafe codes.
    Other channels keep 0x1C. Actual distinct positions depend on the
    sensor, calibration, mix and receiver.
 3. Power cycle both ends, confirm the link, then check signal loss,
-   failsafe and recovery before testing range. Repeat with both options on.
+   failsafe and recovery before testing range. Repeat with Ultra Fast on a two-channel car.
 
 One thing that could have added latency and does not: the jitter filter on the
 analogue inputs. It is a moving average, but it passes any change larger than

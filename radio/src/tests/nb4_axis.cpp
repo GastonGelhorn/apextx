@@ -363,7 +363,7 @@ bool yamlToModel(const std::string& text)
 }  // namespace
 
 #if defined(RADIO_NB4)
-TEST(Nb4Resolver, DriveProfilesDefaultOffAndRoundTripIndependentlyWithTheCar)
+TEST(Nb4Resolver, DriveTimingAndNegotiatedFormatRoundTripWithTheCar)
 {
   plainCarModel();
   g_model.nb4Bindings[1] = 4;

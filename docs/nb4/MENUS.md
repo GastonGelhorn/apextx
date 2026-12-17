@@ -136,22 +136,36 @@ An overwritten template is retained as .previous. Only personal templates offer
 Delete, with confirmation; built-in templates are not deletable from this page.
 Storage errors are shown, not silently treated as success.
 
-## Experimental driving options
+## Driving channels and Ultra Fast
 
-On NB4 and NB4+, open **Receiver & RF** in AFHDS3 mode. Both settings
-start off for existing cars. Installing the firmware keeps their saved
-receivers, channel count, trims and other settings.
+On NB4 and NB4+, open **Receiver & RF** in AFHDS3 mode. Every new bind
+uses 4096 nominal steps for CH1 and CH2, with the same travel as before.
+Auxiliary channels keep their usual precision. Resolution is automatic.
 
-- **Ultra Fast** requests a new steering and throttle sample every 2.5 ms
-  instead of 5 ms. It requires exactly CH1 and CH2 with both driving axes
-  assigned to them. Toggling it keeps your pairing. Leave the normal range
-  in place if you use auxiliary channels. Changing the channel count can
-  require a new bind.
-- **Resolution** offers 4096 nominal positions on CH1 and CH2. It keeps
-  the same travel. Changing resolution in either direction starts a new
-  bind after confirmation. The radio only replaces the saved record after
-  learning the receiver and confirming the link. For one-way operation,
-  wait for a steady receiver LED before pressing **Finish**.
+| Car setup | CH1 and CH2 | Mixer period | CH3 and above |
+|---|---|---|---|
+| Two channels | 4096 steps | 5 ms | Unused |
+| Two channels with Ultra Fast | 4096 steps | 2.5 ms | Unused |
+| Three to eight channels | 4096 steps | 5 ms | Available |
+
+- **Bind for 4096** means the receiver is using its previously negotiated
+  packet format. You can keep driving with the existing link. To use the
+  new format, disconnect the motor, tap **Bind** and pair the receiver
+  again. Reinstalling firmware alone cannot renegotiate that link.
+- **Ultra Fast** is optional. It requires exactly two channels, with
+  steering and throttle assigned to CH1 and CH2. You can switch it on
+  or off without binding again. All channels travel in one frame, so
+  cars with auxiliary channels use the standard timing throughout.
+  Tap the dimmed Ultra Fast row to see the requirements. Returning to
+  two channels makes the control available again and leaves it off.
+  Changing the channel count can require a new bind. Neither the number
+  of steps nor the mixer period guarantees a particular servo response.
+
+When replacing a receiver, the radio keeps the previous record until
+the new link is confirmed. For a one-way bind, wait for a steady LED on
+the receiver before pressing **Finish**. The radio saves pending edits before it
+restarts for a Flasher update. Finish or cancel any bind first. If the
+save fails, check free space on the radio and retry.
 
 For testing, create a separate car and use a spare receiver. Disconnect
 the motor. Cancelling leaves the saved record intact, but a receiver that

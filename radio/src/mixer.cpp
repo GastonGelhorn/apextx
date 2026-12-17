@@ -706,7 +706,7 @@ void evalInputs(uint8_t mode)
 {
   BeepANACenter anaCenter = 0;
 #if defined(RADIO_NB4)
-  fineDrive = g_model.nb4HighResolution && afhds3::nb4RfMode() == afhds3::NB4_RF_AFHDS3;
+  fineDrive = afhds3::nb4RfMode() == afhds3::NB4_RF_AFHDS3;
   if (fineDrive) memset(inputDelta, 0, sizeof(inputDelta));
 #endif
 

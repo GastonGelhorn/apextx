@@ -323,7 +323,7 @@ class ProtoState
 #endif
 #if defined(RADIO_NB4)
    BindPhase getBindPhase();
-   bool commitResolutionBind();
+   bool commitPendingBind();
    Nb4ModuleVersion getModuleVersionInfo() const;
    Nb4ReceiverVersion getReceiverVersionInfo() const;
    void armVersionRead() {
@@ -385,6 +385,7 @@ class ProtoState
     uint32_t nb4AppliedModelKey = 0;
     bool nb4Fast = false;
     bool nb4Binding = false;
+    bool nb4DeferReceiver = false;
     bool nb4BindMode = false;
     bool nb4ReceivedConfig = false;
     bool nb4MiniZ = false; // Latched with the transport at init.
@@ -536,37 +537,29 @@ bool nb4SetUltraFast(bool enabled)
   return true;
 }
 
-bool nb4BeginResolutionBind()
+bool nb4ReplacingReceiver()
 {
-  if (nb4RfMode() != NB4_RF_AFHDS3 || nb4MiniZActive() ||
-      getModuleMode(INTERNAL_MODULE) != MODULE_MODE_NORMAL ||
-      nb4RfUpdateDrivingLocked() || nb4RfUpdateStorageOwned()) return false;
-  moduleState[INTERNAL_MODULE].nb4ResolutionBind = 1;
-  setModuleMode(INTERNAL_MODULE, MODULE_MODE_BIND);
-  return true;
+  return !nb4MiniZSelected() && Nb4RfConfig::hasSavedReceiver();
 }
 
-bool ProtoState::commitResolutionBind()
+bool ProtoState::commitPendingBind()
 {
   const auto phase = getBindPhase();
-  if (nb4MiniZ || nb4RfMode() != NB4_RF_AFHDS3 || !nb4ReceivedConfig ||
-      nb4Config.highResolution == g_model.nb4HighResolution ||
+  if (!nb4DeferReceiver || nb4MiniZ || nb4RfMode() != NB4_RF_AFHDS3 ||
+      !nb4ReceivedConfig ||
       (phase != BindPhase::Connected && phase != BindPhase::ManualFinish)) return false;
-  g_model.nb4HighResolution = nb4Config.highResolution;
-  nb4Config.save(cfg);
-  SET_DIRTY();
+  nb4Config.save(cfg, true);
   return true;
 }
 
-bool nb4EndResolutionBind(bool confirm)
+bool nb4FinishBind(bool confirm)
 {
   auto& slot = moduleState[INTERNAL_MODULE];
-  if (!slot.nb4ResolutionBind) return false;
+  if (!nb4ReplacingReceiver()) return false;
   // The dialog owns the transaction. Closing it before a confirmed bind
   // lets the normal mode transition reload the old receiver and its format.
-  const bool committed = confirm && protoState[INTERNAL_MODULE].commitResolutionBind();
+  const bool committed = confirm && protoState[INTERNAL_MODULE].commitPendingBind();
   if (slot.mode == MODULE_MODE_BIND) setModuleMode(INTERNAL_MODULE, MODULE_MODE_NORMAL);
-  slot.nb4ResolutionBind = 0;
   return committed;
 }
 
@@ -812,7 +805,8 @@ void ProtoState::getStatusString(char* buffer) const
     strcpy(buffer, STR_NB4_RF_SAVING_RECEIVER); return;
   }
   if (nb4Binding && nb4ReceivedConfig && !moduleData->afhds3.telemetry) {
-    strcpy(buffer, STR_NB4_RF_RECEIVER_SAVED_FINISH); return;
+    strcpy(buffer, nb4DeferReceiver ? STR_NB4_3_3_FINISH_BINDING : STR_NB4_RF_RECEIVER_SAVED_FINISH);
+    return;
   }
   if (nb4Stage == Nb4Stage::Active && !nb4Binding && !nb4Config.bound) {
     strcpy(buffer, STR_NB4_RF_NO_BOUND_RECEIVER); return;
@@ -1222,6 +1216,7 @@ void ProtoState::setupNb4Frame()
       return;
     }
     nb4BindMode = nb4Binding = bind;
+    nb4DeferReceiver = bind && nb4ReplacingReceiver();
     nb4ReceivedConfig = false;
     nb4Error = nullptr;
     nb4Pending = nb4Page = nb4ReadyTries = 0;
@@ -1230,8 +1225,6 @@ void ProtoState::setupNb4Frame()
     clearFrameData();
     nb4Config.load(cfg);
     applyConfigFromModel();
-    if (bind && !nb4MiniZ && moduleState[module_index].nb4ResolutionBind)
-      nb4Config.highResolution = !g_model.nb4HighResolution;
     if (nb4MiniZ && nb4WasRunning) {
       // READY would put the module back to state 3 without ending its bind
       // mode, and the following RUN would then be ignored.
@@ -1459,7 +1452,7 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
     // contains the learned identity. Ignore late notifications after cancel.
     if (getModuleMode(module_index) == MODULE_MODE_BIND && nb4Binding &&
         (nb4Stage == Nb4Stage::Bind || nb4Stage == Nb4Stage::Active) &&
-        nb4Config.acceptReceiver(data, size, cfg, moduleState[module_index].nb4ResolutionBind)) {
+        nb4Config.acceptReceiver(data, size, cfg, nb4DeferReceiver)) {
       nb4ReceivedConfig = true;
       cfg.others.isConnected = isConnected();
       cfg.others.lastUpdated = get_tmr10ms();
@@ -1680,7 +1673,7 @@ void ProtoState::init(uint8_t moduleIndex, void* buffer,
   nb4Pending = nb4Page = nb4ReadyTries = 0;
   nb4AppliedModelKey = Nb4RfConfig::modelKey();
   nb4Fast = false;
-  nb4Binding = nb4BindMode = nb4ReceivedConfig = false;
+  nb4Binding = nb4BindMode = nb4ReceivedConfig = nb4DeferReceiver = false;
   nb4Error = nullptr;
   nb4LastPoll = nb4BindStarted = get_tmr10ms();
   resetConfig(0);
@@ -2168,7 +2161,7 @@ void ProtoState::sendChannelsData(bool neutral)
   for (uint8_t channel = channels_start, index = 1; channel < channels_last && channel < MAX_OUTPUT_CHANNELS && index <= AFHDS3_MAX_CHANNELS;
        channel++, index++) {
 #if defined(RADIO_NB4)
-    if (nb4Config.highResolution && channel < 2) {
+    if (channel < 2) {
       const auto half = nb4ChannelHalfSteps(channel) +
                         4 * (PPM_CH_CENTER(channel) - PPM_CENTER);
       buffer[index] = neutral ? 0 : limit<int32_t>(AFHDS3_FAILSAFE_MIN, half * 5,
