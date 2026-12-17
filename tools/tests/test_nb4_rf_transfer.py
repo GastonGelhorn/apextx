@@ -446,6 +446,15 @@ class AssetTests(unittest.TestCase):
             with self.assertRaisesRegex(wire.MaintenanceError, 'did not confirm'): rf.reboot_into_update(self.client)
         self.assertFalse(self.peer.reboot_requested)
 
+    def test_reboot_explains_why_the_radio_kept_the_current_car_open(self):
+        for reason, message in [('binding_active', 'Finish or cancel receiver binding'),
+                                ('settings_not_saved', 'could not save the car and receiver settings')]:
+            with self.subTest(reason=reason), patch.object(self.client, 'request', side_effect=[
+                    dict(reboot_update=True), wire.MaintenanceRejected(reason)]) as request:
+                with self.assertRaisesRegex(wire.MaintenanceError, message):
+                    rf.reboot_into_update(self.client)
+                self.assertEqual(request.call_count, 2)
+
     def test_asset_client_cannot_prepare_start_or_recover_an_rf_write(self):
         for command in (wire.PREPARE, wire.UPLOAD, wire.START, wire.CANCEL, wire.RECOVER, wire.STORAGE_SESSION):
             with self.assertRaises(wire.MaintenanceError): self.client.request(command, b'')

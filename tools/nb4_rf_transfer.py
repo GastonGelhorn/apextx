@@ -135,7 +135,17 @@ def reboot_into_update(client):
     restart; the caller then waits for the update device to enumerate."""
     if client.request(CAPABILITIES).get('reboot_update') is not True:
         raise MaintenanceError('This radio build cannot restart into update mode from the flasher.')
-    if client.request(REBOOT_UPDATE).get('reboot_update') is not True:
+    try:
+        reply = client.request(REBOOT_UPDATE)
+    except MaintenanceRejected as error:
+        if error.reason == 'binding_active':
+            raise MaintenanceError('Finish or cancel receiver binding on the radio before updating.') from error
+        if error.reason == 'settings_not_saved':
+            raise MaintenanceError('The radio could not save the car and receiver settings. '
+                                   'Check the radio’s free space and storage, then retry. '
+                                   'The firmware update has not started.') from error
+        raise
+    if reply.get('reboot_update') is not True:
         raise MaintenanceError('The radio did not confirm the restart into update mode.')
 
 

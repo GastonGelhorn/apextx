@@ -55,6 +55,10 @@ TEST(Nb4Maintenance, CancelIdleMaintenanceAndReconnect) {
 }
 TEST(Nb4Maintenance, RebootIntoUpdateIsAcknowledgedBeforeTheRestart) {
   struct Reset { ~Reset() { nb4RfUpdateTestReset(); nb4MaintenanceStopUsb(); } } reset;
+  // This protocol-only test has no mounted model directory. Start with
+  // a clean car, independent of edits made by earlier mixer tests.
+  storageDirtyMsk = 0;
+  setModuleMode(INTERNAL_MODULE, MODULE_MODE_NORMAL);
   ASSERT_TRUE(nb4MaintenanceEnable());
   char output[1024];
   ASSERT_GT(nb4MaintenanceTestExchange(1, nullptr, 0, output, sizeof(output)), 0u);

@@ -10,6 +10,8 @@
 #include "model_init.h"
 #include "nb4_model_compat.h"
 #include "nb4_car_state.h"
+#include "nb4_maintenance.h"
+#include "nb4_rf_update.h"
 #include "nb4_racing.h"
 #include "nb4_home.h"
 #include "nb4_routes.h"
@@ -251,6 +253,72 @@ TEST(Nb4Compatibility, RacingMigrationPreservesV1AppearanceAndDefersOnBackupFail
 }
 
 #if defined(RADIO_NB4)
+TEST(Nb4Compatibility, UpdateSavesTheNewestPairingAndRefusesFailedWrites)
+{
+  nb4FlushSettings();
+  ScopedFatfsRoot fatfs("nb4-update-binding");
+  std::filesystem::create_directories(fatfs.root / "RADIO");
+  std::filesystem::create_directories(fatfs.root / "MODELS");
+  SYSTEM_RESET(); MODEL_RESET(); nb4AcceptNewCarModel();
+  nb4RfUpdateTestReset();
+  struct Reset {
+    ~Reset() {
+      simuFatfsSetFaults(0);
+      nb4MaintenanceStopUsb();
+      nb4FlushSettings();
+      storageDirtyMsk = 0;
+      setModuleMode(0, MODULE_MODE_NORMAL);
+    }
+  } reset;
+  strAppend(g_eeGeneral.currModelFilename, "drive.yml", LEN_MODEL_FILENAME);
+  g_model.nb4RfSettings[0] = g_model.nb4RfSettings[1] = 1;
+  g_model.nb4RfSettings[66] = 0x44;
+  ASSERT_EQ(writeModelYaml("drive.yml"), nullptr);
+  ASSERT_EQ(writeModelYaml("spare.yml"), nullptr);
+  const auto spare = readRaw((fatfs.root / "MODELS/spare.yml").string());
+  const auto prior = readRaw((fatfs.root / "MODELS/drive.yml").string());
+  ASSERT_TRUE(nb4MaintenanceEnable());
+  auto request = [] {
+    char response[1024]{};
+    EXPECT_GT(nb4MaintenanceTestExchange(24, nullptr, 0, response, sizeof(response)), 0u);
+    return std::string(response);
+  };
+  setModuleMode(0, MODULE_MODE_BIND);
+  EXPECT_EQ(request(), R"({"error":"binding_active"})");
+  EXPECT_FALSE(nb4MaintenanceTestRebootRequested());
+  setModuleMode(0, MODULE_MODE_NORMAL);
+  g_model.nb4RfSettings[66] = 0x77;
+  storageDirtyMsk = 0;
+  storageDirty(EE_MODEL);
+  simuFatfsSetFaults(0, 0);
+  EXPECT_EQ(request(), R"({"error":"settings_not_saved"})");
+  EXPECT_FALSE(nb4MaintenanceTestRebootRequested());
+  EXPECT_NE(storageDirtyMsk & EE_MODEL, 0);
+  EXPECT_EQ(readRaw((fatfs.root / "MODELS/drive.yml").string()), prior);
+  simuFatfsSetFaults(0);
+  ASSERT_NE(nb4QueueSettings(EE_MODEL) & EE_MODEL, 0);
+  g_model.nb4RfSettings[66] = 0x89;
+  g_model.nb4HighResolution = 1;
+  g_model.nb4UltraFast = 1;
+  storageDirty(EE_MODEL | EE_GENERAL);
+  ASSERT_EQ(request(), R"({"reboot_update":true})");
+  EXPECT_FALSE(nb4SettingsPending());
+  EXPECT_EQ(storageDirtyMsk & (EE_MODEL | EE_GENERAL), 0);
+  // An edit between the acknowledgement and the reset must also survive.
+  g_model.failsafeChannels[0] = -321;
+  storageDirty(EE_MODEL);
+  const auto expected = g_model;
+  EXPECT_TRUE(nb4MaintenanceTestRebootRequested());
+  expectCleanRadioYaml();
+  MODEL_RESET();
+  ASSERT_EQ(readModelYaml("drive.yml", reinterpret_cast<uint8_t*>(&g_model), sizeof(g_model)), nullptr);
+  EXPECT_EQ(memcmp(expected.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
+  EXPECT_TRUE(g_model.nb4HighResolution);
+  EXPECT_TRUE(g_model.nb4UltraFast);
+  EXPECT_EQ(g_model.failsafeChannels[0], -321);
+  EXPECT_EQ(readRaw((fatfs.root / "MODELS/spare.yml").string()), spare);
+}
+
 TEST(Nb4Compatibility, DeferredSettingsSaveImmutableBytesAndKeepNewEditsAndFailedWrites)
 {
   nb4FlushSettings();
