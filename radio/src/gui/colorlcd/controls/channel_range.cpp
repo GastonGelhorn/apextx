@@ -173,6 +173,12 @@ int8_t ModuleChannelRange::getChannelsCount()
 void ModuleChannelRange::setChannelsCount(int8_t val)
 {
   ModuleData* md = &g_model.moduleData[moduleIdx];
+#if defined(RADIO_NB4) && defined(AFHDS3)
+  // Leaving the two-channel profile must not silently re-enable it later.
+  if (moduleIdx == INTERNAL_MODULE && isModuleAFHDS3(moduleIdx) &&
+      md->channelsCount != val && val + 8 != 2)
+    g_model.nb4UltraFast = 0;
+#endif
   md->channelsCount = val;
 }
 

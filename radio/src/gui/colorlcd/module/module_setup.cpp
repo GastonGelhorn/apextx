@@ -22,6 +22,7 @@
 #include "module_setup.h"
 #if defined(RADIO_NB4)
 #include "targets/pl18/nb4_rf_controller.h"
+#include "tasks/mixer_task.h"
 #endif
 #if defined(RADIO_NB4_FAMILY) && defined(AFHDS3)
 #include "dialog.h"
@@ -165,7 +166,9 @@ class Nb4BindDialog : public BaseDialog
         case BindPhase::Searching:
           text = STR_NB4_POWER_THE_RECEIVER_WHILE_HOLDING_ITS; break;
         case BindPhase::Confirming:
-          text = STR_NB4_RECEIVER_SAVED_WAITING_FOR_CONNECTION_CO; break;
+          text = moduleState[moduleIdx].nb4ResolutionBind ? STR_NB4_DRIVE_CONFIRMING
+                        : STR_NB4_RECEIVER_SAVED_WAITING_FOR_CONNECTION_CO;
+          break;
         case BindPhase::ManualFinish:
           text = afhds3::nb4MiniZSelected() ? STR_NB4_MINIZ_BIND_HINT
                                             : STR_NB4_ONE_WAY_PRESS_FINISH_WHEN_THE;
@@ -196,15 +199,22 @@ class Nb4BindDialog : public BaseDialog
                      STR_NB4_ONE_WAY_FINISH_WHEN_THE_LED,
                      COLOR_THEME_PRIMARY3_INDEX, CENTERED);
 #endif
-    new TextButton(form, rect_t{0, 0, LV_PCT(100), 0},
-                   g_model.moduleData[moduleIdx].afhds3.telemetry &&
+    bool manual = !g_model.moduleData[moduleIdx].afhds3.telemetry;
 #if defined(RADIO_NB4)
-                       !afhds3::nb4MiniZSelected()
-#else
-                       true
+    manual = (manual || afhds3::nb4MiniZSelected()) && !moduleState[moduleIdx].nb4ResolutionBind;
 #endif
-                     ? STR_NB4_CANCEL : STR_NB4_FINISH,
-                   [this]() { close(false); return 0; });
+    action = new TextButton(form, rect_t{0, 0, LV_PCT(100), 0},
+                            manual ? STR_NB4_FINISH : STR_NB4_CANCEL, [this]() {
+      // A one-way receiver has no link confirmation. Only an explicit
+      // Finish after learning its identity can commit the new record.
+#if defined(RADIO_NB4)
+      close(moduleState[this->moduleIdx].nb4ResolutionBind &&
+            lastPhase == afhds3::BindPhase::ManualFinish);
+#else
+      close(false);
+#endif
+      return 0;
+    });
   }
 
   void onCancel() override { close(false); }
@@ -218,6 +228,8 @@ class Nb4BindDialog : public BaseDialog
     const auto phase = afhds3::getBindPhase(moduleIdx);
     if (phase != lastPhase) {
       using afhds3::BindPhase;
+      if (moduleState[moduleIdx].nb4ResolutionBind)
+        action->setText(phase == BindPhase::ManualFinish ? STR_NB4_FINISH : STR_NB4_CANCEL);
       if (phase != BindPhase::Failed) {
         const int completed = phase == BindPhase::Connected ? 3 :
           (phase == BindPhase::Confirming || phase == BindPhase::ManualFinish) ? 2 :
@@ -234,6 +246,14 @@ class Nb4BindDialog : public BaseDialog
     const bool connected = afhds3::isConnected(moduleIdx);
 #endif
     if (connected) {
+#if defined(RADIO_NB4)
+      // Publish the confirmed record before displaying "saved". There is no
+      // cancellation window after a successful two-way handshake.
+      if (moduleState[moduleIdx].nb4ResolutionBind) {
+        close(true);
+        return;
+      }
+#endif
       if (!connectedShown) {
         connectedShown = true;
         connectedSince = get_tmr10ms();
@@ -247,6 +267,7 @@ class Nb4BindDialog : public BaseDialog
  private:
   uint8_t moduleIdx;
   std::function<void()> onDone;
+  TextButton* action = nullptr;
   tmr10ms_t connectedSince = 0;
   bool connectedShown = false;
 #if defined(RADIO_NB4)
@@ -257,6 +278,13 @@ class Nb4BindDialog : public BaseDialog
   void close(bool bound)
   {
 
+#if defined(RADIO_NB4)
+    if (moduleState[moduleIdx].nb4ResolutionBind) {
+      mixerTaskLock();
+      bound = afhds3::nb4EndResolutionBind(bound);
+      mixerTaskUnlock();
+    } else
+#endif
     if (moduleState[moduleIdx].mode == MODULE_MODE_BIND)
       moduleState[moduleIdx].mode = MODULE_MODE_NORMAL;
     if (bound) AUDIO_PLAY(AU_SPECIAL_SOUND_CHEEP);
@@ -351,6 +379,48 @@ class ModuleWindow : public Window
       auto line = newLine(grid);
       new StaticText(line, rect_t{}, STR_CHANNELRANGE);
       chRange = new ModuleChannelRange(line, moduleIdx);
+#if defined(RADIO_NB4) && defined(AFHDS3)
+      if (moduleIdx == INTERNAL_MODULE && isModuleAFHDS3(moduleIdx)) {
+        auto fastRow = newLine(grid);
+        new StaticText(fastRow, rect_t{}, STR_NB4_DRIVE_FAST);
+        auto fast = new TextButton(fastRow, rect_t{}, STR_OFFON[0]);
+        fast->setCheckHandler([fast]() {
+          fast->setText(STR_OFFON[g_model.nb4UltraFast && afhds3::nb4CanUseUltraFast()]);
+        });
+        fast->setPressHandler([]() {
+          if (!afhds3::nb4CanUseUltraFast()) {
+            new MessageDialog(STR_NB4_DRIVE_FAST, STR_NB4_DRIVE_TWO_ONLY);
+          } else if (g_model.nb4UltraFast) {
+            afhds3::nb4SetUltraFast(false);
+          } else {
+            new ConfirmDialog(STR_NB4_DRIVE_FAST, STR_NB4_DRIVE_FAST_PROMPT, []() {
+              afhds3::nb4SetUltraFast(true);
+            });
+          }
+          return 0;
+        });
+        auto resolutionRow = newLine(grid);
+        new StaticText(resolutionRow, rect_t{}, STR_NB4_DRIVE_RESOLUTION);
+        auto steps = new TextButton(resolutionRow, rect_t{},
+                                    g_model.nb4HighResolution ? "4096" : STR_NORMAL);
+        steps->setPressHandler([steps]() {
+          new ConfirmDialog(STR_NB4_DRIVE_RESOLUTION, g_model.nb4HighResolution
+              ? STR_NB4_DRIVE_NORMAL_BIND : STR_NB4_DRIVE_FINE_BIND, [steps]() {
+            mixerTaskLock();
+            const bool started = afhds3::nb4BeginResolutionBind();
+            mixerTaskUnlock();
+            if (!started) {
+              new MessageDialog(STR_NB4_DRIVE_RESOLUTION, STR_NB4_RF_MODULE_NOT_READY);
+              return;
+            }
+            new Nb4BindDialog(INTERNAL_MODULE, [steps]() {
+              steps->setText(g_model.nb4HighResolution ? "4096" : STR_NORMAL);
+            });
+          });
+          return 0;
+        });
+      }
+#endif
     }
 
     // Failsafe
@@ -1000,6 +1070,8 @@ static const Nb4HelpEntry _rf_help[] = {
     {NB4_STR(FAILSAFE), NB4_STR(WHAT_THE_CAR_DOES_WHEN_THE_SIGNAL_IS_LOS)},
 
 #if defined(RADIO_NB4)
+    {NB4_STR(DRIVE_FAST), NB4_STR(DRIVE_TWO_ONLY)},
+    {NB4_STR(DRIVE_RESOLUTION), NB4_STR(DRIVE_FINE_HELP)},
     {NB4_STR(RECEIVER), NB4_STR(RECEIVER_DATA_IS_DETECTED_DURING_BINDING)},
 
     {NB4_STR(BIND), NB4_STR(PAIRS_RADIO_AND_RECEIVER_THE_DIALOG_SHOW)},

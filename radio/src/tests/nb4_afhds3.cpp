@@ -211,6 +211,12 @@ TEST(Nb4Afhds3, WithoutAddressTheReceiverFillsTheGapAfterChecking)
 #include "nb4_car_state.h"
 #include "nb4_rf_update.h"
 #include "nb4_ui_languages.h"
+#include "model_init.h"
+#include "nb4_racing.h"
+#include "mixes.h"
+#include "input_mapping.h"
+#include "hal/adc_driver.h"
+extern uint32_t s_anaFilt[MAX_ANALOG_INPUTS];
 #include <vector>
 
 namespace {
@@ -238,6 +244,7 @@ class Nb4Afhds3Bind : public ::testing::Test {
     setModuleMode(0, MODULE_MODE_NORMAL);
   }
   void TearDown() override {
+    nb4EndResolutionBind(false);
     if (context) ProtoDriver.deinit(context);
     nb4::Nb4RfController::shutdown();
     setModuleMode(0, MODULE_MODE_NORMAL);
@@ -789,6 +796,208 @@ TEST(Nb4Afhds3, ReceiverLossHasAnAudibleFallbackWithoutVoiceFilesAndRespectsMute
   currentSpeakerVolume = oldVolume;
 }
 #endif
+
+TEST_F(Nb4Afhds3Bind, ResolutionChangeCommitsOnlyOnConfirmedPairing) {
+  connectNormal();
+  const auto original = g_model;
+  for (bool confirm : {false, true}) {
+    ASSERT_TRUE(nb4BeginResolutionBind());
+    start();
+    for (unsigned i = 0; i < 4; ++i) {
+      auto f = next();
+      ASSERT_EQ(f.command, MODULE_SET_CONFIG);
+      if (i == 2) {
+        ASSERT_EQ(last[5 + 23], 2);
+        EXPECT_EQ(last[5 + 88], 0x1d);
+        EXPECT_EQ(last[5 + 89], 0x1d);
+        EXPECT_EQ(last[5 + 90], 0x1c);
+      }
+      ack(f, i == 3 ? 0xff : 0xf8);
+    }
+    auto commit = next(); ASSERT_EQ(commit.command, MODULE_APPLY_CONFIG);
+    ack(commit, 15);
+    learned(0x73, REQUEST_SET_NO_RESP);
+    ASSERT_EQ(getBindPhase(0), BindPhase::Confirming);
+    EXPECT_FALSE(g_model.nb4HighResolution);
+    EXPECT_EQ(memcmp(original.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
+    if (confirm) receive(MODULE_STATE, {4}, 90, REQUEST_SET_NO_RESP);
+    EXPECT_EQ(nb4EndResolutionBind(confirm), confirm);
+    EXPECT_EQ(bool(g_model.nb4HighResolution), confirm);
+    EXPECT_EQ(g_model.nb4RfSettings[2 + 0x40], confirm ? 0x73 : 0x44);
+    restart(); start(false); pages(false);
+    auto run = next(); ASSERT_EQ(run.command, MODULE_MODE); ack(run, 2);
+  }
+  ASSERT_TRUE(nb4BeginResolutionBind());
+  bindCommit(); learned(0x39, REQUEST_SET_NO_RESP);
+  EXPECT_FALSE(nb4EndResolutionBind(true)) << "no link confirmation";
+  EXPECT_TRUE(g_model.nb4HighResolution);
+  EXPECT_EQ(g_model.nb4RfSettings[2 + 0x40], 0x73);
+  restart();
+  ASSERT_TRUE(nb4BeginResolutionBind());
+  bindCommit(); learned(0x39, REQUEST_SET_NO_RESP);
+  receive(MODULE_STATE, {4}, 91, REQUEST_SET_NO_RESP);
+  EXPECT_TRUE(nb4EndResolutionBind(true));
+  EXPECT_FALSE(g_model.nb4HighResolution);
+}
+
+TEST_F(Nb4Afhds3Bind, ResolutionOneWayNeedsManualFinishAndKeepsFailsafeCodes) {
+  g_model.moduleData[0].afhds3.telemetry = false;
+  ASSERT_TRUE(nb4BeginResolutionBind());
+  bindCommit(); learned(0x55, REQUEST_SET_NO_RESP);
+  EXPECT_EQ(getBindPhase(0), BindPhase::ManualFinish);
+  EXPECT_FALSE(g_model.nb4HighResolution);
+  EXPECT_TRUE(nb4EndResolutionBind(true));
+  EXPECT_TRUE(g_model.nb4HighResolution);
+  g_model.moduleData[0].failsafeMode = FAILSAFE_CUSTOM;
+  g_model.failsafeChannels[0] = FAILSAFE_CHANNEL_HOLD;
+  g_model.failsafeChannels[1] = FAILSAFE_CHANNEL_NOPULSE;
+  for (int count : {2, 4, 8}) {
+    g_model.moduleData[0].channelsCount = count - 8;
+    Nb4RfConfig config;
+    auto& cfg = *getConfig(0);
+    config.load(cfg);
+    uint8_t page[170]{};
+    config.page(2, false, cfg, page);
+    EXPECT_EQ(page[23], count);
+    EXPECT_EQ(Nb4RfConfig::get16(page + 24), 0x8000);
+    EXPECT_EQ(Nb4RfConfig::get16(page + 26), 0x8001);
+    EXPECT_EQ(page[88], 0x1d);
+    EXPECT_EQ(page[89], 0x1d);
+    for (int n = 2; n < 32; ++n) EXPECT_EQ(page[88+n], 0x1c);
+  }
+}
+
+TEST_F(Nb4Afhds3Bind, UltraFastOnlyChangesTwoChannelDrivingCadence) {
+  nb4RacingDefaults(g_model.nb4Racing);
+  g_model.moduleData[0].channelsCount = -4;
+  EXPECT_FALSE(nb4SetUltraFast(true));
+  EXPECT_EQ(sentModuleChannels(0), 4);
+  g_model.moduleData[0].channelsCount = -6;
+  g_model.nb4Racing.throttleChannel = 3;
+  EXPECT_FALSE(nb4SetUltraFast(true));
+  g_model.nb4Racing.throttleChannel = 1;
+  connectNormal();
+  auto before = g_model;
+  auto period = []() { Nb4TransportDiagnostics d; getDiagnostics(0, d); return d.periodUs; };
+  EXPECT_EQ(period(), 5000);
+  ASSERT_TRUE(nb4SetUltraFast(true));
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  EXPECT_EQ(period(), 2500);
+  EXPECT_EQ(memcmp(before.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
+  EXPECT_FALSE(g_model.nb4HighResolution);
+  g_tmr10ms += 21;
+  const auto poll = next(); EXPECT_EQ(poll.command, MODULE_STATE);
+  Nb4TransportDiagnostics initial; getDiagnostics(0, initial);
+  for (int i = 1; i < 12; ++i) {
+    ProtoDriver.sendPulses(context, nullptr, nullptr, 0);
+    Nb4TransportDiagnostics info; getDiagnostics(0, info);
+    EXPECT_EQ(info.txFrames - initial.txFrames, unsigned(i / 2));
+    ASSERT_EQ(info.lastTxSize, initial.lastTxSize);
+    EXPECT_EQ(memcmp(info.lastTx, initial.lastTx, initial.lastTxSize), 0);
+  }
+  EXPECT_EQ(next().command, CHANNELS_FAILSAFE_DATA);
+  ASSERT_TRUE(nb4SetUltraFast(false));
+  next(); EXPECT_EQ(period(), 5000);
+  ASSERT_TRUE(nb4SetUltraFast(true));
+  next(); EXPECT_EQ(period(), 2500);
+  start(); EXPECT_EQ(period(), 5000);
+}
+
+TEST_F(Nb4Afhds3Bind, BothDriveProfilesPreserveFailsafeRefreshTime) {
+  connectNormal();
+  for (const bool fast : {false, true, false}) {
+    ASSERT_TRUE(nb4SetUltraFast(fast));
+    // Synchronize at a refresh. This test holds the poll clock fixed.
+    auto untilRefresh = [this]() {
+      for (int tick = 1; tick <= 1000; ++tick) {
+        const auto frame = next();
+        EXPECT_EQ(frame.command, CHANNELS_FAILSAFE_DATA);
+        if (frame.value == 2) return tick;  // AFHDS3 failsafe subcommand
+      }
+      return 0;
+    };
+    ASSERT_GT(untilRefresh(), 0);
+    EXPECT_EQ(untilRefresh(), fast ? 1000 : 500);
+  }
+}
+
+TEST_F(Nb4Afhds3Bind, HighResolutionUsesAll4096DriveStepsThroughTheWireFrame) {
+  MIXER_RESET();
+  setDefaultInputs();
+  for (int i = 0; i < 2; ++i) {
+    auto line = mixAddress(i);
+    line->destCh = i;
+    line->srcRaw = MIXSRC_FIRST_INPUT + i;
+    line->weight = 100;
+  }
+  nb4RacingDefaults(g_model.nb4Racing);
+  g_eeGeneral.stickDeadZone = 0;
+  for (bool fine : {false, true}) {
+    g_model.nb4HighResolution = fine;
+    g_model.nb4UltraFast = fine;
+    restart();
+    connectNormal();
+    for (int n = 0; n < 4096; ++n) {
+      for (int axis = 0; axis < 2; ++axis) {
+        const auto stick = expoAddress(axis)->srcRaw - MIXSRC_FIRST_STICK;
+        s_anaFilt[inputMappingConvertMode(stick)] = (axis ? 4095 - n : n) * JITTER_ALPHA;
+      }
+      evalMixes(1);
+      auto f = next();
+      if (f.command == CHANNELS_FAILSAFE_DATA && f.value == 2) f = next();
+      ASSERT_EQ(f.command, CHANNELS_FAILSAFE_DATA);
+      ASSERT_EQ(f.value, 1);
+      ASSERT_EQ(last[6], 2);
+      auto expected = [fine](int raw) {
+        return fine ? (raw - 2048) * 5 : (raw / 2 - 1024) * 10;
+      };
+      ASSERT_EQ(int16_t(Nb4RfConfig::get16(last.data() + 7)), expected(n)) << n;
+      ASSERT_EQ(int16_t(Nb4RfConfig::get16(last.data() + 9)), expected(4095 - n)) << n;
+    }
+  }
+}
+
+TEST_F(Nb4Afhds3Bind, FineDirectMixHonoursLimitsReversalRacingAndDeadZone) {
+  MIXER_RESET();
+  nb4RacingDefaults(g_model.nb4Racing);
+  g_model.nb4HighResolution = 1;
+  g_eeGeneral.stickDeadZone = 0;
+  for (unsigned i = 0; i < 2; ++i) {
+    auto line = mixAddress(i);
+    line->destCh = i;
+    line->srcRaw = MIXSRC_FIRST_STICK + i;
+    line->weight = 100;
+    s_anaFilt[inputMappingConvertMode(i)] = (2048 + 101) * JITTER_ALPHA;
+  }
+  evalMixes(1);
+  EXPECT_EQ(nb4ChannelHalfSteps(0), 101);
+  EXPECT_EQ(nb4ChannelHalfSteps(1), 101);
+  limitAddress(0)->revert = 1;
+  g_model.nb4Racing.brakeMax = 50;
+  s_anaFilt[inputMappingConvertMode(1)] = (2048 - 102) * JITTER_ALPHA;
+  evalMixes(1);
+  EXPECT_EQ(nb4ChannelHalfSteps(0), -101);
+  EXPECT_EQ(nb4ChannelHalfSteps(1), -51);
+  limitAddress(0)->max = -500;
+  s_anaFilt[inputMappingConvertMode(0)] = 4095 * JITTER_ALPHA;
+  evalMixes(1);
+  EXPECT_EQ(nb4ChannelHalfSteps(0), -1024);
+  g_eeGeneral.stickDeadZone = 1;
+  for (unsigned i = 0; i < 2; ++i)
+    s_anaFilt[inputMappingConvertMode(i)] = 2049 * JITTER_ALPHA;
+  evalMixes(1);
+  EXPECT_EQ(nb4ChannelHalfSteps(0), 0);
+  EXPECT_EQ(nb4ChannelHalfSteps(1), 0);
+  Nb4RacingState state{};
+  EXPECT_EQ(nb4RacingThrottle(g_model.nb4Racing, 101, true, false, state, 1, true), -2048);
+  Nb4RacingState standard{};
+  g_model.nb4Racing.steerSpeedTurn = 5;
+  for (int n = 0; n <= 20; ++n) {
+    const auto input = n ? RESX : 0;
+    EXPECT_EQ(nb4RacingSteering(g_model.nb4Racing, 2 * input, state, 1, true),
+              2 * nb4RacingSteering(g_model.nb4Racing, input, standard, 1));
+  }
+}
 
 TEST_F(Nb4Afhds3Bind, OfficialPagesCommitAndLearnedIdentityAreRequired) {
   bindCommit();

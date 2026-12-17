@@ -22,6 +22,7 @@
 #include "afhds3.h"
 #if defined(RADIO_NB4)
 #include "nb4_rf_update.h"
+#include "edgetx.h"
 #include <atomic>
 #endif
 #if defined(RADIO_NB4_FAMILY)
@@ -314,6 +315,7 @@ class ProtoState
    Transport* testTransport() { return &trsp; }
    void getDiagnostics(Nb4TransportDiagnostics& result) const {
      result = trsp.getDiagnostics();
+     result.periodUs = nb4::nb4RfSelectedFraming().cadenceUs >> nb4Fast;
      result.receiverStored = nb4Config.bound;
      result.receiverLearned = nb4ReceivedConfig;
      result.twoWay = moduleData && moduleData->afhds3.telemetry;
@@ -321,6 +323,7 @@ class ProtoState
 #endif
 #if defined(RADIO_NB4)
    BindPhase getBindPhase();
+   bool commitResolutionBind();
    Nb4ModuleVersion getModuleVersionInfo() const;
    Nb4ReceiverVersion getReceiverVersionInfo() const;
    void armVersionRead() {
@@ -380,6 +383,7 @@ class ProtoState
     uint8_t nb4Pending = 0;
     uint8_t nb4ReadyTries = 0;
     uint32_t nb4AppliedModelKey = 0;
+    bool nb4Fast = false;
     bool nb4Binding = false;
     bool nb4BindMode = false;
     bool nb4ReceivedConfig = false;
@@ -513,6 +517,57 @@ bool nb4MiniZSelected()
 {
   return nb4::nb4RfMiniZAvailable() && isModuleAFHDS3(INTERNAL_MODULE) &&
          g_model.moduleData[INTERNAL_MODULE].afhds3.phyMode == NB4_PHY_MINIZ_FHSS;
+}
+
+bool nb4CanUseUltraFast()
+{
+  // Never silently trim CH3+ or drop a driving axis assigned to an auxiliary.
+  const auto& car = g_model.nb4Racing;
+  return nb4RfMode() == NB4_RF_AFHDS3 && sentModuleChannels(INTERNAL_MODULE) == 2 &&
+         (!car.version || (car.steeringChannel < 2 && car.throttleChannel < 2 &&
+                           car.steeringChannel != car.throttleChannel));
+}
+
+bool nb4SetUltraFast(bool enabled)
+{
+  if (enabled && !nb4CanUseUltraFast()) return false;
+  g_model.nb4UltraFast = enabled;
+  SET_DIRTY();
+  return true;
+}
+
+bool nb4BeginResolutionBind()
+{
+  if (nb4RfMode() != NB4_RF_AFHDS3 || nb4MiniZActive() ||
+      getModuleMode(INTERNAL_MODULE) != MODULE_MODE_NORMAL ||
+      nb4RfUpdateDrivingLocked() || nb4RfUpdateStorageOwned()) return false;
+  moduleState[INTERNAL_MODULE].nb4ResolutionBind = 1;
+  setModuleMode(INTERNAL_MODULE, MODULE_MODE_BIND);
+  return true;
+}
+
+bool ProtoState::commitResolutionBind()
+{
+  const auto phase = getBindPhase();
+  if (nb4MiniZ || nb4RfMode() != NB4_RF_AFHDS3 || !nb4ReceivedConfig ||
+      nb4Config.highResolution == g_model.nb4HighResolution ||
+      (phase != BindPhase::Connected && phase != BindPhase::ManualFinish)) return false;
+  g_model.nb4HighResolution = nb4Config.highResolution;
+  nb4Config.save(cfg);
+  SET_DIRTY();
+  return true;
+}
+
+bool nb4EndResolutionBind(bool confirm)
+{
+  auto& slot = moduleState[INTERNAL_MODULE];
+  if (!slot.nb4ResolutionBind) return false;
+  // The dialog owns the transaction. Closing it before a confirmed bind
+  // lets the normal mode transition reload the old receiver and its format.
+  const bool committed = confirm && protoState[INTERNAL_MODULE].commitResolutionBind();
+  if (slot.mode == MODULE_MODE_BIND) setModuleMode(INTERNAL_MODULE, MODULE_MODE_NORMAL);
+  slot.nb4ResolutionBind = 0;
+  return committed;
 }
 
 bool nb4MiniZActive()
@@ -832,6 +887,19 @@ void ProtoState::setupFrame()
 #endif
 #if defined(RADIO_NB4)
   setupNb4Frame();
+  // Only live driving runs at half the normal period. Leave startup,
+  // binding, configuration, updates and the grip module at stock timing.
+  const bool fast = g_model.nb4UltraFast && !nb4MiniZ && !nb4Binding &&
+      !nb4MaintenanceOwned && !nb4RfUpdateDrivingLocked() && nb4Config.bound &&
+      nb4Stage == Nb4Stage::Active && getModuleMode(module_index) == MODULE_MODE_NORMAL &&
+      nb4CanUseUltraFast();
+  // Never switch speed mid-poll. A new handshake has just reset the
+  // transport and must go back to 5 ms even for its very first request.
+  if (nb4Fast != fast && (!trsp.waiting() || nb4Stage != Nb4Stage::Active)) {
+    nb4Fast = fast;
+    trsp.setHalfPeriod(fast);
+    mixerSchedulerSetPeriod(module_index, nb4::nb4RfSelectedFraming().cadenceUs >> fast);
+  }
   return;
 #endif
   bool trsp_error = false;
@@ -1162,6 +1230,8 @@ void ProtoState::setupNb4Frame()
     clearFrameData();
     nb4Config.load(cfg);
     applyConfigFromModel();
+    if (bind && !nb4MiniZ && moduleState[module_index].nb4ResolutionBind)
+      nb4Config.highResolution = !g_model.nb4HighResolution;
     if (nb4MiniZ && nb4WasRunning) {
       // READY would put the module back to state 3 without ending its bind
       // mode, and the following RUN would then be ignored.
@@ -1310,7 +1380,9 @@ void ProtoState::setupNb4Frame()
     else sendMiniZChannels(nb4RfUpdateDrivingLocked());
   } else if (nb4Config.bound && !nb4Binding) {
     if (setupVersionRead(now)) return;
-    if (++cmdCount >= 500) {
+    // Count half-slots so periodic failsafe refresh keeps the same interval.
+    cmdCount += nb4Fast ? 1 : 2;
+    if (cmdCount >= 1000) {
       cmdCount = 0;
       int16_t failsafe[AFHDS3_MAX_CHANNELS + 1]{};
       const auto channels = setFailSafe(failsafe + 1, sentModuleChannels(module_index));
@@ -1387,7 +1459,7 @@ bool ProtoState::parseNb4Data(const AfhdsFrame* frame, uint8_t length)
     // contains the learned identity. Ignore late notifications after cancel.
     if (getModuleMode(module_index) == MODULE_MODE_BIND && nb4Binding &&
         (nb4Stage == Nb4Stage::Bind || nb4Stage == Nb4Stage::Active) &&
-        nb4Config.acceptReceiver(data, size, cfg)) {
+        nb4Config.acceptReceiver(data, size, cfg, moduleState[module_index].nb4ResolutionBind)) {
       nb4ReceivedConfig = true;
       cfg.others.isConnected = isConnected();
       cfg.others.lastUpdated = get_tmr10ms();
@@ -1607,6 +1679,7 @@ void ProtoState::init(uint8_t moduleIndex, void* buffer,
   nb4Stage = Nb4Stage::Ready;
   nb4Pending = nb4Page = nb4ReadyTries = 0;
   nb4AppliedModelKey = Nb4RfConfig::modelKey();
+  nb4Fast = false;
   nb4Binding = nb4BindMode = nb4ReceivedConfig = false;
   nb4Error = nullptr;
   nb4LastPoll = nb4BindStarted = get_tmr10ms();
@@ -2094,6 +2167,15 @@ void ProtoState::sendChannelsData(bool neutral)
 
   for (uint8_t channel = channels_start, index = 1; channel < channels_last && channel < MAX_OUTPUT_CHANNELS && index <= AFHDS3_MAX_CHANNELS;
        channel++, index++) {
+#if defined(RADIO_NB4)
+    if (nb4Config.highResolution && channel < 2) {
+      const auto half = nb4ChannelHalfSteps(channel) +
+                        4 * (PPM_CH_CENTER(channel) - PPM_CENTER);
+      buffer[index] = neutral ? 0 : limit<int32_t>(AFHDS3_FAILSAFE_MIN, half * 5,
+                                                   AFHDS3_FAILSAFE_MAX);
+      continue;
+    }
+#endif
     buffer[index] = neutral ? 0 : convert(::getChannelValue(channel));
   }
 

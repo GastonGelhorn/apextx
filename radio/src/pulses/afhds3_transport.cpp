@@ -263,6 +263,7 @@ void Transport::init(void* buffer, etx_module_state_t* mod_st, uint8_t fAddr)
   const auto& profile = nb4::nb4RfSelectedFraming();
   trsp.init(buffer, fAddr,
             profile.framing == nb4::Nb4RfFraming::AddresslessSlip);
+  halfPeriod = false;
   maxResponseRetries = nb4::nb4RfResponseRetries(profile);
 #else
   trsp.init(buffer, fAddr);
@@ -388,6 +389,8 @@ void Transport::sendBuffer()
 #endif
     return;
   }
+  // Extra driving ticks can carry ACKs, but never duplicate a pending poll.
+  if (halfPeriod && waiting() && (repeatCount & 1)) return;
 #endif
   if (!trsp.getFrameSize()) return;
 #if !defined(SIMU)
@@ -453,7 +456,14 @@ bool Transport::processQueue()
 bool Transport::handleRetransmissions(bool& error)
 {
   if (operationState == State::AWAITING_RESPONSE) {
-    if (repeatCount++ < maxResponseRetries) {
+#if defined(RADIO_NB4)
+    // Keep retries and the 30 ms deadline on the qualified cadence even
+    // when an extra driving tick falls between two request attempts.
+    const auto retryTicks = halfPeriod ? 2 * maxResponseRetries + 1 : maxResponseRetries;
+#else
+    const auto retryTicks = maxResponseRetries;
+#endif
+    if (repeatCount++ < retryTicks) {
       error = false;
       return true; // re-send
     }

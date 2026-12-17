@@ -196,6 +196,7 @@ void nb4RaceProcessCommands() {
   processingCommand.store(false);
 }
 static uint8_t _nb4SteeringChannel = 0xff;
+static bool _nb4SteeringFine = false;
 static uint8_t _nb4ThrottleChannel = 0xff;
 
 static void resetOutputState()
@@ -212,17 +213,18 @@ static inline int32_t scalePercent(int32_t value, uint8_t percent)
 }
 
 int16_t nb4RacingThrottle(const Nb4RacingData& cfg, int16_t value, bool cut,
-                          bool idleUp, Nb4RacingState& st, uint8_t tick10ms)
+                          bool idleUp, Nb4RacingState& st, uint8_t tick10ms, bool fine)
 {
 
+  const int unit = fine ? 2 * RESX : RESX;
   if (cut) {
     st.absPhase = 0;
     st.absReleasing = 0;
-    return (int16_t)((int32_t)cfg.engineCutPos * RESX / 100);
+    return (int16_t)((int32_t)cfg.engineCutPos * unit / 100);
   }
 
   if (idleUp && cfg.idleUp > 0) {
-    int32_t floorValue = scalePercent(RESX, cfg.idleUp);
+    int32_t floorValue = scalePercent(unit, cfg.idleUp);
     if (value >= 0 && value < floorValue) value = (int16_t)floorValue;
   }
 
@@ -230,7 +232,7 @@ int16_t nb4RacingThrottle(const Nb4RacingData& cfg, int16_t value, bool cut,
 
     if (value == 0 && cfg.dragBrake > 0) {
 
-      value = (int16_t)-scalePercent(RESX, cfg.dragBrake);
+      value = (int16_t)-scalePercent(unit, cfg.dragBrake);
     } else {
       st.absPhase = 0;
       st.absReleasing = 0;
@@ -244,7 +246,7 @@ int16_t nb4RacingThrottle(const Nb4RacingData& cfg, int16_t value, bool cut,
   }
 
   if (cfg.absEnable && cfg.absRate > 0) {
-    int32_t threshold = scalePercent(RESX, cfg.absPoint);
+    int32_t threshold = scalePercent(unit, cfg.absPoint);
     if (-(int32_t)value >= threshold && threshold > 0) {
 
       uint16_t halfCycle = (uint16_t)(50 / cfg.absRate);
@@ -269,7 +271,7 @@ int16_t nb4RacingThrottle(const Nb4RacingData& cfg, int16_t value, bool cut,
 }
 
 int16_t nb4RacingSteering(const Nb4RacingData& cfg, int16_t value,
-                          Nb4RacingState& st, uint8_t tick10ms)
+                          Nb4RacingState& st, uint8_t tick10ms, bool fine)
 {
   if (!st.steerValid) {
     st.steerValid = 1;
@@ -287,7 +289,7 @@ int16_t nb4RacingSteering(const Nb4RacingData& cfg, int16_t value,
 
   int32_t step = (2 * (int32_t)RESX) / ((int32_t)speed * 10);
   if (step < 1) step = 1;
-  step *= tick10ms;
+  step *= tick10ms * (fine ? 2 : 1);
 
   int32_t delta = (int32_t)value - (int32_t)st.steerPos;
   if (delta > step) delta = step;
@@ -569,7 +571,7 @@ void nb4RacingSetupRaceTimer(bool nitro)
 }
 
 int32_t nb4RacingApplyChannel(uint8_t channel, int32_t valueQ8,
-                              uint8_t tick10ms)
+                              uint8_t tick10ms, bool fine)
 {
   const Nb4RacingData& cfg = g_model.nb4Racing;
 
@@ -591,17 +593,23 @@ int32_t nb4RacingApplyChannel(uint8_t channel, int32_t valueQ8,
                          cfg.engineCutSw != 0);
   if (!steeringActive && !throttleActive) return valueQ8;
 
-  int16_t value = (int16_t)limit<int32_t>(INT16_MIN, valueQ8 / 256,
+  const int scale = fine ? 128 : 256;
+  int16_t value = (int16_t)limit<int32_t>(INT16_MIN, valueQ8 / scale,
                                           INT16_MAX);
 
-  if (steeringActive)
-    value = nb4RacingSteering(cfg, value, _nb4RacingState, tick10ms);
+  if (steeringActive) {
+    if (_nb4SteeringFine != fine) {
+      _nb4RacingState.steerValid = 0;
+      _nb4SteeringFine = fine;
+    }
+    value = nb4RacingSteering(cfg, value, _nb4RacingState, tick10ms, fine);
+  }
   if (throttleActive) {
     bool cut = cfg.engineCutSw != 0 && getSwitch(cfg.engineCutSw);
     bool idleUp = cfg.idleUpSw != 0 && getSwitch(cfg.idleUpSw);
-    value = nb4RacingThrottle(cfg, value, cut, idleUp, _nb4RacingState, tick10ms);
+    value = nb4RacingThrottle(cfg, value, cut, idleUp, _nb4RacingState, tick10ms, fine);
   }
-  return (int32_t)value * 256;
+  return (int32_t)value * scale;
 }
 
 void nb4RacingTick(uint8_t tick10ms)

@@ -190,6 +190,7 @@ struct Nb4TransportDiagnostics {
   uint32_t unmatched = 0;
   uint32_t bindRequests = 0;
   uint8_t bindRequestType = 0, bindRequestSize = 0, bindRequestSequence = 0;
+  uint16_t periodUs = 0;
   bool receiverStored = false, receiverLearned = false, twoWay = false;
   uint8_t lastRx[16]{};
   uint8_t lastTx[16]{};
@@ -229,6 +230,7 @@ class Transport
   uint16_t maxResponseRetries;
 #if defined(RADIO_NB4)
   bool lastWasAck = false;
+  bool halfPeriod = false;
 #endif
   uint8_t pendingIndex;
   COMMAND pendingCommand;
@@ -273,6 +275,7 @@ class Transport
   const Nb4TransportDiagnostics& getDiagnostics() const { return diagnostics; }
 #endif
 #if defined(RADIO_NB4)
+  void setHalfPeriod(bool enabled) { halfPeriod = enabled; }
   bool queueResponse(COMMAND command, uint8_t index, const uint8_t* payload, uint8_t size);
   void putReadOnlyFrame(COMMAND command, FRAME_TYPE type, uint8_t* data = nullptr,
                         uint8_t size = 0);

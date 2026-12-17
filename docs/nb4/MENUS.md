@@ -136,6 +136,28 @@ An overwritten template is retained as .previous. Only personal templates offer
 Delete, with confirmation; built-in templates are not deletable from this page.
 Storage errors are shown, not silently treated as success.
 
+## Experimental driving options
+
+On NB4 and NB4+, open **Receiver & RF** in AFHDS3 mode. Both settings
+start off for existing cars. Installing the firmware keeps their saved
+receivers, channel count, trims and other settings.
+
+- **Ultra Fast** requests a new steering and throttle sample every 2.5 ms
+  instead of 5 ms. It requires exactly CH1 and CH2 with both driving axes
+  assigned to them. Toggling it keeps your pairing. Leave the normal range
+  in place if you use auxiliary channels. Changing the channel count can
+  require a new bind.
+- **Resolution** offers 4096 nominal positions on CH1 and CH2. It keeps
+  the same travel. Changing resolution in either direction starts a new
+  bind after confirmation. The radio only replaces the saved record after
+  learning the receiver and confirming the link. For one-way operation,
+  wait for a steady receiver LED before pressing **Finish**.
+
+For testing, create a separate car and use a spare receiver. Disconnect
+the motor. Cancelling leaves the saved record intact, but a receiver that
+has already accepted a new bind may need to be paired again. Check
+neutral, travel and failsafe before driving. See the [bench checks](LATENCY.md).
+
 ## Mini-Z FHSS
 
 The Mode choice of Receiver & RF selects, per car, the internal AFHDS3 module

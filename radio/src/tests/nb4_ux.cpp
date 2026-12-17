@@ -13,6 +13,7 @@
 #include "view_main.h"
 #include "view_channels.h"
 #include "channel_bar.h"
+#include "channel_range.h"
 #include "topbar.h"
 #include "nb4_ui_languages.h"
 #include "nb4_design_checks.h"
@@ -1980,6 +1981,64 @@ TEST(Nb4Ux, VoiceAssignmentsAreRadioWideAndAudioOnly)
 }  // namespace
 
 #if defined(RADIO_NB4) && defined(AFHDS3) && (defined(NB4_RF_PROFILE_RECOVERED_LAB))
+TEST(Nb4Ux, DriveSettingsRequireConfirmationAndKeepTheSavedCarOnCancel)
+{
+  Scene scene;
+  ViewMain::instance();
+  using namespace afhds3;
+  for (bool landscape : {false, true}) for (const char* language : NB4_UI_LANGUAGES) {
+    SCOPED_TRACE(std::string(language) + (landscape ? " landscape" : " portrait"));
+    scene.orient(landscape);
+    memcpy(g_eeGeneral.uiLanguage, language, 2);
+    nb4TestApplyUiLanguage();
+    setModuleType(0, MODULE_TYPE_FLYSKY_AFHDS3);
+    setModuleMode(0, MODULE_MODE_NORMAL);
+    g_model.moduleData[0].afhds3.telemetry = true;
+    g_model.nb4UltraFast = g_model.nb4HighResolution = 0;
+    auto page = new ModulePage(0);
+    auto capture = [&](const char* name) {
+      for (int i = 0; i < 3; ++i) render(scene.root);
+      char filename[90];
+      snprintf(filename, sizeof(filename), "drive-%s-%s-%s", name, language,
+               landscape ? "landscape" : "portrait");
+      expectEveryGlyphRenderable(Layer::back()->getLvObj(), filename);
+      saveFrame(filename, lv_disp_get_hor_res(nullptr), lv_disp_get_ver_res(nullptr));
+    };
+    render(scene.root);
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_OFFON[0]));
+    capture("fast");
+    ASSERT_NE(Layer::back(), page);
+    EXPECT_FALSE(g_model.nb4UltraFast);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_YES));
+    render(scene.root);
+    EXPECT_TRUE(g_model.nb4UltraFast);
+    const auto before = g_model;
+    capture("settings");
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NORMAL));
+    capture("resolution");
+    ASSERT_NE(Layer::back(), page);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NO));
+    render(scene.root);
+    ASSERT_EQ(getModuleMode(0), MODULE_MODE_NORMAL);
+    ASSERT_TRUE(clickLabel(page->getLvObj(), STR_NORMAL));
+    render(scene.root);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_YES));
+    render(scene.root);
+    ASSERT_EQ(getModuleMode(0), MODULE_MODE_BIND);
+    ASSERT_TRUE(clickLabel(Layer::back()->getLvObj(), STR_NB4_CANCEL));
+    render(scene.root);
+    EXPECT_EQ(getModuleMode(0), MODULE_MODE_NORMAL);
+    EXPECT_FALSE(g_model.nb4HighResolution);
+    EXPECT_EQ(memcmp(before.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
+    auto range = new ModuleChannelRange(page, INTERNAL_MODULE);
+    range->setEnd(4);
+    EXPECT_FALSE(g_model.nb4UltraFast);
+    range->setEnd(2);
+    EXPECT_FALSE(g_model.nb4UltraFast);
+    page->deleteLater(); render(scene.root);
+  }
+}
+
 TEST(Nb4Ux, ReceiverVersionReadoutsFitAllLanguagesAndBothOrientations)
 {
   Scene scene;
@@ -2100,6 +2159,7 @@ TEST(Nb4Ux, MiniZPageListsOnlyWhatTheModuleCanDo)
         EXPECT_EQ(has(text), miniZ) << text;
       for (const char* text : {STR_CHANNELRANGE, STR_FAILSAFE, STR_TYPE, STR_MODULE_OPTIONS,
                                STR_TELEMETRY_SENSORS, STR_NB4_UPDATE,
+                               STR_NB4_DRIVE_FAST, STR_NB4_DRIVE_RESOLUTION,
                                STR_NB4_RF_RECEIVER_MODEL, STR_NB4_RF_RECEIVER_VERSION})
         EXPECT_EQ(has(text), !miniZ) << text;
       if (miniZ) {

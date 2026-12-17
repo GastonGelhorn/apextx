@@ -25,10 +25,10 @@ struct Nb4RacingState {
 };
 
 int16_t nb4RacingThrottle(const Nb4RacingData& cfg, int16_t value, bool cut,
-                          bool idleUp, Nb4RacingState& st, uint8_t tick10ms);
+                          bool idleUp, Nb4RacingState& st, uint8_t tick10ms, bool fine = false);
 
 int16_t nb4RacingSteering(const Nb4RacingData& cfg, int16_t value,
-                          Nb4RacingState& st, uint8_t tick10ms);
+                          Nb4RacingState& st, uint8_t tick10ms, bool fine = false);
 
 #define NB4_MAX_LAPS 99
 
@@ -104,7 +104,7 @@ int32_t nb4RacingLapDelta();
 uint8_t nb4RacingBestLapIndex();
 
 int32_t nb4RacingApplyChannel(uint8_t channel, int32_t valueQ8,
-                              uint8_t tick10ms);
+                              uint8_t tick10ms, bool fine = false);
 
 void nb4RacingTick(uint8_t tick10ms);
 

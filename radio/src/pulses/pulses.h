@@ -69,7 +69,12 @@ PACK(struct ModuleState {
   uint8_t mode:4;
   uint8_t forced_off:1;
   uint8_t settings_updated:1;
+#if defined(RADIO_NB4)
+  uint8_t nb4ResolutionBind:1;
+  uint8_t spare:1;
+#else
   uint8_t spare:2;
+#endif
   uint16_t counter;
 
 #if defined(PXX2)

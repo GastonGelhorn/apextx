@@ -362,6 +362,41 @@ bool yamlToModel(const std::string& text)
 
 }  // namespace
 
+#if defined(RADIO_NB4)
+TEST(Nb4Resolver, DriveProfilesDefaultOffAndRoundTripIndependentlyWithTheCar)
+{
+  plainCarModel();
+  g_model.nb4Bindings[1] = 4;
+  g_model.nb4RfSettings[0] = 1;
+  g_model.nb4RfSettings[1] = 1;
+  g_model.nb4RfSettings[66] = 0x7d;
+  g_model.nb4RfSettings[170] = 73;
+  g_model.failsafeChannels[0] = -321;
+  const auto original = g_model;
+  auto legacy = modelToYaml();
+  ASSERT_FALSE(legacy.empty());
+  // An existing car predates both fields. Remove the entire entries, even
+  // if the current serializer explicitly writes their default values.
+  for (const char* field : {"nb4UltraFast:", "nb4HighResolution:"}) {
+    const auto start = legacy.find(field);
+    if (start != std::string::npos)
+      legacy.erase(start, legacy.find('\n', start) + 1 - start);
+    ASSERT_EQ(legacy.find(field), std::string::npos);
+  }
+  for (int flags : {1, 2, 3, 0}) {
+    g_model.nb4HighResolution = flags & 1;
+    g_model.nb4UltraFast = flags >> 1;
+    ASSERT_TRUE(yamlToModel(flags ? modelToYaml() : legacy));
+    EXPECT_EQ(int(g_model.nb4HighResolution), flags & 1);
+    EXPECT_EQ(int(g_model.nb4UltraFast), flags >> 1);
+    EXPECT_EQ(memcmp(original.nb4RfSettings, g_model.nb4RfSettings, sizeof(g_model.nb4RfSettings)), 0);
+    EXPECT_EQ(g_model.nb4Bindings[1], 4);
+    EXPECT_EQ(g_model.failsafeChannels[0], -321);
+    EXPECT_EQ(g_model.nb4Racing.throttleChannel, 1);
+  }
+}
+#endif
+
 TEST(Nb4Resolver, WhatIsWrittenSurvivesASaveAndLoadCycleIncludingReferences)
 {
   plainCarModel();

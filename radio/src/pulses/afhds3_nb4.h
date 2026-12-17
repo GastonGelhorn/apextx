@@ -34,6 +34,7 @@ inline constexpr uint8_t nb4DefaultReceiver[168] = {
 struct Nb4RfConfig {
   uint8_t receiver[168];
   bool bound = false;
+  bool highResolution = false;
   static uint16_t get16(const uint8_t* p) { return p[0] | (uint16_t(p[1]) << 8); }
   static void put16(uint8_t* p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
   static bool enhanced() {
@@ -55,6 +56,7 @@ struct Nb4RfConfig {
   }
 
   void load(Config_u& cfg) {
+    highResolution = g_model.nb4HighResolution;
     const auto* saved = g_model.nb4RfSettings;
     const bool valid = saved[0] == 1 && saved[195] == enhanced();
     memcpy(receiver, valid ? saved + 2 : nb4DefaultReceiver, sizeof(receiver));
@@ -104,11 +106,12 @@ struct Nb4RfConfig {
   // At least status + 167 receiver bytes are required. Hardware sends 169
   // bytes, including a reserved tail the module ignores.
   // Copy the same prefix and leave our last reserved receiver byte untouched.
-  bool acceptReceiver(const uint8_t* data, unsigned length, Config_u& cfg) {
+  bool acceptReceiver(const uint8_t* data, unsigned length, Config_u& cfg,
+                      bool deferSave = false) {
     if (length < 168) return false;
     memcpy(receiver, data + 1, 167);
     bound = true;
-    save(cfg);
+    if (!deferSave) save(cfg);
     return true;
   }
 
@@ -152,7 +155,9 @@ struct Nb4RfConfig {
             value = limit<int16_t>(AFHDS3_FAILSAFE_MIN, selected * 10, AFHDS3_FAILSAFE_MAX);
         }
         put16(out + 24 + i * 2, value);
-        out[88 + i] = 0x1c;
+        // Extended travel and the two reserved failsafe codes need room
+        // beyond the 4096 nominal positions. Leave auxiliary channels alone.
+        out[88 + i] = highResolution && i < 2 ? 0x1d : 0x1c;
         out[120 + i] = 0xff;
       }
       return 152;
