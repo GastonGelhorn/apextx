@@ -269,22 +269,14 @@ jobs:
           cat > release-notes.md <<EOF
           ## What's new in ApexTX $version
 
-          - **4096 steps for steering and throttle.** New AFHDS3 bindings use
-            4096 nominal steps on CH1 and CH2, including cars with auxiliary
-            channels. Existing links keep their current format. To switch an
-            existing car to 4096, disconnect the motor and bind the receiver
-            again in **Receiver & RF**. Check centre, travel and failsafe
-            before driving.
-          - **Ultra Fast for two-channel cars.** This optional setting reduces
-            the driving interval from the mixer to the RF module from 5 ms
-            to 2.5 ms. It keeps the servo rate unchanged. Tap the dimmed row
-            to see why it is unavailable on your car.
-          - **Receiver protection.** Cancelling a replacement bind or letting
-            it time out preserves the saved receiver record. Starting with
-            this version, the radio saves pending changes before restarting
-            for an update and refuses to restart if the save fails.
-
-          [Driving channels and Ultra Fast](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/MENUS.md#driving-channels-and-ultra-fast)
+          - **Less redrawing on Home.** Steering and throttle redraw only the
+            changing parts of the instruments. The two instrument cards stay
+            opaque over a wallpaper. Other cards keep your theme opacity.
+          - **Menus wait for idle controls.** Background menu preparation
+            pauses while you use the wheel or trigger. You can still open
+            any menu directly.
+          - **More detailed performance captures.** The Flasher export now
+            distinguishes rendering time from gaps between interface updates.
 
           ### Install ApexTX or restore FlySky
 
@@ -339,7 +331,7 @@ jobs:
           The interface language and installed voice language are independent.
           See [audio installation instructions](https://github.com/GastonGelhorn/apextx/blob/$GITHUB_REF_NAME/docs/nb4/AUDIO.md).
 
-          The new driving features have passed software tests for both radios.
+          Home rendering has been tested in software on both radio targets.
           Receiver response, end-to-end latency and failsafe under load still
           need hardware measurements. Charging and the complete peripheral
           checklist remain under validation.

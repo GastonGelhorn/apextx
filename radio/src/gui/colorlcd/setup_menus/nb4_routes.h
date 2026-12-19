@@ -97,7 +97,7 @@ void nb4OpenSettingsSection(const char* section);
 void nb4DropGridCache();
 // Builds missing or out-of-date grids ahead of time, one per call, while home
 // is idle, so even the first open of each is a cached one. UI loop only.
-void nb4WarmGridCache();
+bool nb4WarmGridCache();
 // One warm-up step without the idle checks; false once every grid is current.
 bool nb4WarmNextGrid();
 void nb4OpenAppearance();

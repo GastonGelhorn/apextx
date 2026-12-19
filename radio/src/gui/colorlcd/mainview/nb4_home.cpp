@@ -687,7 +687,11 @@ void nb4PrepareEditorStorage()
   for(unsigned i=0;i<count;++i){
     if(i)stats+=",";
     const auto& p=samples[i];
-    snprintf(row,sizeof(row),"{\"fps\":%lu,\"pixels\":%lu,\"areas\":%lu,\"loopAvgUs\":%lu,\"loopMaxUs\":%lu,\"lvglAvgUs\":%lu,\"lvglMaxUs\":%lu,\"windowAvgUs\":%lu,\"copyAvgUs\":%lu,\"waitAvgUs\":%lu,\"viewLastUs\":%lu,\"viewMaxUs\":%lu,\"views\":%lu}",
+    snprintf(row,sizeof(row),"{\"elapsedUs\":%lu,\"frames\":%lu,\"loops\":%lu,"
+      "\"gapMaxUs\":%lu,\"storageMaxUs\":%lu,"
+      "\"fps\":%lu,\"pixels\":%lu,\"areas\":%lu,\"loopAvgUs\":%lu,\"loopMaxUs\":%lu,\"lvglAvgUs\":%lu,\"lvglMaxUs\":%lu,\"windowAvgUs\":%lu,\"copyAvgUs\":%lu,\"waitAvgUs\":%lu,\"viewLastUs\":%lu,\"viewMaxUs\":%lu,\"views\":%lu}",
+      (unsigned long)p.elapsedUs,(unsigned long)p.frames,(unsigned long)p.loops,
+      (unsigned long)p.gapMaxUs,(unsigned long)p.storageMaxUs,
       (unsigned long)p.fps,(unsigned long)p.pixels,(unsigned long)p.areas,
       (unsigned long)p.loopAvgUs,(unsigned long)p.loopMaxUs,(unsigned long)p.lvglAvgUs,
       (unsigned long)p.lvglMaxUs,(unsigned long)p.windowAvgUs,(unsigned long)p.copyAvgUs,

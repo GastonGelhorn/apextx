@@ -19,7 +19,7 @@ struct Window {
   uint32_t startedAt = 0;
   uint32_t loops = 0, pixels = 0, areas = 0;
   uint64_t loopSum = 0;
-  uint32_t loopMax = 0;
+  uint32_t loopMax = 0, gapMax = 0, storageMax = 0;
   uint64_t lvglSum = 0;
   uint32_t lvglMax = 0;
   uint64_t windowSum = 0;
@@ -28,7 +28,12 @@ struct Window {
 };
 
 Window current;
+// Only the interrupt writes this counter. Sample by subtraction so a
+// presentation between the read and the window rollover cannot get lost.
 volatile uint32_t presented = 0;
+uint32_t previousCount = 0;
+uint32_t previousEnd = 0;
+bool havePreviousEnd = false;
 Nb4UiPerf published = {};
 Nb4UiPerf samples[30] = {};
 unsigned sampleNext=0, sampleCount=0;
@@ -45,10 +50,19 @@ void publishIfDue(uint32_t now)
 {
   const uint32_t elapsed = now - current.startedAt;
   if (elapsed < kWindowUs) return;
-  const uint32_t frames = presented;
-  presented = 0;
-  Nb4UiPerf next = published;
-  next.fps = elapsed ? (uint32_t)((uint64_t)frames * 1000000u / elapsed) : 0;
+  const uint32_t count = presented;
+  const uint32_t frames = count - previousCount;
+  previousCount = count;
+  Nb4UiPerf next = {};
+  next.elapsedUs = elapsed;
+  next.frames = frames;
+  next.loops = current.loops;
+  next.gapMaxUs = current.gapMax;
+  next.storageMaxUs = current.storageMax;
+  next.viewLastUs = viewLastUs;
+  next.viewMaxUs = viewMaxUs;
+  next.views = views;
+  next.fps = (uint32_t)((uint64_t)frames * kWindowUs / elapsed);
   if (current.loops) {
     next.loopAvgUs = (uint32_t)(current.loopSum / current.loops);
     next.lvglAvgUs = (uint32_t)(current.lvglSum / current.loops);
@@ -59,8 +73,10 @@ void publishIfDue(uint32_t now)
   next.lvglMaxUs = current.lvglMax;
   next.copyAvgUs = frames ? (uint32_t)(current.copySum / frames) : 0;
   next.waitAvgUs = frames ? (uint32_t)(current.waitSum / frames) : 0;
-  samples[sampleNext]=next;sampleNext=(sampleNext+1)%30;if(sampleCount<30)++sampleCount;
-  if(frames) published = next;
+  samples[sampleNext] = next;
+  sampleNext = (sampleNext + 1) % 30;
+  if (sampleCount < 30) ++sampleCount;
+  if (frames) published = next;
   current = Window();
   current.startedAt = now;
 }
@@ -69,17 +85,28 @@ void publishIfDue(uint32_t now)
 
 uint32_t nb4UiPerfNowUs() { return timersGetUsTick(); }
 
-void nb4UiPerfLoop(uint32_t windowUs, uint32_t lvglUs)
+void nb4UiPerfStorage(uint32_t us)
 {
-  const uint32_t now = nb4UiPerfNowUs();
-  const uint32_t loop = windowUs + lvglUs;
+  if (us > current.storageMax) current.storageMax = us;
+}
+
+void nb4UiPerfLoop(uint32_t start, uint32_t windowsDone, uint32_t end)
+{
+  const uint32_t windowUs = windowsDone - start;
+  const uint32_t lvglUs = end - windowsDone;
+  const uint32_t loop = end - start;
+  const uint32_t gap = start - previousEnd;
+  if (havePreviousEnd && gap > current.gapMax) current.gapMax = gap;
+  if (!havePreviousEnd) current.startedAt = start;
+  previousEnd = end;
+  havePreviousEnd = true;
   ++current.loops;
   current.loopSum += loop;
   current.lvglSum += lvglUs;
   current.windowSum += windowUs;
   if (loop > current.loopMax) current.loopMax = loop;
   if (lvglUs > current.lvglMax) current.lvglMax = lvglUs;
-  publishIfDue(now);
+  publishIfDue(end);
 }
 
 void nb4UiPerfArea(uint32_t pixels) { current.pixels += pixels; ++current.areas; }
@@ -138,8 +165,8 @@ void nb4UiPerfReset()
 {
   sampleCount=sampleNext=0;
   current = Window();
-  current.startedAt = nb4UiPerfNowUs();
-  presented = 0;
+  havePreviousEnd = false;
+  previousCount = presented;
   published = {};
   viewPending = viewFrameQueued = false;
   viewLastUs = viewMaxUs = views = 0;

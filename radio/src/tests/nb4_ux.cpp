@@ -9,6 +9,7 @@
 #if defined(RADIO_NB4_FAMILY) && defined(COLORLCD)
 
 #include "layer.h"
+#include "stb/stb_image_write.h"
 #include "mainwindow.h"
 #include "view_main.h"
 #include "view_channels.h"
@@ -38,6 +39,7 @@
 #include "bitmaps.h"
 #include "nb4_home.h"
 #include "nb4_ui.h"
+#include "nb4_ui_perf.h"
 #include "nb4_home_templates.h"
 #include "nb4_health.h"
 #include "timers.h"
@@ -4438,6 +4440,147 @@ void countMotionImage(lv_draw_ctx_t* ctx, const lv_draw_img_dsc_t* dsc,
 }
 }
 
+TEST(Nb4Performance, CaptureSeparatesRenderTimeFromGapsAcrossClockWrap)
+{
+  nb4UiPerfReset();
+  const uint32_t start = UINT32_MAX - 100000;
+  nb4UiPerfViewChanged();
+  nb4UiPerfFrameQueued();
+  nb4UiPerfPresented();
+  nb4UiPerfLoop(start, start + 3000, start + 86000);
+  nb4UiPerfStorage(12500);
+  nb4UiPerfPresented();
+  nb4UiPerfLoop(start + 950000, start + 953000, start + 1036000);
+  Nb4UiPerf samples[2];
+  ASSERT_EQ(nb4UiPerfSamples(samples, 2), 1u);
+  EXPECT_EQ(samples[0].frames, 2u);
+  EXPECT_EQ(samples[0].views, 1u);
+  EXPECT_EQ(samples[0].fps, 1u);
+  EXPECT_EQ(samples[0].loops, 2u);
+  EXPECT_EQ(samples[0].elapsedUs, 1036000u);
+  EXPECT_EQ(samples[0].lvglAvgUs, 83000u);
+  EXPECT_EQ(samples[0].gapMaxUs, 864000u);
+  EXPECT_EQ(samples[0].storageMaxUs, 12500u);
+  nb4UiPerfLoop(start + 2035000, start + 2035500, start + 2036000);
+  ASSERT_EQ(nb4UiPerfSamples(samples, 2), 2u);
+  EXPECT_EQ(samples[1].frames, 0u);
+  EXPECT_EQ(samples[1].storageMaxUs, 0u);
+  EXPECT_EQ(samples[1].gapMaxUs, 999000u);
+  nb4UiPerfReset();
+}
+
+TEST(Nb4Performance, MenuWarmUpWaitsForBothControlsToSettle)
+{
+  Scene scene;
+  ViewMain::instance();
+  nb4DropGridCache();
+  for (int axis : {ADC_MAIN_ST, ADC_MAIN_TH}) {
+    calibratedAnalogs[ADC_MAIN_ST] = calibratedAnalogs[ADC_MAIN_TH] = 0;
+    calibratedAnalogs[axis] = -RESX / 2;
+    lv_tick_inc(2000);
+    EXPECT_FALSE(nb4WarmGridCache());
+    calibratedAnalogs[axis] = 0;
+    lv_tick_inc(1000);
+    EXPECT_FALSE(nb4WarmGridCache());
+  }
+  lv_tick_inc(501);
+  EXPECT_TRUE(nb4WarmGridCache());
+}
+
+TEST(Nb4Performance, HomeInstrumentsWithThemeBackground)
+{
+  Scene scene;
+  scene.applyPalette("ApexTX Dark");
+  const auto dir = std::filesystem::temp_directory_path() /
+      ("nb4-dial-" + std::to_string(getpid()));
+  std::filesystem::create_directories(dir);
+  struct Cleanup {
+    std::filesystem::path dir;
+    Nb4ThemeExt ext;
+    ~Cleanup()
+    {
+      MainWindow::instance()->setBackgroundImage(nullptr);
+      nb4SetThemeExt(ext);
+      simuFatfsSetPaths(TESTS_PATH, nullptr);
+      std::filesystem::remove_all(dir);
+    }
+  } cleanup{dir, nb4ThemeExt()};
+  simuFatfsSetPaths(dir.c_str(), nullptr);
+  // Drift Neon instrument colours and card opacity over a contrasting bitmap.
+  nb4SetThemeExt({0x0100e5ff, 0x01ff2e88, 0x01ffb300, 0x01b388ff, 82});
+  auto main = ViewMain::instance();
+  for (bool wide : {false, true}) {
+    scene.orient(wide);
+    main->resizeToDisplay();
+    const rect_t bounds{0, 0, lcdWidth, lcdHeight};
+    std::vector<uint8_t> rgb(bounds.w * bounds.h * 3);
+    for (size_t i = 0; i < rgb.size(); ++i) rgb[i] = uint8_t(i);
+    ASSERT_TRUE(stbi_write_png((dir / "test.png").string().c_str(), bounds.w,
+                               bounds.h, 3, rgb.data(), bounds.w * 3));
+    scene.root->setBackgroundImage("/test.png");
+    ASSERT_TRUE(scene.root->backgroundFits());
+    auto page = new NavWindow(main, bounds);
+    page->pushLayer();
+    auto home = new Nb4HomeScreen(page, bounds);
+    // Finish navigation and layout before measuring instrument updates.
+    render(scene.root);
+    render(scene.root);
+    unsigned instruments = 0, staticCards = 0;
+    auto obj = home->getLvObj();
+    for (unsigned i = 0; i < lv_obj_get_child_cnt(obj); ++i) {
+      auto child = lv_obj_get_child(obj, i);
+      if (!lv_obj_has_flag(child, Nb4Ui::DesignSurface)) continue;
+      const auto opacity = lv_obj_get_style_bg_opa(child, LV_PART_MAIN);
+      if (lv_obj_get_height(child) > bounds.h / 3) {
+        EXPECT_EQ(opacity, LV_OPA_COVER);
+        ++instruments;
+      } else if (opacity == 82 * 255 / 100) {
+        ++staticCards;
+      }
+    }
+    EXPECT_EQ(instruments, 2u);
+    EXPECT_GT(staticCards, 0u);
+    auto refresh = [&] {
+      lv_obj_update_layout(scene.root->getLvObj());
+      lv_refr_now(lv_disp_get_default());
+    };
+    unsigned long total = 0, worst = 0;
+    unsigned mismatches = 0;
+    // Sweep both axes, including sign changes, crossing 360 degrees, abrupt
+    // reversals and transitions between one, two and three digits.
+    constexpr int steps = 160;
+    for (int i = 0; i < steps; ++i) {
+      calibratedAnalogs[ADC_MAIN_ST] = ((i * 13) % 81 - 40) * RESX / 40;
+      calibratedAnalogs[ADC_MAIN_TH] = ((i * 17) % 81 - 40) * RESX / 40;
+      resetFlushAccounting();
+      home->checkEvents();
+      refresh();
+      total += flushedPixels;
+      worst = std::max(worst, flushedPixels);
+      // The reference must represent the very same instant, without
+      // running timers or advancing animations between the two frames.
+      const auto partial = frame;
+      lv_obj_invalidate(scene.root->getLvObj());
+      refresh();
+      if (memcmp(frame.data(), partial.data(), frame.size() * sizeof(frame[0])))
+        ++mismatches;
+    }
+    printf("NB4 themed motion %s mean %lu max %lu mismatches %u\n",
+           wide ? "landscape" : "portrait", total / steps, worst, mismatches);
+    EXPECT_EQ(mismatches, 0u);
+    const unsigned long panel = LCD_PHYS_W * LCD_PHYS_H;
+    EXPECT_GT(total, 0u);
+    EXPECT_LT(total / steps, panel / 10);
+    EXPECT_LT(worst, panel / 5);
+    resetFlushAccounting();
+    home->checkEvents();
+    refresh();
+    EXPECT_EQ(flushedPixels, 0u);
+    page->deleteLater();
+    scene.root->run();
+  }
+}
+
 TEST(Nb4Performance, HomeContinuousMotionRenderCost)
 {
   Scene scene;
@@ -4472,6 +4615,7 @@ TEST(Nb4Performance, HomeContinuousMotionRenderCost)
     }
     ctx->draw_img_decoded = motionDrawImage;
     EXPECT_LT(maxImages, 40u);
+    EXPECT_LT(pixels / 240, (unsigned long)LCD_PHYS_W * LCD_PHYS_H / 16);
     std::sort(duration.begin(), duration.end());
     printf("NB4 motion %s: median %.0f us, p95 %.0f us, max %.0f us; images/frame %u max %u; pixels/frame %lu\n",
            landscape ? "landscape" : "portrait", duration[120], duration[228], duration.back(),

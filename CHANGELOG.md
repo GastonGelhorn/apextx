@@ -21,6 +21,16 @@ on top of a separately identified EdgeTX base release.
   folder) it installs the update in the user folder automatically and reports
   the new location.
 
+## ApexTX 2.0.7
+
+- Reduce Home redraws on the NB4 and NB4+ in both orientations. The
+  steering and throttle cards stay opaque over wallpapers. Static cards
+  keep the selected theme opacity.
+- Defer menu preloading until steering and throttle have returned to neutral
+  for 1.5 seconds. Menus still open immediately on request.
+- Include actual frame counts, UI passes, sample duration, gaps between
+  passes and time spent checking settings in the performance capture.
+
 ## ApexTX 2.0.6
 
 - New AFHDS3 bindings use 4096 nominal steps for CH1 and CH2 on the
