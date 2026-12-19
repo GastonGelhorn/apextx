@@ -72,12 +72,17 @@ static void surface(lv_obj_t* o, coord_t radius)
   lv_obj_set_style_pad_all(o, 0, 0);
 }
 
-// One solid fill: on the dark palettes the card colour is the darkest neutral
-// the panel can show, so no pattern or mask is needed to keep it near black.
-void card(lv_obj_t* o)
+// Animated instruments must cover the wallpaper so LVGL can start drawing
+// at the card instead of copying and blending the background on every move.
+static void opaqueCard(lv_obj_t* o)
 {
   surface(o, CardRadius);
   etx_solid_bg(o, COLOR_THEME_PRIMARY2_INDEX);
+}
+
+void card(lv_obj_t* o)
+{
+  opaqueCard(o);
   translucent(o);
 }
 
@@ -302,7 +307,10 @@ void centerGaugeValue(StaticText* digits, StaticText* pct, const char* text,
   const coord_t pctWidth = lv_txt_get_width("%", 1, &lv_font_nb4_percent_15,
                                            0, LV_TEXT_FLAG_NONE);
   const coord_t right = center + (width - pctWidth) / 2;
-  lv_obj_set_width(digits->getLvObj(), right);
+  // Keep the right edge anchored without repainting the entire row back
+  // to the left border of the card. Leave room for glyph overhang.
+  lv_obj_set_x(digits->getLvObj(), right - width - 2);
+  lv_obj_set_width(digits->getLvObj(), width + 2);
   lv_obj_set_x(pct->getLvObj(), right);
 }
 
@@ -435,7 +443,7 @@ LcdColorIndex stateColor(uint8_t index)
 Nb4Dial::Nb4Dial(Window* parent, rect_t r, bool landscape) : Window(parent, r)
 {
   setWindowFlag(OPAQUE);
-  Nb4Ui::card(lvobj);
+  Nb4Ui::opaqueCard(lvobj);
   const auto accent = Nb4Ui::steeringColor();
   const DialMetrics& m = landscape ? DIAL_LANDSCAPE : DIAL_PORTRAIT;
   radius = m.r;
@@ -589,20 +597,39 @@ void Nb4Dial::checkEvents()
   const int32_t raw = -(int32_t)calibratedAnalogs[ADC_MAIN_ST];
 
   const int deg = limit<int>(-120, divRoundClosest(raw * 120, RESX), 120);
-  const int16_t at = (int16_t)((270 + deg + 360) % 360);
-  const int16_t wantStart = deg >= 0 ? 270 : at;
-  const int16_t wantEnd = deg >= 0 ? at : 270;
-  if (wantStart != arcStart) { arcStart = wantStart; lv_arc_set_start_angle(arc, (uint16_t)wantStart); }
-  if (wantEnd != arcEnd) { arcEnd = wantEnd; lv_arc_set_end_angle(arc, (uint16_t)wantEnd); }
+  // LVGL invalidates the entire dial for a change spanning more than two
+  // quadrants. Bound the dirty sectors even on a lock-to-lock reversal.
+  // Only the final angle is drawn, once, on the next refresh.
+  while (angle != deg) {
+    const int next = angle + limit<int>(-45, deg - angle, 45);
+    if (angle < 0 || next < 0)
+      lv_arc_set_start_angle(arc, 270 + std::min(next, 0));
+    if (angle > 0 || next > 0)
+      lv_arc_set_end_angle(arc, (270 + std::max(next, 0)) % 360);
+    angle = next;
+  }
 
-  // 2) Needle: draw through the endpoint pixel, as in widgets/outputs.cpp.
+  // lv_line keeps a pointer to our two points. Its box is fixed for the
+  // full sweep, so invalidate only the old and new strokes, including caps.
   lv_point_t inner, tip;
   polar(needleOx, needleOy, deg, needleHub, inner);
   polar(needleOx, needleOy, deg, needleLen, tip);
   if (tip.x != tipX || tip.y != tipY) {
+    lv_area_t box;
+    lv_obj_get_coords(needle, &box);
+    auto invalidateStroke = [&] {
+      const auto& a = needlePts[0];
+      const auto& b = needlePts[1];
+      lv_area_t stroke;
+      lv_area_set(&stroke, box.x1 + std::min(a.x, b.x), box.y1 + std::min(a.y, b.y),
+                  box.x1 + std::max(a.x, b.x), box.y1 + std::max(a.y, b.y));
+      lv_area_increase(&stroke, 3, 3);
+      lv_obj_invalidate_area(needle, &stroke);
+    };
+    invalidateStroke();
     tipX = tip.x; tipY = tip.y;
     needlePts[0] = inner; needlePts[1] = tip;
-    lv_line_set_points(needle, needlePts, 2);
+    invalidateStroke();
   }
 
   const int16_t percent = (int16_t)limit<int>(-100, divRoundClosest(raw * 100, RESX), 100);
@@ -640,7 +667,7 @@ void Nb4Dial::checkEvents()
 Nb4Column::Nb4Column(Window* parent, rect_t r, bool landscape) : Window(parent, r)
 {
   setWindowFlag(OPAQUE);
-  Nb4Ui::card(lvobj);
+  Nb4Ui::opaqueCard(lvobj);
   gasInk = Nb4Ui::throttleColor();
   brakeInk = Nb4Ui::brakeColor();
 
@@ -698,16 +725,14 @@ Nb4Column::Nb4Column(Window* parent, rect_t r, bool landscape) : Window(parent, 
   lv_obj_set_style_border_width(trackBox, 1, 0);
   etx_border_color(trackBox, COLOR_THEME_SECONDARY2_INDEX);
 
-  gas = solidRect(lvobj, fillX, axisY, fillW, 0, COLOR_THEME_PRIMARY1_INDEX,
-                  (coord_t)(fillW / 2));
-  lv_obj_set_style_bg_color(gas, lv_color_lighten(gasInk, 60), 0);
-  lv_obj_set_style_bg_grad_color(gas, gasInk, 0);
-  lv_obj_set_style_bg_grad_dir(gas, LV_GRAD_DIR_VER, 0);
-  brake = solidRect(lvobj, fillX, axisY, fillW, 0, COLOR_THEME_PRIMARY1_INDEX,
-                    (coord_t)(fillW / 2));
-  lv_obj_set_style_bg_color(brake, brakeInk, 0);
-  marker = solidRect(lvobj, markerX, (coord_t)(axisY - 1), markerW, 2,
-                     COLOR_THEME_PRIMARY1_INDEX);
+  // One fixed overlay. Resizing and moving three objects used to trigger
+  // layout on every trigger movement, including empty bars at neutral.
+  bar = lv_obj_create(lvobj);
+  lv_obj_remove_style_all(bar);
+  lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_pos(bar, markerX, axisY - semi - 1);
+  lv_obj_set_size(bar, markerW, 2 * semi + 2);
+  lv_obj_add_event_cb(bar, drawBar, LV_EVENT_DRAW_MAIN, this);
   tri = maskCanvas(trimWell->getLvObj(), wedgeRightMask, 5, 9,
                    triX, (coord_t)(trimAxisY - 4), gasInk);
 
@@ -734,6 +759,38 @@ Nb4Column::Nb4Column(Window* parent, rect_t r, bool landscape) : Window(parent, 
   checkEvents();
 }
 
+void Nb4Column::drawBar(lv_event_t* event)
+{
+  const auto self = static_cast<Nb4Column*>(lv_event_get_user_data(event));
+  auto ctx = lv_event_get_draw_ctx(event);
+  lv_area_t bounds;
+  lv_obj_get_coords(self->bar, &bounds);
+  const int px = self->lastPx;
+  const int zero = bounds.y1 + self->semi + 1;
+  if (px) {
+    const int x = bounds.x1 + self->fillX - self->markerX;
+    lv_area_t fill;
+    lv_area_set(&fill, x, zero - std::max(px, 0), x + self->fillW - 1,
+                zero - std::min(px, 0) - 1);
+    lv_draw_rect_dsc_t style;
+    lv_draw_rect_dsc_init(&style);
+    style.radius = self->fillW / 2;
+    style.bg_color = self->brakeInk;
+    if (px > 0) {
+      style.bg_grad.dir = LV_GRAD_DIR_VER;
+      style.bg_grad.stops[0].color = lv_color_lighten(self->gasInk, 60);
+      style.bg_grad.stops[1].color = self->gasInk;
+    }
+    lv_draw_rect(ctx, &style, &fill);
+  }
+  lv_draw_rect_dsc_t marker;
+  lv_draw_rect_dsc_init(&marker);
+  marker.bg_color = Nb4Ui::color(COLOR_THEME_PRIMARY1_INDEX);
+  bounds.y1 = zero - px - 1;
+  bounds.y2 = zero - px;
+  lv_draw_rect(ctx, &marker, &bounds);
+}
+
 void Nb4Column::checkEvents()
 {
   Window::checkEvents();
@@ -744,20 +801,17 @@ void Nb4Column::checkEvents()
   const int16_t px = (int16_t)limit<int>(-semi,
     divRoundClosest(raw * semi, RESX), semi);
   if (px != lastPx) {
+    lv_area_t dirty;
+    lv_obj_get_coords(bar, &dirty);
+    const int zero = dirty.y1 + semi + 1;
+    // The throttle gradient stretches with the fill. On the solid brake
+    // side only the moving cap and marker change.
+    const int high = std::max(px, lastPx);
+    dirty.y1 = zero - high - 1;
+    if (high < 0) dirty.y1 = std::max<int>(zero - 1, dirty.y1 - fillW);
+    dirty.y2 = zero - std::min<int>(0, std::min(px, lastPx));
     lastPx = px;
-    if (px > 0) {
-      lv_obj_set_y(gas, (coord_t)(axisY - px));
-      lv_obj_set_height(gas, px);
-      lv_obj_set_height(brake, 0);
-    } else if (px < 0) {
-      lv_obj_set_height(gas, 0);
-      lv_obj_set_y(brake, axisY);
-      lv_obj_set_height(brake, (coord_t)(-px));
-    } else {
-      lv_obj_set_height(gas, 0);
-      lv_obj_set_height(brake, 0);
-    }
-    lv_obj_set_y(marker, (coord_t)(axisY - px - 1));
+    lv_obj_invalidate_area(bar, &dirty);
   }
 
   const int16_t percent = (int16_t)limit<int>(-100, divRoundClosest(raw * 100, RESX), 100);

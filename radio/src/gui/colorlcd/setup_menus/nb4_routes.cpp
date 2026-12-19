@@ -14,6 +14,7 @@
 
 #include "edgetx.h"
 #include "hal/abnormal_reboot.h"
+#include "hal/adc_driver.h"
 #include "bitmaps.h"
 #include "button.h"
 #include "dialog.h"
@@ -1314,17 +1315,22 @@ void nb4OpenSettingsModal()
   });
 }
 
-void nb4WarmGridCache()
+bool nb4WarmGridCache()
 {
-  // Wait for home to sit idle, then build at most one grid per step so a tap
-  // never waits behind more than one.
-  static uint32_t lastStep = 0;
-  const uint32_t now = timersGetMsTick();
-  if (now - lastStep < 250) return;
+  // Touch inactivity alone does not mean the driver is idle. Leave a quiet
+  // interval after the controls return to neutral, including quick reversals.
+  static uint32_t lastStep = 0, lastDrive = 0;
+  const uint32_t now = lv_tick_get();
+  if (abs(calibratedAnalogs[ADC_MAIN_ST]) > RESX / 50 ||
+      abs(calibratedAnalogs[ADC_MAIN_TH]) > RESX / 50) {
+    lastDrive = now;
+    return false;
+  }
+  if (now - lastDrive < 1500 || now - lastStep < 250) return false;
   lastStep = now;
-  if (Layer::back() != ViewMain::instance()) return;
-  if (lv_disp_get_inactive_time(nullptr) < 1500) return;
-  nb4WarmNextGrid();
+  if (Layer::back() != ViewMain::instance()) return false;
+  if (lv_disp_get_inactive_time(nullptr) < 1500) return false;
+  return nb4WarmNextGrid();
 }
 
 bool nb4WarmNextGrid()

@@ -539,7 +539,7 @@ void guiMain(event_t evt)
   MainWindow::instance()->run();
   const uint32_t uiWindows = nb4UiPerfNowUs();
   LvglWrapper::instance()->run();
-  nb4UiPerfLoop(uiWindows - uiStart, nb4UiPerfNowUs() - uiWindows);
+  nb4UiPerfLoop(uiStart, uiWindows, nb4UiPerfNowUs());
 #else
   LvglWrapper::instance()->run();
   MainWindow::instance()->run();
@@ -692,7 +692,13 @@ void perMain()
 #else
   if (!usbPlugged() || (getSelectedUsbMode() == USB_UNSELECTED_MODE)) {
 #endif
+#if defined(RADIO_NB4_FAMILY) && defined(COLORLCD)
+    const auto storageStart = nb4UiPerfNowUs();
+#endif
     checkStorageUpdate();
+#if defined(RADIO_NB4_FAMILY) && defined(COLORLCD)
+    nb4UiPerfStorage(nb4UiPerfNowUs() - storageStart);
+#endif
     initLoggingTimer();  // initialize software timer for logging
   }
 

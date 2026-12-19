@@ -96,7 +96,7 @@ class Nb4Dial : public Window
   lv_point_t needlePts[2] = {};
   lv_point_t tickPts[40][2] = {};
   StaticText *digits = nullptr, *pct = nullptr, *chipVal = nullptr;
-  int16_t arcStart = -1, arcEnd = -1;
+  int16_t angle = 0;
   int16_t tipX = INT16_MIN, tipY = INT16_MIN;
   int16_t lastPct = INT16_MIN;
   int16_t lastWedgeX = INT16_MIN;
@@ -115,10 +115,11 @@ class Nb4Column : public Window
  private:
   coord_t axisY = 0, semi = 0, fillX = 0, fillW = 0, trimAxisY = 0;
   coord_t markerX = 0, markerW = 0, triX = 0, digitsCx = 0, digitsTop = 0;
-  lv_obj_t *gas = nullptr, *brake = nullptr, *marker = nullptr, *tri = nullptr;
+  static void drawBar(lv_event_t* event);
+  lv_obj_t *bar = nullptr, *tri = nullptr;
   StaticText *digits = nullptr, *pct = nullptr, *chipVal = nullptr;
   lv_color_t gasInk, brakeInk;
-  int16_t lastPx = INT16_MIN, lastPct = INT16_MIN, lastTriY = INT16_MIN;
+  int16_t lastPx = 0, lastPct = INT16_MIN, lastTriY = INT16_MIN;
   int32_t lastTrim = INT32_MIN;
   uint8_t lastDw = 0;
   int8_t lastSign = 2;

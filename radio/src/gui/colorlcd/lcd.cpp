@@ -81,6 +81,7 @@ struct Nb4DirtyRows {
 static Nb4DirtyRows nb4DirtyStorage[2];
 static Nb4DirtyRows* nb4Dirty = &nb4DirtyStorage[0];
 static Nb4DirtyRows* nb4Sync = &nb4DirtyStorage[1];
+static bool nb4SyncPending = false;
 static std::atomic<uint32_t> presentedSize{(LCD_PHYS_W << 16) | LCD_PHYS_H};
 
 static void nb4MarkDirty(const lv_area_t& area)
@@ -245,7 +246,12 @@ static void flushLcd(lv_disp_drv_t* disp_drv, const lv_area_t* area,
   const uint32_t copyStart = nb4UiPerfNowUs();
   // The preceding flush was acknowledged at vertical blank. Its old front
   // buffer is now free; synchronise only the pixels that actually changed.
-  nb4SynchroniseBackBuffer();
+  // Landscape rotation often splits one frame into many small chunks.
+  // Only the first chunk after a swap needs to scan the 480 dirty rows.
+  if (nb4SyncPending) {
+    nb4SynchroniseBackBuffer();
+    nb4SyncPending = false;
+  }
   const unsigned height = area->y2 - area->y1 + 1;
   nb4CopyRect(nb4Back, (const pixel_t*)color_p, area->x1, area->y1, width,
               height, width, 0, 0);
@@ -260,6 +266,7 @@ static void flushLcd(lv_disp_drv_t* disp_drv, const lv_area_t* area,
   }
   auto oldFront = nb4Front; nb4Front = nb4Back; nb4Back = oldFront;
   std::swap(nb4Dirty, nb4Sync);
+  nb4SyncPending = true;
   memset(nb4Dirty->present, 0, sizeof(nb4Dirty->present));
   presentedSize.store((uint32_t(lcdWidth) << 16) | lcdHeight, std::memory_order_release);
   nb4TouchLatencyFrameQueued();

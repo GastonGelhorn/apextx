@@ -20,6 +20,11 @@ struct Nb4UiPerf {
   uint32_t pixels;
   uint32_t areas;
   uint32_t fps;            // Frames presented per second
+  uint32_t elapsedUs;      // Actual sample duration, including delayed loops
+  uint32_t frames;         // Raw presentations, before FPS rounding
+  uint32_t loops;          // Denominator of the UI and LVGL averages
+  uint32_t gapMaxUs;       // Longest time between UI passes, including sleep
+  uint32_t storageMaxUs;   // Longest settings check in that interval
   uint32_t loopAvgUs;      // UI task iteration: window pass + LVGL
   uint32_t loopMaxUs;
   uint32_t lvglAvgUs;      // LVGL timers, layout and rendering
@@ -32,7 +37,8 @@ struct Nb4UiPerf {
   uint32_t views;          // View changes measured
 };
 
-void nb4UiPerfLoop(uint32_t windowUs, uint32_t lvglUs);
+void nb4UiPerfLoop(uint32_t start, uint32_t windowsDone, uint32_t end);
+void nb4UiPerfStorage(uint32_t us);
 void nb4UiPerfArea(uint32_t pixels);
 void nb4UiPerfCopy(uint32_t us);
 void nb4UiPerfWait(uint32_t us);

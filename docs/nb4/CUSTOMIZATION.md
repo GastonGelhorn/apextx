@@ -219,7 +219,7 @@ the same steering/throttle motion with (1) no background, (2) background with
 opaque instruments and (3) translucent static surfaces. Also capture 30 seconds
 at rest with timers stopped. Opening Editor exports the last thirty one-second
 windows to `APEXTX-UI-PERF.json`; the Performance JSON button downloads it.
-Save each capture separately on the computer. Compare the same serial/build:
+Save each capture separately on the computer. Compare the same serial/build.
 
 ```sh
 .venv/bin/python tools/nb4-editor-perf.py no-background.json opaque.json
@@ -230,3 +230,13 @@ The comparator omits two windows at each end for navigation. It requires zero
 repainted pixels/areas in the idle sample and at most 10% mean UI-loop and LVGL overhead
 for the background case. Keep the captures with the firmware SHA-256 and note
 any physical restart/theme issue; simulator timing is not a hardware measurement.
+
+From ApexTX 2.0.7 each sample also includes the actual window length
+(`elapsedUs`), presentations (`frames`) and UI passes (`loops`). Divide
+`pixels` by `frames` for pixels per presented frame when `frames` is nonzero.
+The displayed `fps` is rounded down and a window can exceed one second.
+`lvglAvgUs` and `loopAvgUs` are averages per UI pass. `gapMaxUs` measures
+the longest interval between the end of one pass and the start of the next,
+including normal sleep and work outside rendering. `storageMaxUs` measures
+the longest settings check on the UI task during the window. It excludes
+writes performed separately by the storage worker.
